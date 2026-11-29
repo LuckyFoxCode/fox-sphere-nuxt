@@ -3,7 +3,7 @@
 // только база, поэтому токен стримера не нужен.
 import type { ApiClient } from '@twurple/api';
 import { codeCommand } from '../../../shared/commands';
-import { setFounder } from '../founder';
+import { setFounder } from '../economy/founder';
 import { messages } from '../core/language';
 import type { CommandRegistry } from './registry';
 import type { CommandContext } from './types';

@@ -1,4 +1,4 @@
-import { prisma } from './core/db';
+import { prisma } from '../core/db';
 
 // Founder — это бейдж Twitch для первых подписчиков, но API его не отдаёт и не выдаёт, поэтому
 // флаг живёт только в базе и ставится руками (!addfounder). Он даёт бонус XP за сообщения.

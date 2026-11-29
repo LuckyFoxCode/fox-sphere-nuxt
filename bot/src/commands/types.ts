@@ -1,5 +1,5 @@
 import type { Viewer } from '../../../generated/prisma/client';
-import type { ChatRoles } from '../viewers';
+import type { ChatRoles } from '../economy/viewers';
 
 export type CommandContext = {
   viewer: Viewer; // свежая строка из БД на момент сообщения

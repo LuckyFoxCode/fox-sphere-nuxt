@@ -1,9 +1,9 @@
 // Счётчики ачивок зрителя (shared/achievements.ts). Ничего не хранится отдельно: спины и пиво лежат в
 // Viewer, стрик в WatchStreak, а призы рулетки считаются по CoinHistory.
-import type { Viewer } from '../../generated/prisma/client';
-import { ACHIEVEMENT_COIN_RECORDS, newAchievements, towerCounters, type AchievementCounters } from '../../shared/achievements';
-import { prisma } from './core/db';
-import { emitEvent } from './core/socket';
+import type { Viewer } from '../../../generated/prisma/client';
+import { ACHIEVEMENT_COIN_RECORDS, newAchievements, towerCounters, type AchievementCounters } from '../../../shared/achievements';
+import { prisma } from '../core/db';
+import { emitEvent } from '../core/socket';
 
 export const loadAchievementCounters = async (
   viewer: Pick<Viewer, 'id' | 'spinsCount' | 'goldenBeers' | 'towerBest'>,

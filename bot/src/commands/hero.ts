@@ -3,7 +3,7 @@
 // (`shop:show`, в чат ничего не пишем), а смену героя оверлей узнаёт из `hero:changed`.
 import { findHeroByTerm, getHeroById, HEROES } from '../../../shared/heroes';
 import { codeCommand } from '../../../shared/commands';
-import { watchAchievements } from '../achievements';
+import { watchAchievements } from '../economy/achievements';
 import { buyFruit, buyHero, equipHero, getActiveHeroId, listOwnedHeroIds } from '../heroes';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';

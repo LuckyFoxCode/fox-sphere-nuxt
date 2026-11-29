@@ -6,7 +6,7 @@ import type { ApiClient } from '@twurple/api';
 import { codeCommand } from '../../../shared/commands';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
-import { setPermanentVip } from '../vip';
+import { setPermanentVip } from '../economy/vip';
 import type { CommandRegistry } from './registry';
 import type { CommandContext } from './types';
 

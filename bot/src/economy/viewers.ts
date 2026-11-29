@@ -1,7 +1,7 @@
-import { COOLDOWNS, XP_REWARDS } from '../../shared/economy';
-import { getXpThresholdForLevel } from '../../shared/xp';
-import type { Viewer } from '../../generated/prisma/client';
-import { prisma } from './core/db';
+import { COOLDOWNS, XP_REWARDS } from '../../../shared/economy';
+import { getXpThresholdForLevel } from '../../../shared/xp';
+import type { Viewer } from '../../../generated/prisma/client';
+import { prisma } from '../core/db';
 import { getActiveXpBoost } from './xpBoost';
 
 // Роли приходят бейджами сообщения (без прав Helix); isFollower считается отдельно (followers.ts)
