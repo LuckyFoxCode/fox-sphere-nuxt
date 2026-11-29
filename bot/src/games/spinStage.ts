@@ -1,14 +1,14 @@
 // Очередь вращений: на сцене одна лента. Следующий спин начинается, когда оверлей убрал предыдущий.
 // Это же защищает банк от гонки двух одновременных спинов.
-import type { RouletteSpinResultPayload } from '../../shared/events';
+import type { RouletteSpinResultPayload } from '../../../shared/events';
 import {
   ROULETTE_GAP_MS,
   ROULETTE_JACKPOT_SHOW_MS,
   ROULETTE_RESULT_SHOW_MS,
   ROULETTE_SPIN_ANIMATION_MS,
-} from '../../shared/roulette';
-import { holdBankDisplay } from './economy/bank';
-import { emitEvent } from './core/socket';
+} from '../../../shared/roulette';
+import { holdBankDisplay } from '../economy/bank';
+import { emitEvent } from '../core/socket';
 
 // Сцена на экране одна: вращения рулетки и лотерея идут через одну очередь, и ничто не показывается
 // поверх другого. Задача очереди сама ловит свои ошибки: упавшая не должна останавливать остальные.

@@ -1,7 +1,7 @@
 // Спин рулетки в базе, перенесён из старого fox-sphere (modules/roulette/roulette.service.ts):
 // исход выбирает бот, всё списывается и начисляется одной транзакцией.
 import { randomInt } from 'node:crypto';
-import type { RouletteSpinResultPayload } from '../../shared/events';
+import type { RouletteSpinResultPayload } from '../../../shared/events';
 import {
   JACKPOT_SEED,
   JACKPOT_SHARE,
@@ -10,8 +10,8 @@ import {
   ROULETTE_PRIZES,
   spinLoss,
   type RouletteSegmentId,
-} from '../../shared/roulette';
-import { prisma } from './core/db';
+} from '../../../shared/roulette';
+import { prisma } from '../core/db';
 
 const STATE_ID = 1;
 

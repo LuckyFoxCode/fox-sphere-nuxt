@@ -8,7 +8,7 @@ import { config } from './core/config';
 import { prisma } from './core/db';
 import { AdminError, type AdminActions } from './core/internal';
 import { language, messages } from './core/language';
-import { getLotteryWinners, getTicketHolders } from './lottery';
+import { getLotteryWinners, getTicketHolders } from './games/lottery';
 import { emitEvent } from './core/socket';
 import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer, DEFAULT_TIMER_COLOR } from './streamTimer';
 import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from './economy/xpBoost';

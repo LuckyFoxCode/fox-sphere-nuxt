@@ -7,7 +7,7 @@ paths:
 
 # Архитектура: куда класть файлы
 
-Статус: **целевая раскладка, переезд идёт по шагам.** Уже в `core/`: `config`, `db`, `internal`, `socket`, `language`. Уже в `economy/`: `bank`, `exchange`, `viewers`, `xpBoost`, `watchStreak`, `leaderboard`, `achievements`, `vip`, `founder`. Остальные файлы пока лежат в `bot/src` плоско; новые файлы сразу клади по этой схеме, старые переносятся отдельными правками (один домен за раз, после каждого — `pnpm --filter bot typecheck`).
+Статус: **целевая раскладка, переезд идёт по шагам.** Уже в `core/`: `config`, `db`, `internal`, `socket`, `language`. Уже в `economy/`: `bank`, `exchange`, `viewers`, `xpBoost`, `watchStreak`, `leaderboard`, `achievements`, `vip`, `founder`, `heroes`. Уже в `games/`: `roulette`, `spinStage`, `fishing`, `pivo`, `lottery`, `tower`. Остальные файлы пока лежат в `bot/src` плоско; новые файлы сразу клади по этой схеме, старые переносятся отдельными правками (один домен за раз, после каждого — `pnpm --filter bot typecheck`).
 
 ## bot/src
 
@@ -17,8 +17,8 @@ bot/src/
   core/         config, db, internal, socket, language
   twitch/       auth, eventsub, followers, badges, announcements, rewards, botMessages
   economy/      bank, exchange, viewers, xpBoost, watchStreak,
-                leaderboard, achievements, vip, founder
-  games/        roulette, spinStage, fishing, pivo, lottery, tower, heroes
+                leaderboard, achievements, vip, founder, heroes
+  games/        roulette, spinStage, fishing, pivo, lottery, tower
   stream/       stream, streamTimer, music/
   admin/        admin
   commands/     по одному файлу на команду + registry/index/types
@@ -26,9 +26,9 @@ bot/src/
 
 ## Границы импортов
 
-- `core/` ни от чего вне `core/` внутри `bot/src` не зависит. Поэтому `botMessages` лежит в `twitch/`: он использует героев из `games/`.
+- `core/` ни от чего вне `core/` внутри `bot/src` не зависит. Поэтому `botMessages` лежит в `twitch/`: он использует героев из `economy/`.
 - Пути до корня проекта в файлах, которые считают их от `import.meta.url` (`core/db.ts`, `commands/text.ts`), при переносе пересчитывай вручную: автоматическая замена импортов их не видит.
-- `games/` импортирует только `core/`, `economy/` и `shared/`. **Игры не импортируют друг друга.** Нужен общий код — вынеси в `economy/` или `core/`.
+- `games/` импортирует только `core/`, `economy/` и `shared/`. **Игры не импортируют друг друга.** Нужен общий код — вынеси в `economy/` или `core/` (так `heroes` лежит в `economy/`, а не в `games/`: героев используют и башня, и сообщения бота).
 - `economy/` импортирует только `core/` и `shared/`.
 - `twitch/`, `stream/`, `admin/` и `commands/` могут использовать `core/`, `economy/`, `games/`; обратно — нет.
 - Команда в `commands/` тонкая: разбирает аргументы и вызывает сервис из `games/` или `economy/`. Логики игры в ней быть не должно.

@@ -3,7 +3,7 @@
 import { randomInt } from 'node:crypto';
 import { PIVO_COOLDOWN_MS, PIVO_MESSAGE_VARIANTS, pickPivoOutcome } from '../../../shared/pivo';
 import { codeCommand } from '../../../shared/commands';
-import { grantGoldenBeer } from '../pivo';
+import { grantGoldenBeer } from '../games/pivo';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
 import type { CommandRegistry } from './registry';

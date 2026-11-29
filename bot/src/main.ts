@@ -13,14 +13,14 @@ import { startEventSub } from './eventsub';
 import { createFollowerChecker, createFollowerList } from './followers';
 import { buildLeaderboard, rankOf } from './economy/leaderboard';
 import { language, messages, startLanguageSync } from './core/language';
-import { awardLotteryXp } from './lottery';
+import { awardLotteryXp } from './games/lottery';
 import { awardWatchStreak } from './economy/watchStreak';
 import { getNowPlaying, startMusicReader } from './music';
 import { prisma } from './core/db';
 import { coinExchangeOf, specialRewardOf } from './rewards';
 import { exchangePointsForCoins } from './economy/exchange';
 import { emitEvent, startSocketServer, stopSocketServer } from './core/socket';
-import { createSpinStage } from './spinStage';
+import { createSpinStage } from './games/spinStage';
 import { addStreamXp, getStreamState } from './stream';
 import { getActiveTimer } from './streamTimer';
 import { getActiveXpBoost, startAutoXpBoost } from './economy/xpBoost';
@@ -28,7 +28,7 @@ import type { ChatMessagePayload, RewardRedeemPayload } from '../../shared/event
 import { COIN_EXCHANGE_PACKAGES, type SpecialReward } from '../../shared/economy';
 import type { Viewer } from '../../generated/prisma/client';
 import { DEFAULT_HERO_ID } from '../../shared/heroes';
-import { getActiveHeroId } from './heroes';
+import { getActiveHeroId } from './economy/heroes';
 import { awardBonusXp, awardMessageXp, ensureViewer } from './economy/viewers';
 
 // Одна очередь вращений на настоящие спины и эмулятор

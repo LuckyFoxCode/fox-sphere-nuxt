@@ -4,7 +4,7 @@ import { codeCommand } from '../../../shared/commands';
 import { getEnemy, TOWER_CONFIG } from '../../../shared/tower';
 import { getHeroById } from '../../../shared/heroes';
 import { messages } from '../core/language';
-import { enqueueTower, hasTowerAttempts, isQueued, type TowerOutcome } from '../tower';
+import { enqueueTower, hasTowerAttempts, isQueued, type TowerOutcome } from '../games/tower';
 import type { CommandRegistry } from './registry';
 
 const TOWER_COOLDOWN_MS = 5000;

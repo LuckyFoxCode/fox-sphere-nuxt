@@ -10,7 +10,7 @@ import {
   pickCatch,
 } from '../../../shared/fishing';
 import { codeCommand } from '../../../shared/commands';
-import { grantCatch } from '../fishing';
+import { grantCatch } from '../games/fishing';
 import { language, messages } from '../core/language';
 import { emitEvent } from '../core/socket';
 import type { CommandRegistry } from './registry';
