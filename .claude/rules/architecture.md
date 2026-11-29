@@ -7,13 +7,14 @@ paths:
 
 # Архитектура: куда класть файлы
 
-Статус: **целевая раскладка, переезд идёт по шагам.** Уже в `core/`: `config`, `db`, `internal`, `socket`, `language`. Уже в `economy/`: `bank`, `exchange`, `viewers`, `xpBoost`, `watchStreak`, `leaderboard`, `achievements`, `vip`, `founder`, `heroes`. Уже в `games/`: `roulette`, `spinStage`, `fishing`, `pivo`, `lottery`, `tower`. Уже в `twitch/`: `auth`, `eventsub`, `followers`, `badges`, `announcements`, `rewards`, `botMessages`. Уже в `stream/`: `stream`, `streamTimer`, `music/`. Уже в `admin/`: `admin`. В корне `bot/src` остался только `main.ts` (его разбор — отдельный шаг). Новые файлы клади по этой схеме. Перенос между папками — отдельной правкой, после неё `pnpm --filter bot typecheck`.
+Статус: **целевая раскладка, переезд идёт по шагам.** Уже в `core/`: `config`, `db`, `internal`, `socket`, `language`. Уже в `economy/`: `bank`, `exchange`, `viewers`, `xpBoost`, `watchStreak`, `leaderboard`, `achievements`, `vip`, `founder`, `heroes`. Уже в `games/`: `roulette`, `spinStage`, `fishing`, `pivo`, `lottery`, `tower`. Уже в `twitch/`: `auth`, `eventsub`, `followers`, `badges`, `announcements`, `rewards`, `botMessages`. Уже в `stream/`: `stream`, `streamTimer`, `music/`. Уже в `admin/`: `admin`. `main.ts` разобран: в нём остались запуск и сборка, обработчики лежат в `live/`. Новые файлы клади по этой схеме. Перенос между папками — отдельной правкой, после неё `pnpm --filter bot typecheck`.
 
 ## bot/src
 
 ```
 bot/src/
   main.ts       только запуск и сборка частей
+  live/         обработчики живого бота: chat (сообщения, стрик), alerts (EventSub), xp (после начисления XP)
   core/         config, db, internal, socket, language
   twitch/       auth, eventsub, followers, badges, announcements, rewards, botMessages
   economy/      bank, exchange, viewers, xpBoost, watchStreak,
@@ -28,6 +29,7 @@ bot/src/
 
 - `core/` ни от чего вне `core/` внутри `bot/src` не зависит. Поэтому `botMessages` лежит в `twitch/`: он использует героев из `economy/`.
 - Пути до корня проекта в файлах, которые считают их от `import.meta.url` (`core/db.ts`, `commands/text.ts`), при переносе пересчитывай вручную: автоматическая замена импортов их не видит.
+- `live/` — склейка живого бота: может импортировать любую папку `bot/src`, а его импортирует только `main.ts`. Новую логику сюда не кладём: она живёт в `economy/`, `games/`, `twitch/`, `commands/`.
 - `games/` импортирует только `core/`, `economy/` и `shared/`. **Игры не импортируют друг друга.** Нужен общий код — вынеси в `economy/` или `core/` (так `heroes` лежит в `economy/`, а не в `games/`: героев используют и башня, и сообщения бота).
 - `economy/` импортирует только `core/` и `shared/`.
 - `twitch/`, `stream/`, `admin/` и `commands/` могут использовать `core/`, `economy/`, `games/`; обратно — нет. `admin/` ещё вызывает `stream/` (таймер) и команду лотереи из `commands/`.
