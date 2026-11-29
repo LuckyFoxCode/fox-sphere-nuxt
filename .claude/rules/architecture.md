@@ -1,0 +1,47 @@
+---
+description: Целевая раскладка папок бота и общего кода, границы импортов. Читать перед созданием или переносом файлов в bot/ и shared/.
+paths:
+  - "bot/**"
+  - "shared/**"
+---
+
+# Архитектура: куда класть файлы
+
+Статус: **целевая раскладка, переезд идёт по шагам.** Пока часть файлов ещё лежит в `bot/src` плоско; новые файлы сразу клади по этой схеме, старые переносятся отдельными правками (один домен за раз, после каждого — `pnpm --filter bot typecheck`).
+
+## bot/src
+
+```
+bot/src/
+  main.ts       только запуск и сборка частей
+  core/         config, db, internal, socket, language, botMessages
+  twitch/       auth, eventsub, followers, badges, announcements, rewards
+  economy/      bank, exchange, viewers, xpBoost, watchStreak,
+                leaderboard, achievements, vip, founder
+  games/        roulette, spinStage, fishing, pivo, lottery, tower, heroes
+  stream/       stream, streamTimer, music/
+  admin/        admin
+  commands/     по одному файлу на команду + registry/index/types
+```
+
+## Границы импортов
+
+- `core/` ни от чего внутри `bot/src` не зависит.
+- `games/` импортирует только `core/`, `economy/` и `shared/`. **Игры не импортируют друг друга.** Нужен общий код — вынеси в `economy/` или `core/`.
+- `economy/` импортирует только `core/` и `shared/`.
+- `twitch/`, `stream/`, `admin/` и `commands/` могут использовать `core/`, `economy/`, `games/`; обратно — нет.
+- Команда в `commands/` тонкая: разбирает аргументы и вызывает сервис из `games/` или `economy/`. Логики игры в ней быть не должно.
+- Цены, кулдауны, веса и награды живут в `shared/` (бот и оверлей берут их оттуда), а не в файле команды.
+
+## shared/
+
+- `shared/` не импортирует ни `app/`, ни `bot/`, ни `server/`: он должен собираться и там, и там.
+- Контракты Socket.io — `shared/events/` (после разбиения): `chat`, `alerts`, `games`, `stream`, `socket` (карты событий), `guards` (проверки payload). Снаружи импортируется только `#shared/events`.
+- Новое событие: тип payload в нужном файле темы, проверка в `guards`, строка в карте событий, потом код бота и оверлея.
+- В `shared/` нет побочных эффектов и обращений к базе, только типы, константы и чистые функции.
+
+## Что не делаем
+
+- Не добавляем `Channel` / `channelId` и мультиканальность: проект на один канал.
+- Не кладём новые файлы в корень `bot/src` и в корень `shared/`, если подходит папка.
+- Не переносим файлы и не меняем импорты «заодно» с другой задачей: перенос — отдельная правка.
