@@ -1,8 +1,8 @@
 import { ApiClient } from '@twurple/api';
 import { RefreshingAuthProvider } from '@twurple/auth';
 import { scopesFor } from '../../shared/twitch';
-import { config } from './config';
-import { prisma } from './db';
+import { config } from './core/config';
+import { prisma } from './core/db';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

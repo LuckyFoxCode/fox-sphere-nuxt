@@ -2,7 +2,7 @@
 // Монеты и запись в CoinHistory идут одной транзакцией; redemptionId уникален, поэтому повтор одной активации ничего не платит.
 import { COIN_EXCHANGE_PACKAGES, type CoinExchangeKind } from '../../shared/economy';
 import type { Viewer } from '../../generated/prisma/client';
-import { prisma } from './db';
+import { prisma } from './core/db';
 
 export type CoinExchangeResult = { status: 'ok'; coins: number } | { status: 'duplicate' };
 

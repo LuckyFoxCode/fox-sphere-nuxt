@@ -3,7 +3,7 @@ import type { ProfileShowPayload } from '../../../shared/events';
 import { getLevelRange } from '../../../shared/xp';
 import type { Viewer } from '../../../generated/prisma/client';
 import { loadAchievementCounters } from '../achievements';
-import { prisma } from '../db';
+import { prisma } from '../core/db';
 import { getActiveHeroId } from '../heroes';
 import type { ChatRoles } from '../viewers';
 

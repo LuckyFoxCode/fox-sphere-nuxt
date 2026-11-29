@@ -11,8 +11,8 @@ import {
 } from '../../../shared/fishing';
 import { codeCommand } from '../../../shared/commands';
 import { grantCatch } from '../fishing';
-import { language, messages } from '../language';
-import { emitEvent } from '../socket';
+import { language, messages } from '../core/language';
+import { emitEvent } from '../core/socket';
 import type { CommandRegistry } from './registry';
 import type { SpinDeps } from './spin';
 import type { CommandContext } from './types';

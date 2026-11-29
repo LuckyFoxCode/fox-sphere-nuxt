@@ -1,4 +1,4 @@
-// Вызов внутреннего API бота (bot/src/internal.ts). Только из обработчиков, уже проверивших сессию.
+// Вызов внутреннего API бота (bot/src/core/internal.ts). Только из обработчиков, уже проверивших сессию.
 import { INTERNAL_PREFIX, isUsableSecret } from '../../shared/admin';
 import { resolveSocketPort } from '../../shared/events';
 

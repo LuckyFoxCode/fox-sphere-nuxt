@@ -11,7 +11,7 @@ import {
   spinLoss,
   type RouletteSegmentId,
 } from '../../shared/roulette';
-import { prisma } from './db';
+import { prisma } from './core/db';
 
 const STATE_ID = 1;
 

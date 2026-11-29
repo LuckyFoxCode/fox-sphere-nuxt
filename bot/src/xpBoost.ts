@@ -4,8 +4,8 @@
 // и стрим, но только за XP сообщения.
 import { BOOST_CONFIG } from '../../shared/economy';
 import type { XpBoostPayload } from '../../shared/events';
-import { prisma } from './db';
-import { emitEvent } from './socket';
+import { prisma } from './core/db';
+import { emitEvent } from './core/socket';
 
 const STATE_ID = 1;
 // Как в старом боте: XP считается на каждое сообщение, а читать базу каждый раз незачем

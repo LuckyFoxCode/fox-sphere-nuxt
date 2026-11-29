@@ -5,7 +5,7 @@
 import { TIMER_CONFIG } from '../../../shared/economy';
 import { TIMER_TITLE_MAX } from '../../../shared/events';
 import { codeCommand } from '../../../shared/commands';
-import { messages } from '../language';
+import { messages } from '../core/language';
 import { DEFAULT_TIMER_COLOR, isTimerColor, startTimer, stopTimer } from '../streamTimer';
 import type { CommandRegistry } from './registry';
 

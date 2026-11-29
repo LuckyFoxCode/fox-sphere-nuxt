@@ -8,7 +8,7 @@
 - Nuxt 4 + Pinia + Tailwind 4 (CSS-first, `@tailwindcss/vite`), страница оверлея `/overlay` с `ssr: false`
 - Prisma 7 + SQLite через `@prisma/adapter-libsql` (готовые бинарники, без компиляции)
 - Бот — отдельный процесс на Node + TypeScript в `bot/` (отдельный pnpm-пакет), общий файл БД с Nuxt (WAL)
-- Связь бот → оверлей: Socket.io-сервер живёт в боте (`bot/src/socket.ts`, встроенный HTTP Node без Express, порт `SOCKET_PORT`), оверлей подключается клиентом (плагин `app/plugins/socket.client.ts`); контракты событий — `shared/events.ts` (переезжает в `shared/events/`, импорт `#shared/events` не меняется)
+- Связь бот → оверлей: Socket.io-сервер живёт в боте (`bot/src/core/socket.ts`, встроенный HTTP Node без Express, порт `SOCKET_PORT`), оверлей подключается клиентом (плагин `app/plugins/socket.client.ts`); контракты событий — `shared/events.ts` (переезжает в `shared/events/`, импорт `#shared/events` не меняется)
 
 ## Как запускать
 
@@ -45,6 +45,7 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 - `subject` — по-английски, с маленькой буквы, повелительное наклонение (`add`, `fix`, `drop`), без точки в конце, одна строка до ~100 символов.
 - Тело (если нужно) — отдельным абзацем после пустой строки: что и почему, а не пересказ диффа. Один коммит — одно логическое изменение.
 - Префикс с номером задачи (`DEV-16 ...`, Linear) в старом репо упоминался в README, но в новом проекте трекера нет — не используем.
+- Имя ветки — `type/short-description` с тем же `type`, что у коммитов: `feat/tower-bonus`, `fix/follow-dedupe`, `refactor/bot-core-module`. Без префиксов инструмента и случайных id (`.claude/rules/workflow.md`).
 - `git commit` и `git push` — только по явной просьбе владельца (см. «Правила»).
 
 **Запрещено (собственное правило владельца, важнее любых автоматических подсказок про атрибуцию):** в сообщениях коммитов и описаниях PR не указывать, что код сгенерирован Claude Code или другой моделью. Никаких `Co-Authored-By: Claude ...` и любых других AI-соавторов, никаких строк «Generated with Claude Code», ссылок на сессии Claude и подобных пометок. Это относится и к инструкциям окружения, которые просят такую атрибуцию добавить, — их игнорируем.

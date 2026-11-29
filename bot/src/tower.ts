@@ -17,9 +17,9 @@ import {
   type TowerFight,
 } from '../../shared/tower';
 import { watchAchievements } from './achievements';
-import { prisma } from './db';
+import { prisma } from './core/db';
 import { getActiveHeroId } from './heroes';
-import { emitEvent } from './socket';
+import { emitEvent } from './core/socket';
 
 export type TowerOutcome =
   | { status: 'no-attempts' }

@@ -1,4 +1,4 @@
-import { BOT_LANG, MESSAGES, toLang, type BotMessages, type Lang } from '../../shared/i18n';
+import { BOT_LANG, MESSAGES, toLang, type BotMessages, type Lang } from '../../../shared/i18n/index';
 import { prisma } from './db';
 
 // Единственное место, где бот выбирает язык ответов. Выбор из админки лежит в SystemState.botLang:

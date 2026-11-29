@@ -4,8 +4,8 @@ import { ROULETTE_PRICE, SPIN_COOLDOWN_MS, SPIN_STATS_COOLDOWN_MS } from '../../
 import { codeCommand } from '../../../shared/commands';
 import { watchAchievements } from '../achievements';
 import { getJackpot } from '../bank';
-import { messages } from '../language';
-import { emitEvent } from '../socket';
+import { messages } from '../core/language';
+import { emitEvent } from '../core/socket';
 import { NotEnoughCoinsError, runSpin } from '../roulette';
 import type { PlaySpin } from '../spinStage';
 import type { CommandRegistry } from './registry';

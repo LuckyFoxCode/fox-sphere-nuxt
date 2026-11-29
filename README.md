@@ -71,7 +71,7 @@ SQLite подключается через `@prisma/adapter-libsql` (внутр�
 
 - `DATABASE_URL` — путь к файлу в формате `file:./data/dev.db` (относительно корня репозитория).
 - `prisma db push` и `prisma generate` драйвер не используют (у Prisma свой движок), поэтому `db:push:*` работают без адаптера.
-- Адаптер подключается в `bot/src/db.ts`; для Nuxt-сервера (Nitro) используй тот же `PrismaLibSql`.
+- Адаптер подключается в `bot/src/core/db.ts`; для Nuxt-сервера (Nitro) используй тот же `PrismaLibSql`.
 - В `package.json` в `pnpm.ignoredBuiltDependencies` стоит `better-sqlite3`: Nuxt (через db0) тянет его как необязательную зависимость, но pnpm не запускает его сборку.
 
 SQLite открывается из двух процессов (Nuxt и бот), поэтому бот включает `PRAGMA journal_mode=WAL`.
@@ -79,7 +79,7 @@ SQLite открывается из двух процессов (Nuxt и бот),
 
 ## Оверлей и Socket.io
 
-Сервер Socket.io живёт в боте (`bot/src/socket.ts`, встроенный HTTP Node, без Express) и стартует всегда, даже при `BOT_ENABLED=false`. Порт — `SOCKET_PORT` (по умолчанию 3002; Nuxt и бот читают одну переменную). По умолчанию слушает только `127.0.0.1`. Контракты событий — `shared/events.ts`:
+Сервер Socket.io живёт в боте (`bot/src/core/socket.ts`, встроенный HTTP Node, без Express) и стартует всегда, даже при `BOT_ENABLED=false`. Порт — `SOCKET_PORT` (по умолчанию 3002; Nuxt и бот читают одну переменную). По умолчанию слушает только `127.0.0.1`. Контракты событий — `shared/events.ts`:
 
 | Событие | Когда | Payload |
 |---|---|---|
@@ -173,7 +173,7 @@ XP и уровень зрителя бот хранит в базе; о ново
 
 ## Языки ответов бота
 
-Бот отвечает в чат на английском (`en`); есть украинский (`uk`) и русский (`ru`). Язык выбирается в админке, раздел «Настройки», и меняется за несколько секунд без перезапуска; выбор лежит в `SystemState.botLang`, а пока его нет, действует `BOT_LANG` из `shared/i18n/index.ts`. Все фразы лежат в `shared/i18n/en.ts`, `uk.ts`, `ru.ts` с общим типом `types.ts`: пропущенный перевод не пройдёт проверку типов. Бот берёт словарь через `messages()` из `bot/src/language.ts`. Все фразы на трёх языках рядом: `/dev/messages`. Команды и алиасы от языка не зависят. Из надписей оверлеев переводятся алерт сундука и лотерея: язык приходит вместе с событием и совпадает с языком бота.
+Бот отвечает в чат на английском (`en`); есть украинский (`uk`) и русский (`ru`). Язык выбирается в админке, раздел «Настройки», и меняется за несколько секунд без перезапуска; выбор лежит в `SystemState.botLang`, а пока его нет, действует `BOT_LANG` из `shared/i18n/index.ts`. Все фразы лежат в `shared/i18n/en.ts`, `uk.ts`, `ru.ts` с общим типом `types.ts`: пропущенный перевод не пройдёт проверку типов. Бот берёт словарь через `messages()` из `bot/src/core/language.ts`. Все фразы на трёх языках рядом: `/dev/messages`. Команды и алиасы от языка не зависят. Из надписей оверлеев переводятся алерт сундука и лотерея: язык приходит вместе с событием и совпадает с языком бота.
 
 ## Вход через Twitch (два аккаунта)
 
@@ -213,7 +213,7 @@ XP и уровень зрителя бот хранит в базе; о ново
 
 **Палитра** — `app/app.config.ts` (`primary` — акцент, `neutral` — фоны и текст; любой цвет Tailwind), свои оттенки и скругления — `app/assets/css/admin.css`. Оверлеи эти настройки не затрагивают: стили админки подключают только её layout'ы (`app/layouts/`).
 
-Код: `app/pages/admin/`, `app/components/admin/`, `server/api/admin/`, `server/utils/admin-session.ts`, `bot/src/internal.ts`, `bot/src/admin.ts`, `shared/admin.ts`, `shared/testEvents.ts`; раздел команд — `shared/commands.ts` (список команд из кода с ролями; новую команду бота нужно добавить туда, иначе не пройдёт проверка типов), `server/utils/text-commands.ts`; раздел зрителей — `shared/viewers.ts`, `server/utils/admin-viewers.ts`; настройки — `shared/settings.ts`, `server/utils/admin-settings.ts`, `server/utils/db-backup.ts`, `bot/src/language.ts`.
+Код: `app/pages/admin/`, `app/components/admin/`, `server/api/admin/`, `server/utils/admin-session.ts`, `bot/src/core/internal.ts`, `bot/src/admin.ts`, `shared/admin.ts`, `shared/testEvents.ts`; раздел команд — `shared/commands.ts` (список команд из кода с ролями; новую команду бота нужно добавить туда, иначе не пройдёт проверка типов), `server/utils/text-commands.ts`; раздел зрителей — `shared/viewers.ts`, `server/utils/admin-viewers.ts`; настройки — `shared/settings.ts`, `server/utils/admin-settings.ts`, `server/utils/db-backup.ts`, `bot/src/core/language.ts`.
 
 ## Анонсы и шаутауты
 

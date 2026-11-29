@@ -3,7 +3,7 @@
 import { codeCommand } from '../../../shared/commands';
 import { getEnemy, TOWER_CONFIG } from '../../../shared/tower';
 import { getHeroById } from '../../../shared/heroes';
-import { messages } from '../language';
+import { messages } from '../core/language';
 import { enqueueTower, hasTowerAttempts, isQueued, type TowerOutcome } from '../tower';
 import type { CommandRegistry } from './registry';
 

@@ -18,8 +18,8 @@ import {
   type BoostRequest,
   type BotFollowers,
   type TimerRequest,
-} from '../../shared/admin';
-import { isTestEventKind, parseTestName, type TestEventKind } from '../../shared/testEvents';
+} from '../../../shared/admin';
+import { isTestEventKind, parseTestName, type TestEventKind } from '../../../shared/testEvents';
 
 // Отказ с понятной причиной: текст доходит до пульта
 export class AdminError extends Error {

@@ -4,7 +4,7 @@
 import type { ApiClient } from '@twurple/api';
 import { codeCommand } from '../../../shared/commands';
 import { setFounder } from '../founder';
-import { messages } from '../language';
+import { messages } from '../core/language';
 import type { CommandRegistry } from './registry';
 import type { CommandContext } from './types';
 

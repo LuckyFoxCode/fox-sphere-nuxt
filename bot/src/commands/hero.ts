@@ -5,8 +5,8 @@ import { findHeroByTerm, getHeroById, HEROES } from '../../../shared/heroes';
 import { codeCommand } from '../../../shared/commands';
 import { watchAchievements } from '../achievements';
 import { buyFruit, buyHero, equipHero, getActiveHeroId, listOwnedHeroIds } from '../heroes';
-import { messages } from '../language';
-import { emitEvent } from '../socket';
+import { messages } from '../core/language';
+import { emitEvent } from '../core/socket';
 import type { CommandRegistry } from './registry';
 
 const BUY_COOLDOWN_MS = 5000;

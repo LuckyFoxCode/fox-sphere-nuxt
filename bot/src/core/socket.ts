@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { createInternalHandler, type AdminActions } from './internal';
-import { INTERNAL_PREFIX } from '../../shared/admin';
+import { INTERNAL_PREFIX } from '../../../shared/admin';
 import {
   isAddVipPayload,
   isChatMessagePayload,
@@ -39,7 +39,7 @@ import {
   type StreamStatePayload,
   type TimerPayload,
   type XpBoostPayload,
-} from '../../shared/events';
+} from '../../../shared/events';
 
 // Socket.io на встроенном HTTP-сервере Node (без Express). Оверлей в OBS подключается сюда.
 // Запускается всегда, даже при BOT_ENABLED=false: так оверлей можно тестировать без Twitch.

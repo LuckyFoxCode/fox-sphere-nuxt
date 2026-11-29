@@ -3,7 +3,7 @@
 // 3 с здесь только от двойной отправки.
 import { BOOST_CONFIG } from '../../../shared/economy';
 import { codeCommand } from '../../../shared/commands';
-import { messages } from '../language';
+import { messages } from '../core/language';
 import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../xpBoost';
 import type { CommandRegistry } from './registry';
 

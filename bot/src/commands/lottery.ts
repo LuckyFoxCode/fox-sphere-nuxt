@@ -17,10 +17,10 @@ import {
   LOTTERY_SCENE_MS,
 } from '../../../shared/lottery';
 import { codeCommand } from '../../../shared/commands';
-import { prisma } from '../db';
-import { language, messages } from '../language';
+import { prisma } from '../core/db';
+import { language, messages } from '../core/language';
 import { buildDrawPayload, getTicketHolders, runDraw, type DrawOutcome } from '../lottery';
-import { emitEvent } from '../socket';
+import { emitEvent } from '../core/socket';
 import { onStage, sleep } from '../spinStage';
 import type { CommandRegistry } from './registry';
 

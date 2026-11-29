@@ -7,7 +7,7 @@ import type { RoulettePrizeType } from './roulette';
 const PIVO_TIER_COUNT = PIVO_TIER_THRESHOLDS.length;
 
 // Контракты событий Socket.io: один файл для бота (сервер) и Nuxt (клиент).
-// Сервер живёт в bot/ (bot/src/socket.ts), оверлей подключается к нему как клиент.
+// Сервер живёт в bot/ (bot/src/core/socket.ts), оверлей подключается к нему как клиент.
 // Имена событий — «домен:действие», как в docs/spec.md, раздел 3.
 
 export type ChatAnnounceColor = 'blue' | 'green' | 'orange' | 'purple';
