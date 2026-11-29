@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { BOT_SCOPES, BROADCASTER_SCOPES, isSameAccount, scopesFor } from '../../shared/twitch';
+import {
+  WIDGETS,
+  defaultWidgets,
+  isWidgetId,
+  parseWidgetUpdate,
+  parseWidgetsJson,
+  toWidgets,
+} from '../../shared/widgets';
+
+describe('права OAuth', () => {
+  it('один аккаунт: бот и стример одно лицо, если id бота пуст или равен id стримера', () => {
+    expect(isSameAccount('', '123')).toBe(true);
+    expect(isSameAccount('123', '123')).toBe(true);
+    expect(isSameAccount('456', '123')).toBe(false);
+  });
+
+  it('без id стримера аккаунты не считаются одним', () => {
+    expect(isSameAccount('', '')).toBe(false);
+    expect(isSameAccount('456', '')).toBe(false);
+  });
+
+  it('разные аккаунты получают свои права, один аккаунт — все сразу', () => {
+    expect(scopesFor('bot', '456', '123')).toEqual(BOT_SCOPES);
+    expect(scopesFor('broadcaster', '456', '123')).toEqual(BROADCASTER_SCOPES);
+    const both = scopesFor('bot', '', '123');
+    expect(both).toEqual([...BOT_SCOPES, ...BROADCASTER_SCOPES]);
+    expect(scopesFor('broadcaster', '123', '123')).toEqual(both);
+  });
+
+  it('права не повторяются внутри списка и между ролями', () => {
+    expect(new Set(BOT_SCOPES).size).toBe(BOT_SCOPES.length);
+    expect(new Set(BROADCASTER_SCOPES).size).toBe(BROADCASTER_SCOPES.length);
+    const all = [...BOT_SCOPES, ...BROADCASTER_SCOPES];
+    expect(new Set(all).size).toBe(all.length);
+  });
+});
+
+describe('виджеты сцены', () => {
+  it('id не повторяются, у каждого есть название', () => {
+    expect(new Set(WIDGETS.map((w) => w.id)).size).toBe(WIDGETS.length);
+    for (const widget of WIDGETS) expect(widget.title.length, widget.id).toBeGreaterThan(0);
+  });
+
+  it('умолчания берутся из каталога: рамка вебки выключена, остальное включено', () => {
+    const defaults = defaultWidgets();
+    expect(defaults.webcam).toBe(false);
+    expect(defaults.chat).toBe(true);
+    expect(Object.keys(defaults)).toHaveLength(WIDGETS.length);
+  });
+
+  it('isWidgetId отличает известные id', () => {
+    expect(isWidgetId('tower')).toBe(true);
+    expect(isWidgetId('нет')).toBe(false);
+    expect(isWidgetId(5)).toBe(false);
+  });
+
+  it('toWidgets: берёт булевы значения известных id, остальное отбрасывает', () => {
+    const result = toWidgets({ chat: false, webcam: true, нет: true, timer: 'yes' });
+    expect(result.chat).toBe(false);
+    expect(result.webcam).toBe(true);
+    expect(result.timer).toBe(true);
+    expect(result).not.toHaveProperty('нет');
+    expect(toWidgets(null)).toEqual(defaultWidgets());
+    expect(toWidgets('строка')).toEqual(defaultWidgets());
+  });
+
+  it('parseWidgetsJson: пусто и битый JSON дают умолчание', () => {
+    expect(parseWidgetsJson(null)).toEqual(defaultWidgets());
+    expect(parseWidgetsJson(undefined)).toEqual(defaultWidgets());
+    expect(parseWidgetsJson('')).toEqual(defaultWidgets());
+    expect(parseWidgetsJson('{oops')).toEqual(defaultWidgets());
+    expect(parseWidgetsJson('{"chat":false}').chat).toBe(false);
+  });
+
+  it('parseWidgetUpdate: нужны известный id и булево значение', () => {
+    expect(parseWidgetUpdate({ id: 'chat', enabled: false })).toEqual({ id: 'chat', enabled: false });
+    expect(parseWidgetUpdate({ id: 'нет', enabled: true })).toBeNull();
+    expect(parseWidgetUpdate({ id: 'chat', enabled: 'no' })).toBeNull();
+    expect(parseWidgetUpdate({ id: 'chat' })).toBeNull();
+    expect(parseWidgetUpdate(null)).toBeNull();
+  });
+});
