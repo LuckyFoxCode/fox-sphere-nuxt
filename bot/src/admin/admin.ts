@@ -1,17 +1,17 @@
 // Действия пульта эфира: те же функции, что у команд чата (!xpboost, !runlottery), плюс тестовые алерты.
 // Проверку сессии стримера делает Nuxt, проверку секрета и формы запроса — internal.ts.
-import type { AdminStreamState, BotFollowers } from '../../shared/admin';
-import { BOOST_CONFIG } from '../../shared/economy';
-import { emitTestEvent } from '../../shared/testEvents';
-import type { LotteryRunner } from './commands/lottery';
-import { config } from './core/config';
-import { prisma } from './core/db';
-import { AdminError, type AdminActions } from './core/internal';
-import { language, messages } from './core/language';
-import { getLotteryWinners, getTicketHolders } from './games/lottery';
-import { emitEvent } from './core/socket';
-import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer, DEFAULT_TIMER_COLOR } from './streamTimer';
-import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from './economy/xpBoost';
+import type { AdminStreamState, BotFollowers } from '../../../shared/admin';
+import { BOOST_CONFIG } from '../../../shared/economy';
+import { emitTestEvent } from '../../../shared/testEvents';
+import type { LotteryRunner } from '../commands/lottery';
+import { config } from '../core/config';
+import { prisma } from '../core/db';
+import { AdminError, type AdminActions } from '../core/internal';
+import { language, messages } from '../core/language';
+import { getLotteryWinners, getTicketHolders } from '../games/lottery';
+import { emitEvent } from '../core/socket';
+import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer, DEFAULT_TIMER_COLOR } from '../stream/streamTimer';
+import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../economy/xpBoost';
 
 // То, что есть только у включённого бота (BOT_ENABLED=true): чат Twitch, розыгрыш и API Twitch
 export type LiveBot = {

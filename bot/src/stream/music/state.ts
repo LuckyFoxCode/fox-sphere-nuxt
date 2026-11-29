@@ -1,4 +1,4 @@
-import { isMusicNowPlayingPayload, type MusicNowPlayingPayload } from '../../../shared/events';
+import { isMusicNowPlayingPayload, type MusicNowPlayingPayload } from '../../../../shared/events';
 
 // Чистые функции «что играет»: разбор строки читателя и склейка состояний. Отдельно от процесса,
 // чтобы их можно было проверить без Windows.

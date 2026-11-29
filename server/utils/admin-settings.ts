@@ -16,7 +16,7 @@ export const setBotLang = async (botLang: Lang): Promise<void> => {
   await prisma.systemState.upsert({ where: { id: STATE_ID }, create: { id: STATE_ID, botLang }, update: { botLang } });
 };
 
-// Какой аккаунт под какую роль — решается так же, как при входе и в боте (bot/src/auth.ts)
+// Какой аккаунт под какую роль — решается так же, как при входе и в боте (bot/src/twitch/auth.ts)
 export const getTwitchAccounts = async (): Promise<AdminAccount[]> => {
   const botId = process.env.TWITCH_BOT_ID ?? '';
   const userId = process.env.TWITCH_USER_ID ?? '';

@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import type { MusicNowPlayingPayload } from '../../../shared/events';
+import type { MusicNowPlayingPayload } from '../../../../shared/events';
 import { createLineSplitter, mergeNowPlaying, parseReaderLine } from './state';
 
 // «Сейчас играет»: бот сам запускает читателя (reader.ps1) дочерним процессом. Читатель берёт
