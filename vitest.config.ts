@@ -15,15 +15,12 @@ export default defineConfig({
       include: ['shared/**/*.ts'],
       exclude: [
         'shared/i18n/**',
-        'shared/admin.ts',
         'shared/commands.ts',
         'shared/events/**',
         'shared/features.ts',
         'shared/heroes.ts',
-        'shared/settings.ts',
         'shared/testEvents.ts',
         'shared/twitch.ts',
-        'shared/viewers.ts',
         'shared/widgets.ts',
       ],
       thresholds: {

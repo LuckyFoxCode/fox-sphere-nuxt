@@ -50,6 +50,7 @@ export type AdminViewerDetails = {
 // Причины из CoinHistory (prisma/schema.prisma)
 export const COIN_REASONS: Record<string, string> = {
   BOSS_REWARD: 'Награда за босса',
+  TOWER_REWARD: 'Награда за башню',
   GIFT: 'Подарок',
   LOTTERY: 'Лотерея',
   CHANGE_POINTS: 'Обмен баллов канала',
