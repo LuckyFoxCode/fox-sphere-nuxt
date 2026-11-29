@@ -20,7 +20,7 @@ export default defineConfig({
         'shared/bosses.ts',
         'shared/combat.ts',
         'shared/commands.ts',
-        'shared/events.ts',
+        'shared/events/**',
         'shared/features.ts',
         'shared/heroes.ts',
         'shared/seasons.ts',
