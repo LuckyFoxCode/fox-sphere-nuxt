@@ -97,11 +97,18 @@ const damageOf = (attack: number, targetDefense: number): number => Math.max(1, 
 
 const MAX_TURNS = 200;
 
+// Разброс урона: каждый удар бьёт на ±10% от расчётного. Среднее то же, поэтому баланс не уплывает
+export const DAMAGE_SPREAD = 0.1;
+const rollDamage = (damage: number, rng: () => number): number =>
+  Math.max(1, Math.round(damage * (1 - DAMAGE_SPREAD + rng() * 2 * DAMAGE_SPREAD) * 100) / 100);
+
 export const simulateFight = (
   heroId: string,
   level: number,
   floor: number,
   bonus: TowerBonus = currentBonus(),
+  // Источник случайности; тесты и баланс-скрипты подставляют свой, чтобы бой был повторяем
+  rng: () => number = Math.random,
 ): TowerFight => {
   const base: HeroStats = getHeroStats(heroId, level);
   const hero = {
@@ -116,8 +123,8 @@ export const simulateFight = (
     health: Math.round(raw.health * (bonus.enemy.health ?? 1)),
     defense: raw.defense * (bonus.enemy.defense ?? 1),
   };
-  const heroDamage = damageOf(hero.attack, enemy.defense);
-  const enemyDamage = damageOf(enemy.attack, hero.defense);
+  const heroBaseDamage = damageOf(hero.attack, enemy.defense);
+  const enemyBaseDamage = damageOf(enemy.attack, hero.defense);
 
   let heroHp = hero.health;
   let enemyHp = enemy.health;
@@ -133,11 +140,13 @@ export const simulateFight = (
       const heroActs = heroCharge >= 1 && heroCharge >= enemyCharge;
       if (heroActs) {
         heroCharge -= 1;
+        const heroDamage = rollDamage(heroBaseDamage, rng);
         enemyHp = Math.max(0, Math.round((enemyHp - heroDamage) * 100) / 100);
         turns.push({ by: 'hero', damage: heroDamage, heroHp, enemyHp });
         if (enemyHp <= 0) return { won: true, heroMaxHp: hero.health, enemyMaxHp: enemy.health, turns, bonus: bonus.id };
       } else {
         enemyCharge -= 1;
+        const enemyDamage = rollDamage(enemyBaseDamage, rng);
         heroHp = Math.max(0, Math.round((heroHp - enemyDamage) * 100) / 100);
         turns.push({ by: 'enemy', damage: enemyDamage, heroHp, enemyHp });
         if (heroHp <= 0) return { won: false, heroMaxHp: hero.health, enemyMaxHp: enemy.health, turns, bonus: bonus.id };

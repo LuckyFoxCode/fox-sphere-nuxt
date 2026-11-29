@@ -38,6 +38,7 @@ const textureKey = (folder: string, id: string, anim: CombatAnim): string => `${
 export class TowerScene extends Phaser.Scene {
   private sides: Side[] = [];
   private timers: Phaser.Time.TimerEvent[] = [];
+  private floaters: Phaser.GameObjects.Text[] = [];
 
   constructor(private readonly onReady: (scene: TowerScene) => void) {
     super({ key: 'TowerScene' });
@@ -97,6 +98,35 @@ export class TowerScene extends Phaser.Scene {
     if (then) side.sprite.chain(textureKey(side.folder, side.id, then));
   }
 
+  // Цифра урона всплывает над целью и тает; цвет отличает удар героя от удара по герою
+  private floatDamage(target: Side, damage: number, byHero: boolean, lethal: boolean): void {
+    const text = this.add
+      .text(target.baseX, GROUND_Y - 70, `-${Math.max(1, Math.round(damage))}`, {
+        fontFamily: 'sans-serif',
+        fontStyle: 'bold',
+        fontSize: lethal ? '26px' : '20px',
+        color: byHero ? '#ffd166' : '#ff6b6b',
+        stroke: '#1b1b1f',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(10)
+      .setScale(0.6);
+    // Лёгкий разнос по горизонтали, чтобы подряд идущие цифры не слипались
+    text.x += Phaser.Math.Between(-14, 14);
+    this.tweens.add({ targets: text, scale: 1, duration: 120, ease: 'Back.easeOut' });
+    this.tweens.add({
+      targets: text,
+      y: text.y - 34,
+      alpha: 0,
+      delay: 220,
+      duration: 480,
+      ease: 'Sine.easeIn',
+      onComplete: () => text.destroy(),
+    });
+    this.floaters.push(text);
+  }
+
   private later(ms: number, fn: () => void): void {
     this.timers.push(this.time.delayedCall(ms, fn));
   }
@@ -105,6 +135,8 @@ export class TowerScene extends Phaser.Scene {
     for (const timer of this.timers) timer.remove();
     this.timers = [];
     this.tweens.killAll();
+    for (const text of this.floaters) text.destroy();
+    this.floaters = [];
     for (const side of this.sides) side.sprite.destroy();
     this.sides = [];
   }
@@ -149,6 +181,7 @@ export class TowerScene extends Phaser.Scene {
 
       this.later(start + HIT_AT_MS, () => {
         hooks.onTurn(turn);
+        this.floatDamage(defender, turn.damage, turn.by === 'hero', lethal);
         if (lethal) {
           this.anim(defender, 'dying');
           hooks.onResult(fight.won);
