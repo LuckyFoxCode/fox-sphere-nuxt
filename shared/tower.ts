@@ -6,7 +6,7 @@ import { getBossById } from './bosses';
 import { currentBonus, type TowerBonus } from './towerBonus';
 
 export const TOWER_CONFIG = {
-  ATTEMPTS_PER_DAY: 5,
+  ATTEMPTS_PER_DAY: 7,
   BOSS_EVERY: 5,
   // Пауза после последнего удара, пока играет падение и показывается итог
   END_PAUSE_MS: 1700,
