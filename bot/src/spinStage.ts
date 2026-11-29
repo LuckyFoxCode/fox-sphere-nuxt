@@ -7,7 +7,7 @@ import {
   ROULETTE_RESULT_SHOW_MS,
   ROULETTE_SPIN_ANIMATION_MS,
 } from '../../shared/roulette';
-import { holdBankDisplay } from './bank';
+import { holdBankDisplay } from './economy/bank';
 import { emitEvent } from './core/socket';
 
 // Сцена на экране одна: вращения рулетки и лотерея идут через одну очередь, и ничто не показывается

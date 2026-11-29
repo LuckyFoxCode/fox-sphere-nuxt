@@ -4,7 +4,7 @@
 import { BOOST_CONFIG } from '../../../shared/economy';
 import { codeCommand } from '../../../shared/commands';
 import { messages } from '../core/language';
-import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../xpBoost';
+import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../economy/xpBoost';
 import type { CommandRegistry } from './registry';
 
 export const registerXpBoostCommand = (registry: CommandRegistry, prefix: string): void => {

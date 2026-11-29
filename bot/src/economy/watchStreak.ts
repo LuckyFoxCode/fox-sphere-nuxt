@@ -1,8 +1,8 @@
 // Награда за watch streak, как WatchStreakService в старом fox-sphere: рубежи 3, 5, 7 и каждый 5-й с 10.
 // Рубеж, который зритель уже брал (запись в WatchStreak), платит вдвое меньше и новой записи не создаёт.
-import { isWatchStreakRewardLevel, watchStreakReward } from '../../shared/economy';
-import type { Viewer } from '../../generated/prisma/client';
-import { prisma } from './core/db';
+import { isWatchStreakRewardLevel, watchStreakReward } from '../../../shared/economy';
+import type { Viewer } from '../../../generated/prisma/client';
+import { prisma } from '../core/db';
 
 export type WatchStreakAward = {
   xp: number;

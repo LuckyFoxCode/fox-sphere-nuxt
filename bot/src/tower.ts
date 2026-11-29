@@ -16,7 +16,7 @@ import {
   TOWER_FLOORS,
   type TowerFight,
 } from '../../shared/tower';
-import { watchAchievements } from './achievements';
+import { watchAchievements } from './economy/achievements';
 import { prisma } from './core/db';
 import { getActiveHeroId } from './heroes';
 import { emitEvent } from './core/socket';

@@ -7,7 +7,7 @@ paths:
 
 # Архитектура: куда класть файлы
 
-Статус: **целевая раскладка, переезд идёт по шагам.** Уже в `core/`: `config`, `db`, `internal`, `socket`, `language`. Остальные файлы пока лежат в `bot/src` плоско; новые файлы сразу клади по этой схеме, старые переносятся отдельными правками (один домен за раз, после каждого — `pnpm --filter bot typecheck`).
+Статус: **целевая раскладка, переезд идёт по шагам.** Уже в `core/`: `config`, `db`, `internal`, `socket`, `language`. Уже в `economy/`: `bank`, `exchange`, `viewers`, `xpBoost`, `watchStreak`, `leaderboard`, `achievements`, `vip`, `founder`. Остальные файлы пока лежат в `bot/src` плоско; новые файлы сразу клади по этой схеме, старые переносятся отдельными правками (один домен за раз, после каждого — `pnpm --filter bot typecheck`).
 
 ## bot/src
 

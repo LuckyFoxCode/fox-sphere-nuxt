@@ -1,4 +1,4 @@
-import { prisma } from './core/db';
+import { prisma } from '../core/db';
 
 // Два вида VIP живут в разных полях, и это важно для лотереи (её ещё нет):
 //  - isPermanentVip — постоянный, выдан руками (!addvip), лотерея его не трогает и не снимает;

@@ -2,8 +2,8 @@
 import type { ChatAnnounceColor, RouletteSpinResultPayload } from '../../../shared/events';
 import { ROULETTE_PRICE, SPIN_COOLDOWN_MS, SPIN_STATS_COOLDOWN_MS } from '../../../shared/roulette';
 import { codeCommand } from '../../../shared/commands';
-import { watchAchievements } from '../achievements';
-import { getJackpot } from '../bank';
+import { watchAchievements } from '../economy/achievements';
+import { getJackpot } from '../economy/bank';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
 import { NotEnoughCoinsError, runSpin } from '../roulette';

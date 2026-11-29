@@ -2,10 +2,10 @@
 // окончания лежат в SystemState, поэтому буст переживает рестарт бота и перезагрузку сцены OBS.
 // Включают его `!xpboost` и level-up стрима (если буста ещё нет); множитель получают и зритель,
 // и стрим, но только за XP сообщения.
-import { BOOST_CONFIG } from '../../shared/economy';
-import type { XpBoostPayload } from '../../shared/events';
-import { prisma } from './core/db';
-import { emitEvent } from './core/socket';
+import { BOOST_CONFIG } from '../../../shared/economy';
+import type { XpBoostPayload } from '../../../shared/events';
+import { prisma } from '../core/db';
+import { emitEvent } from '../core/socket';
 
 const STATE_ID = 1;
 // Как в старом боте: XP считается на каждое сообщение, а читать базу каждый раз незачем

@@ -11,7 +11,7 @@ import { language, messages } from './core/language';
 import { getLotteryWinners, getTicketHolders } from './lottery';
 import { emitEvent } from './core/socket';
 import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer, DEFAULT_TIMER_COLOR } from './streamTimer';
-import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from './xpBoost';
+import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from './economy/xpBoost';
 
 // То, что есть только у включённого бота (BOT_ENABLED=true): чат Twitch, розыгрыш и API Twitch
 export type LiveBot = {
