@@ -50,6 +50,10 @@ describe('pickSegment', () => {
     expect(received).toBe(ROULETTE_TOTAL_WEIGHT);
   });
 
+  it('слишком большой бросок не выходит за последний сегмент', () => {
+    expect(pickSegment(roll(ROULETTE_TOTAL_WEIGHT + 100))).toBe('jackpot');
+  });
+
   it('каждый бросок от 0 до 999 даёт известный сегмент', () => {
     for (let i = 0; i < ROULETTE_TOTAL_WEIGHT; i++) {
       expect(ROULETTE_SEGMENT_IDS).toContain(pickSegment(roll(i)));

@@ -23,7 +23,7 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 ```
 
 Оверлей: `http://localhost:3001/overlay` (dev), `http://localhost:3000/overlay` (prod).
-Прочее: `pnpm db:push:prod`, `pnpm db:copy-prod-to-dev`, `pnpm prisma:generate`, `pnpm typecheck`, `pnpm test`.
+Прочее: `pnpm db:push:prod`, `pnpm db:copy-prod-to-dev`, `pnpm prisma:generate`, `pnpm typecheck`, `pnpm test`, `pnpm test:coverage`.
 
 ## Правила
 
@@ -81,7 +81,7 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 | **У бота и Nuxt общий файл SQLite** | После правки `prisma/schema.prisma`: `pnpm prisma:generate` и `pnpm db:push:dev` |
 | **Один Socket.io-сервер, он живёт в боте** (порт `SOCKET_PORT`; у dev и prod разные порты) | Оверлей без запущенного бота не получает событий |
 | **Версии пакетов — конкретные (`^x.y.z`), не `latest`** | Обновлять осознанно по навыку `upgrade-deps` и не во время стрима |
-| **Тесты есть только на чистый код `shared/`** (`pnpm test`, vitest, папка `tests/`); CI (`.github/workflows/ci.yml`) гоняет тесты, typecheck и сборку на каждом PR | Тесты не проверяют Twitch, сокеты и оверлей. «Проверено» значит тесты, typecheck и сборку; живой канал проверяет владелец (`docs/ROADMAP.md`, «Проверить на живом канале») |
+| **Тесты есть только на чистый код `shared/`** (`pnpm test`, vitest, папка `tests/`); CI (`.github/workflows/ci.yml`) гоняет тесты с планкой покрытия, typecheck и сборку на каждом PR; планка и список «долга» (файлы без тестов) — в `vitest.config.ts` | Тесты не проверяют Twitch, сокеты и оверлей. «Проверено» значит тесты, typecheck и сборку; живой канал проверяет владелец (`docs/ROADMAP.md`, «Проверить на живом канале») |
 
 ## Префикс команд
 

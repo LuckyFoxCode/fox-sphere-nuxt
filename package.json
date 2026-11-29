@@ -22,6 +22,7 @@
     "db:import": "dotenv -e .env.development -- pnpm --filter bot exec tsx ../scripts/import-from-postgres.ts",
     "typecheck": "nuxt typecheck",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "postinstall": "nuxt prepare && prisma generate"
   },
   "dependencies": {
@@ -41,6 +42,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@vitest/coverage-v8": "^5.1.2",
     "concurrently": "^10.0.7",
     "dotenv-cli": "^11.1.0",
     "prisma": "^7.10.1",

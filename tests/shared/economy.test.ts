@@ -60,6 +60,12 @@ describe('matchCoinExchange', () => {
     expect(rate('chest')).toBeLessThan(rate('hoard'));
   });
 
+  it('если id задан, название уже не учитывается', () => {
+    const ids = { chest: 'id-chest' };
+    expect(matchCoinExchange({ id: 'id-chest', title: 'что угодно' }, ids)).toBe('chest');
+    expect(matchCoinExchange({ id: 'other', title: 'Coin Chest' }, ids)).toBeNull();
+  });
+
   it('неизвестная награда не опознаётся', () => {
     expect(matchCoinExchange({ title: 'Hydrate' })).toBeNull();
   });

@@ -3,14 +3,18 @@ import {
   FISH_CATCHES,
   FISH_CATCH_IDS,
   FISH_CATCH_WEIGHTS,
+  FISH_MESSAGE_VARIANTS,
   FISH_TOTAL_WEIGHT,
+  fishCatchMessage,
   pickCatch,
 } from '../../shared/fishing';
+import { MESSAGES } from '../../shared/i18n';
 import {
   PIVO_OUTCOME_WEIGHTS,
   PIVO_TIER_LABELS,
   PIVO_TIER_THRESHOLDS,
   getGoldenBeerTier,
+  goldenBeerArtPath,
   goldenBeerTierLabel,
   pickPivoOutcome,
 } from '../../shared/pivo';
@@ -59,5 +63,33 @@ describe('!pivo', () => {
     expect(PIVO_TIER_LABELS).toHaveLength(PIVO_TIER_THRESHOLDS.length);
     expect(goldenBeerTierLabel(0)).toBe(PIVO_TIER_LABELS[0]);
     expect(goldenBeerTierLabel(5)).toBe('legendary');
+  });
+});
+
+describe('рыбалка: запасные ветки и тексты', () => {
+  it('слишком большой бросок не выходит за последний улов', () => {
+    expect(pickCatch(roll(FISH_TOTAL_WEIGHT + 100))).toBe('bank200');
+  });
+
+  it('каждый улов превращается в непустой текст с именем зрителя', () => {
+    const texts = MESSAGES.en.fish;
+    for (const id of FISH_CATCH_IDS) {
+      const text = fishCatchMessage(texts, FISH_CATCHES[id], 'Fox', 0);
+      expect(text).toContain('Fox');
+    }
+  });
+
+  it('вариант фразы идёт по кругу', () => {
+    const texts = MESSAGES.en.fish;
+    const coins = FISH_CATCHES.coins25;
+    expect(fishCatchMessage(texts, coins, 'Fox', FISH_MESSAGE_VARIANTS)).toBe(
+      fishCatchMessage(texts, coins, 'Fox', 0),
+    );
+  });
+});
+
+describe('!pivo: картинка ступени', () => {
+  it('путь к картинке строится по номеру ступени', () => {
+    expect(goldenBeerArtPath(3)).toBe('/assets/achievements/pivo/tier-3.webp');
   });
 });
