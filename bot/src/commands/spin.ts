@@ -2,6 +2,7 @@
 import type { ChatAnnounceColor, RouletteSpinResultPayload } from '../../../shared/events';
 import { ROULETTE_PRICE, SPIN_COOLDOWN_MS, SPIN_STATS_COOLDOWN_MS } from '../../../shared/roulette';
 import { codeCommand } from '../../../shared/commands';
+import { watchAchievements } from '../achievements';
 import { getJackpot } from '../bank';
 import { messages } from '../language';
 import { emitEvent } from '../socket';
@@ -41,6 +42,7 @@ export const registerSpinCommands = (registry: CommandRegistry, deps: SpinDeps):
     ctx: CommandContext,
     result: RouletteSpinResultPayload,
     showXp: (() => Promise<void>) | null,
+    announceAchievements: () => Promise<void>,
   ) => {
     try {
       emitEvent('stream:jackpot-updated', await getJackpot());
@@ -54,12 +56,14 @@ export const registerSpinCommands = (registry: CommandRegistry, deps: SpinDeps):
       await ctx.reply(
         messages().spin.jackpotResult(ctx.displayName, result.coinAmount, result.jackpotTotalAfter),
       );
+      await announceAchievements();
       return;
     }
 
     const message = resultMessage(ctx.displayName, result);
     if (message) await ctx.reply(message);
     await showXp?.();
+    await announceAchievements();
   };
 
   registry.register({
@@ -75,15 +79,23 @@ export const registerSpinCommands = (registry: CommandRegistry, deps: SpinDeps):
       }
 
       let showXp: (() => Promise<void>) | null = null;
+      // Ачивки (спины, джекпоты, призы) считаются из базы: до спина снимок, после остановки ленты сверка
+      let announceAchievements: () => Promise<void> = async () => {};
 
       // Остановку ленты не ждём: XP за это же сообщение не должен зависеть от очереди вращений
       void playSpin(
         async () => {
+          const checkAchievements = await watchAchievements({
+            viewerId: viewer.id,
+            twitchId: viewer.twitchId,
+            username: displayName,
+          });
           const result = await runSpin({ viewerId: viewer.id, twitchId: viewer.twitchId, username: displayName });
           console.log(
             `[spin] ${displayName}: ${result.prizeType}, монет ${result.coinAmount}, XP ${result.xpAmount}, ` +
               `банк после спина ${result.jackpotTotalAfter}`,
           );
+          announceAchievements = checkAchievements;
           if (result.xpAmount > 0) {
             // Спин уже оплачен и сыгран: сбой начисления XP не должен его отменять (как в старом боте)
             showXp = await awardPrizeXp(ctx, result.xpAmount).catch((error: unknown) => {
@@ -93,7 +105,7 @@ export const registerSpinCommands = (registry: CommandRegistry, deps: SpinDeps):
           }
           return result;
         },
-        (result) => onStop(ctx, result, showXp),
+        (result) => onStop(ctx, result, showXp, announceAchievements),
       ).catch((error: unknown) => {
         releaseCooldown();
         // Монеты потратили, пока спин ждал очереди: как в старом боте, только запись в лог

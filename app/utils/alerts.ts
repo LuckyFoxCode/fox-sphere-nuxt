@@ -12,6 +12,7 @@ import type {
   RewardRedeemPayload,
   SubPayload,
   SubTier,
+  AchievementUnlockedPayload,
   HeroLevelUpPayload,
   UserLevelUpPayload,
   WatchStreakPayload,
@@ -34,7 +35,8 @@ export type AlertKind =
   | 'bits'
   | 'streak'
   | 'levelup'
-  | 'herolevelup';
+  | 'herolevelup'
+  | 'achievement';
 
 export interface AlertView {
   kind: AlertKind;
@@ -52,6 +54,8 @@ export interface AlertView {
   levelUp?: UserLevelUpPayload;
   /** Level up героя: данные для HeroLevelUpCard */
   heroLevelUp?: HeroLevelUpPayload;
+  /** Ачивка: данные для AchievementCard */
+  achievement?: AchievementUnlockedPayload;
   /** Овсяный чип в углу — флаг, не факт (например, «new tier») */
   tag?: string;
   /** Адрес звука из public/; null — алерт без звука */
@@ -65,6 +69,8 @@ const ALERT_DURATION_MS = 5000;
 // Level up: на карточке портрет, ранг, полоса XP и статы героя, их надо успеть прочитать
 const LEVEL_UP_ALERT_DURATION_MS = 6500;
 const HERO_LEVEL_UP_ALERT_DURATION_MS = 5500;
+// Ачивка: значок крупный, под ним название и ступень, на чтение хватает 6 с
+const ACHIEVEMENT_ALERT_DURATION_MS = 6000;
 // Чуть дольше обычного: первую секунду занимает открытие сундука
 const CHEST_ALERT_DURATION_MS = 5500;
 // Пик звука приходится на открытие крышки (около 0,9 с)
@@ -99,6 +105,8 @@ export const ALERT_SOUNDS: Record<AlertKind, string | null> = {
   // G-C-E-G и яркий мажорный аккорд, около 1,5 с), чужих файлов и лицензий нет
   levelup: '/assets/sound/level-up.mp3',
   herolevelup: '/assets/sound/level-up.mp3',
+  // Отдельного звука нет: берём тот же, что у повышений, пока не будет своего
+  achievement: '/assets/sound/level-up.mp3',
 };
 
 const plural = (count: number, word: string): string => (count === 1 ? word : `${word}s`);
@@ -266,6 +274,18 @@ export const heroLevelUpAlert = (payload: HeroLevelUpPayload): AlertView => ({
   heroLevelUp: payload,
   sound: ALERT_SOUNDS.herolevelup,
   durationMs: HERO_LEVEL_UP_ALERT_DURATION_MS,
+});
+
+// Ачивка получена: карточка со значком категории (AchievementCard), бумага по редкости не красится:
+// цвет ступени несёт сам значок, как в профиле
+export const achievementAlert = (payload: AchievementUnlockedPayload): AlertView => ({
+  kind: 'achievement',
+  paper: 'bg-paper-amber',
+  label: 'achievement unlocked',
+  title: payload.username,
+  achievement: payload,
+  sound: ALERT_SOUNDS.achievement,
+  durationMs: ACHIEVEMENT_ALERT_DURATION_MS,
 });
 
 export const subAlert = (sub: SubPayload): AlertView => {

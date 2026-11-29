@@ -23,6 +23,7 @@ export const TEST_EVENTS = [
   { kind: 'lottery-ticket', label: 'Билет лотереи', group: 'alert' },
   { kind: 'level-up', label: 'Level up', group: 'alert' },
   { kind: 'hero-level-up', label: 'Level up героя', group: 'alert' },
+  { kind: 'achievement', label: 'Ачивка получена', group: 'alert' },
   { kind: 'profile', label: 'Профиль', group: 'card' },
   { kind: 'shop', label: 'Магазин героев', group: 'card' },
   { kind: 'leaderboard', label: 'Лидерборд', group: 'card' },
@@ -152,6 +153,15 @@ export const emitTestEvent = (emit: Emit, kind: TestEventKind, { username, lang,
     }
     case 'hero-level-up':
       return emit('hero:level-up', { ...who, heroId: DEFAULT_HERO_ID, fromLevel: 5, newLevel: 6 });
+    case 'achievement':
+      return emit('achievement:unlocked', {
+        ...who,
+        category: 'tower-boss',
+        level: 4,
+        fromLevel: 3,
+        rarity: 4,
+        value: 5,
+      });
     case 'profile':
       return emit('profile:show', { ...PROFILE_SAMPLE, userId, username: username.toLowerCase(), displayName: username });
     case 'shop':

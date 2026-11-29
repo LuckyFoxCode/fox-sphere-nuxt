@@ -61,6 +61,7 @@ export default defineNuxtPlugin(() => {
   socket.on('twitch:golden-beer', alerts.onGoldenBeer);
   socket.on('user:level-up', alerts.onLevelUp);
   socket.on('hero:level-up', alerts.onHeroLevelUp);
+  socket.on('achievement:unlocked', alerts.onAchievement);
   socket.on('twitch:add-vip', alerts.onAddVip);
   socket.on('lottery:ticket', alerts.onLotteryTicket);
 

@@ -3,6 +3,7 @@
 // (`shop:show`, в чат ничего не пишем), а смену героя оверлей узнаёт из `hero:changed`.
 import { findHeroByTerm, getHeroById, HEROES } from '../../../shared/heroes';
 import { codeCommand } from '../../../shared/commands';
+import { watchAchievements } from '../achievements';
 import { buyFruit, buyHero, equipHero, getActiveHeroId, listOwnedHeroIds } from '../heroes';
 import { messages } from '../language';
 import { emitEvent } from '../socket';
@@ -37,6 +38,11 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
       if (FRUIT_WORDS.has((args[0] ?? '').trim().toLowerCase())) {
         const heroId = await getActiveHeroId(viewer.id);
         const heroName = getHeroById(heroId).name;
+        const checkAchievements = await watchAchievements({
+          viewerId: viewer.id,
+          twitchId: viewer.twitchId,
+          username: displayName,
+        });
         const fruit = await buyFruit(viewer.id, heroId);
         if (fruit.status === 'eaten') {
           emitEvent('hero:level-up', {
@@ -46,6 +52,8 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
             fromLevel: fruit.level - 1,
             newLevel: fruit.level,
           });
+          // Ачивка «уровень героя» после алерта повышения: очередь покажет их друг за другом
+          await checkAchievements();
           console.log(`[hero] ${displayName}: фрукт ${heroId} -> ${fruit.level} за ${fruit.price}`);
           await reply(t.fruitBought(displayName, heroName, fruit.level, fruit.price, fruit.coinsAfter));
         } else {

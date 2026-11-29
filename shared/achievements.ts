@@ -138,3 +138,32 @@ export const towerCounters = (
   heroLevel: Math.max(1, ...heroes.map((hero) => hero.level)),
   towerHeroes: squadLevel(heroes),
 });
+
+/** Категории, у которых уже есть свой алерт (стрик и золотое пиво): второго «ачивка получена» для них не шлём */
+export const ACHIEVEMENTS_WITH_OWN_ALERT: readonly string[] = ['watch-streak', 'golden-beer'];
+
+export interface UnlockedAchievement extends EarnedAchievement {
+  /** Ступень до действия; 0 — категория открылась впервые */
+  fromLevel: number;
+}
+
+/**
+ * Что открылось между двумя снимками счётчиков. Прыжок через несколько ступеней даёт одну запись
+ * (самую высокую), чтобы очередь алертов не заполнялась одним спином.
+ */
+export const newAchievements = (before: AchievementCounters, after: AchievementCounters): UnlockedAchievement[] =>
+  ACHIEVEMENT_CATEGORIES.flatMap((category) => {
+    if (ACHIEVEMENTS_WITH_OWN_ALERT.includes(category.id)) return [];
+    const fromLevel = achievementLevel(category.thresholds, before[category.counter]);
+    const level = achievementLevel(category.thresholds, after[category.counter]);
+    if (level <= fromLevel) return [];
+    return [
+      {
+        category: category.id,
+        level,
+        fromLevel,
+        rarity: achievementRarity(level, category.thresholds.length),
+        value: after[category.counter],
+      },
+    ];
+  }).sort((a, b) => a.rarity - b.rarity);

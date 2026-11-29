@@ -161,6 +161,24 @@ export type HeroLevelUpPayload = {
   newLevel: number;
 };
 
+// Новая ступень ачивки зрителя (shared/achievements.ts). Ничего не хранится: бот сравнивает ступени до и после
+// действия. Название, значок и арт оверлей берёт из каталога по `category`. Стрик и золотое пиво сюда не
+// попадают: у них свои алерты (ACHIEVEMENTS_WITH_OWN_ALERT)
+export type AchievementUnlockedPayload = {
+  userId: string;
+  username: string;
+  /** Id категории каталога: `jackpot`, `tower-boss` и так далее */
+  category: string;
+  /** Взятая ступень, 1..число порогов */
+  level: number;
+  /** Ступень, с которой пришли: больше 0 при прыжке через несколько порогов */
+  fromLevel: number;
+  /** 1..5 */
+  rarity: number;
+  /** Значение счётчика */
+  value: number;
+};
+
 // VIP, выданный командой `!addvip`. Поля те же, что у `twitch:add-vip` в старом fox-sphere, но
 // `twitchId` назван `userId`, как у остальных алертов. Снятие VIP алерта не даёт.
 export type AddVipPayload = {
@@ -364,6 +382,7 @@ export type ServerToClientEvents = {
   'fishing:chest': (payload: FishingChestPayload) => void;
   'user:level-up': (payload: UserLevelUpPayload) => void;
   'hero:level-up': (payload: HeroLevelUpPayload) => void;
+  'achievement:unlocked': (payload: AchievementUnlockedPayload) => void;
   'twitch:golden-beer': (payload: GoldenBeerPayload) => void;
   'twitch:add-vip': (payload: AddVipPayload) => void;
   'profile:show': (payload: ProfileShowPayload) => void;

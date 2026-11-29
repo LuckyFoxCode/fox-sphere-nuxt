@@ -15,7 +15,7 @@ import type { AlertKind } from "~/utils/alerts";
 const VOLUME = 0.5;
 
 // У сундука своя наклейка (ChestAlert), у пива и стрика вместо значка арт
-const ICONS: Record<Exclude<AlertKind, "chest" | "beer" | "streak" | "levelup" | "herolevelup">, Component> = {
+const ICONS: Record<Exclude<AlertKind, "chest" | "beer" | "streak" | "levelup" | "herolevelup" | "achievement">, Component> = {
   follow: IconPaw,
   raid: IconLightning,
   reward: IconGift,
@@ -66,6 +66,11 @@ watch(
       :key="`herolevelup-${alerts.current.id}`"
       :payload="alerts.current.heroLevelUp"
     />
+    <AchievementCard
+      v-else-if="alerts.current?.kind === 'achievement' && alerts.current.achievement"
+      :key="`achievement-${alerts.current.id}`"
+      :payload="alerts.current.achievement"
+    />
     <EventSticker
       v-else-if="alerts.current"
       :key="`sticker-${alerts.current.id}`"
@@ -75,7 +80,8 @@ watch(
         alerts.current.kind === 'beer' ||
         alerts.current.kind === 'streak' ||
         alerts.current.kind === 'levelup' ||
-        alerts.current.kind === 'herolevelup'
+        alerts.current.kind === 'herolevelup' ||
+        alerts.current.kind === 'achievement'
           ? undefined
           : ICONS[alerts.current.kind]
       "

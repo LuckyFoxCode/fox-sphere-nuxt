@@ -16,6 +16,7 @@ import {
   TOWER_FLOORS,
   type TowerFight,
 } from '../../shared/tower';
+import { watchAchievements } from './achievements';
 import { prisma } from './db';
 import { getActiveHeroId } from './heroes';
 import { emitEvent } from './socket';
@@ -158,6 +159,11 @@ const drain = async (): Promise<void> => {
     for (let entry = queue.shift(); entry; entry = queue.shift()) {
       currentTwitchId = entry.twitchId;
       try {
+        const checkAchievements = await watchAchievements({
+          viewerId: entry.viewerId,
+          twitchId: entry.twitchId,
+          username: entry.displayName,
+        });
         const outcome = await runTowerFight(entry.viewerId);
         if (outcome.status === 'fought') {
           emitEvent('tower:fight', toPayload(entry, outcome));
@@ -175,6 +181,8 @@ const drain = async (): Promise<void> => {
               newLevel: outcome.levelUp,
             });
           }
+          // Этаж, босс, уровень героя, отряд: ступени башни тоже только после боя
+          await checkAchievements();
         }
         await entry.announce(outcome);
       } catch (error) {

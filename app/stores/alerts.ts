@@ -9,6 +9,7 @@ import type {
   BitsPayload,
   RewardRedeemPayload,
   SubPayload,
+  AchievementUnlockedPayload,
   HeroLevelUpPayload,
   UserLevelUpPayload,
   WatchStreakPayload,
@@ -92,6 +93,7 @@ export const useAlertsStore = defineStore('alerts', () => {
   const onFishingChest = (payload: FishingChestPayload) => push(chestAlert(payload));
   const onGoldenBeer = (payload: GoldenBeerPayload) => push(goldenBeerAlert(payload));
   const onLevelUp = (payload: UserLevelUpPayload) => push(levelUpAlert(payload));
+  const onAchievement = (payload: AchievementUnlockedPayload) => push(achievementAlert(payload));
   const onHeroLevelUp = (payload: HeroLevelUpPayload) => push(heroLevelUpAlert(payload));
 
   const onAddVip = (payload: AddVipPayload) => push(addVipAlert(payload));
@@ -109,6 +111,7 @@ export const useAlertsStore = defineStore('alerts', () => {
     onGoldenBeer,
     onLevelUp,
     onHeroLevelUp,
+    onAchievement,
     onAddVip,
     onLotteryTicket,
   };
