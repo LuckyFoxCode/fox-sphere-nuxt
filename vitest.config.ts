@@ -17,8 +17,6 @@ export default defineConfig({
         'shared/i18n/**',
         'shared/commands.ts',
         'shared/events/**',
-        'shared/features.ts',
-        'shared/heroes.ts',
         'shared/testEvents.ts',
         'shared/twitch.ts',
         'shared/widgets.ts',
