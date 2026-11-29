@@ -1,8 +1,8 @@
 import { LEADERBOARD_TOP } from '../../shared/economy';
 import type { LeaderboardEntryPayload, LeaderboardShowPayload } from '../../shared/events';
 import type { Viewer } from '../../generated/prisma/client';
-import { config } from './config';
-import { prisma } from './db';
+import { config } from './core/config';
+import { prisma } from './core/db';
 
 // Стример и сам бот в зачёт не идут: у них XP не про игру зрителей
 const excludedIds = (): string[] => [config.streamerId, config.botId].filter((id) => id !== '');

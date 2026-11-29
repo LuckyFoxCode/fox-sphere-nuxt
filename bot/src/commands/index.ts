@@ -1,6 +1,6 @@
 import { codeCommand } from '../../../shared/commands';
-import { messages } from '../language';
-import { emitEvent } from '../socket';
+import { messages } from '../core/language';
+import { emitEvent } from '../core/socket';
 import { registerXpBoostCommand } from './boost';
 import { registerFishCommand } from './fish';
 import { registerFounderCommands } from './founder';

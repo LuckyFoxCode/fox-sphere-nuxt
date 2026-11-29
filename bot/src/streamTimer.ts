@@ -2,8 +2,8 @@
 // в SystemState. Дедлайн, а не остаток, переживает и перезагрузку сцены OBS, и рестарт бота.
 import { TIMER_CONFIG } from '../../shared/economy';
 import { TIMER_COLORS, type TimerColor, type TimerPayload } from '../../shared/events';
-import { prisma } from './db';
-import { emitEvent } from './socket';
+import { prisma } from './core/db';
+import { emitEvent } from './core/socket';
 
 const STATE_ID = 1;
 

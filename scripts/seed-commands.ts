@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prisma } from '../bot/src/db';
+import { prisma } from '../bot/src/core/db';
 
 type SeedCommand = {
   name: string;

@@ -8,7 +8,7 @@ import {
   ROULETTE_SPIN_ANIMATION_MS,
 } from '../../shared/roulette';
 import { holdBankDisplay } from './bank';
-import { emitEvent } from './socket';
+import { emitEvent } from './core/socket';
 
 // Сцена на экране одна: вращения рулетки и лотерея идут через одну очередь, и ничто не показывается
 // поверх другого. Задача очереди сама ловит свои ошибки: упавшая не должна останавливать остальные.

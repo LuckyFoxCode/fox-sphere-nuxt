@@ -5,7 +5,7 @@ import type { Viewer } from '../../generated/prisma/client';
 import type { LotteryDrawPayload } from '../../shared/events';
 import type { Lang } from '../../shared/i18n';
 import { LOTTERY_CONFIG, LOTTERY_ENTRIES_MAX } from '../../shared/lottery';
-import { prisma } from './db';
+import { prisma } from './core/db';
 
 export type LotteryPerson = { twitchId: string; username: string };
 

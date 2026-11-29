@@ -4,8 +4,8 @@ import { randomInt } from 'node:crypto';
 import { PIVO_COOLDOWN_MS, PIVO_MESSAGE_VARIANTS, pickPivoOutcome } from '../../../shared/pivo';
 import { codeCommand } from '../../../shared/commands';
 import { grantGoldenBeer } from '../pivo';
-import { messages } from '../language';
-import { emitEvent } from '../socket';
+import { messages } from '../core/language';
+import { emitEvent } from '../core/socket';
 import type { CommandRegistry } from './registry';
 
 export type PivoDeps = {

@@ -4,12 +4,12 @@ import type { AdminStreamState, BotFollowers } from '../../shared/admin';
 import { BOOST_CONFIG } from '../../shared/economy';
 import { emitTestEvent } from '../../shared/testEvents';
 import type { LotteryRunner } from './commands/lottery';
-import { config } from './config';
-import { prisma } from './db';
-import { AdminError, type AdminActions } from './internal';
-import { language, messages } from './language';
+import { config } from './core/config';
+import { prisma } from './core/db';
+import { AdminError, type AdminActions } from './core/internal';
+import { language, messages } from './core/language';
 import { getLotteryWinners, getTicketHolders } from './lottery';
-import { emitEvent } from './socket';
+import { emitEvent } from './core/socket';
 import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer, DEFAULT_TIMER_COLOR } from './streamTimer';
 import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from './xpBoost';
 

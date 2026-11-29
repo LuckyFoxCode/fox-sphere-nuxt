@@ -1,7 +1,7 @@
 // Выплата улова, как grantCatch в старом fox-sphere (modules/fishing/fishing.service.ts).
 import type { FishCatch } from '../../shared/fishing';
 import { addToBank } from './bank';
-import { prisma } from './db';
+import { prisma } from './core/db';
 
 // Показ начисленного XP (шапка стрима, сообщения о новых уровнях)
 export type ShowXp = () => Promise<void>;

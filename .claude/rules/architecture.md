@@ -7,15 +7,15 @@ paths:
 
 # Архитектура: куда класть файлы
 
-Статус: **целевая раскладка, переезд идёт по шагам.** Пока часть файлов ещё лежит в `bot/src` плоско; новые файлы сразу клади по этой схеме, старые переносятся отдельными правками (один домен за раз, после каждого — `pnpm --filter bot typecheck`).
+Статус: **целевая раскладка, переезд идёт по шагам.** Уже в `core/`: `config`, `db`, `internal`, `socket`, `language`. Остальные файлы пока лежат в `bot/src` плоско; новые файлы сразу клади по этой схеме, старые переносятся отдельными правками (один домен за раз, после каждого — `pnpm --filter bot typecheck`).
 
 ## bot/src
 
 ```
 bot/src/
   main.ts       только запуск и сборка частей
-  core/         config, db, internal, socket, language, botMessages
-  twitch/       auth, eventsub, followers, badges, announcements, rewards
+  core/         config, db, internal, socket, language
+  twitch/       auth, eventsub, followers, badges, announcements, rewards, botMessages
   economy/      bank, exchange, viewers, xpBoost, watchStreak,
                 leaderboard, achievements, vip, founder
   games/        roulette, spinStage, fishing, pivo, lottery, tower, heroes
@@ -26,7 +26,8 @@ bot/src/
 
 ## Границы импортов
 
-- `core/` ни от чего внутри `bot/src` не зависит.
+- `core/` ни от чего вне `core/` внутри `bot/src` не зависит. Поэтому `botMessages` лежит в `twitch/`: он использует героев из `games/`.
+- Пути до корня проекта в файлах, которые считают их от `import.meta.url` (`core/db.ts`, `commands/text.ts`), при переносе пересчитывай вручную: автоматическая замена импортов их не видит.
 - `games/` импортирует только `core/`, `economy/` и `shared/`. **Игры не импортируют друг друга.** Нужен общий код — вынеси в `economy/` или `core/`.
 - `economy/` импортирует только `core/` и `shared/`.
 - `twitch/`, `stream/`, `admin/` и `commands/` могут использовать `core/`, `economy/`, `games/`; обратно — нет.

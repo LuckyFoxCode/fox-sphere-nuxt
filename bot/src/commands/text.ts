@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { prisma } from '../db';
-import { language } from '../language';
+import { prisma } from '../core/db';
+import { language } from '../core/language';
 import type { Command } from './types';
 
 // Простые текстовые команды живут в таблице TextCommand (см. prisma/seed). Бот перечитывает её

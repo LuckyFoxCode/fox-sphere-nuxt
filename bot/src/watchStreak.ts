@@ -2,7 +2,7 @@
 // Рубеж, который зритель уже брал (запись в WatchStreak), платит вдвое меньше и новой записи не создаёт.
 import { isWatchStreakRewardLevel, watchStreakReward } from '../../shared/economy';
 import type { Viewer } from '../../generated/prisma/client';
-import { prisma } from './db';
+import { prisma } from './core/db';
 
 export type WatchStreakAward = {
   xp: number;

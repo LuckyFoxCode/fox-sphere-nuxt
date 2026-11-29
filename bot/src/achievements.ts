@@ -2,8 +2,8 @@
 // Viewer, стрик в WatchStreak, а призы рулетки считаются по CoinHistory.
 import type { Viewer } from '../../generated/prisma/client';
 import { ACHIEVEMENT_COIN_RECORDS, newAchievements, towerCounters, type AchievementCounters } from '../../shared/achievements';
-import { prisma } from './db';
-import { emitEvent } from './socket';
+import { prisma } from './core/db';
+import { emitEvent } from './core/socket';
 
 export const loadAchievementCounters = async (
   viewer: Pick<Viewer, 'id' | 'spinsCount' | 'goldenBeers' | 'towerBest'>,

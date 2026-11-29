@@ -2,7 +2,7 @@
 // за сообщение, прибавляется и стриму. Буст XP (в том числе автоматический после level-up) отложен.
 import type { StreamStatePayload } from '../../shared/events';
 import { buildStreamState, getStreamLevel } from '../../shared/xp';
-import { prisma } from './db';
+import { prisma } from './core/db';
 
 // Состояние стрима — одна строка SystemState
 const STATE_ID = 1;

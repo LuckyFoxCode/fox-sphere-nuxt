@@ -1,5 +1,5 @@
 // Переменные окружения бота. dev:bot запускается через dotenv-cli и берёт .env.development.
-import { resolveCommandPrefix } from '../../shared/commands';
+import { resolveCommandPrefix } from '../../../shared/commands';
 
 const need = (name: string): string => {
   const value = process.env[name];

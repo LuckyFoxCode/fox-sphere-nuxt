@@ -1,8 +1,8 @@
 // Банк рулетки — SystemState.jackpotTotal. Пока строки нет, в банке стартовая сумма.
 import type { JackpotPayload } from '../../shared/events';
 import { JACKPOT_SEED } from '../../shared/roulette';
-import { prisma } from './db';
-import { emitEvent } from './socket';
+import { prisma } from './core/db';
+import { emitEvent } from './core/socket';
 
 const STATE_ID = 1;
 

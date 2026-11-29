@@ -4,8 +4,8 @@
 // бот пишет в чат (раньше молчал).
 import type { ApiClient } from '@twurple/api';
 import { codeCommand } from '../../../shared/commands';
-import { messages } from '../language';
-import { emitEvent } from '../socket';
+import { messages } from '../core/language';
+import { emitEvent } from '../core/socket';
 import { setPermanentVip } from '../vip';
 import type { CommandRegistry } from './registry';
 import type { CommandContext } from './types';

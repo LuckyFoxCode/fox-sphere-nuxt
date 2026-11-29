@@ -374,7 +374,7 @@ const apply = async (db: Db, plan: Plan) => {
 };
 
 // Клиент создаётся при импорте модуля, поэтому только после разбора --db
-const { prisma } = await import('../bot/src/db');
+const { prisma } = await import('../bot/src/core/db');
 
 try {
   console.log(`Дамп: ${dumpPath}\nБаза: ${databasePath}`);
