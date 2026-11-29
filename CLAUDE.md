@@ -23,7 +23,7 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 ```
 
 Оверлей: `http://localhost:3001/overlay` (dev), `http://localhost:3000/overlay` (prod).
-Прочее: `pnpm db:push:prod`, `pnpm db:copy-prod-to-dev`, `pnpm prisma:generate`, `pnpm typecheck`.
+Прочее: `pnpm db:push:prod`, `pnpm db:copy-prod-to-dev`, `pnpm prisma:generate`, `pnpm typecheck`, `pnpm test`.
 
 ## Правила
 
@@ -60,7 +60,7 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 ## Для ИИ-агентов
 
 - Правила по темам — `.claude/rules/`: `workflow.md` (git, проверка, что нельзя править) и `architecture.md` (куда класть файлы в `bot/` и `shared/`, границы импортов). Другим инструментам (Codex, Gemini, Antigravity и т. п.) их читать вручную; `AGENTS.md` в корне ведёт сюда.
-- Навыки — `.claude/skills/` (Vue, Prisma). Симлинков в проекте нет: он живёт на Windows.
+- Навыки — `.claude/skills/` (Vue, Prisma, `upgrade-deps`). Симлинков в проекте нет: он живёт на Windows.
 - Коммиты — только от имени владельца и только по его просьбе (см. «Коммиты» и `workflow.md`).
 
 ## Грабли
@@ -73,8 +73,8 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 | **В dev бот выключен** (`BOT_ENABLED=false`) и префикс команд `!t` | Иначе dev-бот отвечал бы в чате вместе с боевым |
 | **У бота и Nuxt общий файл SQLite** | После правки `prisma/schema.prisma`: `pnpm prisma:generate` и `pnpm db:push:dev` |
 | **Один Socket.io-сервер, он живёт в боте** (порт `SOCKET_PORT`; у dev и prod разные порты) | Оверлей без запущенного бота не получает событий |
-| **Версии пакетов `vue`, `vue-router`, `vue-tsc` пока `latest`** | Будет зафиксировано отдельным шагом; пока не обновлять зависимости во время стрима |
-| **Автотестов и CI пока нет** | «Проверено» значит максимум typecheck и сборку; живой канал проверяет владелец (`docs/ROADMAP.md`, «Проверить на живом канале») |
+| **Версии пакетов — конкретные (`^x.y.z`), не `latest`** | Обновлять осознанно по навыку `upgrade-deps` и не во время стрима |
+| **Тесты есть только на чистый код `shared/`** (`pnpm test`, vitest, папка `tests/`); CI пока нет | Тесты не проверяют Twitch, сокеты и оверлей. «Проверено» значит тесты, typecheck и сборку; живой канал проверяет владелец (`docs/ROADMAP.md`, «Проверить на живом канале») |
 
 ## Префикс команд
 

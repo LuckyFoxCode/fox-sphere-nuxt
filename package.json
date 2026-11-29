@@ -21,6 +21,7 @@
     "db:sync-old": "dotenv -e .env.production -- node scripts/sync-from-old.mjs",
     "db:import": "dotenv -e .env.development -- pnpm --filter bot exec tsx ../scripts/import-from-postgres.ts",
     "typecheck": "nuxt typecheck",
+    "test": "vitest run",
     "postinstall": "nuxt prepare && prisma generate"
   },
   "dependencies": {
@@ -35,8 +36,8 @@
     "phaser": "^4.2.1",
     "pinia": "^4.1.0",
     "socket.io-client": "^4.8.4",
-    "vue": "latest",
-    "vue-router": "latest"
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -45,7 +46,8 @@
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "vue-tsc": "latest"
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
