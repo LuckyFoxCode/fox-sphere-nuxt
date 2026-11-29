@@ -10,7 +10,7 @@ export const JACKPOT_SEED = 1000;
 export const SPIN_COOLDOWN_MS = 30_000;
 export const SPIN_STATS_COOLDOWN_MS = 5_000;
 
-// Сколько крутится лента: столько же бот ждёт перед ответом в чат
+// Сколько крутится лента: столько же бот ждёт перед ответом в чат (плюс SPIN_CHAT_DELAY_MS на задержку видео)
 export const ROULETTE_SPIN_ANIMATION_MS = 5000;
 // Сколько держится результат после остановки, и сколько — экран джекпота
 export const ROULETTE_RESULT_SHOW_MS = 4000;
