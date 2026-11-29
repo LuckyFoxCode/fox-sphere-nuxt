@@ -30,8 +30,8 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Tests
-        run: pnpm test
+      - name: Tests with coverage thresholds
+        run: pnpm test:coverage
 
       - name: Typecheck (site)
         run: pnpm typecheck
