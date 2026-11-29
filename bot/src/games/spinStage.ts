@@ -8,6 +8,7 @@ import {
   ROULETTE_SPIN_ANIMATION_MS,
 } from '../../../shared/roulette';
 import { holdBankDisplay } from '../economy/bank';
+import { config } from '../core/config';
 import { emitEvent } from '../core/socket';
 
 // Сцена на экране одна: вращения рулетки и лотерея идут через одну очередь, и ничто не показывается
@@ -36,11 +37,14 @@ export const createSpinStage = (): PlaySpin => {
           const result = await spin();
           emitEvent('roulette:spin-result', result);
           await sleep(ROULETTE_SPIN_ANIMATION_MS);
-          holdBankDisplay(false);
           // Показ результата отсчитывается от остановки, а не от конца ответа в чат
           const shown = sleep(
             (result.jackpotWon ? ROULETTE_JACKPOT_SHOW_MS : ROULETTE_RESULT_SHOW_MS) + ROULETTE_GAP_MS,
           );
+          // Запас на задержку видео: итог в чат и новый банк в шапку не раньше, чем зритель увидит остановку.
+          // Деньги уже начислены в spin(), задерживается только показ; результат на оверлее держится дольше запаса
+          await sleep(Math.min(config.spinChatDelayMs, ROULETTE_RESULT_SHOW_MS - 500));
+          holdBankDisplay(false);
           await onStop(result).then(resolve, reject);
           await shown;
         } catch (error) {
