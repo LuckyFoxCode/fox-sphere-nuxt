@@ -1,6 +1,6 @@
 import type { ApiClient } from '@twurple/api';
 import { EventSubWsListener } from '@twurple/eventsub-ws';
-import type { BitsPayload, FollowPayload, RaidPayload, RewardRedeemPayload, SubPayload } from '../../shared/events';
+import type { BitsPayload, FollowPayload, RaidPayload, RewardRedeemPayload, SubPayload } from '../../../shared/events';
 
 // Чуть больше паузы между попытками внутри ensureBroadcaster (60 с)
 const TOKEN_RETRY_MS = 65_000;

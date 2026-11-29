@@ -1,5 +1,5 @@
 import type { ApiClient } from '@twurple/api';
-import type { ChatAnnounceColor } from '../../shared/events';
+import type { ChatAnnounceColor } from '../../../shared/events';
 
 // Twitch принимает один анонс в 2 секунды (в старом боте — COOLDOWNS.ANNOUNCEMENT_QUEUE)
 const ANNOUNCEMENT_INTERVAL_MS = 2000;

@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { ApiClient } from '@twurple/api';
-import type { ChatMessagePayload } from '../../shared/events';
-import { DEFAULT_HERO_ID } from '../../shared/heroes';
-import { prisma } from './core/db';
-import { getActiveHeroId } from './economy/heroes';
-import { emitEvent } from './core/socket';
+import type { ChatMessagePayload } from '../../../shared/events';
+import { DEFAULT_HERO_ID } from '../../../shared/heroes';
+import { prisma } from '../core/db';
+import { getActiveHeroId } from '../economy/heroes';
+import { emitEvent } from '../core/socket';
 
 // Цвет ника бота, если свой он в Twitch не выбирал (как в старом fox-sphere)
 const DEFAULT_COLOR = '#94A3B8';

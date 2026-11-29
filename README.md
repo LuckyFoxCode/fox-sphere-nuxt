@@ -97,7 +97,7 @@ SQLite открывается из двух процессов (Nuxt и бот),
 | `twitch:timer` | запущен `!timer` | `title, color, endsAt` |
 | `twitch:timer-stop` | `!stoptimer` | нет |
 
-При каждом подключении оверлей запрашивает текущее состояние стрима (`stream:get-system-state`). Весь XP, который зритель получил за сообщение, прибавляется и стриму (`SystemState`, `bot/src/stream.ts`); порог уровня `lvl` стрима — `1000 × (1 + 2 + … + lvl)`. О новом уровне стрима prod-бот пишет в чат, dev-бот только в лог.
+При каждом подключении оверлей запрашивает текущее состояние стрима (`stream:get-system-state`). Весь XP, который зритель получил за сообщение, прибавляется и стриму (`SystemState`, `bot/src/stream/stream.ts`); порог уровня `lvl` стрима — `1000 × (1 + 2 + … + lvl)`. О новом уровне стрима prod-бот пишет в чат, dev-бот только в лог.
 
 Буст XP: `!xpboost [5–60]` (в dev `!txpboost`) включает ×2 за сообщения на указанные минуты (по умолчанию 30), `!xpboost off` отменяет; команды только для стримера и модераторов. Новый уровень стрима включает буст на 30 минут сам, если другого нет. Множитель получают и зритель, и стрим, но только за XP сообщения. Состояние лежит в `SystemState` (`xpBoostMultiplier`, `xpBoostExpiresAt`), событие `stream:xp-boost` (`{ multiplier, expiresAt }` или `null`), при подключении оверлей спрашивает `stream:get-xp-boost`. Чип «×2 29:59» рисуется под шапкой, слева от карточки музыки, на `/overlay/stream` и в сцене. Код: `bot/src/economy/xpBoost.ts`, `bot/src/commands/boost.ts`, `app/components/StreamXpBoost.vue`.
 
@@ -117,7 +117,7 @@ XP и уровень зрителя бот хранит в базе; о ново
 5. Алерты: источник с URL `http://localhost:3001/overlay/alerts` (prod: порт 3000), 1920×1080. Follow, рейд, награда за баллы, подписки и сундук из рыбалки показываются по одному снизу по центру на 5 с (сундук — 5,5 с), со звуком (`public/assets/sound/`). Чтобы звук шёл в микшер OBS и там регулировалась громкость, включите в свойствах источника «Управление аудио через OBS».
 6. Рулетка: источник с URL `http://localhost:3001/overlay/roulette` (prod: порт 3000), 1920×1080. Лента по центру появляется на каждое вращение, на джекпоте — экран на весь кадр со звуком `jackpot.mp3` (включите «Управление аудио через OBS»). Превью всех карточек: `/dev/roulette`.
 7. Лотерея VIP: источник `http://localhost:3001/overlay/lottery` (prod: порт 3000), 1920×1080. Запускается командой `!runlottery` (в dev `!trunlottery`, только стример): заставка, прокрутка пяти барабанов, финал со списком победителей, всего 15 секунд при любом числе участников. Встаёт в очередь за рулеткой и алертами. Превью: вкладка «Лотерея» в `/dev/events`. Победители получают временный VIP до следующего розыгрыша; перманентные VIP не трогаются. `LOTTERY_TWITCH_VIP=false` отключает реальную выдачу VIP в Twitch (по умолчанию включена только в prod).
-7. Таймер: источник с URL `http://localhost:3001/overlay/timer` (prod: порт 3000), 1920×1080. Колонка 400 px слева над чатом, пока таймера нет, пусто. Запуск в чате: `!timer [минуты] [цвет] [название]`, например `!timer 5 red BRB` (в dev `!ttimer`); цвета amber, blue, cyan, purple, red, rose; остановка `!stoptimer`. По окончании играет `timer-off.wav` (включите «Управление аудио через OBS»). Дедлайн хранится в `SystemState`, поэтому таймер переживает перезагрузку источника и рестарт бота; события `twitch:timer`, `twitch:timer-stop`, запрос `twitch:get-timer`. Код: `bot/src/streamTimer.ts`, `bot/src/commands/timer.ts`, `app/components/timer/`.
+7. Таймер: источник с URL `http://localhost:3001/overlay/timer` (prod: порт 3000), 1920×1080. Колонка 400 px слева над чатом, пока таймера нет, пусто. Запуск в чате: `!timer [минуты] [цвет] [название]`, например `!timer 5 red BRB` (в dev `!ttimer`); цвета amber, blue, cyan, purple, red, rose; остановка `!stoptimer`. По окончании играет `timer-off.wav` (включите «Управление аудио через OBS»). Дедлайн хранится в `SystemState`, поэтому таймер переживает перезагрузку источника и рестарт бота; события `twitch:timer`, `twitch:timer-stop`, запрос `twitch:get-timer`. Код: `bot/src/stream/streamTimer.ts`, `bot/src/commands/timer.ts`, `app/components/timer/`.
 8. Если виджет не реагирует: нажмите «Обновить кэш текущей страницы» в свойствах источника и проверьте, что бот запущен и `http://localhost:3002/health` отвечает `ok`.
 
 ### Проверка без чата (эмулятор)
@@ -213,11 +213,11 @@ XP и уровень зрителя бот хранит в базе; о ново
 
 **Палитра** — `app/app.config.ts` (`primary` — акцент, `neutral` — фоны и текст; любой цвет Tailwind), свои оттенки и скругления — `app/assets/css/admin.css`. Оверлеи эти настройки не затрагивают: стили админки подключают только её layout'ы (`app/layouts/`).
 
-Код: `app/pages/admin/`, `app/components/admin/`, `server/api/admin/`, `server/utils/admin-session.ts`, `bot/src/core/internal.ts`, `bot/src/admin.ts`, `shared/admin.ts`, `shared/testEvents.ts`; раздел команд — `shared/commands.ts` (список команд из кода с ролями; новую команду бота нужно добавить туда, иначе не пройдёт проверка типов), `server/utils/text-commands.ts`; раздел зрителей — `shared/viewers.ts`, `server/utils/admin-viewers.ts`; настройки — `shared/settings.ts`, `server/utils/admin-settings.ts`, `server/utils/db-backup.ts`, `bot/src/core/language.ts`.
+Код: `app/pages/admin/`, `app/components/admin/`, `server/api/admin/`, `server/utils/admin-session.ts`, `bot/src/core/internal.ts`, `bot/src/admin/admin.ts`, `shared/admin.ts`, `shared/testEvents.ts`; раздел команд — `shared/commands.ts` (список команд из кода с ролями; новую команду бота нужно добавить туда, иначе не пройдёт проверка типов), `server/utils/text-commands.ts`; раздел зрителей — `shared/viewers.ts`, `server/utils/admin-viewers.ts`; настройки — `shared/settings.ts`, `server/utils/admin-settings.ts`, `server/utils/db-backup.ts`, `bot/src/core/language.ts`.
 
 ## Анонсы и шаутауты
 
-Бот отправляет их через Helix от своего аккаунта (`bot/src/announcements.ts`), в канал `TWITCH_USER_ID`. Без этой переменной они выключены.
+Бот отправляет их через Helix от своего аккаунта (`bot/src/twitch/announcements.ts`), в канал `TWITCH_USER_ID`. Без этой переменной они выключены.
 
 Настройка:
 
@@ -230,6 +230,6 @@ XP и уровень зрителя бот хранит в базе; о ново
 
 Если в логе бота отказ: `403` — бот не модератор (`/mod`); `401` или сообщение о недостающем scope — вход не повторён или бот не перезапущен после него; `429` — лимит Twitch (шаутаут раз в 2 минуты, одному каналу раз в час); `400` на шаутауте — обычно стрим не идёт или на нём нет зрителей.
 
-**Follow, награды и подписки** бот получает по EventSub вместе с рейдами (`bot/src/eventsub.ts`, токен стримера) и показывает в алертах. За follow prod-бот благодарит в чате, dev-бот только пишет в лог. Если в логе `подписка не создана`, войдите заново под стримером.
+**Follow, награды и подписки** бот получает по EventSub вместе с рейдами (`bot/src/twitch/eventsub.ts`, токен стримера) и показывает в алертах. За follow prod-бот благодарит в чате, dev-бот только пишет в лог. Если в логе `подписка не создана`, войдите заново под стримером.
 
 **Рейды.** Когда канал рейдят, prod-бот шлёт фиолетовый анонс и шаутаут рейдеру (нужен токен стримера). Dev-бот только пишет рейд в лог, чтобы не дублировать боевого. По той же причине при переходе на этот бот старый нужно выключить.

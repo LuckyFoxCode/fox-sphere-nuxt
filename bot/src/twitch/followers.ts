@@ -1,6 +1,6 @@
 import type { ApiClient } from '@twurple/api';
-import type { BotFollowers } from '../../shared/admin';
-import { config } from './core/config';
+import type { BotFollowers } from '../../../shared/admin';
+import { config } from '../core/config';
 
 const FOLLOWER_TTL = 6 * 60 * 60 * 1000; // фолловер остаётся фолловером надолго
 const NON_FOLLOWER_TTL = 5 * 60 * 1000; // не-фолловер: перепроверяем, вдруг подписался

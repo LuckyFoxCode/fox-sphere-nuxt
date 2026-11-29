@@ -1,5 +1,5 @@
-import { matchCoinExchange, matchSpecialReward, type CoinExchangeKind, type SpecialReward } from '../../shared/economy';
-import type { RewardRedeemPayload } from '../../shared/events';
+import { matchCoinExchange, matchSpecialReward, type CoinExchangeKind, type SpecialReward } from '../../../shared/economy';
+import type { RewardRedeemPayload } from '../../../shared/events';
 
 // Двухстрочная настройка в .env бота: id награды из Twitch надёжнее названия, которое можно переименовать
 const rewardIds = (): Partial<Record<SpecialReward, string>> => ({

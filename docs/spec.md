@@ -182,7 +182,7 @@ model TwitchToken {            // без изменений по смыслу
 - Награды за баллы канала: Flex Leaderboard, Check My Stats, обмен баллов на монеты (Coin Pouch 1000→1000, Coin Chest 3000→3900, Poke Master's Hoard 5000→7500).
 - EventSub: follow, raid, redemption; приветствия follow/raid в чат.
 - Очередь анонсов (интервал 2с), токен Twitch с автообновлением, роли из бейджей.
-- Music: бот сам запускает читателя системного плеера Windows (`bot/src/music/reader.ps1`, дочерний процесс `powershell.exe`) и получает состояние из его stdout. Отдельной программы, планировщика, токена и HTTP-роута нет: бот и плеер на одной машине. Только Windows (на Mac виджет не оживёт); `MUSIC_ENABLED=false` выключает.
+- Music: бот сам запускает читателя системного плеера Windows (`bot/src/stream/music/reader.ps1`, дочерний процесс `powershell.exe`) и получает состояние из его stdout. Отдельной программы, планировщика, токена и HTTP-роута нет: бот и плеер на одной машине. Только Windows (на Mac виджет не оживёт); `MUSIC_ENABLED=false` выключает.
 
 Что **не переносить**: multi-tenant заготовки, `channel-context`, backfill-скрипт, `User`-кеши, `/api/internal/events` (в новом проекте бот и Nuxt в одном репо — см. раздел 4).
 
