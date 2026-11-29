@@ -15,11 +15,7 @@ export default defineConfig({
       include: ['shared/**/*.ts'],
       exclude: [
         'shared/i18n/**',
-        'shared/commands.ts',
         'shared/events/**',
-        'shared/testEvents.ts',
-        'shared/twitch.ts',
-        'shared/widgets.ts',
       ],
       thresholds: {
         lines: 90,
