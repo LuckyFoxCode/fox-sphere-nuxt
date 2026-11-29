@@ -79,7 +79,7 @@ SQLite открывается из двух процессов (Nuxt и бот),
 
 ## Оверлей и Socket.io
 
-Сервер Socket.io живёт в боте (`bot/src/core/socket.ts`, встроенный HTTP Node, без Express) и стартует всегда, даже при `BOT_ENABLED=false`. Порт — `SOCKET_PORT` (по умолчанию 3002; Nuxt и бот читают одну переменную). По умолчанию слушает только `127.0.0.1`. Контракты событий — `shared/events.ts`:
+Сервер Socket.io живёт в боте (`bot/src/core/socket.ts`, встроенный HTTP Node, без Express) и стартует всегда, даже при `BOT_ENABLED=false`. Порт — `SOCKET_PORT` (по умолчанию 3002; Nuxt и бот читают одну переменную). По умолчанию слушает только `127.0.0.1`. Контракты событий — `shared/events/` (импорт `#shared/events`):
 
 | Событие | Когда | Payload |
 |---|---|---|

@@ -1,0 +1,82 @@
+import type { Lang } from '../i18n';
+import type { RoulettePrizeType } from '../roulette';
+
+// Бой в башне: бот считает его целиком и присылает ходы, оверлей только проигрывает. `id` растёт
+// на каждый бой (оверлей различает повтор того же зрителя). `queued` - ники тех, кто ждёт своей очереди.
+export type TowerFightPayload = {
+  id: number;
+  userId: string;
+  displayName: string;
+  heroId: string;
+  level: number;
+  floor: number;
+  won: boolean;
+  hero: { name: string; maxHp: number };
+  enemy: {
+    kind: 'hero' | 'boss';
+    spriteId: string;
+    name: string;
+    maxHp: number;
+    // Оттенок вражеского героя (0xRRGGBB) или null
+    tint: number | null;
+  };
+  turns: {
+    by: 'hero' | 'enemy';
+    damage: number;
+    heroHp: number;
+    enemyHp: number;
+  }[];
+  // id бонуса дня (shared/towerBonus.ts), по которому считался бой
+  bonus: string;
+  queued: string[];
+};
+
+// Лотерея VIP (shared/lottery.ts). `lang` — язык бота, на нём подписи на оверлее (как у сундука).
+// `lottery:draw` приходит в момент старта сцены: дальше всё идёт по таймингам из shared/lottery.ts.
+// `entries` — выборка имён участников для ленты (не больше LOTTERY_ENTRIES_MAX), `total` — сколько их
+// на самом деле. `winners` — по местам, 1..5; `returning` — у зрителя был VIP с прошлой недели (продлевается).
+export type LotteryWinnerPayload = {
+  userId: string;
+  username: string;
+  returning: boolean;
+};
+
+export type LotteryDrawPayload = {
+  id: string;
+  total: number;
+  entries: string[];
+  winners: LotteryWinnerPayload[];
+  lang: Lang;
+};
+
+// Список держателей билетов по `!tickets` (от 10): `names` — первые из них, `total` — все
+export type LotteryParticipantsPayload = {
+  total: number;
+  names: string[];
+  lang: Lang;
+};
+
+// Зритель набрал недельный XP и получил билет
+export type LotteryTicketPayload = {
+  userId: string;
+  username: string;
+  lang: Lang;
+};
+
+// Рулетка. Поля те же, что у `roulette:spin-result` в старом fox-sphere. Приходит в момент старта
+// ленты; через ROULETTE_SPIN_ANIMATION_MS лента встаёт на этом призе. `coinAmount` у джекпота — весь
+// забранный банк, `jackpotTotalAfter` — банк после спина.
+export type RouletteSpinResultPayload = {
+  userId: string;
+  username: string;
+  prizeType: RoulettePrizeType;
+  coinAmount: number;
+  xpAmount: number;
+  jackpotWon: boolean;
+  jackpotTotalAfter: number;
+};
+
+// Банк рулетки. После спина приходит в момент остановки ленты, чтобы шапка не выдала результат раньше.
+export type JackpotPayload = {
+  jackpotTotal: number;
+};
