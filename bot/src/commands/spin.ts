@@ -6,8 +6,8 @@ import { watchAchievements } from '../economy/achievements';
 import { getJackpot } from '../economy/bank';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
-import { NotEnoughCoinsError, runSpin } from '../roulette';
-import type { PlaySpin } from '../spinStage';
+import { NotEnoughCoinsError, runSpin } from '../games/roulette';
+import type { PlaySpin } from '../games/spinStage';
 import type { CommandRegistry } from './registry';
 import type { CommandContext } from './types';
 

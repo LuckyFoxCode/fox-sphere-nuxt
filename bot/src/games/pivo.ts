@@ -1,6 +1,6 @@
 // Золотое пиво из !pivo, как PivoService.roll в старом fox-sphere (modules/pivo/pivo.service.ts).
-import { getGoldenBeerTier } from '../../shared/pivo';
-import { prisma } from './core/db';
+import { getGoldenBeerTier } from '../../../shared/pivo';
+import { prisma } from '../core/db';
 
 export type GoldenBeerResult = { goldenBeers: number; tier: number; isNewTier: boolean };
 

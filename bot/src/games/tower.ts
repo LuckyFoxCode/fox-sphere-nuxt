@@ -1,7 +1,7 @@
 // Башня героев: бой, награды и прогресс в базе, плюс очередь на оверлее. Правила и числа живут в
 // shared/tower.ts; здесь только запись результата и порядок показа. На экране идёт один бой за раз.
-import { getHeroById } from '../../shared/heroes';
-import type { TowerFightPayload } from '../../shared/events';
+import { getHeroById } from '../../../shared/heroes';
+import type { TowerFightPayload } from '../../../shared/events';
 import {
   applyHeroXp,
   attemptsLeft,
@@ -15,11 +15,11 @@ import {
   TOWER_CONFIG,
   TOWER_FLOORS,
   type TowerFight,
-} from '../../shared/tower';
-import { watchAchievements } from './economy/achievements';
-import { prisma } from './core/db';
-import { getActiveHeroId } from './heroes';
-import { emitEvent } from './core/socket';
+} from '../../../shared/tower';
+import { watchAchievements } from '../economy/achievements';
+import { prisma } from '../core/db';
+import { getActiveHeroId } from '../economy/heroes';
+import { emitEvent } from '../core/socket';
 
 export type TowerOutcome =
   | { status: 'no-attempts' }

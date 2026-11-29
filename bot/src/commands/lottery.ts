@@ -19,9 +19,9 @@ import {
 import { codeCommand } from '../../../shared/commands';
 import { prisma } from '../core/db';
 import { language, messages } from '../core/language';
-import { buildDrawPayload, getTicketHolders, runDraw, type DrawOutcome } from '../lottery';
+import { buildDrawPayload, getTicketHolders, runDraw, type DrawOutcome } from '../games/lottery';
 import { emitEvent } from '../core/socket';
-import { onStage, sleep } from '../spinStage';
+import { onStage, sleep } from '../games/spinStage';
 import type { CommandRegistry } from './registry';
 
 const TICKET_COOLDOWN_MS = 10_000;

@@ -1,11 +1,11 @@
 // Лотерея VIP: недельный XP, билеты и сам розыгрыш (правила — shared/lottery.ts).
 // Сцена на оверлее и сообщения в чат живут в commands/lottery.ts; здесь только база и выбор.
 import { randomInt, randomUUID } from 'node:crypto';
-import type { Viewer } from '../../generated/prisma/client';
-import type { LotteryDrawPayload } from '../../shared/events';
-import type { Lang } from '../../shared/i18n';
-import { LOTTERY_CONFIG, LOTTERY_ENTRIES_MAX } from '../../shared/lottery';
-import { prisma } from './core/db';
+import type { Viewer } from '../../../generated/prisma/client';
+import type { LotteryDrawPayload } from '../../../shared/events';
+import type { Lang } from '../../../shared/i18n/index';
+import { LOTTERY_CONFIG, LOTTERY_ENTRIES_MAX } from '../../../shared/lottery';
+import { prisma } from '../core/db';
 
 export type LotteryPerson = { twitchId: string; username: string };
 

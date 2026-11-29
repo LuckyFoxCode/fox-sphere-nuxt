@@ -1,8 +1,8 @@
 // Герои зрителей: активный герой для оверлея, покупка и смена. Логика из HeroService старого fox-sphere,
 // но без каналов и без общего кэша с UserService: один канал, один процесс.
-import { DEFAULT_HERO_ID, getHeroById, type HeroDefinition } from '../../shared/heroes';
-import { fruitPrice } from '../../shared/tower';
-import { prisma } from './core/db';
+import { DEFAULT_HERO_ID, getHeroById, type HeroDefinition } from '../../../shared/heroes';
+import { fruitPrice } from '../../../shared/tower';
+import { prisma } from '../core/db';
 
 // viewerId -> активный heroId. Каждое сообщение зрителя спрашивает героя, а базу трогаем только
 // на первом; смена (`!use`) обновляет запись сама, поэтому устаревшей она не бывает.

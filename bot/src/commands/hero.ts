@@ -4,7 +4,7 @@
 import { findHeroByTerm, getHeroById, HEROES } from '../../../shared/heroes';
 import { codeCommand } from '../../../shared/commands';
 import { watchAchievements } from '../economy/achievements';
-import { buyFruit, buyHero, equipHero, getActiveHeroId, listOwnedHeroIds } from '../heroes';
+import { buyFruit, buyHero, equipHero, getActiveHeroId, listOwnedHeroIds } from '../economy/heroes';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
 import type { CommandRegistry } from './registry';
