@@ -1,58 +1,58 @@
-# Как запустить бота на своём канале
+# Run the bot on your own channel
 
-Ничего сложного: просто иди сверху вниз и делай по одному пункту. Отдельный аккаунт для бота не нужен: бот пишет от твоего аккаунта Twitch. Работает на Windows и Mac.
+Nothing complicated: go from top to bottom and do one step at a time. You do not need a separate Twitch account for the bot: it writes from your own account. Works on Windows and Mac.
 
-**Что такое «терминал»?** Это окно, куда вставляют команды.
-- Windows: нажми кнопку «Пуск», напиши `PowerShell` и открой.
-- Mac: нажми `Cmd + Пробел`, напиши `Терминал` и нажми Enter.
+**What is a "terminal"?** A window where you paste commands.
+- Windows: click Start, type `PowerShell` and open it.
+- Mac: press `Cmd + Space`, type `Terminal` and press Enter.
 
-Чтобы выполнить команду: скопируй её, вставь в терминал и нажми Enter. Жди, пока снова появится строка, где можно писать.
+To run a command: copy it, paste it into the terminal and press Enter. Wait until a new prompt line appears.
 
 ---
 
-## Шаг 1. Поставь программы
+## Step 1. Install the programs
 
-Скачай и установи (во всех окнах жми «Далее» / «Next»):
+Download and install (click "Next" in every window):
 
-1. Node.js, версия LTS: https://nodejs.org
+1. Node.js, LTS version: https://nodejs.org
 2. Git: https://git-scm.com
 3. OBS Studio: https://obsproject.com
 
-После установки **закрой терминал и открой заново**. Потом вставь:
+After installing, **close the terminal and open it again**. Then paste:
 
 ```
 corepack enable
 ```
 
-Если ничего не написало, всё хорошо.
+If it prints nothing, everything is fine.
 
-## Шаг 2. Скачай проект
+## Step 2. Download the project
 
-Вставь по очереди, каждая команда отдельно. Первая скачает проект:
+Paste these one by one. The first downloads the project:
 
 ```
 git clone https://github.com/LuckyFoxCode/fox-sphere-nuxt.git
 ```
 
-Вторая зайдёт в папку проекта:
+The second enters the project folder:
 
 ```
 cd fox-sphere-nuxt
 ```
 
-Третья поставит нужное (займёт пару минут):
+The third installs what is needed (takes a couple of minutes):
 
 ```
 pnpm install
 ```
 
-## Шаг 3. Создай приложение на Twitch
+## Step 3. Create a Twitch application
 
-1. Открой https://dev.twitch.tv/console и войди своим аккаунтом.
-2. Нажми **Applications**, потом **Register Your Application**.
-3. Заполни:
-   - **Name**: любое имя.
-   - **OAuth Redirect URL**: вставь это:
+1. Open https://dev.twitch.tv/console and sign in with your account.
+2. Click **Applications**, then **Register Your Application**.
+3. Fill in:
+   - **Name**: anything.
+   - **OAuth Redirect URL**: paste this:
 
      ```
      http://localhost:3000/auth/twitch/callback
@@ -60,13 +60,13 @@ pnpm install
 
    - **Category**: Chat Bot.
    - **Client Type**: Confidential.
-4. Нажми **Create**, потом **Manage** у своего приложения.
-5. Скопируй **Client ID** и запиши куда-нибудь.
-6. Нажми **New Secret**, скопируй **Client Secret** и тоже запиши. Он показывается только один раз.
+4. Click **Create**, then **Manage** on your application.
+5. Copy the **Client ID** and write it down.
+6. Click **New Secret**, copy the **Client Secret** and write it down too. It is shown only once.
 
-## Шаг 4. Настройки
+## Step 4. Settings
 
-Сделай файл настроек. Windows (PowerShell):
+Create the settings file. Windows (PowerShell):
 
 ```
 Copy-Item .env.example .env.production
@@ -78,15 +78,15 @@ Mac:
 cp .env.example .env.production
 ```
 
-Теперь нужны две случайные строки. Вставь эту команду и скопируй то, что она напечатала:
+Now you need two random strings. Paste this command and copy what it prints:
 
 ```
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Вставь ту же команду ещё раз: получится вторая, другая строка.
+Run the same command again to get a second, different string.
 
-Открой файл `.env.production` в папке `fox-sphere-nuxt` (подойдёт Блокнот). Найди эти строки и замени значения справа от `=`, остальное не трогай:
+Open `.env.production` in the `fox-sphere-nuxt` folder (Notepad is fine). Find these lines and replace the values to the right of `=`, leave the rest alone:
 
 ```
 NITRO_PORT=3000
@@ -95,28 +95,28 @@ BOT_ENABLED=true
 OVERLAY_URL=http://localhost:3000
 COMMAND_PREFIX=!
 TWITCH_BOT_REDIRECT_URI=http://localhost:3000/auth/twitch/callback
-TWITCH_CHANNEL_NAME=твой_логин_маленькими_буквами
-TWITCH_CLIENT_ID=сюда_Client_ID
-TWITCH_CLIENT_SECRET=сюда_Client_Secret
-INTERNAL_SECRET=первая_случайная_строка
-ADMIN_SESSION_SECRET=вторая_случайная_строка
+TWITCH_CHANNEL_NAME=your_login_in_lowercase
+TWITCH_CLIENT_ID=your_Client_ID
+TWITCH_CLIENT_SECRET=your_Client_Secret
+INTERNAL_SECRET=first_random_string
+ADMIN_SESSION_SECRET=second_random_string
 ```
 
-Ещё два правила:
-- `TWITCH_USER_ID` пока оставь пустым.
-- `TWITCH_BOT_ID` оставь пустым совсем. Так бот работает от твоего аккаунта.
+Two more rules:
+- Leave `TWITCH_USER_ID` empty for now.
+- Leave `TWITCH_BOT_ID` completely empty. That way the bot works from your account.
 
-Если у тебя **Mac**, добавь в конец файла ещё одну строку (музыкальный виджет работает только на Windows):
+On a **Mac**, add one more line at the end of the file (the music widget only works on Windows):
 
 ```
 MUSIC_ENABLED=false
 ```
 
-Сохрани файл.
+Save the file.
 
-## Шаг 5. Запусти
+## Step 5. Start
 
-Вставь по очереди, каждая команда отдельно, и дожидайся конца:
+Paste these one by one and wait for each to finish:
 
 ```
 pnpm db:push:prod
@@ -134,60 +134,60 @@ pnpm build
 pnpm start
 ```
 
-После последней команды окно будет «занято»: это нормально. **Не закрывай его**: пока оно открыто, бот работает.
+After the last command the window stays "busy": that is normal. **Do not close it**: the bot works while it is open.
 
-## Шаг 6. Войди через Twitch (нужно один раз)
+## Step 6. Sign in with Twitch (once)
 
-1. Открой в браузере:
+1. Open in your browser:
 
    ```
    http://localhost:3000/auth/twitch/login
    ```
 
-2. Войди своим аккаунтом Twitch. На странице появится `id` и число: это твой Twitch ID. Скопируй число.
-3. Открой `.env.production`, впиши число после `TWITCH_USER_ID=` и сохрани.
-4. Вернись в окно терминала и нажми `Ctrl + C`, чтобы остановить бота. Запусти заново:
+2. Sign in with your Twitch account. The page shows an `id` and a number: that is your Twitch ID. Copy the number.
+3. Open `.env.production`, put the number after `TWITCH_USER_ID=` and save.
+4. Go back to the terminal window and press `Ctrl + C` to stop the bot. Start it again:
 
    ```
    pnpm start
    ```
 
-5. Открой ссылку из пункта 1 и войди **ещё раз**. Второй вход нужен, чтобы появились все права.
-6. Останови бота (`Ctrl + C`) и снова запусти `pnpm start`.
-7. Напиши в чате своего канала `!coins`. Если бот ответил, всё работает.
+5. Open the link from item 1 and sign in **once more**. The second sign-in is needed to get all permissions.
+6. Stop the bot (`Ctrl + C`) and run `pnpm start` again.
+7. Type `!coins` in your channel chat. If the bot answers, everything works.
 
-## Шаг 7. Добавь картинку в OBS
+## Step 7. Add the picture to OBS
 
-В OBS открой нужную сцену и сделай так:
+In OBS open the scene you want and:
 
-1. В блоке **Источники** нажми **+** и выбери **Браузер** (Browser).
-2. В поле **URL** вставь:
+1. In the **Sources** box click **+** and choose **Browser**.
+2. In the **URL** field paste:
 
    ```
    http://localhost:3000/overlay/scene
    ```
 
-3. **Ширина** 1920, **Высота** 1080.
-4. Поставь галочку **Control audio via OBS** (чтобы звук алертов был в микшере).
-5. Нажми **OK**.
+3. **Width** 1920, **Height** 1080.
+4. Tick **Control audio via OBS** (so alert sounds appear in the mixer).
+5. Click **OK**.
 
-Это всё: в этой одной сцене уже есть чат, герои, алерты, шапка стрима, рулетка, профиль, лотерея, магазин, таймер и «сейчас играет». Больше ничего добавлять не надо.
+That is all: this one scene already includes chat, heroes, alerts, the stream header, roulette, profile, lottery, shop, timer and now-playing. Nothing else needs to be added.
 
-## Шаг 8. Админка
+## Step 8. Admin panel
 
-Открой в браузере:
+Open in your browser:
 
 ```
 http://localhost:3000/admin
 ```
 
-Войди тем же аккаунтом. Там зрители, тексты команд (замени ссылки-заглушки на свои), язык бота и настройки.
+Sign in with the same account. There you will find viewers, command texts (replace the placeholder links with your own), the bot language and settings.
 
 ---
 
-## Каждый день
+## Every day
 
-Запустить бота: открой терминал, зайди в папку и запусти:
+Start the bot: open a terminal, go to the folder and start it:
 
 ```
 cd fox-sphere-nuxt
@@ -197,28 +197,28 @@ cd fox-sphere-nuxt
 pnpm start
 ```
 
-Остановить: `Ctrl + C`.
+Stop: `Ctrl + C`.
 
 ---
 
-## Если что-то не так
+## If something is wrong
 
-| Что случилось | Что сделать |
+| What happened | What to do |
 |---|---|
-| Twitch пишет `redirect_mismatch` | Адрес в консоли Twitch и `TWITCH_BOT_REDIRECT_URI` должны совпадать буква в букву |
-| «Не тот аккаунт» после входа | Ты вошёл в Twitch другим аккаунтом: открой ссылку входа в окне инкогнито |
-| При запуске написано `... не задан` | Одна из строк в шаге 4 не заполнена |
-| Бот молчит в чате | Проверь `BOT_ENABLED=true`, что префикс `!` и что окно с `pnpm start` открыто |
-| Нет фолловов и наград | `TWITCH_USER_ID` пуст или не было второго входа (шаг 6) |
-| В админку не пускает | `ADMIN_SESSION_SECRET` пуст или короче 32 символов |
-| Пишет «порт занят» | Добавь в `.env.production` строку `SOCKET_PORT=` с другим числом |
-| Всё задвоилось в OBS | В OBS должна быть только одна `/overlay/scene`, лишние источники удали |
+| Twitch says `redirect_mismatch` | The address in the Twitch console and `TWITCH_BOT_REDIRECT_URI` must match character for character |
+| "Wrong account" after sign-in | You signed in to Twitch with a different account: open the sign-in link in an incognito window |
+| On start it says `... is not set` | One of the lines in step 4 is not filled in |
+| The bot is silent in chat | Check `BOT_ENABLED=true`, that the prefix is `!` and that the `pnpm start` window is still open |
+| No follows or rewards | `TWITCH_USER_ID` is empty or the second sign-in (step 6) was skipped |
+| The admin panel will not let you in | `ADMIN_SESSION_SECRET` is empty or shorter than 32 characters |
+| "Port in use" | Add a `SOCKET_PORT=` line with another number to `.env.production` |
+| Everything is doubled in OBS | Keep only one `/overlay/scene` source in OBS, remove the extra ones |
 
-## Хорошо знать
+## Good to know
 
-- Награды за баллы, подписки и Bits Twitch отдаёт только аффилиатам. Без этого такие алерты просто не придут.
-- Виджет «сейчас играет» работает только на Windows, с любым браузером или плеером.
-- Обновить проект: останови бота и выполни по очереди `git pull`, `pnpm install`, `pnpm db:push:prod`, `pnpm build`, `pnpm start`.
-- Хочешь двигать виджеты по отдельности (чат отдельно, герои отдельно): вместо `/overlay/scene` добавь отдельные источники, список адресов есть на `http://localhost:3000/`. Общую сцену и отдельные источники вместе не добавляй.
-- Хочешь пробовать и не трогать боевой чат: сделай `.env.development` (порт 3001, `BOT_ENABLED=false`, префикс `!t`, второй Redirect URL `http://localhost:3001/auth/twitch/callback`) и запускай `pnpm dev`.
-- Если позже заведёшь отдельный аккаунт для бота: впиши его id в `TWITCH_BOT_ID`, войди под ним на `/auth/twitch/login` и под собой на `/auth/twitch/broadcaster/login`, и дай боту `/mod`.
+- Twitch gives channel point rewards, subscriptions and Bits to affiliates only. Without that, those alerts simply never arrive.
+- The now-playing widget only works on Windows, with any browser or player.
+- To update the project: stop the bot and run `git pull`, `pnpm install`, `pnpm db:push:prod`, `pnpm build`, `pnpm start` one by one.
+- To move widgets separately (chat on its own, heroes on their own): instead of `/overlay/scene` add separate sources; the list of addresses is at `http://localhost:3000/`. Do not add the combined scene and separate sources together.
+- To experiment without touching the live chat: create `.env.development` (port 3001, `BOT_ENABLED=false`, prefix `!t`, a second Redirect URL `http://localhost:3001/auth/twitch/callback`) and run `pnpm dev`.
+- If you later create a separate account for the bot: put its id in `TWITCH_BOT_ID`, sign in with it at `/auth/twitch/login` and with your own at `/auth/twitch/broadcaster/login`, and give the bot `/mod`.

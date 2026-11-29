@@ -21,3 +21,4 @@ prisma/seed/commands.local.json
 
 # Сырые спрайты до сборки листов, лежат только у владельца (лицензия CraftPix не разрешает раздавать исходники)
 _sprites-raw/
+docs/IDEAS.md
