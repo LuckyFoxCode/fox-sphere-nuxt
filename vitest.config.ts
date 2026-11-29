@@ -15,7 +15,6 @@ export default defineConfig({
       include: ['shared/**/*.ts'],
       exclude: [
         'shared/i18n/**',
-        'shared/events/**',
       ],
       thresholds: {
         lines: 90,
