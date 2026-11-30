@@ -9,6 +9,7 @@ import {
   raidBossGains,
   raidBossPot,
   raidBossRewards,
+  rollRaidBossPower,
   simulateRaidBoss,
   type RaidBossFight,
   type RaidBossGain,
@@ -42,6 +43,8 @@ type Session = {
   summoner?: { viewerId: number; twitchId: string; username: string };
   // Стример остановил босса: выплат нет, как если бы он ушёл
   cancelled: boolean;
+  // Сила босса (множитель HP), бросается при вызове
+  power: number;
   // Проверка: ни чата, ни выплат, бойцы придуманные
   test: boolean;
 };
@@ -96,6 +99,7 @@ export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResul
     joined: new Set(),
     test: options.test !== undefined,
     cancelled: false,
+    power: rollRaidBossPower(),
     ...(options.onCancelled ? { onCancelled: options.onCancelled } : {}),
     ...(options.onFought ? { onFought: options.onFought } : {}),
     ...(options.summoner ? { summoner: options.summoner } : {}),
@@ -230,7 +234,11 @@ const closeWindow = async (session: Session): Promise<void> => {
   } catch (error) {
     console.error('[raid-boss] подтверждение награды не удалось:', error);
   }
-  const fight = simulateRaidBoss(session.participants.map((p) => ({ id: p.twitchId, heroId: p.heroId })));
+  const fight = simulateRaidBoss(
+    session.participants.map((p) => ({ id: p.twitchId, heroId: p.heroId })),
+    Math.random,
+    session.power,
+  );
   // Таймер на экране всегда полный: по укороченному времени зрители поняли бы исход заранее
   emitEvent('raid-boss:fight', { id: session.id, maxHp: fight.maxHp, fightMs: RAID_BOSS_CONFIG.FIGHT_MS, count });
   console.log(`[raid-boss] ${session.bossName}: ${count} бойцов, HP ${fight.maxHp}, ${fight.won ? 'победа' : 'поражение'}`);

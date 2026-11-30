@@ -4,6 +4,16 @@ import type { RaidBossScene } from '~/phaser/RaidBossScene';
 import { RAID_ARENA_HEIGHT, RAID_ARENA_WIDTH } from '~/phaser/RaidBossScene';
 import type { RaidBossHitsPayload } from '#shared/events';
 import { RAID_BOSS_CONFIG, raidBossPhase } from '#shared/raidBoss';
+import {
+  BOSS_CALLS,
+  BOSS_LOST,
+  BOSS_PHASE,
+  BOSS_START,
+  BOSS_WON,
+  HERO_CRIES,
+  HERO_FIRST_CRIES,
+  createDeck,
+} from '#shared/raidBossPhrases';
 
 // Рейд-босс по центру сцены. Бой считает бот и присылает его по ходу; здесь он только проигрывается:
 // герои встают в ряд, бьют сами, над боссом летят числа, полоса падает, в конце сундук.
@@ -43,6 +53,42 @@ const joinPct = computed(() => {
 });
 const fightLeft = computed(() => seconds(store.fightMs - (now.value - store.fightStartedAt)));
 // Рисуем только первых SHOWN_HEROES, остальные одним счётчиком
+// Живой топ по урону: считается по ударам, что приходят по одному, то есть только у героев, нарисованных
+// по отдельности. Итоговый топ-3 в конце боя берётся у бота и учитывает всех
+const dealt = ref<Record<string, number>>({});
+const liveTop = computed(() =>
+  Object.entries(dealt.value)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([userId, damage]) => ({
+      userId,
+      damage,
+      name: store.fighters.find((fighter) => fighter.userId === userId)?.displayName ?? '',
+    })),
+);
+const clock = (total: number) => `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+const timerText = computed(() => (store.phase === 'joining' ? String(joinLeft.value) : clock(fightLeft.value)));
+const timerLabel = computed(() => (store.phase === 'joining' ? 'Бой через' : 'До конца боя'));
+// Зоны тревоги: за 20 секунд до конца боя «поторопитесь» (янтарь), за 10 - красная (тряска, виньетка). В окне
+// вступления красным становятся последние 5 секунд: пора писать !boss
+const zone = computed<'calm' | 'warn' | 'hot'>(() => {
+  if (store.phase === 'joining') return joinLeft.value <= 5 ? 'hot' : 'calm';
+  if (store.phase !== 'fighting') return 'calm';
+  return fightLeft.value <= 10 ? 'hot' : fightLeft.value <= 20 ? 'warn' : 'calm';
+});
+const RING_RADIUS = 52;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+// Доля оставшегося времени для кольца: убывает плавно, а не по секундам
+const timerPct = computed(() => {
+  if (store.phase === 'joining') return joinPct.value / 100;
+  const left = store.fightMs - (now.value - store.fightStartedAt);
+  return store.fightMs > 0 ? Math.max(0, Math.min(1, left / store.fightMs)) : 0;
+});
+const ringColor = computed(() =>
+  zone.value === 'hot' ? 'var(--sticker-rose)' : zone.value === 'warn' ? '#e6b450' : 'var(--sticker-mint)',
+);
+// Последние три секунды боя: огромная цифра по центру арены
+const finalCount = computed(() => (store.phase === 'fighting' && fightLeft.value >= 1 && fightLeft.value <= 3 ? fightLeft.value : null));
 const crowdCount = computed(() => Math.max(0, store.count - RAID_BOSS_CONFIG.SHOWN_HEROES));
 
 const ensureScene = (): Promise<RaidBossScene | null> => {
@@ -75,6 +121,25 @@ const showBanner = (text: string) => {
 
 const PHASE_TEXT = ['', 'Босс в ярости!', 'Последний рывок!'] as const;
 
+// Реплики (shared/raidBossPhrases.ts): колоды без повторов, живут, пока открыта страница, поэтому
+// следующий босс и следующие герои говорят уже другое
+const nextCall = createDeck(BOSS_CALLS);
+const nextStart = createDeck(BOSS_START);
+const nextPhaseSay = [createDeck(BOSS_PHASE[0]), createDeck(BOSS_PHASE[1])] as const;
+const nextWon = createDeck(BOSS_WON);
+const nextLost = createDeck(BOSS_LOST);
+const nextCry = createDeck(HERO_CRIES);
+const nextFirstCry = createDeck(HERO_FIRST_CRIES);
+
+const bossSays = ref<string | null>(null);
+const sayBoss = (text: string, ms = 4000) => {
+  if (!text) return;
+  bossSays.value = text;
+  later(ms, () => {
+    if (bossSays.value === text) bossSays.value = null;
+  });
+};
+
 // Удары секунды расставляются по своим моментам, полоса падает вместе с ними и сверяется с ботом в конце
 const playHits = (batch: RaidBossHitsPayload) => {
   let phase = raidBossPhase(hp.value, store.maxHp);
@@ -84,11 +149,13 @@ const playHits = (batch: RaidBossHitsPayload) => {
     if (next > phase && hp.value > 0) {
       phase = next;
       showBanner(PHASE_TEXT[next]);
+      sayBoss(nextPhaseSay[next - 1]?.() ?? '', 3000);
       void ensureScene().then((arena) => arena?.setPhase(next));
     }
   };
   for (const hit of batch.hits) {
     later(hit.at, () => {
+      dealt.value = { ...dealt.value, [hit.userId]: (dealt.value[hit.userId] ?? 0) + hit.damage };
       void ensureScene().then((arena) => arena?.hit(hit.userId, hit.damage, hit.crit));
       apply(hit.damage);
     });
@@ -114,7 +181,12 @@ onMounted(() => {
   ticker = setInterval(() => (now.value = Date.now()), 200);
   unsubscribe.push(
     store.subscribeJoins((fighter) => {
-      void ensureScene().then((arena) => arena?.addHero(fighter.userId, fighter.heroId, fighter.displayName));
+      void ensureScene().then(async (arena) => {
+        if (!arena) return;
+        await arena.addHero(fighter.userId, fighter.heroId, fighter.displayName);
+        const first = store.fighters[0]?.userId === fighter.userId;
+        arena.say(fighter.userId, first ? nextFirstCry() : nextCry());
+      });
     }),
     store.subscribeHits(playHits),
   );
@@ -126,11 +198,20 @@ watch(
   async (id) => {
     clearTimers();
     banner.value = null;
+    bossSays.value = null;
     hp.value = 0;
+    dealt.value = {};
     const arena = await ensureScene();
     if (!arena || disposed) return;
     arena.clear();
-    if (id !== undefined && store.boss) await arena.showBoss(store.boss.boss.id);
+    if (id !== undefined && store.boss) {
+      await arena.showBoss(store.boss.boss.id);
+      // Реплики босса в окне вступления: первая сразу после выхода, дальше каждые ~6 с, перед боем «начнём»
+      const joinMs = store.boss.joinMs;
+      const spent = Date.now() - store.joinStartedAt;
+      for (let at = 1500; at < joinMs - 6000; at += 6000) later(Math.max(0, at - spent), () => sayBoss(nextCall(), 4500));
+      later(Math.max(0, joinMs - 4000 - spent), () => sayBoss(nextStart(), 3500));
+    }
   },
   { flush: 'post' },
 );
@@ -147,6 +228,7 @@ watch(
   (result) => {
     if (!result) return;
     clearTimers();
+    if (result.outcome !== 'cancelled') sayBoss(result.outcome === 'won' ? nextWon() : nextLost(), 5000);
     void ensureScene().then((arena) => {
       if (result.outcome === 'won') arena?.win();
       else arena?.lose();
@@ -173,7 +255,7 @@ onBeforeUnmount(() => {
       :style="{ width: RAID_ARENA_WIDTH + 'px' }"
     >
       <div class="flex items-center justify-between gap-3 border-b-2 border-sticker-edge/60 px-4 py-2.5">
-        <div class="text-base font-extrabold tracking-wide uppercase">Рейд-босс · {{ bossName }}</div>
+        <div class="text-base font-extrabold tracking-wide uppercase">Босс · {{ bossName }}</div>
         <div class="truncate text-base font-bold text-sticker-ink/85">{{ source }}</div>
       </div>
 
@@ -186,8 +268,7 @@ onBeforeUnmount(() => {
           class="flex flex-col gap-y-1.5"
         >
           <div class="flex items-center justify-between text-lg font-extrabold">
-            <span>Пиши <span class="rounded-md bg-sticker-track px-2 py-0.5 text-sticker-mint">!boss</span> и вступай в бой</span>
-            <span class="tabular-nums">В бою: {{ store.count }} · {{ joinLeft }} с</span>
+            <span class="text-2xl" :class="zone === 'hot' ? 'prompt-hurry' : ''">Пиши <span class="rounded-md bg-sticker-track px-2.5 py-0.5 text-sticker-mint">!boss</span> и вступай в бой</span>
           </div>
           <div class="h-2.5 w-full overflow-hidden rounded-full border-2 border-sticker-edge bg-sticker-well">
             <div
@@ -206,9 +287,6 @@ onBeforeUnmount(() => {
               :max="store.maxHp"
             />
           </div>
-          <div class="w-20 text-right text-lg font-extrabold tabular-nums">
-            <template v-if="store.phase === 'fighting'">{{ fightLeft }} с</template>
-          </div>
         </div>
       </div>
 
@@ -220,17 +298,103 @@ onBeforeUnmount(() => {
           ref="host"
           class="absolute inset-0"
         />
+        <!-- Таймер по центру: кольцо убывает, цифры тикают; зоны тревоги за 20 и 10 секунд до конца -->
         <div
-          v-if="crowdCount > 0"
-          class="absolute top-2 left-4 rounded-md bg-sticker-track px-2 py-1 text-sm font-bold"
+          v-if="store.phase === 'joining' || store.phase === 'fighting'"
+          class="absolute inset-x-0 top-2 flex items-start justify-center gap-3"
         >
-          +{{ crowdCount }} бойцов
+          <div aria-hidden="true" class="invisible w-16" />
+          <div
+            class="timer-orb relative flex size-[124px] items-center justify-center rounded-full border-2 border-sticker-edge bg-sticker-body/95 shadow-[0_8px_18px_rgba(0,0,0,0.5)]"
+            :class="[`zone-${zone}`]"
+          >
+            <svg
+              class="absolute inset-0 -rotate-90"
+              viewBox="0 0 124 124"
+            >
+              <circle cx="62" cy="62" :r="RING_RADIUS" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="8" />
+              <circle
+                cx="62"
+                cy="62"
+                :r="RING_RADIUS"
+                fill="none"
+                :stroke="ringColor"
+                stroke-width="8"
+                stroke-linecap="round"
+                :stroke-dasharray="RING_LENGTH"
+                :stroke-dashoffset="RING_LENGTH * (1 - timerPct)"
+              />
+            </svg>
+            <div class="relative flex flex-col items-center">
+              <span class="text-[10px] font-bold tracking-wider uppercase text-sticker-ink/70">{{ timerLabel }}</span>
+              <span
+                :key="timerText"
+                class="timer-digits text-4xl leading-none font-extrabold tabular-nums"
+                :class="zone === 'hot' ? 'text-sticker-rose' : zone === 'warn' ? 'text-[#e6b450]' : ''"
+              >{{ timerText }}</span>
+            </div>
+          </div>
+          <div class="w-16 rounded-xl border-2 border-sticker-edge bg-sticker-track px-3 py-1.5 text-center text-xl font-extrabold tabular-nums shadow-[0_6px_14px_rgba(0,0,0,0.4)]">
+            ⚔ {{ store.count }}
+          </div>
+        </div>
+
+        <!-- Облачко босса: одно за раз, над головой справа -->
+        <Transition name="arena-fade">
+          <div
+            v-if="bossSays"
+            :key="bossSays"
+            class="absolute top-3 right-5 max-w-[250px] rounded-2xl border-2 border-sticker-edge bg-[#f2ecf6] px-4 py-2 text-base font-extrabold text-[#2b2630] shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
+          >
+            {{ bossSays }}
+            <span class="absolute -bottom-2.5 right-12 size-4 rotate-45 border-r-2 border-b-2 border-sticker-edge bg-[#f2ecf6]" />
+          </div>
+        </Transition>
+
+        <!-- Красная виньетка по краям арены, пока зона «горит» -->
+        <div
+          v-if="zone === 'hot'"
+          class="vignette pointer-events-none absolute inset-0"
+        />
+
+        <!-- Последние три секунды: огромные 3, 2, 1 -->
+        <div
+          v-if="finalCount !== null"
+          class="pointer-events-none absolute inset-x-0 bottom-2 flex items-end justify-center"
+        >
+          <span
+            :key="finalCount"
+            class="final-count text-[150px] leading-none font-black text-sticker-rose"
+          >{{ finalCount }}</span>
+        </div>
+
+        <!-- Слева сверху: живой топ по урону и счётчик остальных бойцов; герои и босс стоят ниже -->
+        <div class="absolute top-2 left-3 flex flex-col items-start gap-1.5">
+          <ol
+            v-if="store.phase === 'fighting' && liveTop.length > 0"
+            class="min-w-44 rounded-lg border-2 border-sticker-edge bg-sticker-body/80 px-2.5 py-1.5 text-sm font-bold"
+          >
+            <li
+              v-for="(entry, index) in liveTop"
+              :key="entry.userId"
+              class="flex items-center justify-between gap-3"
+            >
+              <span class="truncate">{{ index + 1 }}. {{ entry.name }}</span>
+              <span class="tabular-nums text-sticker-mint">{{ entry.damage }}</span>
+            </li>
+          </ol>
+          <div
+            v-if="crowdCount > 0"
+            class="rounded-md bg-sticker-track px-2 py-1 text-sm font-bold"
+          >
+            +{{ crowdCount }} бойцов
+          </div>
         </div>
 
         <Transition name="arena-fade">
           <div
             v-if="banner"
-            class="absolute inset-x-0 top-6 flex justify-center"
+            class="absolute inset-x-0 top-24 flex justify-center"
           >
             <div class="rounded-xl border-2 border-sticker-edge bg-sticker-rose px-6 py-1.5 text-2xl font-extrabold tracking-wider text-[#2e1620] uppercase shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
               {{ banner }}
@@ -249,6 +413,108 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.timer-digits {
+  display: inline-block;
+  animation: digit-tick 0.45s ease-out;
+}
+.zone-warn .timer-digits {
+  animation-name: digit-tick-warn;
+}
+.zone-hot .timer-digits {
+  animation-name: digit-tick-hot;
+}
+.zone-warn {
+  box-shadow:
+    0 0 18px 2px rgba(230, 180, 80, 0.55),
+    0 8px 18px rgba(0, 0, 0, 0.5);
+}
+.zone-hot {
+  animation: orb-shake 0.35s linear infinite;
+  box-shadow:
+    0 0 26px 6px rgba(224, 138, 164, 0.75),
+    0 8px 18px rgba(0, 0, 0, 0.5);
+}
+.vignette {
+  box-shadow:
+    inset 0 0 70px 14px rgba(224, 70, 100, 0.55),
+    inset 0 0 160px 40px rgba(224, 70, 100, 0.25);
+  animation: vignette-beat 1s ease-in-out infinite;
+}
+.final-count {
+  -webkit-text-stroke: 8px #1b1620;
+  paint-order: stroke fill;
+  animation: final-pop 1s ease-out forwards;
+}
+.prompt-hurry {
+  animation: hurry-blink 0.5s ease-in-out infinite;
+}
+@keyframes digit-tick {
+  from {
+    transform: scale(1.25);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes digit-tick-warn {
+  from {
+    transform: scale(1.4);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes digit-tick-hot {
+  from {
+    transform: scale(1.7);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes orb-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-2px, 1px);
+  }
+  50% {
+    transform: translate(2px, -1px);
+  }
+  75% {
+    transform: translate(-1px, -2px);
+  }
+}
+@keyframes vignette-beat {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes final-pop {
+  0% {
+    transform: scale(2);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+@keyframes hurry-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
 .arena-fade-enter-active,
 .arena-fade-leave-active {
   transition: opacity 300ms;
