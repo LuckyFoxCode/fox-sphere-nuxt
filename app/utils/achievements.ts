@@ -8,42 +8,33 @@ export const ACHIEVEMENT_RARITIES: readonly RouletteRarity[] = ['common', 'rare'
 export const achievementAccent = (rarity: number): string =>
   RARITY_STYLES[ACHIEVEMENT_RARITIES[Math.min(Math.max(rarity, 1), 5) - 1]!].accent;
 
+// Пятая ступень у ачивок называется mythic: «jackpot» остаётся именем редкости приза рулетки
 export const achievementRarityLabel = (rarity: number): string =>
-  RARITY_STYLES[ACHIEVEMENT_RARITIES[Math.min(Math.max(rarity, 1), 5) - 1]!].label;
-
-const INK = '#2b2630';
-const GOLD = '#ffd066';
-const GOLD_SHADE = '#e79a35';
-const GOLD_LIGHT = '#fff1bd';
-const PAPER = '#f4e8d4';
-
-export const ICON_COLORS = { INK, GOLD, GOLD_SHADE, GOLD_LIGHT, PAPER } as const;
-
-const polar = (radius: number, angle: number): string =>
-  `${(50 + radius * Math.sin(angle)).toFixed(2)} ${(50 - radius * Math.cos(angle)).toFixed(2)}`;
-
-/** Колесо рулетки: восемь клиньев через один золотых и бумажных */
-export const WHEEL_WEDGES: readonly { d: string; fill: string }[] = Array.from({ length: 8 }, (_, index) => {
-  const from = (index / 8) * Math.PI * 2;
-  const to = ((index + 1) / 8) * Math.PI * 2;
-  return {
-    d: `M50 52L${polar(25, from)}A25 25 0 0 1 ${polar(25, to)}Z`,
-    fill: index % 2 === 0 ? GOLD : PAPER,
-  };
-});
-
-/** Камни по кругу рамки: на 3-й ступени четыре, с 4-й восемь */
-export const rimGems = (rarity: number): { x: number; y: number; r: number }[] => {
-  if (rarity < 3) return [];
-  const count = rarity >= 4 ? 8 : 4;
-  return Array.from({ length: count }, (_, index) => {
-    const angle = (index / count) * Math.PI * 2;
-    return { x: 50 + 45 * Math.sin(angle), y: 50 - 45 * Math.cos(angle), r: index % (count / 4) === 0 ? 4.6 : 3.2 };
-  });
-};
+  rarity >= 5 ? 'mythic' : RARITY_STYLES[ACHIEVEMENT_RARITIES[Math.min(Math.max(rarity, 1), 5) - 1]!].label;
 
 // Оправа значка: у категорий отсюда своя форма, фон и движение (AchievementGem.vue), остальные рисуются круглой медалью
-export type AchievementFrame = 'arch' | 'hex' | 'shield' | 'pennant' | 'diamond' | 'octagon' | 'kite' | 'plaque';
+export type AchievementFrame =
+  | 'arch'
+  | 'hex'
+  | 'shield'
+  | 'pennant'
+  | 'diamond'
+  | 'octagon'
+  | 'kite'
+  | 'plaque'
+  | 'crest'
+  | 'rosette'
+  | 'spiked'
+  | 'lance'
+  | 'banner'
+  | 'pentagon'
+  | 'burst'
+  | 'heater'
+  | 'star6'
+  | 'clover'
+  | 'ticket'
+  | 'cog'
+  | 'slant';
 
 export const ACHIEVEMENT_FRAMES: Readonly<Record<string, AchievementFrame>> = {
   'tower-floor': 'arch',
@@ -54,4 +45,17 @@ export const ACHIEVEMENT_FRAMES: Readonly<Record<string, AchievementFrame>> = {
   'bot-wins': 'octagon',
   'duel-stronger': 'kite',
   'duels-played': 'plaque',
+  'boss-fights': 'crest',
+  'boss-wins': 'rosette',
+  'boss-first': 'spiked',
+  'boss-last-hit': 'lance',
+  'boss-mvp': 'banner',
+  'boss-summoner': 'pentagon',
+  'boss-crit': 'burst',
+  'boss-squad': 'heater',
+  jackpot: 'star6',
+  prize1000: 'clover',
+  prize500: 'ticket',
+  spins: 'cog',
+  'bot-streak': 'slant',
 };
