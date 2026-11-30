@@ -150,25 +150,26 @@ const giantHelm = (): ArtShape[] => [
   sparkle(14, 74, 6),
 ];
 
-// Сыграно дуэлей: латная перчатка с золотым манжетом и звездой, брошенный вызов
-const gauntlet = (): ArtShape[] => [
-  {
-    d: 'M30 74V52Q30 46 36 46H42V28Q42 22 48 22Q54 22 54 28V38H56V24Q56 18 62 18Q68 18 68 24V38H70V28Q70 22 76 22Q82 22 82 28V62Q82 74 68 74Z',
-    fill: BONE,
-    width: 2.8,
-  },
-  { d: 'M30 58L16 46Q12 42 16 38Q20 34 24 38L36 50', fill: BONE, width: 2.6 },
-  { d: 'M54 40V52M68 40V52', stroke: INK, width: 2, solid: false },
-  { d: 'M26 74H74V90H26Z', fill: GOLD, width: 2.8 },
-  { d: circle(33, 82, 2), fill: INK, stroke: 'none', solid: false },
-  { d: circle(67, 82, 2), fill: INK, stroke: 'none', solid: false },
-  sparkle(50, 82, 6),
-  sparkle(88, 14, 8),
-];
+// Сыграно дуэлей: золотые «VS» с искрами. Буквы линиями: тёмный кант толще, золото тоньше, как наклейка
+const duelVs = (): ArtShape[] => {
+  const V = 'M14 30L29 74L44 30';
+  const S = 'M84 38Q82 27 70 27Q57 27 57 38Q57 48 70 52Q84 56 84 66Q84 77 70 77Q57 77 55 66';
+  return [
+    { d: V, stroke: INK, width: 15 },
+    { d: S, stroke: INK, width: 15 },
+    { d: V, stroke: GOLD, width: 9, solid: false },
+    { d: S, stroke: GOLD, width: 9, solid: false },
+    { d: 'M16 30L29 69M84 38Q82 30 70 30', stroke: GOLD_LIGHT, width: 2.4, solid: false },
+    { d: 'M30 88H70', stroke: GOLD_SHADE, width: 4 },
+    sparkle(50, 12, 9),
+    sparkle(90, 84, 7),
+    sparkle(10, 84, 6),
+  ];
+};
 
 export const ACHIEVEMENT_ART: Record<string, ArtShape[]> = {
   'duel-wins': swords(),
-  'duels-played': gauntlet(),
+  'duels-played': duelVs(),
   'duel-stronger': giantHelm(),
   'bot-wins': brokenBot(),
   'bot-streak': bolt(),
