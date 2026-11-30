@@ -1,0 +1,239 @@
+// Рейд-босс: общий босс на оверлее, с которым дерутся герои зрителей. Чистые функции без базы и сети:
+// бот считает по ним HP, весь бой и выплаты, оверлей только проигрывает присланные удары.
+// Числа - первая версия, подбираются на живом канале (см. docs/ROADMAP.md).
+import { BOSSES, type BossDefinition } from './bosses';
+import { getHeroStats } from './heroes';
+
+export const RAID_BOSS_CONFIG = {
+  // Сколько босс ждёт тех, кто напишет команду, и сколько длится сам бой
+  JOIN_WINDOW_MS: 30_000,
+  FIGHT_MS: 90_000,
+  // Рейд меньше этого числа зрителей босса не вызывает (одиночка не должен запускать его сам)
+  MIN_RAID_VIEWERS: 2,
+  // Меньше вступивших - босс «не просыпается»
+  MIN_PARTICIPANTS: 2,
+  // Нагрузка на босса: HP = ожидаемый урон всех героев за FIGHT_MS * (HP_FLOOR + HP_SQUAD / N).
+  // Один человек не победит (1,5), двое на грани (1,0), от трёх босс падает раньше конца боя
+  HP_FLOOR: 0.5,
+  HP_SQUAD: 1,
+  // Разброс урона удара, как в башне, и крит (удар сильнее, число на оверлее золотое)
+  DAMAGE_SPREAD: 0.1,
+  CRIT_CHANCE: 0.1,
+  CRIT_MULTIPLIER: 2,
+  // Сколько героев рисуем по отдельности; остальные идут в «толпу» одним числом
+  SHOWN_HEROES: 12,
+  // Удары уходят на оверлей пачками за этот отрезок времени
+  BATCH_MS: 1000,
+  // Сколько держится итог на экране, прежде чем бот напишет в чат и покажет повышения уровней
+  END_SHOW_MS: 8000,
+  // Банк монет: фиксированный, не зависит от того, кто как бил
+  POT_BASE: 150,
+  POT_PER_PLAYER: 70,
+  POT_CAP: 2500,
+  // При победе: доля банка поровну, остальное по нанесённому урону
+  EQUAL_SHARE: 0.7,
+  // При поражении: доля банка, поровну всем
+  DEFEAT_SHARE: 0.25,
+  // Опыт зрителя (аккаунт) и героя, которым бил; последний удар даёт зрителю ещё
+  VIEWER_XP_WIN: 20,
+  VIEWER_XP_LOSS: 10,
+  LAST_HIT_XP: 15,
+  HERO_XP_WIN: 30,
+  HERO_XP_LOSS: 10,
+} as const;
+
+export type RaidBossSourceKind = 'raid' | 'admin' | 'points' | 'timer';
+
+export type RaidBossFighter = {
+  // Любой стабильный ключ зрителя (бот кладёт twitchId)
+  id: string;
+  heroId: string;
+};
+
+// В бою все герои первого уровня со своими базовыми статами: уровень настоящего героя в бой не идёт
+export const fighterStats = (heroId: string): { attack: number; speed: number } => {
+  const stats = getHeroStats(heroId, 1);
+  return { attack: stats.attack, speed: stats.speed };
+};
+
+// Урон в секунду без критов и разброса. Защиту у босса считаем нулевой, чтобы она не била по одним героям
+export const fighterDps = (heroId: string): number => {
+  const { attack, speed } = fighterStats(heroId);
+  return attack * speed;
+};
+
+// Среднее, во сколько раз крит повышает урон удара
+const critMean = 1 + RAID_BOSS_CONFIG.CRIT_CHANCE * (RAID_BOSS_CONFIG.CRIT_MULTIPLIER - 1);
+
+// Во сколько раз HP босса больше того, что нанесёт отряд из N героев за весь бой в среднем
+export const raidBossLoad = (count: number): number =>
+  RAID_BOSS_CONFIG.HP_FLOOR + RAID_BOSS_CONFIG.HP_SQUAD / Math.max(1, count);
+
+export const raidBossMaxHp = (fighters: readonly RaidBossFighter[]): number => {
+  if (fighters.length === 0) return 0;
+  const dps = fighters.reduce((sum, fighter) => sum + fighterDps(fighter.heroId), 0);
+  const seconds = RAID_BOSS_CONFIG.FIGHT_MS / 1000;
+  return Math.max(1, Math.round(dps * seconds * critMean * raidBossLoad(fighters.length)));
+};
+
+export const pickRaidBoss = (rng: () => number = Math.random): BossDefinition => {
+  const boss = BOSSES[Math.floor(rng() * BOSSES.length)] ?? BOSSES[0];
+  if (!boss) throw new Error('В каталоге нет боссов');
+  return boss;
+};
+
+export type RaidBossHit = {
+  // Мс от начала боя
+  t: number;
+  // Индекс бойца в списке участников
+  fighter: number;
+  damage: number;
+  crit: boolean;
+  // HP босса после удара
+  bossHp: number;
+};
+
+export type RaidBossFighterStats = { hits: number; damage: number; crits: number };
+
+export type RaidBossFight = {
+  won: boolean;
+  maxHp: number;
+  // Когда бой кончился: на последнем ударе или по таймеру
+  durationMs: number;
+  hits: RaidBossHit[];
+  stats: RaidBossFighterStats[];
+  // Индексы бойцов; null, если ударов не было
+  firstHit: number | null;
+  lastHit: number | null;
+  // Больше всех урона (при равенстве - тот, кто вступил раньше)
+  mvp: number | null;
+};
+
+// Весь бой заранее. Каждый герой бьёт со своей скоростью (speed - ударов в секунду); начало у всех
+// сдвинуто, чтобы удары не шли залпом. Бой кончается, когда у босса не осталось HP или вышло время
+export const simulateRaidBoss = (
+  fighters: readonly RaidBossFighter[],
+  rng: () => number = Math.random,
+): RaidBossFight => {
+  const maxHp = raidBossMaxHp(fighters);
+  const { FIGHT_MS, DAMAGE_SPREAD, CRIT_CHANCE, CRIT_MULTIPLIER } = RAID_BOSS_CONFIG;
+
+  const schedule: { t: number; fighter: number; attack: number }[] = [];
+  fighters.forEach((fighter, index) => {
+    const { attack, speed } = fighterStats(fighter.heroId);
+    const interval = 1000 / speed;
+    // Золотое сечение разводит начало ударов равномерно, и без rng: бой воспроизводим
+    const offset = interval * ((index * 0.618034) % 1);
+    for (let t = offset; t <= FIGHT_MS; t += interval) schedule.push({ t: Math.round(t), fighter: index, attack });
+  });
+  schedule.sort((a, b) => a.t - b.t || a.fighter - b.fighter);
+
+  const stats: RaidBossFighterStats[] = fighters.map(() => ({ hits: 0, damage: 0, crits: 0 }));
+  const hits: RaidBossHit[] = [];
+  let hp = maxHp;
+  for (const slot of schedule) {
+    const crit = rng() < CRIT_CHANCE;
+    const spread = 1 - DAMAGE_SPREAD + rng() * 2 * DAMAGE_SPREAD;
+    const damage = Math.max(1, Math.round(slot.attack * spread * (crit ? CRIT_MULTIPLIER : 1)));
+    hp = Math.max(0, hp - damage);
+    hits.push({ t: slot.t, fighter: slot.fighter, damage, crit, bossHp: hp });
+    const own = stats[slot.fighter];
+    if (own) {
+      own.hits += 1;
+      own.damage += damage;
+      if (crit) own.crits += 1;
+    }
+    if (hp <= 0) break;
+  }
+
+  const won = hp <= 0;
+  const last = hits[hits.length - 1];
+  let mvp: number | null = null;
+  stats.forEach((own, index) => {
+    if (own.hits > 0 && (mvp === null || own.damage > (stats[mvp]?.damage ?? 0))) mvp = index;
+  });
+  return {
+    won,
+    maxHp,
+    durationMs: won && last ? last.t : FIGHT_MS,
+    hits,
+    stats,
+    firstHit: hits[0]?.fighter ?? null,
+    lastHit: won && last ? last.fighter : null,
+    mvp,
+  };
+};
+
+// Банк монет боя: растёт с числом участников и упирается в потолок
+export const raidBossPot = (count: number): number =>
+  Math.min(RAID_BOSS_CONFIG.POT_CAP, RAID_BOSS_CONFIG.POT_BASE + RAID_BOSS_CONFIG.POT_PER_PLAYER * Math.max(0, count));
+
+export type RaidBossReward = {
+  coins: number;
+  // Опыт аккаунта и опыт героя, которым бил зритель
+  viewerXp: number;
+  heroXp: number;
+};
+
+// Выплата каждому участнику (в порядке `stats`). Победа: 70% банка поровну и 30% по доле урона,
+// последний удар даёт опыт сверху. Поражение: четверть банка поровну и мало опыта.
+// Дробные монеты отбрасываются, так что сумма никогда не больше банка
+export const raidBossRewards = (
+  stats: readonly RaidBossFighterStats[],
+  won: boolean,
+  lastHit: number | null,
+): RaidBossReward[] => {
+  const count = stats.length;
+  if (count === 0) return [];
+  const pot = raidBossPot(count);
+  const totalDamage = stats.reduce((sum, own) => sum + own.damage, 0);
+  const { EQUAL_SHARE, DEFEAT_SHARE } = RAID_BOSS_CONFIG;
+
+  return stats.map((own, index) => {
+    if (!won) {
+      return {
+        coins: Math.floor((pot * DEFEAT_SHARE) / count),
+        viewerXp: RAID_BOSS_CONFIG.VIEWER_XP_LOSS,
+        heroXp: RAID_BOSS_CONFIG.HERO_XP_LOSS,
+      };
+    }
+    const equal = Math.floor((pot * EQUAL_SHARE) / count);
+    const byDamage = totalDamage > 0 ? Math.floor((pot * (1 - EQUAL_SHARE) * own.damage) / totalDamage) : 0;
+    return {
+      coins: equal + byDamage,
+      viewerXp: RAID_BOSS_CONFIG.VIEWER_XP_WIN + (index === lastHit ? RAID_BOSS_CONFIG.LAST_HIT_XP : 0),
+      heroXp: RAID_BOSS_CONFIG.HERO_XP_WIN,
+    };
+  });
+};
+
+export type RaidBossBatchHit = RaidBossHit & {
+  // Мс от начала отрезка (0..BATCH_MS): оверлей ставит удар в нужный момент секунды
+  at: number;
+};
+
+export type RaidBossBatch = {
+  // Начало отрезка, мс от начала боя: пачку надо отправить в этот момент
+  atMs: number;
+  hits: RaidBossBatchHit[];
+  bossHp: number;
+};
+
+// Режем удары на пачки по BATCH_MS: оверлей получает по одному событию в секунду, а не по тысяче
+export const batchRaidBossHits = (fight: RaidBossFight): RaidBossBatch[] => {
+  const { BATCH_MS } = RAID_BOSS_CONFIG;
+  const buckets = new Map<number, RaidBossBatchHit[]>();
+  for (const hit of fight.hits) {
+    const index = Math.floor(hit.t / BATCH_MS);
+    const entry = { ...hit, at: hit.t - index * BATCH_MS };
+    const bucket = buckets.get(index);
+    if (bucket) bucket.push(entry);
+    else buckets.set(index, [entry]);
+  }
+  return [...buckets.keys()]
+    .sort((a, b) => a - b)
+    .map((index) => {
+      const hits = buckets.get(index) ?? [];
+      return { atMs: index * BATCH_MS, hits, bossHp: hits[hits.length - 1]?.bossHp ?? fight.maxHp };
+    });
+};

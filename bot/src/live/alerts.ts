@@ -7,6 +7,8 @@ import { config } from '../core/config';
 import { prisma } from '../core/db';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
+import { RAID_BOSS_CONFIG } from '../../../shared/raidBoss';
+import { startRaidBoss } from '../games/raidBoss';
 import { exchangePointsForCoins } from '../economy/exchange';
 import { buildLeaderboard, rankOf } from '../economy/leaderboard';
 import { ensureViewer } from '../economy/viewers';
@@ -107,6 +109,10 @@ export const createAlertHandlers = ({
       }
       await announcer.announce(messages().raid(raid.raiderName, raid.viewers), 'purple');
       await announcer.shoutout(raid.raiderId);
+      // Босс за рейд: пока выключен по умолчанию (RAID_BOSS_AUTO=true), и только на боевом канале
+      if (config.raidBossAuto && raid.viewers >= RAID_BOSS_CONFIG.MIN_RAID_VIEWERS) {
+        startRaidBoss({ source: { kind: 'raid', by: raid.raiderName } });
+      }
     },
     onRewardRedeem: async (reward) => {
       console.log(`[reward] ${reward.username}: ${reward.rewardTitle}`);
