@@ -3,7 +3,7 @@
 // Лёгкая тема — сдержанная: гирлянда с бегущим мягким свечением огней и немного снега.
 // Полная — богаче: огни горят ярче и быстрее, на гирлянде качаются шары, звёзды и капли, на крючках остролист,
 // в верхних углах еловые ветки. Снег в обеих темах один и тот же по характеру (в полной его больше).
-// Центр кадра свободен: снег падает только в боковых полосах, гирлянда занимает верхние ~90 px и рисуется
+// Внизу справа стоит небольшая ёлочка. Центр кадра свободен: снег падает только в боковых полосах, гирлянда занимает верхние ~90 px и рисуется
 // под виджетами (в сцене слой стоит первым). Слой не ловит клики: pointer-events отключены.
 import type { SeasonIntensity } from '#shared/seasons';
 
@@ -78,6 +78,13 @@ const STAR = starPoints(11, 4.6);
 
 // Остролист на крючках гирлянды (кроме краёв кадра): два листа и три ягоды
 const hollyX = Array.from({ length: WIDTH / SEGMENT - 1 }, (_, i) => (i + 1) * SEGMENT);
+
+// Огни на ёлочке: фиксированные точки на трёх ярусах
+const treeLights = [
+  { x: 36, y: 24 }, { x: 28, y: 34 }, { x: 44, y: 32 },
+  { x: 24, y: 48 }, { x: 38, y: 50 }, { x: 50, y: 52 },
+  { x: 16, y: 72 }, { x: 30, y: 68 }, { x: 46, y: 70 }, { x: 58, y: 74 },
+];
 
 // Снег: детерминированный набор (без Math.random), чтобы сцена выглядела одинаково при каждой перезагрузке OBS
 type Flake = { side: 'left' | 'right'; offset: number; size: number; duration: number; delay: number; sway: number; opacity: number };
@@ -173,6 +180,18 @@ const flakes = computed<Flake[]>(() => {
         <rect :x="bulb.x - 2.5" :y="bulb.y - 1" width="5" height="6" rx="1" :fill="WIRE" />
         <ellipse :cx="bulb.x" :cy="bulb.y + 12" rx="5.5" ry="7.5" :fill="bulb.color" />
         <ellipse :cx="bulb.x - 1.8" :cy="bulb.y + 9.5" rx="1.6" ry="2.4" fill="#fafafa" fill-opacity="0.35" />
+      </g>
+    </svg>
+
+    <!-- Ёлочка в правом нижнем углу: маленькая, под героями и виджетами, огни мигают теми же группами -->
+    <svg class="tree absolute right-4 bottom-2" width="72" height="96" viewBox="0 0 72 96">
+      <rect x="31" y="82" width="10" height="12" rx="2" fill="#8a6b5a" />
+      <polygon points="36,6 58,36 14,36" :fill="GREEN" />
+      <polygon points="36,24 64,58 8,58" :fill="GREEN" />
+      <polygon points="36,44 68,84 4,84" :fill="GREEN" />
+      <polygon :points="STAR" transform="translate(36 8) scale(0.9)" fill="#f6d98a" class="star" />
+      <g v-for="(light, index) in treeLights" :key="`t${index}`" class="bulb" :style="{ '--phase': index % 3 }">
+        <circle :cx="light.x" :cy="light.y" r="3" :fill="COLORS[index % COLORS.length]" />
       </g>
     </svg>
 

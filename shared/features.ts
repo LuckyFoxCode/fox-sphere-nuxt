@@ -15,11 +15,7 @@ export const NEW_MINOR_STEPS = 2;
 
 // Ключ: `widget:<id>` для виджета сцены (id из shared/widgets.ts), остальное — произвольный id функции
 export const FEATURES = {
-  'widget:tower': { stage: 'beta', since: '0.2.0' },
-  'widget:webcam': { stage: 'beta', since: '0.1.0' },
-  tower: { stage: 'beta', since: '0.2.0' },
   'tower-fruit': { stage: 'beta', since: '0.4.0' },
-  'tower-bonus': { stage: 'beta', since: '0.2.0' },
   'achievement-alert': { stage: 'beta', since: '0.5.0' },
   events: { stage: 'beta', since: '0.1.0' },
   games: { stage: 'beta', since: '0.3.0' },
