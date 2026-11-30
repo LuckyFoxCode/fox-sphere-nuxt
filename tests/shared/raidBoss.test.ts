@@ -9,6 +9,7 @@ import {
   raidBossPhase,
   raidBossMaxHp,
   raidBossPot,
+  raidBossGains,
   raidBossRewards,
   simulateRaidBoss,
   type RaidBossFighter,
@@ -230,5 +231,33 @@ describe('фазы босса', () => {
     expect(raidBossPhase(300, 1000)).toBe(2);
     expect(raidBossPhase(0, 1000)).toBe(2);
     expect(raidBossPhase(5, 0)).toBe(0);
+  });
+});
+
+describe('raidBossGains', () => {
+  const stats = [
+    { hits: 10, damage: 500, crits: 2 },
+    { hits: 10, damage: 900, crits: 1 },
+    { hits: 8, damage: 300, crits: 0 },
+  ];
+
+  it('победа: первый вступивший, добивший и MVP получают свои отметки, отряд из трёх - малый', () => {
+    const gains = raidBossGains({ won: true, stats, lastHit: 2, mvp: 1 });
+    expect(gains.map((g) => g.firstBloods)).toEqual([1, 0, 0]);
+    expect(gains.map((g) => g.lastHits)).toEqual([0, 0, 1]);
+    expect(gains.map((g) => g.mvps)).toEqual([0, 1, 0]);
+    expect(gains.map((g) => g.crits)).toEqual([2, 1, 0]);
+    expect(gains.every((g) => g.fights === 1 && g.wins === 1 && g.smallWins === 1)).toBe(true);
+  });
+
+  it('поражение: бой засчитан, но побед, добивания, MVP и малого отряда нет', () => {
+    const gains = raidBossGains({ won: false, stats, lastHit: null, mvp: 1 });
+    expect(gains.every((g) => g.fights === 1 && g.wins === 0 && g.lastHits === 0 && g.mvps === 0 && g.smallWins === 0)).toBe(true);
+    expect(gains[0]?.firstBloods).toBe(1);
+  });
+
+  it('победа большим отрядом не малая', () => {
+    const big = Array.from({ length: 4 }, () => ({ hits: 5, damage: 100, crits: 0 }));
+    expect(raidBossGains({ won: true, stats: big, lastHit: 0, mvp: 0 }).some((g) => g.smallWins > 0)).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 // Общее для админки: что бот принимает и отдаёт по внутреннему API (`/internal/*` на порту сокета)
 // и что показывает пульт эфира. Вызывает этот API только сервер Nuxt, уже проверив сессию стримера.
 import { BOOST_CONFIG, TIMER_CONFIG } from './economy';
+import { RAID_BOSS_CONFIG } from './raidBoss';
 import { TIMER_TITLE_MAX, type TimerPayload, type XpBoostPayload } from './events';
 
 export const INTERNAL_PREFIX = '/internal';
@@ -19,6 +20,7 @@ export type AdminStreamState = {
   boost: XpBoostPayload | null;
   // Идущий или стоящий на паузе таймер; null — таймера нет
   timer: TimerPayload | null;
+  raidBoss: AdminRaidBoss;
   lottery: {
     running: boolean;
     // false — розыгрыш меняет только базу, VIP на Twitch не трогает (LOTTERY_TWITCH_VIP)
@@ -28,6 +30,44 @@ export type AdminStreamState = {
     // Победители последнего розыгрыша (временные VIP). null — идёт розыгрыш: не раскрываем раньше сцены
     winners: string[] | null;
   };
+};
+
+export type AdminRaidBoss = {
+  // Босс сейчас на арене (окно вступления или бой)
+  active: boolean;
+  // Вызывать босса, когда на канал пришёл рейд
+  auto: boolean;
+  // Раз за стрим, через TIMER_AFTER_MS эфира
+  timer: boolean;
+  // Награда за баллы создана ботом; null - её нет
+  rewardId: string | null;
+  rewardCost: number;
+};
+
+export type RaidBossRequest =
+  | { action: 'start' }
+  | { action: 'stop' }
+  | { action: 'test'; fighters: number }
+  | { action: 'settings'; auto?: boolean; timer?: boolean }
+  | { action: 'reward'; op: 'create' | 'remove' };
+
+export const parseRaidBossRequest = (value: unknown): RaidBossRequest | null => {
+  if (typeof value !== 'object' || value === null) return null;
+  const { action, fighters, auto, timer, op } = value as Record<string, unknown>;
+  if (action === 'start' || action === 'stop') return { action };
+  if (action === 'test') {
+    const { TEST_FIGHTERS_MIN: min, TEST_FIGHTERS_MAX: max } = RAID_BOSS_CONFIG;
+    return typeof fighters === 'number' && Number.isInteger(fighters) && fighters >= min && fighters <= max
+      ? { action, fighters }
+      : null;
+  }
+  if (action === 'settings') {
+    if ((auto !== undefined && typeof auto !== 'boolean') || (timer !== undefined && typeof timer !== 'boolean')) return null;
+    if (auto === undefined && timer === undefined) return null;
+    return { action, ...(auto === undefined ? {} : { auto }), ...(timer === undefined ? {} : { timer }) };
+  }
+  if (action === 'reward') return op === 'create' || op === 'remove' ? { action, op } : null;
+  return null;
 };
 
 // Фолловеры канала из Twitch: для раздела «Зрители»

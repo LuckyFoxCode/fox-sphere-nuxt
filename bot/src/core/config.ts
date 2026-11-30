@@ -26,8 +26,6 @@ export const config = {
   lotteryTwitchVip: process.env.LOTTERY_TWITCH_VIP
     ? process.env.LOTTERY_TWITCH_VIP === 'true'
     : process.env.NODE_ENV === 'production',
-  // Босс сам приходит с рейдом (от 2 зрителей). Пока выключен: включать, когда оверлей боя уже в сцене
-  raidBossAuto: process.env.RAID_BOSS_AUTO === 'true',
   // Сколько ждать после остановки ленты, прежде чем писать итог спина в чат (и обновлять банк в шапке).
   // Видео на Twitch идёт с задержкой в несколько секунд, а чат нет: без запаса итог читают раньше, чем лента встала
   spinChatDelayMs: Math.max(0, Number.parseInt(process.env.SPIN_CHAT_DELAY_MS ?? '', 10) || 3000),

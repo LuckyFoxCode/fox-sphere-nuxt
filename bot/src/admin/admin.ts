@@ -2,6 +2,7 @@
 // Проверку сессии стримера делает Nuxt, проверку секрета и формы запроса — internal.ts.
 import type { AdminStreamState, BotFollowers } from '../../../shared/admin';
 import { BOOST_CONFIG } from '../../../shared/economy';
+import { RAID_BOSS_CONFIG } from '../../../shared/raidBoss';
 import { emitTestEvent } from '../../../shared/testEvents';
 import type { LotteryRunner } from '../commands/lottery';
 import { config } from '../core/config';
@@ -9,6 +10,8 @@ import { prisma } from '../core/db';
 import { AdminError, type AdminActions } from '../core/internal';
 import { language, messages } from '../core/language';
 import { getLotteryWinners, getTicketHolders } from '../games/lottery';
+import { cancelRaidBoss, isRaidBossActive, startRaidBoss } from '../games/raidBoss';
+import { getRaidBossSettings, saveRaidBossSettings } from '../games/raidBossSettings';
 import { emitEvent } from '../core/socket';
 import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer, DEFAULT_TIMER_COLOR } from '../stream/streamTimer';
 import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../economy/xpBoost';
@@ -20,6 +23,8 @@ export type LiveBot = {
   lottery: LotteryRunner;
   // null — нет токена стримера
   followers: () => Promise<BotFollowers['followers'] | null>;
+  // Награда за баллы, которой зритель вызывает рейд-босса
+  raidBossReward: { create: () => Promise<string>; remove: () => Promise<void> };
 };
 
 export const createAdminActions = (live: () => LiveBot | null): AdminActions => {
@@ -49,11 +54,12 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
     getState: async (): Promise<AdminStreamState> => {
       const bot = live();
       const running = bot?.lottery.isRunning() ?? false;
-      const [boost, timer, tickets, winners] = await Promise.all([
+      const [boost, timer, tickets, winners, raidBoss] = await Promise.all([
         getActiveXpBoost(),
         getActiveTimer(),
         getTicketHolders(),
         getLotteryWinners(),
+        getRaidBossSettings(),
       ]);
       return {
         botEnabled: bot !== null,
@@ -61,6 +67,13 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
         production: config.isProduction,
         boost,
         timer,
+        raidBoss: {
+          active: isRaidBossActive(),
+          auto: raidBoss.auto,
+          timer: raidBoss.timer,
+          rewardId: raidBoss.rewardId,
+          rewardCost: RAID_BOSS_CONFIG.POINTS_COST,
+        },
         lottery: {
           running,
           twitchVip: config.lotteryTwitchVip,
@@ -124,6 +137,41 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
             ? 'таймер не идёт или уже на паузе'
             : 'таймер не стоит на паузе',
       );
+    },
+
+    setRaidBoss: async (request) => {
+      if (request.action === 'start' || request.action === 'test') {
+        const result = startRaidBoss({
+          source: { kind: 'admin', by: null },
+          ...(request.action === 'test' ? { test: { fighters: request.fighters } } : {}),
+        });
+        if (result.status === 'busy') throw new AdminError(409, 'босс уже на арене');
+        console.log(`[admin] рейд-босс ${request.action === 'test' ? 'на проверку' : 'вызван'}: ${result.bossName}`);
+        return;
+      }
+      if (request.action === 'stop') {
+        if (!cancelRaidBoss()) throw new AdminError(409, 'на арене нет босса');
+        console.log('[admin] рейд-босс остановлен');
+        return;
+      }
+      if (request.action === 'settings') {
+        await saveRaidBossSettings({
+          ...(request.auto === undefined ? {} : { auto: request.auto }),
+          ...(request.timer === undefined ? {} : { timer: request.timer }),
+        });
+        console.log(`[admin] настройки рейд-босса: ${JSON.stringify({ auto: request.auto, timer: request.timer })}`);
+        return;
+      }
+      const bot = live();
+      if (!bot) throw new AdminError(409, 'бот выключен (BOT_ENABLED): награду за баллы создать нельзя');
+      try {
+        if (request.op === 'create') await bot.raidBossReward.create();
+        else await bot.raidBossReward.remove();
+      } catch (error) {
+        console.error('[admin] награда за баллы рейд-босса:', error);
+        throw new AdminError(502, error instanceof Error ? error.message : 'Twitch не принял запрос');
+      }
+      console.log(`[admin] награда за баллы рейд-босса: ${request.op}`);
     },
 
     runLottery: () => {

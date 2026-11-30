@@ -9,6 +9,8 @@ import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
 import { RAID_BOSS_CONFIG } from '../../../shared/raidBoss';
 import { startRaidBoss } from '../games/raidBoss';
+import { getRaidBossSettings } from '../games/raidBossSettings';
+import type { RaidBossReward } from '../twitch/raidBossReward';
 import { exchangePointsForCoins } from '../economy/exchange';
 import { buildLeaderboard, rankOf } from '../economy/leaderboard';
 import { ensureViewer } from '../economy/viewers';
@@ -20,6 +22,7 @@ type AlertHandlersDeps = LiveBase & {
   isFollower: ReturnType<typeof createFollowerChecker>;
   announcer: ReturnType<typeof createAnnouncer>;
   lastColor: Map<string, string>;
+  raidBossReward: Pick<RaidBossReward, 'settle'>;
 };
 
 type EventSubHandlers = Pick<
@@ -35,7 +38,33 @@ export const createAlertHandlers = ({
   isFollower,
   announcer,
   lastColor,
+  raidBossReward,
 }: AlertHandlersDeps): EventSubHandlers => {
+  // Награда «Raid Boss»: баллы списаны, и теперь либо бой состоится (активация подтверждается), либо баллы вернутся
+  const summonRaidBoss = async (reward: RewardRedeemPayload, rewardId: string) => {
+    const settle = (status: 'FULFILLED' | 'CANCELED') => async () => {
+      try {
+        await raidBossReward.settle(rewardId, reward.redemptionId, status);
+      } catch (error) {
+        console.error(`[raid-boss] активацию ${reward.redemptionId} не удалось закрыть (${status}):`, error);
+      }
+    };
+    const viewer = await ensureViewer(reward.userId, reward.username, {
+      isMod: false,
+      isSubscriber: false,
+      isBroadcaster: false,
+      isVip: false,
+      isFollower: false,
+    });
+    const result = startRaidBoss({
+      source: { kind: 'points', by: reward.username },
+      summoner: { viewerId: viewer.id, twitchId: reward.userId, username: reward.username },
+      onCancelled: settle('CANCELED'),
+      onFought: settle('FULFILLED'),
+    });
+    if (result.status === 'busy') await settle('CANCELED')();
+  };
+
   // «Check My Stats» и «Flex Leaderboard»: те же данные, что у !profile, но по награде, а не по команде
   const showSpecialReward = async (kind: SpecialReward, reward: RewardRedeemPayload) => {
     const existing = await prisma.viewer.findUnique({ where: { twitchId: reward.userId } });
@@ -110,12 +139,17 @@ export const createAlertHandlers = ({
       await announcer.announce(messages().raid(raid.raiderName, raid.viewers), 'purple');
       await announcer.shoutout(raid.raiderId);
       // Босс за рейд: пока выключен по умолчанию (RAID_BOSS_AUTO=true), и только на боевом канале
-      if (config.raidBossAuto && raid.viewers >= RAID_BOSS_CONFIG.MIN_RAID_VIEWERS) {
+      if ((await getRaidBossSettings()).auto && raid.viewers >= RAID_BOSS_CONFIG.MIN_RAID_VIEWERS) {
         startRaidBoss({ source: { kind: 'raid', by: raid.raiderName } });
       }
     },
     onRewardRedeem: async (reward) => {
       console.log(`[reward] ${reward.username}: ${reward.rewardTitle}`);
+      const { rewardId } = await getRaidBossSettings();
+      if (rewardId && reward.rewardId === rewardId) {
+        await summonRaidBoss(reward, rewardId);
+        return;
+      }
       // Особая награда заменяет общий алерт и общий ответ своей карточкой на оверлее
       const special = specialRewardOf(reward);
       if (special) {

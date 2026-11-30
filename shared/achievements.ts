@@ -20,7 +20,15 @@ export type AchievementCounter =
   | 'botWins'
   | 'botBestStreak'
   | 'duelStrongerWins'
-  | 'duelsPlayed';
+  | 'duelsPlayed'
+  | 'bossFights'
+  | 'bossWins'
+  | 'bossFirstBloods'
+  | 'bossLastHits'
+  | 'bossMvps'
+  | 'bossSummons'
+  | 'bossCrits'
+  | 'bossSmallWins';
 
 export type AchievementCounters = Record<AchievementCounter, number>;
 
@@ -189,3 +197,30 @@ export const duelCounters = (viewer: DuelCounterFields): Pick<AchievementCounter
   duelStrongerWins: viewer.duelStrongerWins,
   duelsPlayed: viewer.duelsPlayed,
 });
+
+// Счётчики рейд-босса лежат прямо в Viewer: поля из prisma/schema.prisma, прибавляются в конце боя
+export type BossCounterFields = {
+  bossFights: number;
+  bossWins: number;
+  bossFirstBloods: number;
+  bossLastHits: number;
+  bossMvps: number;
+  bossSummons: number;
+  bossCrits: number;
+  bossSmallWins: number;
+};
+
+export const bossCounters = (viewer: BossCounterFields): Pick<AchievementCounters, keyof BossCounterFields> => ({
+  bossFights: viewer.bossFights,
+  bossWins: viewer.bossWins,
+  bossFirstBloods: viewer.bossFirstBloods,
+  bossLastHits: viewer.bossLastHits,
+  bossMvps: viewer.bossMvps,
+  bossSummons: viewer.bossSummons,
+  bossCrits: viewer.bossCrits,
+  bossSmallWins: viewer.bossSmallWins,
+});
+
+/** Самые редкие из открывшихся ачивок: на экран после боя идёт не больше `limit`, остальные видны в профиле */
+export const rarestUnlocked = <T extends { rarity: number }>(unlocked: readonly T[], limit: number): T[] =>
+  [...unlocked].sort((a, b) => b.rarity - a.rarity).slice(0, limit);

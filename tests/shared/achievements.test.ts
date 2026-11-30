@@ -14,6 +14,8 @@ import {
   towerCounters,
   visibleLevels,
   duelCounters,
+  bossCounters,
+  rarestUnlocked,
   type AchievementCounters,
   type EarnedAchievement,
 } from '../../shared/achievements';
@@ -34,6 +36,14 @@ const zero: AchievementCounters = {
   botBestStreak: 0,
   duelStrongerWins: 0,
   duelsPlayed: 0,
+  bossFights: 0,
+  bossWins: 0,
+  bossFirstBloods: 0,
+  bossLastHits: 0,
+  bossMvps: 0,
+  bossSummons: 0,
+  bossCrits: 0,
+  bossSmallWins: 0,
 };
 const withCounters = (patch: Partial<AchievementCounters>): AchievementCounters => ({ ...zero, ...patch });
 
@@ -205,5 +215,42 @@ describe('ачивки дуэлей', () => {
     const earned = Object.fromEntries(newAchievements(zero, wins).map((item) => [item.category, item.level]));
     expect(earned['duel-wins']).toBe(3);
     expect(earned['bot-streak']).toBe(1);
+  });
+});
+
+describe('ачивки рейд-босса', () => {
+  it('bossCounters переносит поля зрителя как есть', () => {
+    const fields = {
+      bossFights: 7,
+      bossWins: 4,
+      bossFirstBloods: 2,
+      bossLastHits: 1,
+      bossMvps: 3,
+      bossSummons: 1,
+      bossCrits: 55,
+      bossSmallWins: 2,
+    };
+    expect(bossCounters(fields)).toEqual(fields);
+  });
+
+  it('у каждого счётчика босса есть категория', () => {
+    const counters = Object.keys(bossCounters({ ...zero })).sort();
+    const used = ACHIEVEMENT_CATEGORIES.filter((c) => c.id.startsWith('boss-')).map((c) => c.counter).sort();
+    expect(used).toEqual(counters);
+  });
+
+  it('первый бой открывает ступени участника, победы и первого вступившего', () => {
+    const opened = newAchievements(zero, withCounters({ bossFights: 1, bossWins: 1, bossFirstBloods: 1 }));
+    expect(opened.map((entry) => entry.category).sort()).toEqual(['boss-fights', 'boss-first', 'boss-wins']);
+  });
+
+  it('rarestUnlocked берёт самые редкие, остальные отбрасывает', () => {
+    const picked = rarestUnlocked(
+      [{ rarity: 1 }, { rarity: 4 }, { rarity: 2 }, { rarity: 5 }],
+      2,
+    );
+    expect(picked.map((entry) => entry.rarity)).toEqual([5, 4]);
+    expect(rarestUnlocked([{ rarity: 3 }], 2)).toEqual([{ rarity: 3 }]);
+    expect(rarestUnlocked([], 2)).toEqual([]);
   });
 });

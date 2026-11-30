@@ -3,17 +3,20 @@
 import type { Viewer } from '../../../generated/prisma/client';
 import {
   ACHIEVEMENT_COIN_RECORDS,
+  bossCounters,
   duelCounters,
   newAchievements,
   towerCounters,
   type AchievementCounters,
+  type BossCounterFields,
   type DuelCounterFields,
+  type UnlockedAchievement,
 } from '../../../shared/achievements';
 import { prisma } from '../core/db';
 import { emitEvent } from '../core/socket';
 
 export const loadAchievementCounters = async (
-  viewer: Pick<Viewer, 'id' | 'spinsCount' | 'goldenBeers' | 'towerBest'> & DuelCounterFields,
+  viewer: Pick<Viewer, 'id' | 'spinsCount' | 'goldenBeers' | 'towerBest'> & DuelCounterFields & BossCounterFields,
 ): Promise<AchievementCounters> => {
   const count = (record: keyof typeof ACHIEVEMENT_COIN_RECORDS) =>
     prisma.coinHistory.count({ where: { viewerId: viewer.id, ...ACHIEVEMENT_COIN_RECORDS[record] } });
@@ -33,6 +36,7 @@ export const loadAchievementCounters = async (
     goldenBeers: viewer.goldenBeers,
     ...towerCounters(viewer.towerBest, heroes),
     ...duelCounters(viewer),
+    ...bossCounters(viewer),
   };
 };
 
@@ -50,6 +54,14 @@ const countersOf = async (viewerId: number): Promise<AchievementCounters> =>
         botBestStreak: true,
         duelStrongerWins: true,
         duelsPlayed: true,
+        bossFights: true,
+        bossWins: true,
+        bossFirstBloods: true,
+        bossLastHits: true,
+        bossMvps: true,
+        bossSummons: true,
+        bossCrits: true,
+        bossSmallWins: true,
       },
     }),
   );
@@ -57,26 +69,40 @@ const countersOf = async (viewerId: number): Promise<AchievementCounters> =>
 type Who = { viewerId: number; twitchId: string; username: string };
 
 /**
- * Алерт «ачивка получена»: снимок счётчиков до действия, а вернувшаяся функция после него сверяет ступени и шлёт
- * `achievement:unlocked` на каждую новую. Сбой здесь не должен ломать само действие (спин, бой, фрукт),
- * поэтому обе половины ловят свои ошибки; без снимка «после» просто ничего не шлёт.
+ * Снимок счётчиков до действия; вернувшаяся функция после него отдаёт открывшиеся ступени, ничего не показывая.
+ * Сбой здесь не должен ломать само действие (спин, бой, фрукт), поэтому обе половины ловят свои ошибки;
+ * без снимка «после» возвращает пустой список.
  */
-export const watchAchievements = async ({ viewerId, twitchId, username }: Who): Promise<() => Promise<void>> => {
+export const collectAchievements = async ({ viewerId, username }: Who): Promise<() => Promise<UnlockedAchievement[]>> => {
   let before: AchievementCounters;
   try {
     before = await countersOf(viewerId);
   } catch (error) {
     console.error(`[achievements] снимок до действия для ${username} не снят:`, error);
-    return async () => {};
+    return async () => [];
   }
   return async () => {
     try {
-      for (const unlocked of newAchievements(before, await countersOf(viewerId))) {
-        console.log(`[achievements] ${username}: ${unlocked.category} ступень ${unlocked.level}`);
-        emitEvent('achievement:unlocked', { userId: twitchId, username, ...unlocked });
-      }
+      return newAchievements(before, await countersOf(viewerId));
     } catch (error) {
       console.error(`[achievements] проверка ачивок ${username} упала:`, error);
+      return [];
     }
+  };
+};
+
+export const showAchievement = (who: Pick<Who, 'twitchId' | 'username'>, unlocked: UnlockedAchievement): void => {
+  console.log(`[achievements] ${who.username}: ${unlocked.category} ступень ${unlocked.level}`);
+  emitEvent('achievement:unlocked', { userId: who.twitchId, username: who.username, ...unlocked });
+};
+
+/**
+ * Алерт «ачивка получена»: снимок счётчиков до действия, а вернувшаяся функция после него сверяет ступени и шлёт
+ * `achievement:unlocked` на каждую новую.
+ */
+export const watchAchievements = async (who: Who): Promise<() => Promise<void>> => {
+  const collect = await collectAchievements(who);
+  return async () => {
+    for (const unlocked of await collect()) showAchievement(who, unlocked);
   };
 };

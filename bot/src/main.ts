@@ -9,6 +9,8 @@ import { createRegistry } from './commands';
 import { createLotteryRunner, playLotteryScene, playParticipants } from './commands/lottery';
 import { config } from './core/config';
 import { startEventSub } from './twitch/eventsub';
+import { createRaidBossReward } from './twitch/raidBossReward';
+import { startRaidBossTimer } from './stream/raidBossTimer';
 import { createFollowerChecker, createFollowerList } from './twitch/followers';
 import { startLanguageSync } from './core/language';
 import { getNowPlaying, startMusicReader } from './stream/music/index';
@@ -132,11 +134,13 @@ if (!config.enabled) {
     say,
     twitchVip: config.lotteryTwitchVip,
   });
+  const raidBossReward = createRaidBossReward(api, ensureBroadcaster);
   liveBot = {
     isChatConnected: () => chat.isConnected,
     say,
     lottery,
     followers: createFollowerList(api, ensureBroadcaster),
+    raidBossReward,
   };
 
   configureRaidBoss({ say });
@@ -176,13 +180,17 @@ if (!config.enabled) {
     api,
     streamerId: config.streamerId,
     ensureBroadcaster,
-    ...createAlertHandlers({ chat, channel, showBotMessage, isFollower, announcer, lastColor }),
+    ...createAlertHandlers({ chat, channel, showBotMessage, isFollower, announcer, lastColor, raidBossReward }),
   });
+
+  // Босс «раз за стрим»: только на боевом канале, в dev на тот же эфир уже смотрит боевой бот
+  const raidBossTimer = config.isProduction ? startRaidBossTimer(api) : null;
 
   await chat.connect();
 
   const shutdown = async () => {
     eventSub.stop();
+    raidBossTimer?.stop();
     chat.quit();
     musicReader.stop();
     await stopSocketServer();

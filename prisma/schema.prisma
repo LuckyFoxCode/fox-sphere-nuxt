@@ -42,6 +42,15 @@ model Viewer {
   botBestStreak     Int           @default(0)
   botFightsUsed     Int           @default(0)
   botFightsDay      String        @default("")
+  // Рейд-босс (shared/raidBoss.ts): счётчики ачивок; обновляются в конце боя, не в тестовом
+  bossFights        Int           @default(0) // боёв, в которых зритель участвовал
+  bossWins          Int           @default(0)
+  bossFirstBloods   Int           @default(0) // вступил в бой первым
+  bossLastHits      Int           @default(0) // добил босса
+  bossMvps          Int           @default(0) // нанёс больше всех урона в победном бою
+  bossSummons       Int           @default(0) // вызвал босса наградой за баллы, и бой состоялся
+  bossCrits         Int           @default(0)
+  bossSmallWins     Int           @default(0) // победа в бою на двоих-троих
   coinHistory    CoinHistory[]
   xpHistory      XpHistory[]
   watchStreaks   WatchStreak[]
@@ -128,6 +137,10 @@ model SystemState {
   timerPausedLeftMs Int? // остаток на паузе (мс); не null — таймер стоит, timerEndsAt при этом null
   botLang           String? // en | uk | ru, выбирается в админке; null — BOT_LANG из shared/i18n
   widgets           String? // JSON {id: boolean} — включённые виджеты сцены; null — значения по умолчанию из shared/widgets.ts
+  raidBossAuto      Boolean   @default(false) // вызывать босса, когда на канал пришёл рейд
+  raidBossTimer     Boolean   @default(false) // раз за стрим, через несколько часов эфира
+  raidBossRewardId  String? // id награды за баллы, созданной ботом (Twitch не даёт управлять чужими)
+  raidBossTimerFor  String? // начало стрима (ISO), для которого босс по таймеру уже вызван
   seasons           String? // JSON {id: {mode, intensity}} — сезонные темы оверлея; null — все выключены, см. shared/seasons.ts
   updatedAt         DateTime  @updatedAt
 }

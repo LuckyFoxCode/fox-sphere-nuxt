@@ -4,6 +4,7 @@
 //   GET  /internal/followers  фолловеры канала для раздела «Зрители»
 //   POST /internal/boost    включить или выключить буст XP
 //   POST /internal/timer    старт, пауза, продолжение, стоп и ±1 минута таймера
+//   POST /internal/raid-boss  вызвать, остановить и проверить рейд-босса, его настройки и награда за баллы
 //   POST /internal/lottery  запустить розыгрыш
 //   POST /internal/test     тестовый алерт или карточка на оверлей
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -13,10 +14,12 @@ import {
   isLotteryRunRequest,
   isUsableSecret,
   parseBoostRequest,
+  parseRaidBossRequest,
   parseTimerRequest,
   type AdminStreamState,
   type BoostRequest,
   type BotFollowers,
+  type RaidBossRequest,
   type TimerRequest,
 } from '../../../shared/admin';
 import { isTestEventKind, parseTestName, type TestEventKind } from '../../../shared/testEvents';
@@ -36,6 +39,7 @@ export type AdminActions = {
   getFollowers: () => Promise<BotFollowers>;
   setBoost: (request: BoostRequest) => Promise<void>;
   setTimer: (request: TimerRequest) => Promise<void>;
+  setRaidBoss: (request: RaidBossRequest) => Promise<void>;
   runLottery: () => void;
   sendTest: (kind: TestEventKind, username: string) => void;
 };
@@ -75,6 +79,10 @@ export const createInternalHandler = (secret: string | undefined, actions: () =>
       const request = parseTimerRequest(await readJson(req));
       if (!request) throw new AdminError(400, 'неверный запрос таймера');
       await actions().setTimer(request);
+    } else if (path === '/raid-boss') {
+      const request = parseRaidBossRequest(await readJson(req));
+      if (!request) throw new AdminError(400, 'неверный запрос рейд-босса');
+      await actions().setRaidBoss(request);
     } else if (path === '/lottery') {
       if (!isLotteryRunRequest(await readJson(req))) throw new AdminError(400, 'нет подтверждения розыгрыша');
       actions().runLottery();

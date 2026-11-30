@@ -61,7 +61,10 @@ onBeforeUnmount(() => {
         <AdminTimerCard :state="state" @changed="refresh" />
         <AdminTestCard :disabled="!state" />
       </div>
-      <AdminLotteryCard :state="state" @changed="refresh" />
+      <div class="flex flex-col gap-4">
+        <AdminLotteryCard :state="state" @changed="refresh" />
+        <AdminRaidBossCard :state="state" @changed="refresh" />
+      </div>
     </div>
   </AdminPage>
 </template>
