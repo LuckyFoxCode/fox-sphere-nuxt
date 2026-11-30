@@ -2,7 +2,7 @@
 // Значок ачивки: круглая коллекционная наклейка в духе карточек рулетки. Картинка та же вырубная
 // наклейка с овсяным кантом, а ступень читается по фону и канту: горошек, полосы, решётка,
 // золотые лучи, радужная голография.
-import { ACHIEVEMENT_ART } from '~/utils/achievementArt';
+import { artShapes } from '~/utils/achievementArt';
 import { achievementAccent, ACHIEVEMENT_FRAMES } from '~/utils/achievements';
 import type { ArtShape } from '~/utils/roulette/art';
 
@@ -14,7 +14,7 @@ const props = defineProps<{
 }>();
 
 const frame = computed(() => ACHIEVEMENT_FRAMES[props.category]);
-const shapes = computed<ArtShape[]>(() => ACHIEVEMENT_ART[props.category] ?? []);
+const shapes = computed<ArtShape[]>(() => artShapes(props.category, props.rarity));
 const silhouette = computed(() => shapes.value.filter((shape) => shape.solid !== false));
 const strokeOf = (shape: ArtShape): string => shape.stroke ?? (shape.solid === false ? 'none' : '#2b2630');
 </script>
@@ -30,6 +30,7 @@ const strokeOf = (shape: ArtShape): string => shape.stroke ?? (shape.solid === f
     <span class="rays" />
     <span class="texture" />
     <svg viewBox="-6 -6 112 112" stroke-linecap="round" stroke-linejoin="round">
+      <AchievementArtDefs />
       <g fill="#f4e8d4" stroke="#f4e8d4" stroke-width="9">
         <path v-for="(shape, index) in silhouette" :key="index" :d="shape.d" />
       </g>
