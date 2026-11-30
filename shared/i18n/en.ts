@@ -47,6 +47,28 @@ export const en: BotMessages = {
     lost: (name, hero, floor, enemy, xp, levelUp, left) =>
       `💀 @${name}: ${hero} lost to ${enemy} on floor ${floor}. +${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}. Attempts left: ${left}`,
   },
+  duel: {
+    usage: (name, prefix) => `@${name}, type: ${prefix}duel @nick or ${prefix}duel bot`,
+    notFound: (name, target) => `@${name}, I don't know ${target}: they must write in chat at least once`,
+    cannotChallenge: (name, target) => `@${name}, you can't challenge ${target}`,
+    notEnough: (name, stake, have) => `@${name}, the stake is ${stake} coins and you have ${have}`,
+    opponentBroke: (name, opponent, stake) => `@${name}, ${opponent} doesn't have ${stake} coins for the stake`,
+    busy: (name) => `@${name}, you already have an open challenge`,
+    opponentBusy: (name, opponent) => `@${name}, ${opponent} is busy with another duel`,
+    challenge: (name, hero, level, opponent, stake, seconds, prefix) =>
+      `⚔️ @${name} (${hero}, lvl ${level}) challenges @${opponent} to a duel! Stake ${stake} coins, winner takes all. ${prefix}accept to fight, ${prefix}deny to refuse (${seconds}s)`,
+    expired: (name, opponent) => `⌛ @${name}, ${opponent} didn't answer, the challenge expired. No coins were taken`,
+    nothingToAccept: (name) => `@${name}, nobody has challenged you`,
+    declined: (challenger, opponent) => `🏳️ @${opponent} declined the duel with @${challenger}. No coins were taken`,
+    acceptFailed: (name, who, stake) => `@${name}, duel cancelled: ${who} doesn't have ${stake} coins. Nothing was taken`,
+    fought: (winner, winnerHero, winnerLevel, loser, loserHero, loserLevel, pot) =>
+      `⚔️ @${winner} (${winnerHero}, lvl ${winnerLevel}) beat @${loser} (${loserHero}, lvl ${loserLevel}) and took ${pot} coins!`,
+    botNoFights: (name, max) => `@${name}, no bot fights left today (${max} per day). Come back tomorrow!`,
+    botWon: (name, hero, botHero, streak, left) =>
+      `🤖 @${name}: ${hero} beat the bot (${botHero})! Stake returned. Streak: ${streak}. Fights left: ${left}`,
+    botLost: (name, hero, botHero, stake, left) =>
+      `🤖 @${name}: ${hero} lost to the bot (${botHero}). ${stake} coins went to the roulette bank. Fights left: ${left}`,
+  },
   hero: {
     buyUsage: (name, prefix) => `@${name}, type: ${prefix}buy hero <hero name> or ${prefix}buy fruit`,
     fruitBought: (name, hero, level, price, coinsAfter) =>

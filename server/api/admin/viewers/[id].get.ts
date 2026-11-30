@@ -1,5 +1,5 @@
 // Один зритель подробно: игры, счётчики ачивок, стрики, герои и все операции с монетами.
-import { ACHIEVEMENT_COIN_RECORDS, towerCounters } from '../../../../shared/achievements';
+import { ACHIEVEMENT_COIN_RECORDS, duelCounters, towerCounters } from '../../../../shared/achievements';
 import { HEROES } from '../../../../shared/heroes';
 import type { AdminViewerDetails } from '../../../../shared/viewers';
 
@@ -44,6 +44,7 @@ export default defineAdminHandler(async (event): Promise<AdminViewerDetails> => 
       bestStreak: Math.max(0, ...viewer.watchStreaks.map((streak) => streak.streakValue)),
       goldenBeers: viewer.goldenBeers,
       ...towerCounters(viewer.towerBest, viewer.heroes),
+      ...duelCounters(viewer),
     },
     streaks: viewer.watchStreaks.map(({ streakValue, createdAt }) => ({
       value: streakValue,

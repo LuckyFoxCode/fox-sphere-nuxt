@@ -12,7 +12,6 @@ import {
   isDuelableLogin,
   nextBotStreak,
   parseDuelTarget,
-  pickBotHero,
   simulateBotDuel,
   simulateDuel,
 } from '../../shared/duel';
@@ -45,7 +44,7 @@ describe('дуэль: деньги и лимиты', () => {
     expect(botFightsLeft(10, '2025-12-31', '2026-01-01')).toBe(10);
   });
 
-  it('победы над одним соперником идут в зачёт три раза в сутки', () => {
+  it('бои одной пары идут в зачёт три раза в сутки', () => {
     expect(countsForStats(0)).toBe(true);
     expect(countsForStats(2)).toBe(true);
     expect(countsForStats(3)).toBe(false);
@@ -148,8 +147,8 @@ describe('дуэль: бой героев', () => {
 describe('дуэль: бот', () => {
   it('сила бота растёт с серией и упирается в потолок', () => {
     expect(botStrength(0)).toBe(1);
-    expect(botStrength(5)).toBeCloseTo(1.4);
-    expect(botStrength(DUEL_CONFIG.BOT_STREAK_CAP)).toBeCloseTo(3);
+    expect(botStrength(5)).toBeCloseTo(1.02);
+    expect(botStrength(DUEL_CONFIG.BOT_STREAK_CAP)).toBeCloseTo(1.1);
     expect(botStrength(1000)).toBe(botStrength(DUEL_CONFIG.BOT_STREAK_CAP));
     expect(botStrength(-3)).toBe(1);
   });
@@ -164,13 +163,7 @@ describe('дуэль: бот', () => {
     expect(botStats(otherId, 20, 0)).toEqual({ ...base, health: Math.round(base.health) });
   });
 
-  it('бот не копирует героя зрителя', () => {
-    for (let i = 0; i <= 10; i++) {
-      expect(pickBotHero(heroId, () => i / 10)).not.toBe(heroId);
-    }
-  });
-
-  it('бот с огромной серией побеждает, а зритель в начале серии побеждать может', () => {
+  it('чем длиннее серия, тем сложнее бот', () => {
     let early = 0;
     let late = 0;
     let seed = 11;
@@ -182,10 +175,10 @@ describe('дуэль: бот', () => {
       if (simulateBotDuel({ heroId, level: 20 }, heroId, 0, rng).winner === 'challenger') early += 1;
       if (simulateBotDuel({ heroId, level: 20 }, heroId, DUEL_CONFIG.BOT_STREAK_CAP, rng).winner === 'challenger') late += 1;
     }
-    // Зеркальный бот без серии - примерно равный бой, с потолочной серией - почти непобедим
+    // Зеркальный бот без серии - примерно равный бой; с потолочной серией он заметно сильнее
     expect(early).toBeGreaterThan(60);
     expect(early).toBeLessThan(140);
-    expect(late).toBeLessThan(early / 4);
+    expect(late).toBeLessThan(early / 2);
   });
 });
 

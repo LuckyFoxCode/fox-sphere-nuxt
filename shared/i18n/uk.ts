@@ -52,6 +52,28 @@ export const uk: BotMessages = {
     lost: (name, hero, floor, enemy, xp, levelUp, left) =>
       `💀 @${name}: ${hero} програв ${enemy} на поверсі ${floor}. +${xp} досвіду героя${levelUp ? `, рівень ${levelUp}!` : ''}. Спроб залишилось: ${left}`,
   },
+  duel: {
+    usage: (name, prefix) => `@${name}, пиши: ${prefix}duel @нік або ${prefix}duel bot`,
+    notFound: (name, target) => `@${name}, глядача ${target} я не знаю: він має бодай раз написати в чат`,
+    cannotChallenge: (name, target) => `@${name}, ${target} викликати не можна`,
+    notEnough: (name, stake, have) => `@${name}, ставка ${stake} монет, а в тебе ${have}`,
+    opponentBroke: (name, opponent, stake) => `@${name}, у ${opponent} немає ${stake} монет на ставку`,
+    busy: (name) => `@${name}, у тебе вже є відкритий виклик`,
+    opponentBusy: (name, opponent) => `@${name}, ${opponent} зараз зайнятий іншою дуеллю`,
+    challenge: (name, hero, level, opponent, stake, seconds, prefix) =>
+      `⚔️ @${name} (${hero}, рів. ${level}) викликає @${opponent} на дуель! Ставка ${stake} монет, переможець забирає все. ${prefix}accept прийняти, ${prefix}deny відмовитись (${seconds} с)`,
+    expired: (name, opponent) => `⌛ @${name}, ${opponent} не відповів, виклик згорів. Монети не списані`,
+    nothingToAccept: (name) => `@${name}, тебе ніхто не викликав`,
+    declined: (challenger, opponent) => `🏳️ @${opponent} відмовився від дуелі з @${challenger}. Монети не списані`,
+    acceptFailed: (name, who, stake) => `@${name}, дуель скасована: у ${who} немає ${stake} монет. Нічого не списано`,
+    fought: (winner, winnerHero, winnerLevel, loser, loserHero, loserLevel, pot) =>
+      `⚔️ @${winner} (${winnerHero}, рів. ${winnerLevel}) переміг @${loser} (${loserHero}, рів. ${loserLevel}) і забрав ${pot} монет!`,
+    botNoFights: (name, max) => `@${name}, бої з ботом на сьогодні закінчилися (${max} на день). Приходь завтра!`,
+    botWon: (name, hero, botHero, streak, left) =>
+      `🤖 @${name}: ${hero} переміг бота (${botHero})! Ставка повернулась. Серія: ${streak}. Боїв залишилось: ${left}`,
+    botLost: (name, hero, botHero, stake, left) =>
+      `🤖 @${name}: ${hero} програв боту (${botHero}). ${stake} монет пішли в банк рулетки. Боїв залишилось: ${left}`,
+  },
   hero: {
     buyUsage: (name, prefix) => `@${name}, пиши: ${prefix}buy hero <ім'я героя> або ${prefix}buy fruit`,
     fruitBought: (name, hero, level, price, coinsAfter) =>

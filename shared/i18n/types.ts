@@ -36,6 +36,28 @@ export type TowerMessages = {
   lost: (name: string, hero: string, floor: number, enemy: string, xp: number, levelUp: number | null, left: number) => string;
 };
 
+export type DuelMessages = {
+  usage: (name: string, prefix: string) => string;
+  notFound: (name: string, target: string) => string;
+  // Вызвать нельзя: сам себя, чат-бота
+  cannotChallenge: (name: string, target: string) => string;
+  notEnough: (name: string, stake: number, have: number) => string;
+  opponentBroke: (name: string, opponent: string, stake: number) => string;
+  // У самого зрителя уже есть открытый вызов или его вызвали
+  busy: NameMessage;
+  opponentBusy: (name: string, opponent: string) => string;
+  challenge: (name: string, hero: string, level: number, opponent: string, stake: number, seconds: number, prefix: string) => string;
+  expired: (name: string, opponent: string) => string;
+  nothingToAccept: NameMessage;
+  declined: (challenger: string, opponent: string) => string;
+  // Монет не хватило уже при принятии: кто именно и сколько нужно
+  acceptFailed: (name: string, who: string, stake: number) => string;
+  fought: (winner: string, winnerHero: string, winnerLevel: number, loser: string, loserHero: string, loserLevel: number, pot: number) => string;
+  botNoFights: (name: string, max: number) => string;
+  botWon: (name: string, hero: string, botHero: string, streak: number, left: number) => string;
+  botLost: (name: string, hero: string, botHero: string, stake: number, left: number) => string;
+};
+
 export type HeroMessages = {
   buyUsage: (name: string, prefix: string) => string;
   useUsage: (name: string, prefix: string) => string;
@@ -153,6 +175,7 @@ export type BotMessages = {
   fish: FishMessages;
   hero: HeroMessages;
   tower: TowerMessages;
+  duel: DuelMessages;
   pivo: PivoMessages;
   vip: VipMessages;
   founder: FounderMessages;

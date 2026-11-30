@@ -13,6 +13,7 @@ import {
   resolveAchievements,
   towerCounters,
   visibleLevels,
+  duelCounters,
   type AchievementCounters,
   type EarnedAchievement,
 } from '../../shared/achievements';
@@ -28,6 +29,11 @@ const zero: AchievementCounters = {
   towerBosses: 0,
   heroLevel: 0,
   towerHeroes: 0,
+  duelWins: 0,
+  botWins: 0,
+  botBestStreak: 0,
+  duelStrongerWins: 0,
+  duelsPlayed: 0,
 };
 const withCounters = (patch: Partial<AchievementCounters>): AchievementCounters => ({ ...zero, ...patch });
 
@@ -185,5 +191,19 @@ describe('towerCounters', () => {
 
   it('этаж башни берётся как есть', () => {
     expect(towerCounters(17, []).towerFloor).toBe(17);
+  });
+});
+
+describe('ачивки дуэлей', () => {
+  it('счётчики берутся из полей зрителя', () => {
+    const fields = { duelWins: 7, botWins: 3, botBestStreak: 5, duelStrongerWins: 2, duelsPlayed: 11 };
+    expect(duelCounters(fields)).toEqual(fields);
+  });
+
+  it('ступени растут вместе со счётчиком', () => {
+    const wins = withCounters({ duelWins: 10, botBestStreak: 3 });
+    const earned = Object.fromEntries(newAchievements(zero, wins).map((item) => [item.category, item.level]));
+    expect(earned['duel-wins']).toBe(3);
+    expect(earned['bot-streak']).toBe(1);
   });
 });

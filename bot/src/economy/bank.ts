@@ -19,15 +19,28 @@ export const holdBankDisplay = (held: boolean): void => {
   displayHeld = held;
 };
 
-// Пополнение банка не из рулетки (улов рыбалки): сразу видно в шапке. Монеты никому
-// не списываются и в CoinHistory не пишутся, как в старом боте.
-export const addToBank = async (amount: number): Promise<number> => {
+// Пополнение банка одним UPDATE; `db` - клиент или транзакция, чтобы бой с ботом мог сделать это в своей
+type BankDb = Pick<typeof prisma, 'systemState'>;
+
+export const bumpBank = async (db: BankDb, amount: number): Promise<number> => {
   if (!Number.isInteger(amount) || amount <= 0) throw new Error(`в банк можно добавить только целое > 0, не ${amount}`);
-  const { jackpotTotal } = await prisma.systemState.upsert({
+  const { jackpotTotal } = await db.systemState.upsert({
     where: { id: STATE_ID },
     create: { id: STATE_ID, jackpotTotal: JACKPOT_SEED + amount },
     update: { jackpotTotal: { increment: amount } },
   });
+  return jackpotTotal;
+};
+
+// Шапка узнаёт о новой сумме; вызывать после коммита, если пополнение шло в транзакции
+export const showBank = (jackpotTotal: number): void => {
   if (!displayHeld) emitEvent('stream:jackpot-updated', { jackpotTotal });
+};
+
+// Пополнение банка не из рулетки (улов рыбалки): сразу видно в шапке. Монеты никому
+// не списываются и в CoinHistory не пишутся, как в старом боте.
+export const addToBank = async (amount: number): Promise<number> => {
+  const jackpotTotal = await bumpBank(prisma, amount);
+  showBank(jackpotTotal);
   return jackpotTotal;
 };

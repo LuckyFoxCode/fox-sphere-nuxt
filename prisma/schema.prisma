@@ -32,6 +32,16 @@ model Viewer {
   towerBest         Int           @default(0)
   towerAttemptsUsed Int           @default(0)
   towerAttemptsDay  String        @default("")
+  // Дуэли (shared/duel.ts): бои с живыми зрителями и с ботом; `botFightsDay` - дата YYYY-MM-DD
+  duelsPlayed       Int           @default(0)
+  duelWins          Int           @default(0) // победы, засчитанные в ачивки (с лимитом на одного соперника в сутки)
+  duelLosses        Int           @default(0)
+  duelStrongerWins  Int           @default(0) // победы над героем более высокого уровня
+  botWins           Int           @default(0)
+  botStreak         Int           @default(0)
+  botBestStreak     Int           @default(0)
+  botFightsUsed     Int           @default(0)
+  botFightsDay      String        @default("")
   coinHistory    CoinHistory[]
   xpHistory      XpHistory[]
   watchStreaks   WatchStreak[]
@@ -39,6 +49,18 @@ model Viewer {
 
   @@index([xp])
   @@index([coins])
+}
+
+// Журнал дуэлей между зрителями: по нему считается лимит «побед над одним соперником в сутки»
+model DuelLog {
+  id        Int      @id @default(autoincrement())
+  winnerId  Int
+  loserId   Int
+  day       String // YYYY-MM-DD
+  counted   Boolean // победа пошла в ачивки и серию
+  createdAt DateTime @default(now())
+
+  @@index([winnerId, loserId, day])
 }
 
 model ViewerHero {
@@ -61,7 +83,7 @@ model CoinHistory {
   id           Int      @id @default(autoincrement())
   viewerId     Int
   amount       Int
-  reason       String // BOSS_REWARD|GIFT|LOTTERY|CHANGE_POINTS|WATCH_STREAK|SPIN|SPIN_PRIZE|JACKPOT|FISH|HERO_PURCHASE
+  reason       String // BOSS_REWARD|GIFT|LOTTERY|CHANGE_POINTS|WATCH_STREAK|SPIN|SPIN_PRIZE|JACKPOT|FISH|HERO_PURCHASE|DUEL_STAKE|DUEL_WIN|DUEL_BOT_STAKE|DUEL_BOT_REFUND
   details      String?
   redemptionId String?  @unique // идемпотентность наград за баллы
   createdAt    DateTime @default(now())
