@@ -35,7 +35,7 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
           return;
         }
         const hero = getHeroById(outcome.heroId).name;
-        const bot = getHeroById(outcome.botHeroId).name;
+        const bot = `${getHeroById(outcome.botHeroId).name}, ур. ${outcome.botLevel}`;
         await reply(
           outcome.won
             ? t.botWon(displayName, hero, bot, outcome.streak, outcome.left)

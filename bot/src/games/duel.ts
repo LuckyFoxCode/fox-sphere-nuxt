@@ -4,6 +4,7 @@
 import { getHeroById } from '../../../shared/heroes';
 import {
   botFightMoney,
+  botLevel,
   botFightsLeft,
   countsForStats,
   DUEL_CONFIG,
@@ -217,6 +218,7 @@ export type BotOutcome =
       status: 'fought';
       heroId: string;
       botHeroId: string;
+      botLevel: number;
       won: boolean;
       streak: number;
       left: number;
@@ -241,9 +243,10 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
     if (debited.count === 0) return { status: 'broke', have: viewer.coins };
     await tx.coinHistory.create({ data: { viewerId, amount: -stake, reason: 'DUEL_BOT_STAKE', details: `${heroId} L${level}` } });
 
-    // Бот выходит в облике героя зрителя: оверлей покажет его с оттенком
+    // Бот выходит в облике героя зрителя, но уровень у него по лестнице серии: оверлей покажет его с оттенком
     const botHeroId = heroId;
-    const fight = simulateBotDuel({ heroId, level }, botHeroId, viewer.botStreak);
+    const botLvl = botLevel(heroId, viewer.botStreak);
+    const fight = simulateBotDuel({ heroId, level }, viewer.botStreak);
     const won = fight.winner === 'challenger';
     const money = botFightMoney(won);
     const streak = nextBotStreak(viewer.botStreak, won);
@@ -269,6 +272,7 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
       status: 'fought',
       heroId,
       botHeroId,
+      botLevel: botLvl,
       won,
       streak,
       left: botFightsLeft(usedToday + 1, today, today),
