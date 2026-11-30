@@ -83,7 +83,37 @@ const squad = (): ArtShape[] => [
   sparkle(88, 20, 8),
 ];
 
+// Скрещённые мечи: дуэли с игроками
+const swords = (): ArtShape[] => [
+  { d: 'M22 20L52 62L46 68L18 26Z', fill: BONE, width: 2.6 },
+  { d: 'M78 20L48 62L54 68L82 26Z', fill: BONE, width: 2.6 },
+  { d: 'M36 58L46 68L38 76L28 66Z', fill: GOLD, width: 2.4 },
+  { d: 'M64 58L54 68L62 76L72 66Z', fill: GOLD, width: 2.4 },
+  { d: 'M32 72L22 84M68 72L78 84', stroke: INK, width: 4 },
+  sparkle(50, 14, 9),
+  sparkle(88, 70, 7),
+];
+
+// Голова бота: квадратный шлем с антенной и светящимися глазами
+const botHead = (): ArtShape[] => [
+  { d: 'M50 22V10', stroke: INK, width: 2.5 },
+  { d: circle(50, 9, 4.5), fill: '#ff5f98', width: 2.2 },
+  { d: 'M24 26H76Q80 26 80 30V70Q80 74 76 74H24Q20 74 20 70V30Q20 26 24 26Z', fill: STONE, width: 3 },
+  { d: circle(37, 48, 7.5), fill: INK, stroke: INK, width: 1, solid: false },
+  { d: circle(63, 48, 7.5), fill: INK, stroke: INK, width: 1, solid: false },
+  { d: circle(37, 48, 3), fill: '#7ae3ff', stroke: 'none', solid: false },
+  { d: circle(63, 48, 3), fill: '#7ae3ff', stroke: 'none', solid: false },
+  { d: 'M34 63H66', stroke: INK, width: 2.4, dash: '4 3', solid: false },
+  { d: 'M20 40H13V58H20M80 40H87V58H80', fill: STONE, width: 2.4 },
+  sparkle(88, 20, 8),
+];
+
 export const ACHIEVEMENT_ART: Record<string, ArtShape[]> = {
+  'duel-wins': swords(),
+  'duels-played': swords(),
+  'duel-stronger': swords(),
+  'bot-wins': botHead(),
+  'bot-streak': botHead(),
   spins: wheel(),
   prize500: ROULETTE_ART.coins500,
   prize1000: ROULETTE_ART.coins1000,

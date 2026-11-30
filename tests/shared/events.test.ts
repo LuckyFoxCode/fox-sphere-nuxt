@@ -295,6 +295,10 @@ describe('карточки', () => {
   it('профиль: образец из админки проходит, неверные поля нет', () => {
     expect(isProfileShowPayload(PROFILE_SAMPLE)).toBe(true);
     for (const junk of [null, 5, 'x']) expect(isProfileShowPayload(junk)).toBe(false);
+    expect(isProfileShowPayload({ ...PROFILE_SAMPLE, duel: { title: 'Боец', wins: 3, botBestStreak: 2 } })).toBe(true);
+    expect(isProfileShowPayload({ ...PROFILE_SAMPLE, duel: { title: null, wins: 0, botBestStreak: 0 } })).toBe(true);
+    expect(isProfileShowPayload({ ...PROFILE_SAMPLE, duel: { title: '', wins: 0, botBestStreak: 0 } })).toBe(false);
+    expect(isProfileShowPayload({ ...PROFILE_SAMPLE, duel: { title: null, wins: -1, botBestStreak: 0 } })).toBe(false);
     const sample = PROFILE_SAMPLE as unknown as Sample;
     for (const key of ['userId', 'color', 'lvl', 'coins', 'heroId', 'heroLevel', 'bestStreak', 'earned', 'badges', 'isLuckyVip', 'isFollower']) {
       const { [key]: _removed, ...rest } = sample;

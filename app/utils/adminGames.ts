@@ -19,6 +19,8 @@ import {
   FISH_TOTAL_WEIGHT,
   type FishCatch,
 } from '#shared/fishing';
+import { DUEL_CONFIG, DUEL_TITLES, botStrength, duelPot } from '#shared/duel';
+import type { FeatureId } from '#shared/features';
 import { LOTTERY_CONFIG, LOTTERY_LIST_MIN } from '#shared/lottery';
 import { PIVO_COOLDOWN_MS, PIVO_OUTCOME_WEIGHTS, PIVO_TIER_LABELS, PIVO_TIER_THRESHOLDS } from '#shared/pivo';
 import {
@@ -37,10 +39,12 @@ import { FRUIT_PRICE_PER_LEVEL, fruitPrice, heroXpToNext } from '#shared/tower';
 export type AdminGameLink = { label: string; to: string; icon: string };
 
 export type AdminGame = {
-  id: 'heroes' | 'roulette' | 'fish' | 'lottery' | 'boost' | 'pivo' | 'economy' | 'achievements';
+  id: 'heroes' | 'duel' | 'roulette' | 'fish' | 'lottery' | 'boost' | 'pivo' | 'economy' | 'achievements';
   title: string;
   icon: string;
   summary: string;
+  /** id из shared/features.ts для ярлыков */
+  feature?: FeatureId;
   commands: CodeCommandName[];
   links: AdminGameLink[];
   rules: string[];
@@ -106,6 +110,24 @@ export const adminGames = (commandPrefix: string): AdminGame[] => {
         'Опыт герою дают только бои в башне: победа больше, поражение меньше. Сообщения в чате уровень героя не повышают.',
         `До следующего уровня нужно ${heroXpToNext(1)} опыта, умноженные на текущий уровень.`,
         'С уровнем растут здоровье, атака и защита. Скорость не меняется. У каждого героя свой уровень.',
+      ],
+    },
+    {
+      id: 'duel',
+      title: 'Дуэли',
+      icon: 'i-lucide-swords',
+      feature: 'duel',
+      summary: 'Бой героев на ставку: с другим зрителем или с ботом. Показывается на оверлее той же ареной, что и башня.',
+      commands: ['duel', 'accept', 'deny'],
+      links: [commandsLink('duel'), viewersLink],
+      rules: [
+        `${prefix}duel @ник вызывает зрителя. Вызов живёт ${seconds(DUEL_CONFIG.CHALLENGE_TTL_MS)} с, ничего не списывает; ${prefix}accept принимает, ${prefix}deny отказывается.`,
+        `Ставка ${DUEL_CONFIG.STAKE} монет с каждого списывается при принятии, победитель забирает ${duelPot()}. Проигравший остаётся без ставки, комиссии нет.`,
+        'Герой вызывающего фиксируется при вызове, герой соперника берётся при принятии: он может сменить героя через use hero.',
+        `${prefix}duel bot — бой с копией своего героя. Ставка ${DUEL_CONFIG.STAKE} монет, победа её возвращает, проигрыш уходит в банк рулетки. ${DUEL_CONFIG.BOT_FIGHTS_PER_DAY} боёв в день.`,
+        `Бот становится сильнее на ${Math.round((botStrength(1) - 1) * 1000) / 10}% за каждую победу подряд (не больше ${DUEL_CONFIG.BOT_STREAK_CAP} побед); поражение обнуляет серию.`,
+        `Бои одной и той же пары зрителей идут в ачивки и статистику не больше ${DUEL_CONFIG.SAME_OPPONENT_DAILY} раз в сутки. Монеты это не меняет.`,
+        `Титул в карточке профиля берётся из самой редкой дуэльной ачивки (${Object.keys(DUEL_TITLES).length} категории с титулами).`,
       ],
     },
     {

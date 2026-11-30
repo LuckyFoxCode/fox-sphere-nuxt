@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { HEROES, getHeroStats } from '../../shared/heroes';
 import {
   DUEL_CONFIG,
+  DUEL_TITLES,
   botFightMoney,
   botFightsLeft,
   botStats,
   botStrength,
   countsForStats,
   duelPot,
+  duelTitleOf,
   fightSides,
   isDuelableLogin,
   nextBotStreak,
@@ -16,6 +18,7 @@ import {
   simulateDuel,
 } from '../../shared/duel';
 import { simulateFight } from '../../shared/tower';
+import { ACHIEVEMENT_CATEGORIES, type EarnedAchievement } from '../../shared/achievements';
 
 const heroId = HEROES[0]!.id;
 const otherId = HEROES[1]!.id;
@@ -208,5 +211,27 @@ describe('дуэль: ходы кончились без нокаута', () => 
     const fight = fightSides(wall, wall, mid);
     expect(fight.decidedBy).toBe('coin');
     expect(fight.winner).toBe('opponent');
+  });
+});
+
+describe('дуэль: титулы', () => {
+  const earned = (category: string, level: number, rarity: number): EarnedAchievement => ({ category, level, rarity, value: 1 });
+
+  it('на каждую ступень дуэльной категории есть титул', () => {
+    for (const [id, titles] of Object.entries(DUEL_TITLES)) {
+      const category = ACHIEVEMENT_CATEGORIES.find((item) => item.id === id);
+      expect(category, id).toBeDefined();
+      expect(titles.length, id).toBe(category!.thresholds.length);
+    }
+  });
+
+  it('без дуэльных ачивок титула нет', () => {
+    expect(duelTitleOf([])).toBeNull();
+    expect(duelTitleOf([earned('jackpot', 3, 4)])).toBeNull();
+  });
+
+  it('берётся самый редкий, при равенстве - с большей ступенью', () => {
+    expect(duelTitleOf([earned('duel-wins', 1, 1), earned('bot-wins', 2, 2)])).toBe(DUEL_TITLES['bot-wins']![1]);
+    expect(duelTitleOf([earned('duel-wins', 2, 3), earned('bot-wins', 3, 3)])).toBe(DUEL_TITLES['bot-wins']![2]);
   });
 });

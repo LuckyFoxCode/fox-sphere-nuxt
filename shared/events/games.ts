@@ -5,6 +5,9 @@ import type { RoulettePrizeType } from '../roulette';
 // на каждый бой (оверлей различает повтор того же зрителя). `queued` - ники тех, кто ждёт своей очереди.
 export type TowerFightPayload = {
   id: number;
+  // Без поля - бой башни. 'duel' - два зрителя, 'bot' - зритель против копии своего героя: тот же оверлей,
+  // но без этажа и бонуса дня; `displayName` тогда подпись «ник против ника»
+  mode?: 'duel' | 'bot';
   userId: string;
   displayName: string;
   heroId: string;
@@ -19,6 +22,8 @@ export type TowerFightPayload = {
     maxHp: number;
     // Оттенок вражеского героя (0xRRGGBB) или null
     tint: number | null;
+    // Уровень соперника в дуэли; у врагов башни не задан
+    level?: number;
   };
   turns: {
     by: 'hero' | 'enemy';

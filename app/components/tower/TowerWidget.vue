@@ -24,7 +24,20 @@ const fight = computed(() => tower.current);
 const title = computed(() => {
   const f = fight.value;
   if (!f) return '';
+  if (f.mode === 'duel') return 'Дуэль';
+  if (f.mode === 'bot') return 'Бой с ботом';
   return isBossFloor(f.floor) ? `БОСС · этаж ${f.floor}` : `Этаж ${f.floor}`;
+});
+// Подпись над полоской: в башне имя героя, в дуэли ник зрителя (героя видно на арене); уровень у соперника только в дуэли
+const heroLabel = computed(() => {
+  const f = fight.value;
+  if (!f) return '';
+  return `${f.hero.name} · ур. ${f.level}`;
+});
+const enemyLabel = computed(() => {
+  const f = fight.value;
+  if (!f) return '';
+  return f.enemy.level ? `${f.enemy.name} · ур. ${f.enemy.level}` : f.enemy.name;
 });
 
 const ensureScene = async (): Promise<TowerScene | null> => {
@@ -98,7 +111,7 @@ onBeforeUnmount(() => {
           <TowerHpBar
             :value="heroHp"
             :max="fight?.hero.maxHp ?? 1"
-            :name="fight ? `${fight.hero.name} · ур. ${fight.level}` : ''"
+            :name="heroLabel"
             align="left"
           />
         </div>
@@ -106,7 +119,7 @@ onBeforeUnmount(() => {
           <TowerHpBar
             :value="enemyHp"
             :max="fight?.enemy.maxHp ?? 1"
-            :name="fight?.enemy.name ?? ''"
+            :name="enemyLabel"
             align="right"
           />
         </div>
@@ -126,11 +139,11 @@ onBeforeUnmount(() => {
         </Transition>
       </div>
 
-      <div class="border-t-2 border-sticker-edge/60 px-4 py-1.5">
-        <TowerBonusChip
-          v-if="fight"
-          :id="fight.bonus"
-        />
+      <div
+        v-if="fight && !fight.mode"
+        class="border-t-2 border-sticker-edge/60 px-4 py-1.5"
+      >
+        <TowerBonusChip :id="fight.bonus" />
       </div>
 
       <div

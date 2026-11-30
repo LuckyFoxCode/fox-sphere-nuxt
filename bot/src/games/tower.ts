@@ -19,6 +19,7 @@ import {
 import { watchAchievements } from '../economy/achievements';
 import { prisma } from '../core/db';
 import { getActiveHeroId } from '../economy/heroes';
+import { nextFightId } from '../core/fightId';
 import { emitEvent } from '../core/socket';
 
 export type TowerOutcome =
@@ -119,7 +120,6 @@ const queue: QueueEntry[] = [];
 let running = false;
 // Чей бой идёт сейчас: он уже вышел из очереди, но второй раз вставать ему рано
 let currentTwitchId: string | null = null;
-let fightSeq = 0;
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -137,7 +137,7 @@ const toPayload = (entry: QueueEntry, outcome: Extract<TowerOutcome, { status: '
   const hero = getHeroById(outcome.heroId);
   const enemy = getEnemy(outcome.floor);
   return {
-    id: ++fightSeq,
+    id: nextFightId(),
     userId: entry.twitchId,
     displayName: entry.displayName,
     heroId: outcome.heroId,
