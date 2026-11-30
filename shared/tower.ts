@@ -102,6 +102,59 @@ export const DAMAGE_SPREAD = 0.1;
 const rollDamage = (damage: number, rng: () => number): number =>
   Math.max(1, Math.round(damage * (1 - DAMAGE_SPREAD + rng() * 2 * DAMAGE_SPREAD) * 100) / 100);
 
+export type BattleSide = { health: number; attack: number; defense: number; speed: number };
+
+export type Battle = {
+  won: boolean;
+  // Бой не дошёл до нуля здоровья за MAX_TURNS: башня считает это поражением героя, дуэль решает по остатку
+  timedOut: boolean;
+  heroMaxHp: number;
+  enemyMaxHp: number;
+  turns: TowerTurn[];
+};
+
+// Сам бой по готовым статам: им пользуются башня и дуэли, чтобы формулы не разошлись
+export const runBattle = (hero: BattleSide, enemy: BattleSide, rng: () => number = Math.random): Battle => {
+  const heroBaseDamage = damageOf(hero.attack, enemy.defense);
+  const enemyBaseDamage = damageOf(enemy.attack, hero.defense);
+
+  let heroHp = hero.health;
+  let enemyHp = enemy.health;
+  let heroCharge = 0;
+  let enemyCharge = 0;
+  const turns: TowerTurn[] = [];
+  const result = (won: boolean, timedOut: boolean): Battle => ({
+    won,
+    timedOut,
+    heroMaxHp: hero.health,
+    enemyMaxHp: enemy.health,
+    turns,
+  });
+
+  // Заряд копится со скоростью; кто набрал единицу, бьёт. Герой ходит первым при равенстве
+  while (turns.length < MAX_TURNS) {
+    heroCharge += hero.speed;
+    enemyCharge += enemy.speed;
+    while (heroCharge >= 1 || enemyCharge >= 1) {
+      const heroActs = heroCharge >= 1 && heroCharge >= enemyCharge;
+      if (heroActs) {
+        heroCharge -= 1;
+        const heroDamage = rollDamage(heroBaseDamage, rng);
+        enemyHp = Math.max(0, Math.round((enemyHp - heroDamage) * 100) / 100);
+        turns.push({ by: 'hero', damage: heroDamage, heroHp, enemyHp });
+        if (enemyHp <= 0) return result(true, false);
+      } else {
+        enemyCharge -= 1;
+        const enemyDamage = rollDamage(enemyBaseDamage, rng);
+        heroHp = Math.max(0, Math.round((heroHp - enemyDamage) * 100) / 100);
+        turns.push({ by: 'enemy', damage: enemyDamage, heroHp, enemyHp });
+        if (heroHp <= 0) return result(false, false);
+      }
+    }
+  }
+  return result(false, true);
+};
+
 export const simulateFight = (
   heroId: string,
   level: number,
@@ -123,37 +176,8 @@ export const simulateFight = (
     health: Math.round(raw.health * (bonus.enemy.health ?? 1)),
     defense: raw.defense * (bonus.enemy.defense ?? 1),
   };
-  const heroBaseDamage = damageOf(hero.attack, enemy.defense);
-  const enemyBaseDamage = damageOf(enemy.attack, hero.defense);
-
-  let heroHp = hero.health;
-  let enemyHp = enemy.health;
-  let heroCharge = 0;
-  let enemyCharge = 0;
-  const turns: TowerTurn[] = [];
-
-  // Заряд копится со скоростью; кто набрал единицу, бьёт. Герой ходит первым при равенстве
-  while (turns.length < MAX_TURNS) {
-    heroCharge += hero.speed;
-    enemyCharge += enemy.speed;
-    while (heroCharge >= 1 || enemyCharge >= 1) {
-      const heroActs = heroCharge >= 1 && heroCharge >= enemyCharge;
-      if (heroActs) {
-        heroCharge -= 1;
-        const heroDamage = rollDamage(heroBaseDamage, rng);
-        enemyHp = Math.max(0, Math.round((enemyHp - heroDamage) * 100) / 100);
-        turns.push({ by: 'hero', damage: heroDamage, heroHp, enemyHp });
-        if (enemyHp <= 0) return { won: true, heroMaxHp: hero.health, enemyMaxHp: enemy.health, turns, bonus: bonus.id };
-      } else {
-        enemyCharge -= 1;
-        const enemyDamage = rollDamage(enemyBaseDamage, rng);
-        heroHp = Math.max(0, Math.round((heroHp - enemyDamage) * 100) / 100);
-        turns.push({ by: 'enemy', damage: enemyDamage, heroHp, enemyHp });
-        if (heroHp <= 0) return { won: false, heroMaxHp: hero.health, enemyMaxHp: enemy.health, turns, bonus: bonus.id };
-      }
-    }
-  }
-  return { won: false, heroMaxHp: hero.health, enemyMaxHp: enemy.health, turns, bonus: bonus.id };
+  const battle = runBattle(hero, enemy, rng);
+  return { won: battle.won, heroMaxHp: battle.heroMaxHp, enemyMaxHp: battle.enemyMaxHp, turns: battle.turns, bonus: bonus.id };
 };
 
 // Награда за первое прохождение этажа (из IDEAS): монеты платятся один раз на зрителя, опыт герою - всегда
