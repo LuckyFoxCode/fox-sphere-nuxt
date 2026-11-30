@@ -167,10 +167,10 @@ export const countsForStats = (pairFightsToday: number): boolean => pairFightsTo
 // Титулы за дуэльные ачивки: по одному на ступень категории. Ничего не хранится и не выдаётся руками,
 // титул считается из счётчиков, как и сами ачивки
 export const DUEL_TITLES: Readonly<Record<string, readonly string[]>> = {
-  'duel-wins': ['Новичок арены', 'Боец', 'Дуэлянт', 'Мастер дуэли', 'Чемпион арены'],
-  'bot-wins': ['Испытатель', 'Охотник за ботами', 'Укротитель', 'Гроза ботов', 'Повелитель машин'],
-  'bot-streak': ['На волне', 'Серийный боец', 'Неудержимый', 'Берсерк', 'Легенда серии'],
-  'duel-stronger': ['Смельчак', 'Дерзкий', 'Вызов принят', 'Сокрушитель гигантов', 'Убийца титанов'],
+  'duel-wins': ['Arena Rookie', 'Fighter', 'Duelist', 'Duel Master', 'Arena Champion'],
+  'bot-wins': ['Tester', 'Bot Hunter', 'Tamer', 'Bot Terror', 'Machine Lord'],
+  'bot-streak': ['On a Roll', 'Streaker', 'Unstoppable', 'Berserker', 'Streak Legend'],
+  'duel-stronger': ['Daredevil', 'Bold One', 'Challenge Accepted', 'Giant Crusher', 'Titan Slayer'],
 };
 
 // Самый редкий из заработанных титулов; при равной редкости берётся тот, что выше ступенью. Нет ачивок - null
