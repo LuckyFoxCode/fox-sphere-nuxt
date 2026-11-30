@@ -19,7 +19,7 @@ import {
   FISH_TOTAL_WEIGHT,
   type FishCatch,
 } from '#shared/fishing';
-import { DUEL_CONFIG, DUEL_TITLES, botStrength, duelPot } from '#shared/duel';
+import { DUEL_CONFIG, DUEL_TITLES, duelPot } from '#shared/duel';
 import type { FeatureId } from '#shared/features';
 import { LOTTERY_CONFIG, LOTTERY_LIST_MIN } from '#shared/lottery';
 import { PIVO_COOLDOWN_MS, PIVO_OUTCOME_WEIGHTS, PIVO_TIER_LABELS, PIVO_TIER_THRESHOLDS } from '#shared/pivo';
@@ -125,7 +125,7 @@ export const adminGames = (commandPrefix: string): AdminGame[] => {
         `Ставка ${DUEL_CONFIG.STAKE} монет с каждого списывается при принятии, победитель забирает ${duelPot()}. Проигравший остаётся без ставки, комиссии нет.`,
         'Герой вызывающего фиксируется при вызове, герой соперника берётся при принятии: он может сменить героя через use hero.',
         `${prefix}duel bot — бой с копией своего героя. Ставка ${DUEL_CONFIG.STAKE} монет, победа её возвращает, проигрыш уходит в банк рулетки. ${DUEL_CONFIG.BOT_FIGHTS_PER_DAY} боёв в день.`,
-        `Бот становится сильнее на ${Math.round((botStrength(1) - 1) * 1000) / 10}% за каждую победу подряд (не больше ${DUEL_CONFIG.BOT_STREAK_CAP} побед); поражение обнуляет серию.`,
+        `Бот — тот же герой, но его уровень зависит только от серии: 1, затем +${DUEL_CONFIG.BOT_LEVELS_PER_WIN} за каждую победу подряд, не выше максимума героя. Поэтому чем прокачаннее герой, тем длиннее серия; поражение обнуляет её.`,
         `Бои одной и той же пары зрителей идут в ачивки и статистику не больше ${DUEL_CONFIG.SAME_OPPONENT_DAILY} раз в сутки. Монеты это не меняет.`,
         `Титул в карточке профиля берётся из самой редкой дуэльной ачивки (${Object.keys(DUEL_TITLES).length} категории с титулами).`,
       ],

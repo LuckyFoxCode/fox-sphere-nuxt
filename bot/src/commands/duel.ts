@@ -35,11 +35,11 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
           return;
         }
         const hero = getHeroById(outcome.heroId).name;
-        const bot = getHeroById(outcome.botHeroId).name;
+        const bot = `${getHeroById(outcome.botHeroId).name}, ур. ${outcome.botLevel}`;
         const ms = showDuelFight(
           'bot',
           { twitchId: viewer.twitchId, name: displayName, heroId: outcome.heroId, level: outcome.level },
-          { name: 'Bot', heroId: outcome.botHeroId, level: outcome.level },
+          { name: 'Bot', heroId: outcome.botHeroId, level: outcome.botLevel },
           outcome.fight,
         );
         // Итог и ачивки после анимации: ступень не должна всплыть раньше, чем закончится бой
