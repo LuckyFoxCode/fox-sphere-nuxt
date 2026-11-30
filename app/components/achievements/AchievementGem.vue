@@ -68,6 +68,19 @@ const strokeOf = (shape: ArtShape): string => shape.stroke ?? (shape.solid === f
   --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0%200H100V74L50%20100L0%2074Z'/%3E%3C/svg%3E");
 }
 
+.frame-diamond {
+  --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50%200L100%2050L50%20100L0%2050Z'/%3E%3C/svg%3E");
+}
+.frame-octagon {
+  --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M30%200H70L100%2030V70L70%20100H30L0%2070V30Z'/%3E%3C/svg%3E");
+}
+.frame-kite {
+  --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50%200L100%2036L50%20100L0%2036Z'/%3E%3C/svg%3E");
+}
+.frame-plaque {
+  --mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0%2014Q50%200%20100%2014V86Q50%20100%200%2086Z'/%3E%3C/svg%3E");
+}
+
 .halo {
   position: absolute;
   inset: 0;
@@ -151,6 +164,42 @@ const strokeOf = (shape: ArtShape): string => shape.stroke ?? (shape.solid === f
 }
 .orbit {
   animation: orbit 7s linear infinite;
+}
+.frame-diamond .fx {
+  opacity: 0.4;
+  background: repeating-linear-gradient(45deg, color-mix(in oklab, var(--accent) 70%, transparent) 0 1.5px, transparent 1.5px 16px);
+  animation: slide 3s linear infinite;
+}
+.frame-diamond .fx2 {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28), transparent 55%);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+.frame-octagon .fx {
+  opacity: 0.45;
+  background: repeating-linear-gradient(0deg, color-mix(in oklab, var(--accent) 65%, transparent) 0 2px, transparent 2px 7px);
+  animation: scan 1.2s linear infinite;
+}
+.frame-octagon .fx2 {
+  background: linear-gradient(180deg, transparent 40%, rgba(122, 227, 255, 0.28) 50%, transparent 60%);
+  animation: smoke 3s ease-in-out infinite alternate;
+}
+.frame-kite .fx {
+  background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--accent) 70%, white), transparent 60%);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+.frame-kite .fx2 {
+  background-image: radial-gradient(circle, #fff3c4 1.3px, transparent 1.7px);
+  background-size: 19px 26px;
+  opacity: 0.7;
+  animation: rise 3.6s linear infinite;
+}
+.frame-plaque .fx {
+  opacity: 0.4;
+  background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--accent) 50%, transparent) 0 1.5px, transparent 1.5px 13px);
+}
+.frame-plaque .fx2 {
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.38) 50%, transparent 62%) 0 0 / 220% 100%;
+  animation: sheen 3.4s ease-in-out infinite;
 }
 .orbit i {
   position: absolute;
@@ -243,6 +292,24 @@ const strokeOf = (shape: ArtShape): string => shape.stroke ?? (shape.solid === f
 @keyframes rise {
   to {
     background-position: 0 -23px;
+  }
+}
+@keyframes slide {
+  to {
+    background-position: 22px 22px;
+  }
+}
+@keyframes scan {
+  to {
+    background-position: 0 -7px;
+  }
+}
+@keyframes sheen {
+  from {
+    background-position-x: 120%;
+  }
+  to {
+    background-position-x: -120%;
   }
 }
 @keyframes climb {
