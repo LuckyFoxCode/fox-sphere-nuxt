@@ -46,8 +46,8 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
         sayAfter(ms, async () => {
           await reply(
             outcome.won
-              ? t.botWon(displayName, hero, bot, outcome.streak, outcome.left)
-              : t.botLost(displayName, hero, bot, DUEL_CONFIG.STAKE, outcome.left),
+              ? t.botWon(displayName, hero, bot, outcome.streak, outcome.left, outcome.xp, outcome.levelUp)
+              : t.botLost(displayName, hero, bot, DUEL_CONFIG.STAKE, outcome.left, outcome.xp, outcome.levelUp),
           );
           await checkAchievements();
         });

@@ -64,10 +64,10 @@ export const en: BotMessages = {
     fought: (winner, winnerHero, winnerLevel, loser, loserHero, loserLevel, pot) =>
       `⚔️ @${winner} (${winnerHero}, lvl ${winnerLevel}) beat @${loser} (${loserHero}, lvl ${loserLevel}) and took ${pot} coins!`,
     botNoFights: (name, max) => `@${name}, no bot fights left today (${max} per day). Come back tomorrow!`,
-    botWon: (name, hero, botHero, streak, left) =>
-      `🤖 @${name}: ${hero} beat the bot (${botHero})! Stake returned. Streak: ${streak}. Fights left: ${left}`,
-    botLost: (name, hero, botHero, stake, left) =>
-      `🤖 @${name}: ${hero} lost to the bot (${botHero}). ${stake} coins went to the roulette bank. Fights left: ${left}`,
+    botWon: (name, hero, botHero, streak, left, xp, levelUp) =>
+      `🤖 @${name}: ${hero} beat the bot (${botHero})! Stake returned. Streak: ${streak}. Fights left: ${left}. +${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}`,
+    botLost: (name, hero, botHero, stake, left, xp, levelUp) =>
+      `🤖 @${name}: ${hero} lost to the bot (${botHero}). ${stake} coins went to the roulette bank. Fights left: ${left}. +${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}`,
   },
   hero: {
     buyUsage: (name, prefix) => `@${name}, type: ${prefix}buy hero <hero name> or ${prefix}buy fruit`,

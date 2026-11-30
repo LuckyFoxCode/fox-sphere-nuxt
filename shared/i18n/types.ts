@@ -54,8 +54,8 @@ export type DuelMessages = {
   acceptFailed: (name: string, who: string, stake: number) => string;
   fought: (winner: string, winnerHero: string, winnerLevel: number, loser: string, loserHero: string, loserLevel: number, pot: number) => string;
   botNoFights: (name: string, max: number) => string;
-  botWon: (name: string, hero: string, botHero: string, streak: number, left: number) => string;
-  botLost: (name: string, hero: string, botHero: string, stake: number, left: number) => string;
+  botWon: (name: string, hero: string, botHero: string, streak: number, left: number, xp: number, levelUp: number | null) => string;
+  botLost: (name: string, hero: string, botHero: string, stake: number, left: number, xp: number, levelUp: number | null) => string;
 };
 
 export type HeroMessages = {

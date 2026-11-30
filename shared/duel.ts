@@ -18,6 +18,10 @@ export const DUEL_CONFIG = {
   SAME_OPPONENT_DAILY: 3,
   // Лестница бота: на сколько уровней он выше за каждую победу подряд (серия 0 - бот 1 уровня)
   BOT_LEVELS_PER_WIN: 2,
+  // Опыт героя за бой с ботом: мало, чтобы не конкурировать с башней. Потолок в сутки не нужен отдельно:
+  // 10 боёв по 3 опыта - это 30 в день
+  BOT_XP_WIN: 3,
+  BOT_XP_LOSS: 1,
 } as const;
 
 // Банк дуэли: ставки обоих. Победитель забирает всё, комиссии нет
@@ -155,6 +159,9 @@ export const nextBotStreak = (streak: number, won: boolean): number => (won ? st
 // Деньги боя с ботом: ставка списывается при старте. Победа возвращает её, проигрыш уходит в банк рулетки
 export const botFightMoney = (won: boolean): { refund: number; toBank: number } =>
   won ? { refund: DUEL_CONFIG.STAKE, toBank: 0 } : { refund: 0, toBank: DUEL_CONFIG.STAKE };
+
+// Опыт героя за бой с ботом
+export const botFightXp = (won: boolean): number => (won ? DUEL_CONFIG.BOT_XP_WIN : DUEL_CONFIG.BOT_XP_LOSS);
 
 export const botFightsLeft = (used: number, usedDay: string, today: string = dayKey()): number =>
   Math.max(0, DUEL_CONFIG.BOT_FIGHTS_PER_DAY - (usedDay === today ? used : 0));
