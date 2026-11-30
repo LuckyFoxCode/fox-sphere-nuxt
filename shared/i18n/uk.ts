@@ -69,10 +69,10 @@ export const uk: BotMessages = {
     fought: (winner, winnerHero, winnerLevel, loser, loserHero, loserLevel, pot) =>
       `⚔️ @${winner} (${winnerHero}, рів. ${winnerLevel}) переміг @${loser} (${loserHero}, рів. ${loserLevel}) і забрав ${pot} монет!`,
     botNoFights: (name, max) => `@${name}, бої з ботом на сьогодні закінчилися (${max} на день). Приходь завтра!`,
-    botWon: (name, hero, botHero, streak, left) =>
-      `🤖 @${name}: ${hero} переміг бота (${botHero})! Ставка повернулась. Серія: ${streak}. Боїв залишилось: ${left}`,
-    botLost: (name, hero, botHero, stake, left) =>
-      `🤖 @${name}: ${hero} програв боту (${botHero}). ${stake} монет пішли в банк рулетки. Боїв залишилось: ${left}`,
+    botWon: (name, hero, botHero, streak, left, xp, levelUp) =>
+      `🤖 @${name}: ${hero} переміг бота (${botHero})! Ставка повернулась. Серія: ${streak}. Боїв залишилось: ${left}. +${xp} досвіду героя${levelUp ? `, рівень ${levelUp}!` : ''}`,
+    botLost: (name, hero, botHero, stake, left, xp, levelUp) =>
+      `🤖 @${name}: ${hero} програв боту (${botHero}). ${stake} монет пішли в банк рулетки. Боїв залишилось: ${left}. +${xp} досвіду героя${levelUp ? `, рівень ${levelUp}!` : ''}`,
   },
   hero: {
     buyUsage: (name, prefix) => `@${name}, пиши: ${prefix}buy hero <ім'я героя> або ${prefix}buy fruit`,

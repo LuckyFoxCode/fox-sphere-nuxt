@@ -4,6 +4,7 @@ import {
   DUEL_CONFIG,
   DUEL_TITLES,
   botFightMoney,
+  botFightXp,
   botFightsLeft,
   botLevel,
   countsForStats,
@@ -248,5 +249,14 @@ describe('дуэль: титулы', () => {
   it('берётся самый редкий, при равенстве - с большей ступенью', () => {
     expect(duelTitleOf([earned('duel-wins', 1, 1), earned('bot-wins', 2, 2)])).toBe(DUEL_TITLES['bot-wins']![1]);
     expect(duelTitleOf([earned('duel-wins', 2, 3), earned('bot-wins', 3, 3)])).toBe(DUEL_TITLES['bot-wins']![2]);
+  });
+});
+
+describe('опыт героя за бой с ботом', () => {
+  it('победа даёт больше поражения, оба малы, а день не даёт больше 30', () => {
+    expect(botFightXp(true)).toBe(DUEL_CONFIG.BOT_XP_WIN);
+    expect(botFightXp(false)).toBe(DUEL_CONFIG.BOT_XP_LOSS);
+    expect(botFightXp(true)).toBeGreaterThan(botFightXp(false));
+    expect(DUEL_CONFIG.BOT_XP_WIN * DUEL_CONFIG.BOT_FIGHTS_PER_DAY).toBe(30);
   });
 });

@@ -5,6 +5,7 @@ import type { TowerFightPayload } from '../../../shared/events';
 import { getHeroById } from '../../../shared/heroes';
 import {
   botFightMoney,
+  botFightXp,
   botLevel,
   botFightsLeft,
   countsForStats,
@@ -17,7 +18,7 @@ import {
   type DuelFight,
   type DuelTarget,
 } from '../../../shared/duel';
-import { dayKey, fightDurationMs } from '../../../shared/tower';
+import { applyHeroXp, dayKey, fightDurationMs } from '../../../shared/tower';
 import { prisma } from '../core/db';
 import { nextFightId } from '../core/fightId';
 import { emitEvent } from '../core/socket';
@@ -231,6 +232,9 @@ export type BotOutcome =
       won: boolean;
       streak: number;
       left: number;
+      xp: number;
+      // Новый уровень героя, если опыт его поднял
+      levelUp: number | null;
       fight: DuelFight;
     };
 
@@ -265,6 +269,12 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
     }
     const bank = money.toBank > 0 ? await bumpBank(tx, money.toBank) : undefined;
 
+    // Опыт героя, как в башне: сам герой не тот, что дрался, только если зритель сменил его, но бой идёт им же
+    const heroRow = await tx.viewerHero.findUniqueOrThrow({ where: { viewerId_heroId: { viewerId, heroId } } });
+    const xp = botFightXp(won);
+    const grown = applyHeroXp(heroRow.level, heroRow.xp, xp, getHeroById(heroId).maxLevel);
+    await tx.viewerHero.update({ where: { id: heroRow.id }, data: { level: grown.level, xp: grown.xp } });
+
     await tx.viewer.update({
       where: { id: viewerId },
       data: {
@@ -286,6 +296,8 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
       won,
       streak,
       left: botFightsLeft(usedToday + 1, today, today),
+      xp,
+      levelUp: grown.levelsGained > 0 ? grown.level : null,
       fight,
       ...(bank !== undefined ? { bank } : {}),
     };
