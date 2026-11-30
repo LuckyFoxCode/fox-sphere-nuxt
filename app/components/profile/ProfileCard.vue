@@ -218,7 +218,7 @@ const achievementSlots = computed(() =>
             v-if="profile.duel && (profile.duel.title || profile.duel.wins > 0)"
             class="truncate text-[13px] leading-none font-bold tracking-[0.06em] uppercase opacity-80"
           >
-            ⚔ {{ profile.duel.title ?? 'Дуэли' }} · {{ profile.duel.wins }}
+            ⚔ {{ profile.duel.title ?? 'Duels' }} · {{ profile.duel.wins }} wins
           </div>
 
           <div
