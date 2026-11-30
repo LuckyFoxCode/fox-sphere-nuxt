@@ -6,19 +6,23 @@ import {
   batchRaidBossHits,
   pickRaidBoss,
   RAID_BOSS_CONFIG,
+  raidBossGains,
   raidBossPot,
   raidBossRewards,
   simulateRaidBoss,
   type RaidBossFight,
+  type RaidBossGain,
   type RaidBossReward,
   type RaidBossSourceKind,
 } from '../../../shared/raidBoss';
+import { rarestUnlocked, type UnlockedAchievement } from '../../../shared/achievements';
 import { applyHeroXp } from '../../../shared/tower';
 import { config } from '../core/config';
 import { prisma } from '../core/db';
 import { nextFightId } from '../core/fightId';
 import { language, messages } from '../core/language';
 import { emitEvent } from '../core/socket';
+import { collectAchievements, showAchievement } from '../economy/achievements';
 import { getActiveHeroId } from '../economy/heroes';
 import { awardBonusXp } from '../economy/viewers';
 
@@ -32,6 +36,12 @@ type Session = {
   participants: Participant[];
   joined: Set<string>;
   onCancelled?: () => Promise<void> | void;
+  // Бой состоялся (набралось достаточно бойцов): например, засчитать награду за баллы
+  onFought?: () => Promise<void> | void;
+  // Кто вызвал босса наградой за баллы: ему идёт ачивка «призыватель», если бой состоялся
+  summoner?: { viewerId: number; twitchId: string; username: string };
+  // Стример остановил босса: выплат нет, как если бы он ушёл
+  cancelled: boolean;
   // Проверка: ни чата, ни выплат, бойцы придуманные
   test: boolean;
 };
@@ -66,6 +76,8 @@ export type StartRaidBossOptions = {
   source: { kind: RaidBossSourceKind; by: string | null };
   // Босс не проснулся (вступило слишком мало): например, вернуть баллы за награду
   onCancelled?: () => Promise<void> | void;
+  onFought?: () => Promise<void> | void;
+  summoner?: Session['summoner'];
   // Проверка без выплат и без чата: на арену выходят придуманные бойцы. Нужна эмулятору и админке
   test?: { fighters: number };
 };
@@ -83,7 +95,10 @@ export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResul
     participants: [],
     joined: new Set(),
     test: options.test !== undefined,
+    cancelled: false,
     ...(options.onCancelled ? { onCancelled: options.onCancelled } : {}),
+    ...(options.onFought ? { onFought: options.onFought } : {}),
+    ...(options.summoner ? { summoner: options.summoner } : {}),
   };
   current = session;
 
@@ -168,34 +183,65 @@ export const joinRaidBoss = async (
   }
 };
 
+// Босс ушёл без боя: вступило мало или стример его остановил. Баллы за награду возвращаются
+const dismiss = async (session: Session, why: string): Promise<void> => {
+  emitEvent('raid-boss:end', {
+    id: session.id,
+    outcome: 'cancelled',
+    bossHp: 0,
+    maxHp: 0,
+    pot: 0,
+    count: session.participants.length,
+    lastHit: null,
+    top: [],
+  });
+  console.log(`[raid-boss] ${session.bossName}: ${why}`);
+  if (current === session) current = null;
+  await sayQuietly(messages().raidBoss.cancelled(session.bossName), session);
+  try {
+    await session.onCancelled?.();
+  } catch (error) {
+    console.error('[raid-boss] возврат награды не удался:', error);
+  }
+};
+
+// Остановить босса, пока он ждёт или бьётся. false - на арене никого нет
+export const cancelRaidBoss = (): boolean => {
+  const session = current;
+  if (!session || session.cancelled) return false;
+  session.cancelled = true;
+  // В бою остановка заметна со следующей пачки ударов (playHits), в окне вступления - сразу
+  if (session.phase === 'joining') void dismiss(session, 'остановлен стримером');
+  return true;
+};
+
 const closeWindow = async (session: Session): Promise<void> => {
+  // Остановленный в окне вступления босс уже ушёл
+  if (current !== session) return;
   const count = session.participants.length;
   if (count < RAID_BOSS_CONFIG.MIN_PARTICIPANTS) {
-    emitEvent('raid-boss:end', {
-      id: session.id,
-      outcome: 'cancelled',
-      bossHp: 0,
-      maxHp: 0,
-      pot: 0,
-      count,
-      lastHit: null,
-      top: [],
-    });
-    console.log(`[raid-boss] ${session.bossName}: вступило ${count}, босс ушёл`);
-    current = null;
-    await sayQuietly(messages().raidBoss.cancelled(session.bossName), session);
-    await session.onCancelled?.();
+    await dismiss(session, `вступило ${count}, босс ушёл`);
     return;
   }
 
   session.phase = 'fighting';
+  try {
+    await session.onFought?.();
+  } catch (error) {
+    console.error('[raid-boss] подтверждение награды не удалось:', error);
+  }
   const fight = simulateRaidBoss(session.participants.map((p) => ({ id: p.twitchId, heroId: p.heroId })));
   // Таймер на экране всегда полный: по укороченному времени зрители поняли бы исход заранее
   emitEvent('raid-boss:fight', { id: session.id, maxHp: fight.maxHp, fightMs: RAID_BOSS_CONFIG.FIGHT_MS, count });
   console.log(`[raid-boss] ${session.bossName}: ${count} бойцов, HP ${fight.maxHp}, ${fight.won ? 'победа' : 'поражение'}`);
 
   await playHits(session, fight);
-  await wait(Math.max(0, fight.durationMs - lastBatchStart(fight)));
+  if (!session.cancelled) await wait(Math.max(0, fight.durationMs - lastBatchStart(fight)));
+  // Остановили посреди боя: награды нет ни у кого, баллы вернутся
+  if (session.cancelled) {
+    await dismiss(session, 'остановлен стримером посреди боя');
+    return;
+  }
   await settle(session, fight);
 };
 
@@ -208,6 +254,7 @@ const lastBatchStart = (fight: RaidBossFight): number => {
 const playHits = async (session: Session, fight: RaidBossFight): Promise<void> => {
   const startedAt = Date.now();
   for (const batch of batchRaidBossHits(fight)) {
+    if (session.cancelled) return;
     await wait(Math.max(0, startedAt + batch.atMs - Date.now()));
     const hits: { userId: string; damage: number; crit: boolean; at: number }[] = [];
     let crowdHits = 0;
@@ -236,9 +283,22 @@ const pay = async (
   session: Session,
   participant: Participant,
   reward: RaidBossReward,
+  gain: RaidBossGain,
   won: boolean,
 ): Promise<{ hero: { from: number; to: number } | null; userLevelUp: { from: number; to: number; xp: number } | null }> => {
   const hero = await prisma.$transaction(async (tx) => {
+    await tx.viewer.update({
+      where: { id: participant.viewerId },
+      data: {
+        bossFights: { increment: gain.fights },
+        bossWins: { increment: gain.wins },
+        bossFirstBloods: { increment: gain.firstBloods },
+        bossLastHits: { increment: gain.lastHits },
+        bossMvps: { increment: gain.mvps },
+        bossCrits: { increment: gain.crits },
+        bossSmallWins: { increment: gain.smallWins },
+      },
+    });
     if (reward.coins > 0) {
       await tx.viewer.update({ where: { id: participant.viewerId }, data: { coins: { increment: reward.coins } } });
       await tx.coinHistory.create({
@@ -271,17 +331,40 @@ const settle = async (session: Session, fight: RaidBossFight): Promise<void> => 
     const { participants } = session;
     const count = participants.length;
     const rewards = raidBossRewards(fight.stats, fight.won, fight.lastHit);
+    const gains = raidBossGains(fight);
     const pot = raidBossPot(count);
 
     const levelUps: { participant: Participant; hero: { from: number; to: number } | null; user: { from: number; to: number; xp: number } | null }[] = [];
+    // Ачивки: снимок счётчиков до выплаты и сверка после. Показываются в конце, не больше двух самых редких
+    const unlocked: { who: { twitchId: string; username: string }; achievement: UnlockedAchievement }[] = [];
+    const watch = async (who: { viewerId: number; twitchId: string; username: string }) => {
+      const collect = await collectAchievements(who);
+      return async () => {
+        for (const achievement of await collect()) unlocked.push({ who, achievement });
+      };
+    };
     for (const [index, participant] of participants.entries()) {
       const reward = rewards[index];
-      if (!reward || session.test) continue;
+      const gain = gains[index];
+      if (!reward || !gain || session.test) continue;
       try {
-        const done = await pay(session, participant, reward, fight.won);
+        const check = await watch({ viewerId: participant.viewerId, twitchId: participant.twitchId, username: participant.name });
+        const done = await pay(session, participant, reward, gain, fight.won);
         levelUps.push({ participant, hero: done.hero, user: done.userLevelUp });
+        await check();
       } catch (error) {
         console.error(`[raid-boss] награда ${participant.name} не выплачена:`, error);
+      }
+    }
+    // Вызвавший босса получает счётчик «призыватель», даже если сам в бой не вступил
+    const { summoner } = session;
+    if (summoner && !session.test) {
+      try {
+        const check = await watch({ viewerId: summoner.viewerId, twitchId: summoner.twitchId, username: summoner.username });
+        await prisma.viewer.update({ where: { id: summoner.viewerId }, data: { bossSummons: { increment: 1 } } });
+        await check();
+      } catch (error) {
+        console.error(`[raid-boss] счётчик призывателя ${summoner.username} не обновлён:`, error);
       }
     }
 
@@ -341,6 +424,14 @@ const settle = async (session: Session, fight: RaidBossFight): Promise<void> => 
           heroLevel: entry.hero?.to ?? 1,
         });
       }
+    }
+    const shown = rarestUnlocked(
+      unlocked.map((entry) => ({ ...entry, rarity: entry.achievement.rarity })),
+      RAID_BOSS_CONFIG.ACHIEVEMENT_ALERTS,
+    );
+    for (const [index, entry] of shown.entries()) {
+      if (index > 0) await wait(RAID_BOSS_CONFIG.ACHIEVEMENT_GAP_MS);
+      showAchievement(entry.who, entry.achievement);
     }
   } finally {
     if (current === session) current = null;

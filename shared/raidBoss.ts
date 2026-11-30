@@ -40,6 +40,18 @@ export const RAID_BOSS_CONFIG = {
   LAST_HIT_XP: 15,
   HERO_XP_WIN: 30,
   HERO_XP_LOSS: 10,
+  // Награда за баллы канала, которой зритель вызывает босса; не набралось бойцов - баллы возвращаются
+  POINTS_COST: 5000,
+  // Босс «раз за стрим»: через столько эфира, если за него ещё никто не вызывал
+  TIMER_AFTER_MS: 2 * 60 * 60 * 1000,
+  // Проверка из админки: сколько придуманных бойцов можно выставить
+  TEST_FIGHTERS_MIN: 2,
+  TEST_FIGHTERS_MAX: 300,
+  // Алерты ачивок после боя: не больше стольких самых редких, с паузой между ними
+  ACHIEVEMENT_ALERTS: 2,
+  ACHIEVEMENT_GAP_MS: 4000,
+  // Победа отрядом не больше этого числа бойцов - ачивка «малый отряд»
+  SMALL_SQUAD: 3,
 } as const;
 
 export type RaidBossSourceKind = 'raid' | 'admin' | 'points' | 'timer';
@@ -205,6 +217,31 @@ export const raidBossRewards = (
       heroXp: RAID_BOSS_CONFIG.HERO_XP_WIN,
     };
   });
+};
+
+// Что боя прибавляет к счётчикам ачивок зрителя (Viewer.boss*); в порядке `stats`. Первым в бою считается
+// вступивший первым, а не ударивший первым: `stats` идут в порядке вступления
+export type RaidBossGain = {
+  fights: number;
+  wins: number;
+  firstBloods: number;
+  lastHits: number;
+  mvps: number;
+  crits: number;
+  smallWins: number;
+};
+
+export const raidBossGains = (fight: Pick<RaidBossFight, 'won' | 'stats' | 'lastHit' | 'mvp'>): RaidBossGain[] => {
+  const small = fight.won && fight.stats.length <= RAID_BOSS_CONFIG.SMALL_SQUAD;
+  return fight.stats.map((own, index) => ({
+    fights: 1,
+    wins: fight.won ? 1 : 0,
+    firstBloods: index === 0 ? 1 : 0,
+    lastHits: fight.won && fight.lastHit === index ? 1 : 0,
+    mvps: fight.won && fight.mvp === index ? 1 : 0,
+    crits: own.crits,
+    smallWins: small ? 1 : 0,
+  }));
 };
 
 export type RaidBossBatchHit = RaidBossHit & {

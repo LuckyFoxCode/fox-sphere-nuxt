@@ -167,7 +167,76 @@ const duelVs = (): ArtShape[] => {
   ];
 };
 
+// Звезда с нужным числом лучей: центр (50, 52), внешний и внутренний радиус
+const starPoints = (points: number, outer: number, inner: number): string =>
+  Array.from({ length: points * 2 }, (_, index) => {
+    const angle = (index / (points * 2)) * Math.PI * 2;
+    const radius = index % 2 === 0 ? outer : inner;
+    return `${index === 0 ? 'M' : 'L'}${(50 + radius * Math.sin(angle)).toFixed(2)} ${(52 - radius * Math.cos(angle)).toFixed(2)}`;
+  }).join('') + 'Z';
+
+// Победа над боссом: золотой кубок с ручками
+const trophy = (): ArtShape[] => [
+  { d: 'M30 26C12 26 12 52 34 56M70 26C88 26 88 52 66 56', stroke: INK, width: 5 },
+  { d: 'M30 20H70V44Q70 64 50 66Q30 64 30 44Z', fill: GOLD, width: 3 },
+  { d: 'M40 28V44', stroke: GOLD_LIGHT, width: 3, solid: false },
+  { d: 'M45 66H55V78H45Z', fill: GOLD_SHADE, width: 2.4 },
+  { d: 'M30 78H70V90H30Z', fill: GOLD, width: 2.6 },
+  sparkle(86, 18, 9),
+  sparkle(12, 76, 7),
+];
+
+// Первым в бой: капля крови
+const firstBlood = (): ArtShape[] => [
+  { d: 'M50 8C50 8 22 44 22 64A28 28 0 0 0 78 64C78 44 50 8 50 8Z', fill: '#ff5f98', width: 3 },
+  { d: 'M36 62Q36 74 46 80', stroke: '#fff', width: 3.4, solid: false },
+  sparkle(84, 24, 8),
+  sparkle(14, 82, 6),
+];
+
+// Последний удар: меч, воткнутый сверху вниз, и вспышка
+const lastHit = (): ArtShape[] => [
+  { d: starPoints(8, 32, 14), fill: GOLD_LIGHT, width: 2.4, solid: false },
+  ...sword(50, 46, 180),
+  sparkle(86, 18, 9),
+  sparkle(12, 86, 6),
+];
+
+// MVP: золотая звезда
+const mvpStar = (): ArtShape[] => [
+  { d: starPoints(5, 42, 18), fill: GOLD, width: 3 },
+  { d: 'M50 24L56 40', stroke: GOLD_LIGHT, width: 3, solid: false },
+  sparkle(88, 20, 8),
+  sparkle(12, 80, 7),
+];
+
+// Призыватель: руническое кольцо с пятиконечной звездой
+const summoner = (): ArtShape[] => [
+  { d: circle(50, 52, 38), fill: '#4b3a6b', width: 3 },
+  { d: circle(50, 52, 30), stroke: GOLD, width: 2.4, solid: false },
+  { d: starPoints(5, 28, 11), fill: GOLD, width: 2.4 },
+  { d: circle(50, 52, 6), fill: '#ff5f98', width: 2, solid: false },
+  sparkle(88, 16, 8),
+  sparkle(12, 88, 6),
+];
+
+// Мастер критов: взрыв с золотым ядром
+const critBurst = (): ArtShape[] => [
+  { d: starPoints(10, 44, 26), fill: '#ff5f98', width: 3 },
+  { d: starPoints(10, 30, 18), fill: GOLD, width: 2.4, solid: false },
+  { d: circle(50, 52, 9), fill: GOLD_LIGHT, width: 2.2, solid: false },
+  sparkle(88, 16, 8),
+];
+
 export const ACHIEVEMENT_ART: Record<string, ArtShape[]> = {
+  'boss-fights': bossSkull(),
+  'boss-wins': trophy(),
+  'boss-first': firstBlood(),
+  'boss-last-hit': lastHit(),
+  'boss-mvp': mvpStar(),
+  'boss-summoner': summoner(),
+  'boss-crit': critBurst(),
+  'boss-squad': squad(),
   'duel-wins': swords(),
   'duels-played': duelVs(),
   'duel-stronger': giantHelm(),

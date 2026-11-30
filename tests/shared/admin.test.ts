@@ -4,6 +4,7 @@ import {
   isLotteryRunRequest,
   isUsableSecret,
   parseBoostRequest,
+  parseRaidBossRequest,
   parseTimerRequest,
 } from '../../shared/admin';
 import { BOOST_CONFIG, TIMER_CONFIG } from '../../shared/economy';
@@ -107,5 +108,36 @@ describe('подписи причин по монетам', () => {
     for (const reason of written) {
       expect(COIN_REASONS[reason], reason).toBeTruthy();
     }
+  });
+});
+
+describe('запрос рейд-босса', () => {
+  it('start и stop принимаются без параметров', () => {
+    expect(parseRaidBossRequest({ action: 'start' })).toEqual({ action: 'start' });
+    expect(parseRaidBossRequest({ action: 'stop' })).toEqual({ action: 'stop' });
+  });
+
+  it('проверка: целое число бойцов в пределах', () => {
+    expect(parseRaidBossRequest({ action: 'test', fighters: 12 })).toEqual({ action: 'test', fighters: 12 });
+    for (const fighters of [1, 301, 2.5, '12', undefined]) {
+      expect(parseRaidBossRequest({ action: 'test', fighters })).toBeNull();
+    }
+  });
+
+  it('настройки: только булевы и хотя бы одна', () => {
+    expect(parseRaidBossRequest({ action: 'settings', auto: true })).toEqual({ action: 'settings', auto: true });
+    expect(parseRaidBossRequest({ action: 'settings', timer: false })).toEqual({ action: 'settings', timer: false });
+    expect(parseRaidBossRequest({ action: 'settings' })).toBeNull();
+    expect(parseRaidBossRequest({ action: 'settings', auto: 'yes' })).toBeNull();
+  });
+
+  it('награда: create и remove', () => {
+    expect(parseRaidBossRequest({ action: 'reward', op: 'create' })).toEqual({ action: 'reward', op: 'create' });
+    expect(parseRaidBossRequest({ action: 'reward', op: 'remove' })).toEqual({ action: 'reward', op: 'remove' });
+    expect(parseRaidBossRequest({ action: 'reward', op: 'x' })).toBeNull();
+  });
+
+  it('мусор отклоняется', () => {
+    for (const value of [null, 'start', 5, {}, { action: 'nope' }]) expect(parseRaidBossRequest(value)).toBeNull();
   });
 });
