@@ -79,13 +79,52 @@ const STAR = starPoints(11, 4.6);
 // Остролист на крючках гирлянды (кроме краёв кадра): два листа и три ягоды
 const hollyX = Array.from({ length: WIDTH / SEGMENT - 1 }, (_, i) => (i + 1) * SEGMENT);
 
-// Огни на ёлочке: фиксированные точки на трёх ярусах
-const treeLights = [
-  { x: 36, y: 24 }, { x: 28, y: 34 }, { x: 44, y: 32 },
-  { x: 24, y: 48 }, { x: 38, y: 50 }, { x: 50, y: 52 },
-  { x: 16, y: 72 }, { x: 30, y: 68 }, { x: 46, y: 70 }, { x: 58, y: 74 },
-];
+// Ёлочка: три яруса с фестонами по нижней кромке, LED-гирлянда дугами и звезда с ореолом.
+// viewBox 120x160, ось ёлочки x = 60. Всё считается здесь, шаблон только рисует.
+const TREE_AXIS = 60;
+// Цвета LED: тёплый белый, красный, янтарь, зелёный, голубой, розовый
+const LED = ['#fff2c4', '#ff6b7f', '#ffc247', '#6fe3a5', '#6cc4ff', '#ff8fd0'];
+const tiers = [
+  { apex: 20, base: 62, half: 27 },
+  { apex: 42, base: 102, half: 39 },
+  { apex: 68, base: 142, half: 53 },
+].map((tier) => {
+  const scallops = 4;
+  const step = (tier.half * 2) / scallops;
+  let edge = '';
+  for (let i = 0; i < scallops; i++) {
+    const x = TREE_AXIS + tier.half - step * i;
+    edge += ` Q ${x - step / 2} ${tier.base + 11} ${x - step} ${tier.base}`;
+  }
+  const rightX = TREE_AXIS + tier.half;
+  return {
+    ...tier,
+    body: `M${TREE_AXIS} ${tier.apex} L${rightX} ${tier.base}${edge} Z`,
+    shade: `M${TREE_AXIS} ${tier.apex} L${rightX} ${tier.base}${edge.split(' Q ').slice(0, 3).map((q) => (q ? ` Q ${q}` : '')).join('')} L${TREE_AXIS} ${tier.base} Z`,
+    edge: `M${rightX} ${tier.base}${edge}`,
+  };
+});
 
+// Дуги гирлянды: y на ярусе, полуширина там, провисание
+const swags = [
+  { y: 49, half: 18, sag: 9 },
+  { y: 84, half: 28, sag: 11 },
+  { y: 90, half: 0, sag: 0 },
+  { y: 122, half: 40, sag: 13 },
+].filter((swag) => swag.half > 0);
+const swagPath = (swag: { y: number; half: number; sag: number }) =>
+  `M${TREE_AXIS - swag.half} ${swag.y} Q ${TREE_AXIS} ${swag.y + swag.sag * 2} ${TREE_AXIS + swag.half} ${swag.y}`;
+const treeBulbs = swags.flatMap((swag, row) =>
+  Array.from({ length: 7 }, (_, i) => {
+    const t = (i + 0.5) / 7;
+    return {
+      x: TREE_AXIS - swag.half + swag.half * 2 * t,
+      y: swag.y + swag.sag * 2 * 2 * t * (1 - t),
+      color: LED[(row * 2 + i) % LED.length]!,
+      phase: (row * 7 + i) % 3,
+    };
+  }),
+);
 // Снег: детерминированный набор (без Math.random), чтобы сцена выглядела одинаково при каждой перезагрузке OBS
 type Flake = { side: 'left' | 'right'; offset: number; size: number; duration: number; delay: number; sway: number; opacity: number };
 const STRIP = 150; // ширина боковой полосы, px
@@ -183,16 +222,42 @@ const flakes = computed<Flake[]>(() => {
       </g>
     </svg>
 
-    <!-- Ёлочка в правом нижнем углу: маленькая, под героями и виджетами, огни мигают теми же группами -->
-    <svg class="tree absolute right-4 bottom-2" width="72" height="96" viewBox="0 0 72 96">
-      <rect x="31" y="82" width="10" height="12" rx="2" fill="#8a6b5a" />
-      <polygon points="36,6 58,36 14,36" :fill="GREEN" />
-      <polygon points="36,24 64,58 8,58" :fill="GREEN" />
-      <polygon points="36,44 68,84 4,84" :fill="GREEN" />
-      <polygon :points="STAR" transform="translate(36 8) scale(0.9)" fill="#f6d98a" class="star" />
-      <g v-for="(light, index) in treeLights" :key="`t${index}`" class="bulb" :style="{ '--phase': index % 3 }">
-        <circle :cx="light.x" :cy="light.y" r="3" :fill="COLORS[index % COLORS.length]" />
+    <!-- Ёлочка в правом нижнем углу: под героями и виджетами, ледяная гирлянда мигает теми же группами -->
+    <svg class="tree absolute right-3 bottom-1" width="120" height="160" viewBox="0 0 120 160">
+      <defs>
+        <linearGradient id="tree-needles" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4fa88c" />
+          <stop offset="1" stop-color="#1f6159" />
+        </linearGradient>
+        <radialGradient id="tree-halo">
+          <stop offset="0" stop-color="#fff6c9" stop-opacity="0.9" />
+          <stop offset="1" stop-color="#fff6c9" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Снежный холмик и ствол -->
+      <ellipse cx="60" cy="153" rx="50" ry="6" fill="#f2ecf6" fill-opacity="0.85" />
+      <rect x="53" y="140" width="14" height="12" rx="2" fill="#7b5b4d" />
+
+      <!-- Ярусы снизу вверх: хвоя, тень справа, снежная кромка -->
+      <g v-for="tier in [...tiers].reverse()" :key="tier.apex">
+        <path :d="tier.body" fill="url(#tree-needles)" />
+        <path :d="tier.shade" fill="#0d3a3a" fill-opacity="0.22" />
+        <path :d="tier.edge" fill="none" stroke="#eaf6ff" stroke-opacity="0.8" stroke-width="2.4" stroke-linecap="round" />
       </g>
+
+      <!-- LED-гирлянда: тонкий провод и круглые разноцветные огни со своим ореолом -->
+      <path v-for="(swag, index) in swags" :key="`w${index}`" :d="swagPath(swag)" fill="none" stroke="#163f3a" stroke-opacity="0.9" stroke-width="1.4" stroke-linecap="round" />
+      <g v-for="(bulb, index) in treeBulbs" :key="`t${index}`" class="bulb" :style="{ '--phase': bulb.phase }">
+        <circle :cx="bulb.x" :cy="bulb.y" r="8" :fill="bulb.color" fill-opacity="0.28" />
+        <circle :cx="bulb.x" :cy="bulb.y" r="4.2" :fill="bulb.color" fill-opacity="0.45" />
+        <circle :cx="bulb.x" :cy="bulb.y" r="2.4" :fill="bulb.color" />
+        <circle :cx="bulb.x - 0.7" :cy="bulb.y - 0.7" r="0.8" fill="#ffffff" fill-opacity="0.9" />
+      </g>
+
+      <!-- Звезда с мягким ореолом -->
+      <circle cx="60" cy="14" r="17" fill="url(#tree-halo)" class="star" />
+      <polygon :points="STAR" transform="translate(60 15) scale(1.15)" fill="#f6d98a" stroke="#fff3c4" stroke-width="1" stroke-linejoin="round" class="star" />
     </svg>
 
     <div
@@ -223,6 +288,11 @@ const flakes = computed<Flake[]>(() => {
 </template>
 
 <style scoped>
+/* Ёлочка светится мягким тёплым светом */
+.tree {
+  filter: drop-shadow(0 0 8px rgba(255, 220, 160, 0.3));
+}
+
 /* Гирлянда заметнее снега: прозрачность стоит на ней, а не на всём слое, снег остался прежним */
 .garland {
   opacity: 0.8;
