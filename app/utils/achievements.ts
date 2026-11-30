@@ -43,11 +43,15 @@ export const rimGems = (rarity: number): { x: number; y: number; r: number }[] =
 };
 
 // Оправа значка: у категорий отсюда своя форма, фон и движение (AchievementGem.vue), остальные рисуются круглой медалью
-export type AchievementFrame = 'arch' | 'hex' | 'shield' | 'pennant';
+export type AchievementFrame = 'arch' | 'hex' | 'shield' | 'pennant' | 'diamond' | 'octagon' | 'kite' | 'plaque';
 
 export const ACHIEVEMENT_FRAMES: Readonly<Record<string, AchievementFrame>> = {
   'tower-floor': 'arch',
   'tower-boss': 'hex',
   'hero-level': 'shield',
   'tower-squad': 'pennant',
+  'duel-wins': 'diamond',
+  'bot-wins': 'octagon',
+  'duel-stronger': 'kite',
+  'duels-played': 'plaque',
 };

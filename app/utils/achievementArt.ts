@@ -83,37 +83,95 @@ const squad = (): ArtShape[] => [
   sparkle(88, 20, 8),
 ];
 
-// Скрещённые мечи: дуэли с игроками
+const WOOD = '#a9654a';
+
+const rotate = (x: number, y: number, angle: number, cx: number, cy: number): [number, number] => {
+  const rad = (angle * Math.PI) / 180;
+  return [cx + x * Math.cos(rad) - y * Math.sin(rad), cy + x * Math.sin(rad) + y * Math.cos(rad)];
+};
+
+const polygon = (points: readonly (readonly [number, number])[]): string =>
+  `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
+
+// Меч клинком вверх из точки (cx, cy), повёрнутый на angle градусов: клинок, гарда, рукоять и навершие
+const sword = (cx: number, cy: number, angle: number): ArtShape[] => {
+  const place = (points: readonly (readonly [number, number])[]): string =>
+    polygon(points.map(([x, y]) => rotate(x, y, angle, cx, cy)));
+  const [px, py] = rotate(0, 22, angle, cx, cy);
+  return [
+    { d: place([[0, -44], [4.5, -36], [4.5, 0], [-4.5, 0], [-4.5, -36]]), fill: BONE, width: 2.4 },
+    { d: place([[-13, 0], [13, 0], [13, 5], [-13, 5]]), fill: GOLD, width: 2.4 },
+    { d: place([[-2.5, 5], [2.5, 5], [2.5, 18], [-2.5, 18]]), fill: WOOD, width: 2 },
+    { d: circle(px, py, 3.6), fill: GOLD, width: 2 },
+  ];
+};
+
+// Дуэль с игроком: два скрещённых меча и искра над ними
 const swords = (): ArtShape[] => [
-  { d: 'M22 20L52 62L46 68L18 26Z', fill: BONE, width: 2.6 },
-  { d: 'M78 20L48 62L54 68L82 26Z', fill: BONE, width: 2.6 },
-  { d: 'M36 58L46 68L38 76L28 66Z', fill: GOLD, width: 2.4 },
-  { d: 'M64 58L54 68L62 76L72 66Z', fill: GOLD, width: 2.4 },
-  { d: 'M32 72L22 84M68 72L78 84', stroke: INK, width: 4 },
-  sparkle(50, 14, 9),
-  sparkle(88, 70, 7),
+  ...sword(50, 58, 40),
+  ...sword(50, 58, -40),
+  sparkle(50, 14, 10),
+  sparkle(88, 74, 7),
+  sparkle(12, 78, 6),
 ];
 
-// Голова бота: квадратный шлем с антенной и светящимися глазами
-const botHead = (): ArtShape[] => [
-  { d: 'M50 22V10', stroke: INK, width: 2.5 },
-  { d: circle(50, 9, 4.5), fill: '#ff5f98', width: 2.2 },
-  { d: 'M24 26H76Q80 26 80 30V70Q80 74 76 74H24Q20 74 20 70V30Q20 26 24 26Z', fill: STONE, width: 3 },
-  { d: circle(37, 48, 7.5), fill: INK, stroke: INK, width: 1, solid: false },
-  { d: circle(63, 48, 7.5), fill: INK, stroke: INK, width: 1, solid: false },
-  { d: circle(37, 48, 3), fill: '#7ae3ff', stroke: 'none', solid: false },
-  { d: circle(63, 48, 3), fill: '#7ae3ff', stroke: 'none', solid: false },
-  { d: 'M34 63H66', stroke: INK, width: 2.4, dash: '4 3', solid: false },
-  { d: 'M20 40H13V58H20M80 40H87V58H80', fill: STONE, width: 2.4 },
-  sparkle(88, 20, 8),
+// Бот-слейер: разбитая голова бота: крестики вместо глаз, трещина и сломанная антенна
+const brokenBot = (): ArtShape[] => [
+  { d: 'M24 28H76Q80 28 80 32V72Q80 76 76 76H24Q20 76 20 72V32Q20 28 24 28Z', fill: STONE, width: 3 },
+  { d: 'M20 44H12V62H20M80 44H88V62H80', fill: STONE, width: 2.4 },
+  { d: 'M28 40L42 54M42 40L28 54M58 40L72 54M72 40L58 54', stroke: INK, width: 3.6, solid: false },
+  { d: 'M32 68L38 63L44 68L50 63L56 68L62 63L68 68', stroke: INK, width: 2.6, solid: false },
+  { d: 'M56 28L50 40L60 47L53 60', stroke: '#ff5f98', width: 2.6, solid: false },
+  { d: 'M40 28V20L46 14', stroke: INK, width: 2.6 },
+  sparkle(54, 10, 7, '#ff9bbd'),
+  sparkle(88, 24, 7),
+];
+
+// Серия побед: молния на медали
+const bolt = (): ArtShape[] => [
+  { d: 'M60 4L22 56H46L36 96L80 38H55Z', fill: GOLD, width: 3 },
+  { d: 'M57 16L36 46H50', stroke: GOLD_LIGHT, width: 2.8, solid: false },
+  { d: 'M16 30H30M10 44H22M70 72H88M76 84H92', stroke: GOLD_SHADE, width: 3, solid: false },
+  sparkle(86, 18, 8),
+  sparkle(14, 80, 6),
+];
+
+// Победа над сильнейшим: рогатый шлем великана, пробитый мечом сверху
+const giantHelm = (): ArtShape[] => [
+  { d: 'M24 46C10 42 8 24 16 14C18 28 28 32 32 36Z', fill: BONE, width: 2.4 },
+  { d: 'M76 46C90 42 92 24 84 14C82 28 72 32 68 36Z', fill: BONE, width: 2.4 },
+  { d: 'M24 54A26 26 0 0 1 76 54V82H24Z', fill: STONE, width: 3 },
+  { d: 'M32 62H68V70H32Z', fill: INK, stroke: INK, width: 1, solid: false },
+  { d: 'M47 54H53V82H47Z', fill: '#9d90b2', width: 2, solid: false },
+  { d: 'M50 60L56 52V20H44V52Z', fill: BONE, width: 2.4 },
+  { d: 'M36 14H64V20H36Z', fill: GOLD, width: 2.4 },
+  { d: 'M47 2H53V14H47Z', fill: WOOD, width: 2 },
+  sparkle(86, 62, 8),
+  sparkle(14, 74, 6),
+];
+
+// Сыграно дуэлей: латная перчатка с золотым манжетом и звездой, брошенный вызов
+const gauntlet = (): ArtShape[] => [
+  {
+    d: 'M30 74V52Q30 46 36 46H42V28Q42 22 48 22Q54 22 54 28V38H56V24Q56 18 62 18Q68 18 68 24V38H70V28Q70 22 76 22Q82 22 82 28V62Q82 74 68 74Z',
+    fill: BONE,
+    width: 2.8,
+  },
+  { d: 'M30 58L16 46Q12 42 16 38Q20 34 24 38L36 50', fill: BONE, width: 2.6 },
+  { d: 'M54 40V52M68 40V52', stroke: INK, width: 2, solid: false },
+  { d: 'M26 74H74V90H26Z', fill: GOLD, width: 2.8 },
+  { d: circle(33, 82, 2), fill: INK, stroke: 'none', solid: false },
+  { d: circle(67, 82, 2), fill: INK, stroke: 'none', solid: false },
+  sparkle(50, 82, 6),
+  sparkle(88, 14, 8),
 ];
 
 export const ACHIEVEMENT_ART: Record<string, ArtShape[]> = {
   'duel-wins': swords(),
-  'duels-played': swords(),
-  'duel-stronger': swords(),
-  'bot-wins': botHead(),
-  'bot-streak': botHead(),
+  'duels-played': gauntlet(),
+  'duel-stronger': giantHelm(),
+  'bot-wins': brokenBot(),
+  'bot-streak': bolt(),
   spins: wheel(),
   prize500: ROULETTE_ART.coins500,
   prize1000: ROULETTE_ART.coins1000,
