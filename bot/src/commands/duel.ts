@@ -1,0 +1,132 @@
+// !duel @ник - вызов на 50 монет; !duel bot - бой с ботом; !accept и !deny - ответ на вызов.
+// Правила и деньги в games/duel.ts, здесь только разбор аргументов и тексты в чат.
+import { codeCommand } from '../../../shared/commands';
+import { DUEL_CONFIG, parseDuelTarget } from '../../../shared/duel';
+import { getHeroById } from '../../../shared/heroes';
+import { messages } from '../core/language';
+import { watchAchievements } from '../economy/achievements';
+import { acceptChallenge, declineChallenge, fightBot, openChallenge, peekChallenger } from '../games/duel';
+import type { CommandRegistry } from './registry';
+
+export const registerDuelCommands = (registry: CommandRegistry, prefix: string): void => {
+  registry.register({
+    ...codeCommand('duel'),
+    cooldownMs: DUEL_CONFIG.CHALLENGE_COOLDOWN_MS,
+    run: async ({ viewer, displayName, args, reply, releaseCooldown }) => {
+      const t = messages().duel;
+      const target = parseDuelTarget(args);
+      if (!target) {
+        releaseCooldown();
+        await reply(t.usage(displayName, prefix));
+        return;
+      }
+
+      if (target.kind === 'bot') {
+        const checkAchievements = await watchAchievements({ viewerId: viewer.id, twitchId: viewer.twitchId, username: displayName });
+        const outcome = await fightBot(viewer.id);
+        if (outcome.status === 'no-fights') {
+          releaseCooldown();
+          await reply(t.botNoFights(displayName, DUEL_CONFIG.BOT_FIGHTS_PER_DAY));
+          return;
+        }
+        if (outcome.status === 'broke') {
+          releaseCooldown();
+          await reply(t.notEnough(displayName, DUEL_CONFIG.STAKE, outcome.have));
+          return;
+        }
+        const hero = getHeroById(outcome.heroId).name;
+        const bot = `${getHeroById(outcome.botHeroId).name}, ур. ${outcome.botLevel}`;
+        await reply(
+          outcome.won
+            ? t.botWon(displayName, hero, bot, outcome.streak, outcome.left)
+            : t.botLost(displayName, hero, bot, DUEL_CONFIG.STAKE, outcome.left),
+        );
+        await checkAchievements();
+        return;
+      }
+
+      const result = await openChallenge(viewer, displayName, target, async (opponentName) => {
+        await reply(t.expired(displayName, opponentName));
+      });
+      if (result.status !== 'opened') releaseCooldown();
+      switch (result.status) {
+        case 'busy':
+          return reply(t.busy(displayName));
+        case 'cannot':
+          return reply(t.cannotChallenge(displayName, target.login));
+        case 'not-found':
+          return reply(t.notFound(displayName, target.login));
+        case 'opponent-busy':
+          return reply(t.opponentBusy(displayName, result.opponent));
+        case 'not-enough':
+          return reply(t.notEnough(displayName, DUEL_CONFIG.STAKE, result.have));
+        case 'opponent-broke':
+          return reply(t.opponentBroke(displayName, result.opponent, DUEL_CONFIG.STAKE));
+        case 'opened':
+          return reply(
+            t.challenge(
+              displayName,
+              result.hero,
+              result.level,
+              result.opponent,
+              DUEL_CONFIG.STAKE,
+              Math.round(DUEL_CONFIG.CHALLENGE_TTL_MS / 1000),
+              prefix,
+            ),
+          );
+      }
+    },
+  });
+
+  registry.register({
+    ...codeCommand('accept'),
+    cooldownMs: 2000,
+    run: async ({ viewer, displayName, reply, releaseCooldown }) => {
+      const t = messages().duel;
+      const challenger = peekChallenger(viewer.twitchId);
+      const checkOpponent = await watchAchievements({ viewerId: viewer.id, twitchId: viewer.twitchId, username: displayName });
+      const checkChallenger = challenger
+        ? await watchAchievements({ viewerId: challenger.viewerId, twitchId: challenger.twitchId, username: challenger.name })
+        : async () => {};
+      const outcome = await acceptChallenge(viewer.twitchId);
+      if (outcome.status === 'none') {
+        releaseCooldown();
+        await reply(t.nothingToAccept(displayName));
+        return;
+      }
+      if (outcome.status === 'broke') {
+        await reply(t.acceptFailed(displayName, outcome.who, outcome.stake));
+        return;
+      }
+      const { winner, loser, pot } = outcome;
+      await reply(
+        t.fought(
+          winner.name,
+          getHeroById(winner.heroId).name,
+          winner.level,
+          loser.name,
+          getHeroById(loser.heroId).name,
+          loser.level,
+          pot,
+        ),
+      );
+      await checkChallenger();
+      await checkOpponent();
+    },
+  });
+
+  registry.register({
+    ...codeCommand('deny'),
+    cooldownMs: 2000,
+    run: async ({ viewer, displayName, reply, releaseCooldown }) => {
+      const t = messages().duel;
+      const declined = declineChallenge(viewer.twitchId);
+      if (!declined) {
+        releaseCooldown();
+        await reply(t.nothingToAccept(displayName));
+        return;
+      }
+      await reply(t.declined(declined.challenger, declined.opponent));
+    },
+  });
+};

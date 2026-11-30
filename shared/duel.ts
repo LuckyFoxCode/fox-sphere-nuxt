@@ -1,7 +1,7 @@
 // Дуэли: бой героя с героем другого зрителя и бой с ботом. Чистые функции без базы и сети: бот
 // считает по ним результат и деньги, оверлей проигрывает те же ходы. Формулы боя общие с башней
 // (`runBattle` в tower.ts), здесь только правила дуэли: ставка, соперник, ничья, усиление бота.
-import { getHeroStats, HEROES, type HeroStats } from './heroes';
+import { getHeroById, getHeroStats, type HeroStats } from './heroes';
 import { runBattle, dayKey, type BattleSide, type TowerTurn } from './tower';
 
 export const DUEL_CONFIG = {
@@ -13,12 +13,10 @@ export const DUEL_CONFIG = {
   CHALLENGE_COOLDOWN_MS: 15_000,
   // Боёв с ботом в сутки на зрителя
   BOT_FIGHTS_PER_DAY: 10,
-  // Победы над одним и тем же соперником засчитываются в ачивки и серию не больше раз в сутки
+  // Бои между одной и той же парой зрителей засчитываются в ачивки не больше раз в сутки
   SAME_OPPONENT_DAILY: 3,
-  // Бот сильнее на этот шаг (доля от статов героя) за каждую победу подряд
-  BOT_STREAK_BONUS: 0.08,
-  // Выше серия на силу бота не влияет, иначе после долгой серии он станет непобедимым
-  BOT_STREAK_CAP: 25,
+  // Лестница бота: на сколько уровней он выше за каждую победу подряд (серия 0 - бот 1 уровня)
+  BOT_LEVELS_PER_WIN: 2,
 } as const;
 
 // Банк дуэли: ставки обоих. Победитель забирает всё, комиссии нет
@@ -132,39 +130,21 @@ export const simulateDuel = (
     rng,
   );
 
-// Бот зеркалит героя зрителя: тот же уровень, а сила растёт с каждой победой подряд
-export const botStrength = (streak: number): number =>
-  1 + DUEL_CONFIG.BOT_STREAK_BONUS * Math.min(Math.max(0, Math.floor(streak)), DUEL_CONFIG.BOT_STREAK_CAP);
+// Бот поднимается по лестнице: он тот же герой, что у зрителя, но его уровень зависит только от серии
+// (1, 3, 5, ... и не выше максимума героя). Зеркало уровня зрителя не годилось: прокачка поднимала бы и бота,
+// и серия не зависела бы от героя. Здесь же чем выше уровень героя, тем дальше серия (проверено симуляцией)
+export const botLevel = (heroId: string, streak: number): number =>
+  Math.min(getHeroById(heroId).maxLevel, 1 + DUEL_CONFIG.BOT_LEVELS_PER_WIN * Math.max(0, Math.floor(streak)));
 
-export const botStats = (heroId: string, level: number, streak: number): HeroStats => {
-  const base = getHeroStats(heroId, level);
-  const strength = botStrength(streak);
-  return {
-    health: Math.round(base.health * strength),
-    attack: Math.round(base.attack * strength * 100) / 100,
-    defense: Math.round(base.defense * strength * 100) / 100,
-    speed: base.speed,
-  };
-};
-
-// Какого героя выставляет бот: случайный из каталога, но не копия героя зрителя
-export const pickBotHero = (playerHeroId: string, rng: () => number = Math.random): string => {
-  const pool = HEROES.filter((hero) => hero.id !== playerHeroId);
-  const hero = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
-  if (!hero) throw new Error('В каталоге нет героев для бота');
-  return hero.id;
-};
-
-// Бой зрителя с ботом: `challenger` - зритель, `opponent` - бот
+// Бой зрителя с ботом: `challenger` - зритель, `opponent` - бот в облике того же героя
 export const simulateBotDuel = (
   player: Duelist,
-  botHeroId: string,
   streak: number,
   rng: () => number = Math.random,
 ): DuelFight =>
   fightSides(
     toSide(getHeroStats(player.heroId, player.level)),
-    toSide(botStats(botHeroId, player.level, streak)),
+    toSide(getHeroStats(player.heroId, botLevel(player.heroId, streak))),
     rng,
   );
 
@@ -178,6 +158,7 @@ export const botFightMoney = (won: boolean): { refund: number; toBank: number } 
 export const botFightsLeft = (used: number, usedDay: string, today: string = dayKey()): number =>
   Math.max(0, DUEL_CONFIG.BOT_FIGHTS_PER_DAY - (usedDay === today ? used : 0));
 
-// Идёт ли победа над этим соперником в ачивки и серию. `winsToday` - сколько побед над ним
-// уже засчитано сегодня. Монеты и сам бой от этого не зависят: страдает только накрутка статистики
-export const countsForStats = (winsToday: number): boolean => winsToday < DUEL_CONFIG.SAME_OPPONENT_DAILY;
+// Идёт ли дуэль в ачивки и серию. `pairFightsToday` - сколько боев между этими двумя зрителями уже
+// засчитано сегодня (в любую сторону: иначе друзья по очереди сдают друг другу победы). Монеты и сам бой
+// от этого не зависят: страдает только накрутка статистики
+export const countsForStats = (pairFightsToday: number): boolean => pairFightsToday < DUEL_CONFIG.SAME_OPPONENT_DAILY;

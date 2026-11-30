@@ -4,15 +4,13 @@ import {
   DUEL_CONFIG,
   botFightMoney,
   botFightsLeft,
-  botStats,
-  botStrength,
+  botLevel,
   countsForStats,
   duelPot,
   fightSides,
   isDuelableLogin,
   nextBotStreak,
   parseDuelTarget,
-  pickBotHero,
   simulateBotDuel,
   simulateDuel,
 } from '../../shared/duel';
@@ -45,7 +43,7 @@ describe('дуэль: деньги и лимиты', () => {
     expect(botFightsLeft(10, '2025-12-31', '2026-01-01')).toBe(10);
   });
 
-  it('победы над одним соперником идут в зачёт три раза в сутки', () => {
+  it('бои одной пары идут в зачёт три раза в сутки', () => {
     expect(countsForStats(0)).toBe(true);
     expect(countsForStats(2)).toBe(true);
     expect(countsForStats(3)).toBe(false);
@@ -146,46 +144,56 @@ describe('дуэль: бой героев', () => {
 });
 
 describe('дуэль: бот', () => {
-  it('сила бота растёт с серией и упирается в потолок', () => {
-    expect(botStrength(0)).toBe(1);
-    expect(botStrength(5)).toBeCloseTo(1.4);
-    expect(botStrength(DUEL_CONFIG.BOT_STREAK_CAP)).toBeCloseTo(3);
-    expect(botStrength(1000)).toBe(botStrength(DUEL_CONFIG.BOT_STREAK_CAP));
-    expect(botStrength(-3)).toBe(1);
-  });
-
-  it('статы бота: здоровье, атака и защита масштабируются, скорость нет', () => {
-    const base = getHeroStats(otherId, 20);
-    const bot = botStats(otherId, 20, 5);
-    expect(bot.health).toBeGreaterThan(base.health);
-    expect(bot.attack).toBeGreaterThan(base.attack);
-    expect(bot.defense).toBeGreaterThan(base.defense);
-    expect(bot.speed).toBe(base.speed);
-    expect(botStats(otherId, 20, 0)).toEqual({ ...base, health: Math.round(base.health) });
-  });
-
-  it('бот не копирует героя зрителя', () => {
-    for (let i = 0; i <= 10; i++) {
-      expect(pickBotHero(heroId, () => i / 10)).not.toBe(heroId);
-    }
-  });
-
-  it('бот с огромной серией побеждает, а зритель в начале серии побеждать может', () => {
-    let early = 0;
-    let late = 0;
-    let seed = 11;
-    const rng = () => {
+  const lcg = (start: number) => {
+    let seed = start;
+    return () => {
       seed = (seed * 16807) % 2147483647;
       return seed / 2147483647;
     };
-    for (let i = 0; i < 200; i++) {
-      if (simulateBotDuel({ heroId, level: 20 }, heroId, 0, rng).winner === 'challenger') early += 1;
-      if (simulateBotDuel({ heroId, level: 20 }, heroId, DUEL_CONFIG.BOT_STREAK_CAP, rng).winner === 'challenger') late += 1;
+  };
+  // Сколько побед подряд набирает герой до первого поражения (потолок - 60, чтобы цикл кончался)
+  const streakOf = (level: number, rng: () => number): number => {
+    let streak = 0;
+    while (streak < 60 && simulateBotDuel({ heroId, level }, streak, rng).winner === 'challenger') streak += 1;
+    return streak;
+  };
+  const averageStreak = (level: number): number => {
+    const rng = lcg(level * 7 + 3);
+    let total = 0;
+    for (let i = 0; i < 80; i++) total += streakOf(level, rng);
+    return total / 80;
+  };
+
+  it('уровень бота зависит от серии: +2 за победу, не выше максимума героя', () => {
+    const max = HEROES[0]!.maxLevel;
+    expect(botLevel(heroId, 0)).toBe(1);
+    expect(botLevel(heroId, 1)).toBe(1 + DUEL_CONFIG.BOT_LEVELS_PER_WIN);
+    expect(botLevel(heroId, 5)).toBe(1 + 5 * DUEL_CONFIG.BOT_LEVELS_PER_WIN);
+    expect(botLevel(heroId, 1000)).toBe(max);
+    expect(botLevel(heroId, -4)).toBe(1);
+  });
+
+  it('первый бой серии равный: герой 1 уровня против бота 1 уровня', () => {
+    const rng = lcg(11);
+    let wins = 0;
+    for (let i = 0; i < 200; i++) if (simulateBotDuel({ heroId, level: 1 }, 0, rng).winner === 'challenger') wins += 1;
+    expect(wins).toBeGreaterThan(70);
+    expect(wins).toBeLessThan(130);
+  });
+
+  it('сильный герой не проигрывает слабому боту в начале серии', () => {
+    const rng = lcg(5);
+    for (let i = 0; i < 50; i++) {
+      expect(simulateBotDuel({ heroId, level: 50 }, 0, rng).winner).toBe('challenger');
     }
-    // Зеркальный бот без серии - примерно равный бой, с потолочной серией - почти непобедим
-    expect(early).toBeGreaterThan(60);
-    expect(early).toBeLessThan(140);
-    expect(late).toBeLessThan(early / 4);
+  });
+
+  it('чем выше уровень героя, тем дальше серия', () => {
+    const low = averageStreak(5);
+    const mid = averageStreak(20);
+    const high = averageStreak(40);
+    expect(mid).toBeGreaterThan(low + 3);
+    expect(high).toBeGreaterThan(mid + 3);
   });
 });
 

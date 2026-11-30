@@ -1,12 +1,19 @@
 // Счётчики ачивок зрителя (shared/achievements.ts). Ничего не хранится отдельно: спины и пиво лежат в
 // Viewer, стрик в WatchStreak, а призы рулетки считаются по CoinHistory.
 import type { Viewer } from '../../../generated/prisma/client';
-import { ACHIEVEMENT_COIN_RECORDS, newAchievements, towerCounters, type AchievementCounters } from '../../../shared/achievements';
+import {
+  ACHIEVEMENT_COIN_RECORDS,
+  duelCounters,
+  newAchievements,
+  towerCounters,
+  type AchievementCounters,
+  type DuelCounterFields,
+} from '../../../shared/achievements';
 import { prisma } from '../core/db';
 import { emitEvent } from '../core/socket';
 
 export const loadAchievementCounters = async (
-  viewer: Pick<Viewer, 'id' | 'spinsCount' | 'goldenBeers' | 'towerBest'>,
+  viewer: Pick<Viewer, 'id' | 'spinsCount' | 'goldenBeers' | 'towerBest'> & DuelCounterFields,
 ): Promise<AchievementCounters> => {
   const count = (record: keyof typeof ACHIEVEMENT_COIN_RECORDS) =>
     prisma.coinHistory.count({ where: { viewerId: viewer.id, ...ACHIEVEMENT_COIN_RECORDS[record] } });
@@ -25,6 +32,7 @@ export const loadAchievementCounters = async (
     bestStreak: streak._max.streakValue ?? 0,
     goldenBeers: viewer.goldenBeers,
     ...towerCounters(viewer.towerBest, heroes),
+    ...duelCounters(viewer),
   };
 };
 
@@ -32,7 +40,17 @@ const countersOf = async (viewerId: number): Promise<AchievementCounters> =>
   loadAchievementCounters(
     await prisma.viewer.findUniqueOrThrow({
       where: { id: viewerId },
-      select: { id: true, spinsCount: true, goldenBeers: true, towerBest: true },
+      select: {
+        id: true,
+        spinsCount: true,
+        goldenBeers: true,
+        towerBest: true,
+        duelWins: true,
+        botWins: true,
+        botBestStreak: true,
+        duelStrongerWins: true,
+        duelsPlayed: true,
+      },
     }),
   );
 

@@ -2,6 +2,7 @@ import { codeCommand } from '../../../shared/commands';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
 import { registerXpBoostCommand } from './boost';
+import { registerDuelCommands } from './duel';
 import { registerFishCommand } from './fish';
 import { registerFounderCommands } from './founder';
 import { registerHeroCommands } from './hero';
@@ -28,6 +29,7 @@ export const createRegistry = (deps: SpinDeps & Omit<VipDeps, 'prefix'> & { lott
   registerXpBoostCommand(registry, deps.prefix);
   registerTimerCommands(registry, deps.prefix);
   registerTowerCommand(registry);
+  registerDuelCommands(registry, deps.prefix);
 
   registry.register({
     ...codeCommand('coins'),

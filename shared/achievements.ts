@@ -15,7 +15,12 @@ export type AchievementCounter =
   | 'towerFloor'
   | 'towerBosses'
   | 'heroLevel'
-  | 'towerHeroes';
+  | 'towerHeroes'
+  | 'duelWins'
+  | 'botWins'
+  | 'botBestStreak'
+  | 'duelStrongerWins'
+  | 'duelsPlayed';
 
 export type AchievementCounters = Record<AchievementCounter, number>;
 
@@ -167,3 +172,20 @@ export const newAchievements = (before: AchievementCounters, after: AchievementC
       },
     ];
   }).sort((a, b) => a.rarity - b.rarity);
+
+// Счётчики дуэлей лежат прямо в Viewer: поля из shared/duel.ts и prisma/schema.prisma
+export type DuelCounterFields = {
+  duelWins: number;
+  botWins: number;
+  botBestStreak: number;
+  duelStrongerWins: number;
+  duelsPlayed: number;
+};
+
+export const duelCounters = (viewer: DuelCounterFields): Pick<AchievementCounters, keyof DuelCounterFields> => ({
+  duelWins: viewer.duelWins,
+  botWins: viewer.botWins,
+  botBestStreak: viewer.botBestStreak,
+  duelStrongerWins: viewer.duelStrongerWins,
+  duelsPlayed: viewer.duelsPlayed,
+});
