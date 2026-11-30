@@ -1,0 +1,87 @@
+<script setup lang="ts">
+// Итог боя поверх арены: победа с сундуком и банком, поражение или «босс ушёл» (вступило меньше двух).
+import type { RaidBossEndPayload } from '#shared/events';
+
+const props = defineProps<{ result: RaidBossEndPayload; bossName: string }>();
+
+const COUNT_DELAY_MS = 900;
+const COUNT_MS = 1800;
+const shown = ref(0);
+let frame = 0;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+onMounted(() => {
+  if (props.result.outcome !== 'won') return;
+  timer = setTimeout(() => {
+    const start = performance.now();
+    const step = (now: number) => {
+      const progress = Math.min((now - start) / COUNT_MS, 1);
+      shown.value = Math.round(props.result.pot * (1 - (1 - progress) ** 3));
+      if (progress < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }, COUNT_DELAY_MS);
+});
+onBeforeUnmount(() => {
+  clearTimeout(timer);
+  cancelAnimationFrame(frame);
+});
+</script>
+
+<template>
+  <div class="result absolute inset-0 flex flex-col items-center justify-center gap-y-3 rounded-2xl bg-sticker-well/80">
+    <template v-if="result.outcome === 'won'">
+      <RouletteConfetti />
+      <div class="relative text-4xl font-extrabold tracking-wider text-[#ffd066] uppercase [text-shadow:0_3px_0_rgba(0,0,0,0.45)]">
+        {{ bossName }} повержен!
+      </div>
+      <RaidBossChest class="mt-4" />
+      <div class="relative text-5xl leading-none font-bold text-[#ffd066] tabular-nums [text-shadow:0_3px_0_rgba(0,0,0,0.4)]">
+        +{{ shown.toLocaleString('ru-RU') }}
+        <span class="text-2xl">монет на {{ result.count }}</span>
+      </div>
+      <div
+        v-if="result.lastHit"
+        class="relative text-lg font-bold"
+      >
+        Последний удар: <span class="text-sticker-rose">{{ result.lastHit.displayName }}</span>
+      </div>
+      <ol class="relative flex gap-x-6 text-base font-semibold">
+        <li
+          v-for="(entry, index) in result.top"
+          :key="entry.userId"
+          class="max-w-52 truncate"
+        >
+          <span class="text-sticker-muted">{{ index + 1 }}.</span> {{ entry.displayName }}
+          <span class="text-sticker-muted">· {{ entry.damage }}</span>
+        </li>
+      </ol>
+    </template>
+
+    <template v-else-if="result.outcome === 'lost'">
+      <div class="text-4xl font-extrabold tracking-wider text-sticker-rose uppercase">Босс устоял</div>
+      <div class="text-lg font-semibold">{{ bossName }} ушёл. За храбрость все получают по чуть-чуть монет</div>
+    </template>
+
+    <template v-else>
+      <div class="text-3xl font-extrabold tracking-wider uppercase">Босс ушёл</div>
+      <div class="text-lg font-semibold text-sticker-muted">Никто не вступил: нужно хотя бы двое</div>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.result {
+  animation: fade 400ms ease-out both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .result {
+    animation: none;
+  }
+}
+</style>

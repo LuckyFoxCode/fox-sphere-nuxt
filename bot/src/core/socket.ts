@@ -18,6 +18,7 @@ import {
   isProfileShowPayload,
   isShopShowPayload,
   isRaidPayload,
+  isRaidBossTestPayload,
   isRewardRedeemPayload,
   isRouletteSpinPayload,
   isStreamStatePayload,
@@ -100,6 +101,8 @@ type SocketSources = {
   getTimer: () => Promise<TimerPayload | null>;
   getMusic: () => MusicNowPlayingPayload | null;
   playDevSpin: (result: RouletteSpinResultPayload) => void;
+  // Рейд-босс из эмулятора: false, если босс уже на арене
+  playDevRaidBoss: (fighters: number) => boolean;
   playDevLottery: (payload: LotteryDrawPayload) => void;
   playDevParticipants: (payload: LotteryParticipantsPayload) => void;
   admin: AdminActions;
@@ -235,6 +238,11 @@ io.on('connection', (socket) => {
     ack(await loadJackpot());
   });
   socket.on('dev:roulette-spin', relayDev(isRouletteSpinPayload, (payload) => sources.playDevSpin(payload)));
+  socket.on('dev:raid-boss', (payload, ack) => {
+    if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
+    if (!isRaidBossTestPayload(payload)) return ack?.({ ok: false, reason: 'неверный payload' });
+    ack?.(sources.playDevRaidBoss(payload.fighters) ? { ok: true } : { ok: false, reason: 'босс уже на арене' });
+  });
   socket.on('dev:jackpot', relayDev(isJackpotPayload, (payload) => emitEvent('stream:jackpot-updated', payload)));
   socket.on('dev:jackpot-reset', async (ack) => {
     if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });

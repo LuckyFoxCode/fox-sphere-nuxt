@@ -95,6 +95,7 @@ export type ClientToServerEvents = {
   'dev:lottery-participants': (payload: unknown, ack?: DevAck) => void;
   'dev:lottery-ticket': (payload: unknown, ack?: DevAck) => void;
   'dev:roulette-spin': (payload: unknown, ack?: DevAck) => void;
+  'dev:raid-boss': (payload: unknown, ack?: DevAck) => void;
   'dev:jackpot': (payload: unknown, ack?: DevAck) => void;
   'dev:jackpot-reset': (ack?: DevAck) => void;
   'dev:chat-message': (payload: unknown, ack?: DevAck) => void;

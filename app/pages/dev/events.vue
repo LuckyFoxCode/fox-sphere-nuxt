@@ -61,6 +61,7 @@ const previews = [
   { label: 'Сцена', paths: ['/overlay/scene'] },
   { label: 'Шапка', paths: ['/overlay/stream'] },
   { label: 'Рулетка', paths: ['/overlay/roulette'] },
+  { label: 'Босс', paths: ['/overlay/raidboss'] },
   { label: 'Лотерея', paths: ['/overlay/lottery'] },
   { label: 'Герои', paths: ['/overlay/heroes'] },
   { label: 'Профиль', paths: ['/overlay/profile'] },
@@ -83,6 +84,7 @@ const tabs = [
   { id: 'chat', label: 'Чат' },
   { id: 'alerts', label: 'Алерты' },
   { id: 'roulette', label: 'Рулетка' },
+  { id: 'raidboss', label: 'Босс' },
   { id: 'fishing', label: 'Рыбалка' },
   { id: 'pivo', label: 'Пиво' },
   { id: 'vip', label: 'VIP' },
@@ -136,6 +138,7 @@ type DevEvent =
   | 'dev:lottery-ticket'
   | 'dev:music'
   | 'dev:roulette-spin'
+  | 'dev:raid-boss'
   | 'dev:jackpot';
 
 // Музыка. Обложка рисуется на лету (SVG в data URL), чтобы кнопки работали без файлов и без плеера
@@ -516,6 +519,10 @@ const resetBank = () => {
     status.value = result.ok ? 'отправлено' : `отклонено: ${result.reason ?? '?'}`;
   });
 };
+
+// --- Рейд-босс -------------------------------------------------------------------------
+// Бот сам ведёт бой: придуманные бойцы входят за 30 секунд, выплат и сообщений в чат нет
+const startRaidBoss = (fighters: number) => send('dev:raid-boss', { fighters });
 
 // --- Рыбалка ---------------------------------------------------------------------------
 // Своего оверлея у рыбалки нет: ответы бота видны в чате оверлея, сундук — в алертах и банке
@@ -1100,6 +1107,18 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
         <button class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body" @click="setBank((bank.total ?? 0) + 55)">+55 в банк</button>
         <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="resetBank">Вернуть банк из базы</button>
 
+      </section>
+
+      <section v-show="tab === 'raidboss'" class="flex flex-col gap-y-3">
+        <p class="text-sm text-sticker-muted">
+          Весь бой считает бот: бойцы входят за 30 секунд, потом бой до 90 секунд. Ни монет, ни чата. Откройте превью «Босс».
+        </p>
+        <button class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body" @click="startRaidBoss(5)">5 бойцов</button>
+        <button class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body" @click="startRaidBoss(12)">12 бойцов</button>
+        <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="startRaidBoss(40)">40 бойцов (толпа)</button>
+        <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="startRaidBoss(300)">300 бойцов (большой рейд)</button>
+        <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="startRaidBoss(2)">2 бойца (на грани)</button>
+        <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="startRaidBoss(1)">1 боец (босс уйдёт)</button>
       </section>
 
       <section v-show="tab === 'fishing'" class="flex flex-col gap-y-3">

@@ -21,6 +21,7 @@ export const FEATURES = {
   games: { stage: 'beta', since: '0.3.0' },
   duel: { stage: 'beta', since: '0.6.0' },
   'raid-boss': { stage: 'beta', since: '0.7.0' },
+  'widget:raidboss': { stage: 'beta', since: '0.7.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;

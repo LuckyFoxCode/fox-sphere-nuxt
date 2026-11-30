@@ -357,3 +357,9 @@ export const isShopShowPayload = (value: unknown): value is ShopShowPayload =>
   (value.activeHeroId === null ||
     (typeof value.activeHeroId === 'string' && isKnownHeroId(value.activeHeroId))) &&
   isNonEmptyString(value.prefix);
+
+// Проверка рейд-босса из эмулятора: сколько придуманных бойцов выйдет на арену (босс при 1 уйдёт)
+export const RAID_BOSS_TEST_FIGHTERS_MAX = 300;
+export type RaidBossTestPayload = { fighters: number };
+export const isRaidBossTestPayload = (value: unknown): value is RaidBossTestPayload =>
+  isRecord(value) && isInt(value.fighters, 1, RAID_BOSS_TEST_FIGHTERS_MAX);

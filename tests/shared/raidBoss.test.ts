@@ -6,6 +6,7 @@ import {
   fighterDps,
   pickRaidBoss,
   raidBossLoad,
+  raidBossPhase,
   raidBossMaxHp,
   raidBossPot,
   raidBossRewards,
@@ -217,5 +218,17 @@ describe('выбор босса', () => {
   it('берёт босса каталога по rng', () => {
     expect(pickRaidBoss(() => 0).id).toBe('pirate_zombie');
     expect(pickRaidBoss(() => 0.9999).id).toBe('devil_leader');
+  });
+});
+
+describe('фазы босса', () => {
+  it('меняются на двух третях и трети HP', () => {
+    expect(raidBossPhase(1000, 1000)).toBe(0);
+    expect(raidBossPhase(700, 1000)).toBe(0);
+    expect(raidBossPhase(600, 1000)).toBe(1);
+    expect(raidBossPhase(400, 1000)).toBe(1);
+    expect(raidBossPhase(300, 1000)).toBe(2);
+    expect(raidBossPhase(0, 1000)).toBe(2);
+    expect(raidBossPhase(5, 0)).toBe(0);
   });
 });
