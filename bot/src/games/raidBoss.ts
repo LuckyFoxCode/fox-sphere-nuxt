@@ -1,7 +1,7 @@
 // Рейд-босс: окно вступления, бой и выплаты. Правила и числа живут в shared/raidBoss.ts; здесь одно
 // состояние в памяти (босс за раз), пачки ударов на оверлей по таймеру и запись наград. Если бот
 // перезапустится посреди боя, награды не выплачиваются: бой просто пропадает.
-import { getHeroById } from '../../../shared/heroes';
+import { getHeroById, HEROES } from '../../../shared/heroes';
 import {
   batchRaidBossHits,
   pickRaidBoss,
@@ -32,6 +32,8 @@ type Session = {
   participants: Participant[];
   joined: Set<string>;
   onCancelled?: () => Promise<void> | void;
+  // Проверка: ни чата, ни выплат, бойцы придуманные
+  test: boolean;
 };
 
 type Deps = {
@@ -51,7 +53,8 @@ export const isRaidBossActive = (): boolean => current !== null;
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-const sayQuietly = async (text: string): Promise<void> => {
+const sayQuietly = async (text: string, session: Session): Promise<void> => {
+  if (session.test) return;
   try {
     await deps.say(text);
   } catch (error) {
@@ -63,6 +66,8 @@ export type StartRaidBossOptions = {
   source: { kind: RaidBossSourceKind; by: string | null };
   // Босс не проснулся (вступило слишком мало): например, вернуть баллы за награду
   onCancelled?: () => Promise<void> | void;
+  // Проверка без выплат и без чата: на арену выходят придуманные бойцы. Нужна эмулятору и админке
+  test?: { fighters: number };
 };
 
 export type StartRaidBossResult = { status: 'started'; bossName: string } | { status: 'busy' };
@@ -77,6 +82,7 @@ export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResul
     phase: 'joining',
     participants: [],
     joined: new Set(),
+    test: options.test !== undefined,
     ...(options.onCancelled ? { onCancelled: options.onCancelled } : {}),
   };
   current = session;
@@ -92,7 +98,9 @@ export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResul
   console.log(`[raid-boss] ${boss.name}: окно вступления открыто (${options.source.kind})`);
   void sayQuietly(
     messages().raidBoss.appeared(options.source.kind, options.source.by, boss.name, RAID_BOSS_CONFIG.JOIN_WINDOW_MS / 1000, config.prefix),
+    session,
   );
+  if (options.test) scheduleTestFighters(session, options.test.fighters);
 
   setTimeout(() => {
     void closeWindow(session).catch((error: unknown) => {
@@ -101,6 +109,30 @@ export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResul
     });
   }, RAID_BOSS_CONFIG.JOIN_WINDOW_MS);
   return { status: 'started', bossName: boss.name };
+};
+
+const TEST_NAMES = ['Fox', 'Lynx', 'Wolf', 'Otter', 'Raven', 'Badger', 'Heron', 'Stoat', 'Marten', 'Ibex', 'Moose', 'Quail'];
+
+// Придуманные бойцы заходят по одному за окно вступления: на оверлее видно, как собирается отряд
+const scheduleTestFighters = (session: Session, fighters: number): void => {
+  const span = RAID_BOSS_CONFIG.JOIN_WINDOW_MS - 3000;
+  for (let index = 0; index < fighters; index += 1) {
+    setTimeout(() => {
+      if (current !== session || session.phase !== 'joining') return;
+      const name = `${TEST_NAMES[index % TEST_NAMES.length] ?? 'Test'}${index >= TEST_NAMES.length ? index : ''}`;
+      const hero = HEROES[index % HEROES.length];
+      if (!hero) return;
+      session.participants.push({ viewerId: -1, twitchId: `test-${index}`, name, heroId: hero.id });
+      session.joined.add(`test-${index}`);
+      emitEvent('raid-boss:join', {
+        id: session.id,
+        userId: `test-${index}`,
+        displayName: name,
+        heroId: hero.id,
+        count: session.participants.length,
+      });
+    }, 600 + (span * index) / Math.max(1, fighters));
+  }
 };
 
 export type JoinRaidBossResult = 'joined' | 'already' | 'closed';
@@ -151,14 +183,15 @@ const closeWindow = async (session: Session): Promise<void> => {
     });
     console.log(`[raid-boss] ${session.bossName}: вступило ${count}, босс ушёл`);
     current = null;
-    await sayQuietly(messages().raidBoss.cancelled(session.bossName));
+    await sayQuietly(messages().raidBoss.cancelled(session.bossName), session);
     await session.onCancelled?.();
     return;
   }
 
   session.phase = 'fighting';
   const fight = simulateRaidBoss(session.participants.map((p) => ({ id: p.twitchId, heroId: p.heroId })));
-  emitEvent('raid-boss:fight', { id: session.id, maxHp: fight.maxHp, fightMs: fight.durationMs, count });
+  // Таймер на экране всегда полный: по укороченному времени зрители поняли бы исход заранее
+  emitEvent('raid-boss:fight', { id: session.id, maxHp: fight.maxHp, fightMs: RAID_BOSS_CONFIG.FIGHT_MS, count });
   console.log(`[raid-boss] ${session.bossName}: ${count} бойцов, HP ${fight.maxHp}, ${fight.won ? 'победа' : 'поражение'}`);
 
   await playHits(session, fight);
@@ -243,7 +276,7 @@ const settle = async (session: Session, fight: RaidBossFight): Promise<void> => 
     const levelUps: { participant: Participant; hero: { from: number; to: number } | null; user: { from: number; to: number; xp: number } | null }[] = [];
     for (const [index, participant] of participants.entries()) {
       const reward = rewards[index];
-      if (!reward) continue;
+      if (!reward || session.test) continue;
       try {
         const done = await pay(session, participant, reward, fight.won);
         levelUps.push({ participant, hero: done.hero, user: done.userLevelUp });
@@ -284,6 +317,7 @@ const settle = async (session: Session, fight: RaidBossFight): Promise<void> => 
       fight.won
         ? t.won(session.bossName, count, pot, last?.name ?? null, top[0]?.displayName ?? null, top[0]?.damage ?? 0)
         : t.lost(session.bossName, count, rewards[0]?.coins ?? 0),
+      session,
     );
     for (const entry of levelUps) {
       const { participant } = entry;

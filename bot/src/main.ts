@@ -19,7 +19,7 @@ import { getStreamState } from './stream/stream';
 import { getActiveTimer } from './stream/streamTimer';
 import { getActiveXpBoost } from './economy/xpBoost';
 import { awardBonusXp } from './economy/viewers';
-import { configureRaidBoss } from './games/raidBoss';
+import { configureRaidBoss, startRaidBoss } from './games/raidBoss';
 import { createAlertHandlers } from './live/alerts';
 import { registerChatHandlers } from './live/chat';
 import { createXpHelpers } from './live/xp';
@@ -45,6 +45,9 @@ await startSocketServer({
       async () => emitEvent('stream:jackpot-updated', { jackpotTotal: result.jackpotTotalAfter }),
     ).catch((error: unknown) => console.error('[spin] эмуляция вращения не удалась:', error));
   },
+  // Эмулятор рейд-босса: придуманные бойцы, ни выплат, ни чата
+  playDevRaidBoss: (fighters) =>
+    startRaidBoss({ source: { kind: 'admin', by: null }, test: { fighters } }).status === 'started',
   // Эмулятор лотереи: сцена и список встают в ту же очередь, что и рулетка; база и Twitch не трогаются
   playDevLottery: playLotteryScene,
   playDevParticipants: playParticipants,

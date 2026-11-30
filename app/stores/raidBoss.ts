@@ -1,0 +1,113 @@
+import { defineStore } from 'pinia';
+import type {
+  RaidBossEndPayload,
+  RaidBossFightPayload,
+  RaidBossHitsPayload,
+  RaidBossJoinPayload,
+  RaidBossStartPayload,
+} from '#shared/events';
+import { RAID_BOSS_CONFIG } from '#shared/raidBoss';
+
+// Рейд-босс на оверлее: бот присылает бой по ходу (start, join, fight, hits, end), здесь он только
+// хранится, а рисует его виджет. Удары не копятся в состоянии: пачка сразу уходит слушателю, иначе
+// две пачки в один тик затёрли бы друг друга.
+export type RaidBossFighter = { userId: string; displayName: string; heroId: string };
+export type RaidBossPhase = 'idle' | 'joining' | 'fighting' | 'ended';
+
+// Сколько итог висит на экране после конца боя (бот пишет в чат через END_SHOW_MS, чуть позже прячемся)
+const END_HOLD_MS = RAID_BOSS_CONFIG.END_SHOW_MS + 3000;
+const CANCELLED_HOLD_MS = 4000;
+
+export const useRaidBossStore = defineStore('raidBoss', () => {
+  const phase = ref<RaidBossPhase>('idle');
+  const boss = ref<RaidBossStartPayload | null>(null);
+  const fighters = ref<RaidBossFighter[]>([]);
+  const count = ref(0);
+  const maxHp = ref(0);
+  const fightMs = ref<number>(RAID_BOSS_CONFIG.FIGHT_MS);
+  const result = ref<RaidBossEndPayload | null>(null);
+  // Когда пришёл start / fight: от них идут обратные отсчёты (часы бота и оверлея могут расходиться)
+  const joinStartedAt = ref(0);
+  const fightStartedAt = ref(0);
+
+  const hitListeners = new Set<(payload: RaidBossHitsPayload) => void>();
+  const joinListeners = new Set<(fighter: RaidBossFighter) => void>();
+  let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const reset = () => {
+    clearTimeout(hideTimer);
+    phase.value = 'idle';
+    boss.value = null;
+    fighters.value = [];
+    count.value = 0;
+    maxHp.value = 0;
+    result.value = null;
+  };
+
+  // Слушатели отдают функцию отписки: виджет вызывает её при размонтировании
+  const onHits = (listener: (payload: RaidBossHitsPayload) => void): (() => void) => {
+    hitListeners.add(listener);
+    return () => hitListeners.delete(listener);
+  };
+  const onJoined = (listener: (fighter: RaidBossFighter) => void): (() => void) => {
+    joinListeners.add(listener);
+    return () => joinListeners.delete(listener);
+  };
+
+  const onStart = (payload: RaidBossStartPayload) => {
+    reset();
+    boss.value = payload;
+    phase.value = 'joining';
+    joinStartedAt.value = Date.now();
+  };
+
+  const onJoin = (payload: RaidBossJoinPayload) => {
+    if (boss.value?.id !== payload.id || phase.value !== 'joining') return;
+    const fighter = { userId: payload.userId, displayName: payload.displayName, heroId: payload.heroId };
+    fighters.value.push(fighter);
+    count.value = payload.count;
+    for (const listener of joinListeners) listener(fighter);
+  };
+
+  const onFight = (payload: RaidBossFightPayload) => {
+    if (boss.value?.id !== payload.id) return;
+    phase.value = 'fighting';
+    maxHp.value = payload.maxHp;
+    fightMs.value = payload.fightMs;
+    count.value = payload.count;
+    fightStartedAt.value = Date.now();
+  };
+
+  const onHitsEvent = (payload: RaidBossHitsPayload) => {
+    if (boss.value?.id !== payload.id || phase.value !== 'fighting') return;
+    for (const listener of hitListeners) listener(payload);
+  };
+
+  const onEnd = (payload: RaidBossEndPayload) => {
+    if (boss.value?.id !== payload.id) return;
+    result.value = payload;
+    phase.value = 'ended';
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(reset, payload.outcome === 'cancelled' ? CANCELLED_HOLD_MS : END_HOLD_MS);
+  };
+
+  return {
+    phase,
+    boss,
+    fighters,
+    count,
+    maxHp,
+    fightMs,
+    result,
+    joinStartedAt,
+    fightStartedAt,
+    onStart,
+    onJoin,
+    onFight,
+    onHits: onHitsEvent,
+    onEnd,
+    subscribeHits: onHits,
+    subscribeJoins: onJoined,
+    reset,
+  };
+});

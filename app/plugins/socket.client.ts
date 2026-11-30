@@ -47,6 +47,12 @@ export default defineNuxtPlugin(() => {
   socket.on('leaderboard:show', useLeaderboardStore().onShow);
   socket.on('shop:show', useShopStore().onShow);
   socket.on('tower:fight', useTowerStore().onFight);
+  const raidBoss = useRaidBossStore();
+  socket.on('raid-boss:start', raidBoss.onStart);
+  socket.on('raid-boss:join', raidBoss.onJoin);
+  socket.on('raid-boss:fight', raidBoss.onFight);
+  socket.on('raid-boss:hits', raidBoss.onHits);
+  socket.on('raid-boss:end', raidBoss.onEnd);
   const lottery = useLotteryStore();
   socket.on('lottery:draw', lottery.onDraw);
   socket.on('lottery:participants', lottery.onParticipants);

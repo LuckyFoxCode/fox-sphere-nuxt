@@ -237,3 +237,12 @@ export const batchRaidBossHits = (fight: RaidBossFight): RaidBossBatch[] => {
       return { atMs: index * BATCH_MS, hits, bossHp: hits[hits.length - 1]?.bossHp ?? fight.maxHp };
     });
 };
+
+// Фаза босса по оставшемуся HP: 0 - обычный, 1 - злится (меньше двух третей), 2 - последний рывок (меньше трети)
+export const RAID_BOSS_PHASE_AT = [2 / 3, 1 / 3] as const;
+export const raidBossPhase = (hp: number, maxHp: number): 0 | 1 | 2 => {
+  if (maxHp <= 0) return 0;
+  const ratio = hp / maxHp;
+  if (ratio > RAID_BOSS_PHASE_AT[0]) return 0;
+  return ratio > RAID_BOSS_PHASE_AT[1] ? 1 : 2;
+};

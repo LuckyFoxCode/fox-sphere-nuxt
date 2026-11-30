@@ -18,6 +18,7 @@ import {
   isMusicPayloadOrNull,
   isProfileShowPayload,
   isRaidPayload,
+  isRaidBossTestPayload,
   isRewardRedeemPayload,
   isRouletteSpinPayload,
   isShopShowPayload,
@@ -344,5 +345,20 @@ describe('порт сокета', () => {
     expect(resolveSocketPort('0')).toBe(DEFAULT_SOCKET_PORT);
     expect(resolveSocketPort('70000')).toBe(DEFAULT_SOCKET_PORT);
     expect(resolveSocketPort('3000.5')).toBe(DEFAULT_SOCKET_PORT);
+  });
+});
+
+describe('проверка рейд-босса из эмулятора', () => {
+  it('принимает от одного до трёхсот бойцов', () => {
+    expect(isRaidBossTestPayload({ fighters: 1 })).toBe(true);
+    expect(isRaidBossTestPayload({ fighters: 300 })).toBe(true);
+  });
+
+  it('отклоняет нуль, больше предела, дробь и не объект', () => {
+    expect(isRaidBossTestPayload({ fighters: 0 })).toBe(false);
+    expect(isRaidBossTestPayload({ fighters: 301 })).toBe(false);
+    expect(isRaidBossTestPayload({ fighters: 2.5 })).toBe(false);
+    expect(isRaidBossTestPayload({ fighters: '5' })).toBe(false);
+    expect(isRaidBossTestPayload(null)).toBe(false);
   });
 });

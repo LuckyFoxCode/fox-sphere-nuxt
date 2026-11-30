@@ -20,6 +20,12 @@ export const WIDGETS = [
   { id: 'profile', title: 'Карточка профиля', description: 'Карточка по команде !profile.', enabled: true },
   { id: 'leaderboard', title: 'Лидерборд', description: 'Топ-5 по награде Flex Leaderboard.', enabled: true },
   { id: 'tower', title: 'Башня', description: 'Арена боя героя справа внизу над полосой героев, по команде !tower.', enabled: true },
+  {
+    id: 'raidboss',
+    title: 'Рейд-босс',
+    description: 'Общий босс по центру: герои зрителей бьют его сами, награда делится по вкладу.',
+    enabled: true,
+  },
   { id: 'shop', title: 'Магазин героев', description: 'Окно по команде !shop.', enabled: true },
   {
     id: 'webcam',
