@@ -151,10 +151,10 @@ export class RaidBossScene extends Phaser.Scene {
       .text(baseX, baseY - 100, name.length > 12 ? `${name.slice(0, 11)}…` : name, {
         fontFamily: 'sans-serif',
         fontStyle: 'bold',
-        fontSize: '13px',
+        fontSize: '14px',
         color: '#f2ecf6',
         stroke: '#1b1b1f',
-        strokeThickness: 4,
+        strokeThickness: 5,
       })
       .setOrigin(0.5, 1)
       .setDepth(5)

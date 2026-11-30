@@ -43,6 +43,23 @@ const joinPct = computed(() => {
 });
 const fightLeft = computed(() => seconds(store.fightMs - (now.value - store.fightStartedAt)));
 // Рисуем только первых SHOWN_HEROES, остальные одним счётчиком
+// Живой топ по урону: считается по ударам, что приходят по одному, то есть только у героев, нарисованных
+// по отдельности. Итоговый топ-3 в конце боя берётся у бота и учитывает всех
+const dealt = ref<Record<string, number>>({});
+const liveTop = computed(() =>
+  Object.entries(dealt.value)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([userId, damage]) => ({
+      userId,
+      damage,
+      name: store.fighters.find((fighter) => fighter.userId === userId)?.displayName ?? '',
+    })),
+);
+const clock = (total: number) => `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+const timerText = computed(() => (store.phase === 'joining' ? String(joinLeft.value) : clock(fightLeft.value)));
+const timerLabel = computed(() => (store.phase === 'joining' ? 'Бой через' : 'До конца боя'));
+const timerHot = computed(() => store.phase === 'fighting' && fightLeft.value <= 10);
 const crowdCount = computed(() => Math.max(0, store.count - RAID_BOSS_CONFIG.SHOWN_HEROES));
 
 const ensureScene = (): Promise<RaidBossScene | null> => {
@@ -89,6 +106,7 @@ const playHits = (batch: RaidBossHitsPayload) => {
   };
   for (const hit of batch.hits) {
     later(hit.at, () => {
+      dealt.value = { ...dealt.value, [hit.userId]: (dealt.value[hit.userId] ?? 0) + hit.damage };
       void ensureScene().then((arena) => arena?.hit(hit.userId, hit.damage, hit.crit));
       apply(hit.damage);
     });
@@ -127,6 +145,7 @@ watch(
     clearTimers();
     banner.value = null;
     hp.value = 0;
+    dealt.value = {};
     const arena = await ensureScene();
     if (!arena || disposed) return;
     arena.clear();
@@ -173,7 +192,7 @@ onBeforeUnmount(() => {
       :style="{ width: RAID_ARENA_WIDTH + 'px' }"
     >
       <div class="flex items-center justify-between gap-3 border-b-2 border-sticker-edge/60 px-4 py-2.5">
-        <div class="text-base font-extrabold tracking-wide uppercase">Рейд-босс · {{ bossName }}</div>
+        <div class="text-base font-extrabold tracking-wide uppercase">Босс · {{ bossName }}</div>
         <div class="truncate text-base font-bold text-sticker-ink/85">{{ source }}</div>
       </div>
 
@@ -186,8 +205,7 @@ onBeforeUnmount(() => {
           class="flex flex-col gap-y-1.5"
         >
           <div class="flex items-center justify-between text-lg font-extrabold">
-            <span>Пиши <span class="rounded-md bg-sticker-track px-2 py-0.5 text-sticker-mint">!boss</span> и вступай в бой</span>
-            <span class="tabular-nums">В бою: {{ store.count }} · {{ joinLeft }} с</span>
+            <span class="text-2xl">Пиши <span class="rounded-md bg-sticker-track px-2.5 py-0.5 text-sticker-mint">!boss</span> и вступай в бой</span>
           </div>
           <div class="h-2.5 w-full overflow-hidden rounded-full border-2 border-sticker-edge bg-sticker-well">
             <div
@@ -206,9 +224,6 @@ onBeforeUnmount(() => {
               :max="store.maxHp"
             />
           </div>
-          <div class="w-20 text-right text-lg font-extrabold tabular-nums">
-            <template v-if="store.phase === 'fighting'">{{ fightLeft }} с</template>
-          </div>
         </div>
       </div>
 
@@ -220,17 +235,52 @@ onBeforeUnmount(() => {
           ref="host"
           class="absolute inset-0"
         />
+        <!-- Таймер по центру: в окне вступления отсчёт до боя, в бою до конца; последние 10 секунд красные -->
         <div
-          v-if="crowdCount > 0"
-          class="absolute top-2 left-4 rounded-md bg-sticker-track px-2 py-1 text-sm font-bold"
+          v-if="store.phase === 'joining' || store.phase === 'fighting'"
+          class="absolute inset-x-0 top-2 flex items-start justify-center gap-3"
         >
-          +{{ crowdCount }} бойцов
+          <div class="flex flex-col items-center rounded-xl border-2 border-sticker-edge bg-sticker-body/90 px-5 py-1 shadow-[0_6px_14px_rgba(0,0,0,0.4)]">
+            <span class="text-xs font-bold tracking-wider uppercase text-sticker-ink/70">{{ timerLabel }}</span>
+            <span
+              class="text-5xl leading-none font-extrabold tabular-nums"
+              :class="timerHot ? 'timer-hot text-sticker-rose' : ''"
+            >{{ timerText }}</span>
+          </div>
+          <!-- Невидимая копия слева держит таймер ровно по центру арены -->
+          <div aria-hidden="true" class="invisible rounded-xl border-2 px-3 py-1.5 text-xl font-extrabold tabular-nums">⚔ {{ store.count }}</div>
+          <div class="rounded-xl border-2 border-sticker-edge bg-sticker-track px-3 py-1.5 text-xl font-extrabold tabular-nums shadow-[0_6px_14px_rgba(0,0,0,0.4)]">
+            ⚔ {{ store.count }}
+          </div>
+        </div>
+
+        <!-- Слева сверху: живой топ по урону и счётчик остальных бойцов; герои и босс стоят ниже -->
+        <div class="absolute top-2 left-3 flex flex-col items-start gap-1.5">
+          <ol
+            v-if="store.phase === 'fighting' && liveTop.length > 0"
+            class="min-w-44 rounded-lg border-2 border-sticker-edge bg-sticker-body/80 px-2.5 py-1.5 text-sm font-bold"
+          >
+            <li
+              v-for="(entry, index) in liveTop"
+              :key="entry.userId"
+              class="flex items-center justify-between gap-3"
+            >
+              <span class="truncate">{{ index + 1 }}. {{ entry.name }}</span>
+              <span class="tabular-nums text-sticker-mint">{{ entry.damage }}</span>
+            </li>
+          </ol>
+          <div
+            v-if="crowdCount > 0"
+            class="rounded-md bg-sticker-track px-2 py-1 text-sm font-bold"
+          >
+            +{{ crowdCount }} бойцов
+          </div>
         </div>
 
         <Transition name="arena-fade">
           <div
             v-if="banner"
-            class="absolute inset-x-0 top-6 flex justify-center"
+            class="absolute inset-x-0 top-24 flex justify-center"
           >
             <div class="rounded-xl border-2 border-sticker-edge bg-sticker-rose px-6 py-1.5 text-2xl font-extrabold tracking-wider text-[#2e1620] uppercase shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
               {{ banner }}
@@ -249,6 +299,14 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.timer-hot {
+  animation: timer-pulse 1s ease-in-out infinite;
+}
+@keyframes timer-pulse {
+  50% {
+    transform: scale(1.12);
+  }
+}
 .arena-fade-enter-active,
 .arena-fade-leave-active {
   transition: opacity 300ms;
