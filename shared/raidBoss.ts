@@ -13,9 +13,14 @@ export const RAID_BOSS_CONFIG = {
   // Меньше вступивших - босс «не просыпается»
   MIN_PARTICIPANTS: 2,
   // Нагрузка на босса: HP = ожидаемый урон всех героев за FIGHT_MS * (HP_FLOOR + HP_SQUAD / N).
-  // Один человек не победит (1,5), двое на грани (1,0), от трёх босс падает раньше конца боя
-  HP_FLOOR: 0.5,
+  // Двое почти не побеждают, трое примерно 50 на 50, четверо чаще побеждают, но впритык, от пяти-шести уверенно.
+  // Большой отряд убивает босса за ~0,65 FIGHT_MS и не быстрее
+  HP_FLOOR: 0.65,
   HP_SQUAD: 1,
+  // Сила босса: у каждого вызова своя, от POWER_MIN до POWER_MAX (множитель HP). Зрители её не видят:
+  // один и тот же отряд то выигрывает легко, то на последних секундах, то проигрывает
+  POWER_MIN: 0.9,
+  POWER_MAX: 1.15,
   // Разброс урона удара, как в башне, и крит (удар сильнее, число на оверлее золотое)
   DAMAGE_SPREAD: 0.1,
   CRIT_CHANCE: 0.1,
@@ -81,11 +86,15 @@ const critMean = 1 + RAID_BOSS_CONFIG.CRIT_CHANCE * (RAID_BOSS_CONFIG.CRIT_MULTI
 export const raidBossLoad = (count: number): number =>
   RAID_BOSS_CONFIG.HP_FLOOR + RAID_BOSS_CONFIG.HP_SQUAD / Math.max(1, count);
 
-export const raidBossMaxHp = (fighters: readonly RaidBossFighter[]): number => {
+// Сила нового босса: бросается один раз при вызове
+export const rollRaidBossPower = (rng: () => number = Math.random): number =>
+  RAID_BOSS_CONFIG.POWER_MIN + rng() * (RAID_BOSS_CONFIG.POWER_MAX - RAID_BOSS_CONFIG.POWER_MIN);
+
+export const raidBossMaxHp = (fighters: readonly RaidBossFighter[], power = 1): number => {
   if (fighters.length === 0) return 0;
   const dps = fighters.reduce((sum, fighter) => sum + fighterDps(fighter.heroId), 0);
   const seconds = RAID_BOSS_CONFIG.FIGHT_MS / 1000;
-  return Math.max(1, Math.round(dps * seconds * critMean * raidBossLoad(fighters.length)));
+  return Math.max(1, Math.round(dps * seconds * critMean * raidBossLoad(fighters.length) * power));
 };
 
 export const pickRaidBoss = (rng: () => number = Math.random): BossDefinition => {
@@ -126,8 +135,9 @@ export type RaidBossFight = {
 export const simulateRaidBoss = (
   fighters: readonly RaidBossFighter[],
   rng: () => number = Math.random,
+  power = 1,
 ): RaidBossFight => {
-  const maxHp = raidBossMaxHp(fighters);
+  const maxHp = raidBossMaxHp(fighters, power);
   const { FIGHT_MS, DAMAGE_SPREAD, CRIT_CHANCE, CRIT_MULTIPLIER } = RAID_BOSS_CONFIG;
 
   const schedule: { t: number; fighter: number; attack: number }[] = [];

@@ -23,6 +23,9 @@ const LUNGE_PX = 26;
 const HIT_AT_MS = 165;
 // Не чаще: иначе десятки ударов в секунду превратят босса в вечно дёргающийся спрайт
 const BOSS_HURT_GAP_MS = 380;
+// Реплики героев: не больше стольких разом, чтобы быстрые вступления не превращались в кашу
+const MAX_BUBBLES = 3;
+const BUBBLE_MS = 2200;
 const PHASE_TINTS = [0xffffff, 0xffb8b8, 0xff7878] as const;
 
 type Hero = {
@@ -43,6 +46,7 @@ export class RaidBossScene extends Phaser.Scene {
   private bossId: string | null = null;
   private lastHurtAt = 0;
   private floaters: Phaser.GameObjects.Text[] = [];
+  private bubbles: Phaser.GameObjects.Text[] = [];
   private timers: Phaser.Time.TimerEvent[] = [];
   // Листы грузятся по одному: два load.start() подряд делили бы одно событие COMPLETE
   private loading: Promise<void> = Promise.resolve();
@@ -99,6 +103,8 @@ export class RaidBossScene extends Phaser.Scene {
     this.tweens.killAll();
     for (const text of this.floaters) text.destroy();
     this.floaters = [];
+    for (const bubble of this.bubbles) bubble.destroy();
+    this.bubbles = [];
     for (const hero of this.heroes.values()) {
       hero.sprite.destroy();
       hero.label.destroy();
@@ -170,6 +176,37 @@ export class RaidBossScene extends Phaser.Scene {
     });
     this.tweens.add({ targets: label, alpha: 1, duration: 400, delay: 300 });
     this.heroes.set(userId, { sprite, label, heroId, baseX, baseY });
+  }
+
+  // Реплика героя над именем. Если реплик уже MAX_BUBBLES, эта пропускается
+  say(userId: string, text: string): void {
+    const hero = this.heroes.get(userId);
+    if (!hero || this.bubbles.length >= MAX_BUBBLES) return;
+    const bubble = this.add
+      .text(hero.baseX, hero.baseY - 122, text, {
+        fontFamily: 'sans-serif',
+        fontStyle: 'bold',
+        fontSize: '14px',
+        color: '#2b2630',
+        backgroundColor: '#f2ecf6',
+        padding: { x: 7, y: 3 },
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(6)
+      .setAlpha(0)
+      .setScale(0.6);
+    this.bubbles.push(bubble);
+    this.tweens.add({ targets: bubble, alpha: 1, scale: 1, y: bubble.y - 8, duration: 220, ease: 'Back.easeOut' });
+    this.tweens.add({
+      targets: bubble,
+      alpha: 0,
+      delay: BUBBLE_MS,
+      duration: 300,
+      onComplete: () => {
+        this.bubbles = this.bubbles.filter((item) => item !== bubble);
+        bubble.destroy();
+      },
+    });
   }
 
   // Удар героя: выпад в сторону босса, через HIT_AT_MS число над боссом. `userId` может быть не из числа

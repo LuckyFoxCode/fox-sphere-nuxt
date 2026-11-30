@@ -8,6 +8,7 @@ import {
   raidBossLoad,
   raidBossPhase,
   raidBossMaxHp,
+  rollRaidBossPower,
   raidBossPot,
   raidBossGains,
   raidBossRewards,
@@ -30,7 +31,8 @@ const squad = (count: number): RaidBossFighter[] =>
 const winRate = (count: number, runs = 60): number => {
   let wins = 0;
   for (let run = 0; run < runs; run += 1) {
-    if (simulateRaidBoss(squad(count), seeded(run + 1)).won) wins += 1;
+    const rng = seeded(run + 1);
+    if (simulateRaidBoss(squad(count), rng, rollRaidBossPower(rng)).won) wins += 1;
   }
   return wins / runs;
 };
@@ -45,7 +47,7 @@ describe('HP босса', () => {
 
   it('нагрузка падает к полу: одиночка проигрывает, огромный рейд не влетает за секунды', () => {
     expect(raidBossLoad(1)).toBeGreaterThan(1);
-    expect(raidBossLoad(2)).toBeCloseTo(1, 5);
+    expect(raidBossLoad(2)).toBeCloseTo(RAID_BOSS_CONFIG.HP_FLOOR + 0.5, 5);
     expect(raidBossLoad(300)).toBeCloseTo(RAID_BOSS_CONFIG.HP_FLOOR, 1);
     expect(raidBossLoad(0)).toBe(raidBossLoad(1));
   });
@@ -126,11 +128,21 @@ describe('баланс: хватит ли отряда', () => {
     expect(winRate(1)).toBe(0);
   });
 
-  it('двое - на грани, трое и больше почти всегда побеждают', () => {
-    expect(winRate(2)).toBeGreaterThan(0.1);
-    expect(winRate(2)).toBeLessThan(0.9);
-    expect(winRate(3)).toBeGreaterThan(0.9);
-    expect(winRate(10)).toBe(1);
+  it('двое почти всегда проигрывают, трое на грани, четверо чаще побеждают, от пяти уверенно', () => {
+    expect(winRate(2, 200)).toBeLessThan(0.1);
+    expect(winRate(3, 200)).toBeGreaterThan(0.3);
+    expect(winRate(3, 200)).toBeLessThan(0.75);
+    expect(winRate(4, 200)).toBeGreaterThan(0.7);
+    expect(winRate(4, 200)).toBeLessThan(1);
+    expect(winRate(6, 200)).toBeGreaterThan(0.95);
+    expect(winRate(10, 200)).toBe(1);
+  });
+
+  it('сила босса бросается в заданных пределах и растит HP', () => {
+    const { POWER_MIN, POWER_MAX } = RAID_BOSS_CONFIG;
+    expect(rollRaidBossPower(() => 0)).toBeCloseTo(POWER_MIN, 10);
+    expect(rollRaidBossPower(() => 0.999999)).toBeCloseTo(POWER_MAX, 4);
+    expect(raidBossMaxHp(squad(5), POWER_MAX)).toBeGreaterThan(raidBossMaxHp(squad(5), POWER_MIN));
   });
 
   it('большой рейд не сносит босса мгновенно', () => {
