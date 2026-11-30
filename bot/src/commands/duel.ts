@@ -5,7 +5,7 @@ import { DUEL_CONFIG, parseDuelTarget } from '../../../shared/duel';
 import { getHeroById } from '../../../shared/heroes';
 import { messages } from '../core/language';
 import { watchAchievements } from '../economy/achievements';
-import { acceptChallenge, declineChallenge, fightBot, openChallenge, peekChallenger } from '../games/duel';
+import { acceptChallenge, declineChallenge, fightBot, openChallenge, peekChallenger, sayAfter, showDuelFight } from '../games/duel';
 import type { CommandRegistry } from './registry';
 
 export const registerDuelCommands = (registry: CommandRegistry, prefix: string): void => {
@@ -36,12 +36,21 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
         }
         const hero = getHeroById(outcome.heroId).name;
         const bot = `${getHeroById(outcome.botHeroId).name}, ур. ${outcome.botLevel}`;
-        await reply(
-          outcome.won
-            ? t.botWon(displayName, hero, bot, outcome.streak, outcome.left)
-            : t.botLost(displayName, hero, bot, DUEL_CONFIG.STAKE, outcome.left),
+        const ms = showDuelFight(
+          'bot',
+          { twitchId: viewer.twitchId, name: displayName, heroId: outcome.heroId, level: outcome.level },
+          { name: 'Bot', heroId: outcome.botHeroId, level: outcome.botLevel },
+          outcome.fight,
         );
-        await checkAchievements();
+        // Итог и ачивки после анимации: ступень не должна всплыть раньше, чем закончится бой
+        sayAfter(ms, async () => {
+          await reply(
+            outcome.won
+              ? t.botWon(displayName, hero, bot, outcome.streak, outcome.left)
+              : t.botLost(displayName, hero, bot, DUEL_CONFIG.STAKE, outcome.left),
+          );
+          await checkAchievements();
+        });
         return;
       }
 
@@ -99,19 +108,22 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
         return;
       }
       const { winner, loser, pot } = outcome;
-      await reply(
-        t.fought(
-          winner.name,
-          getHeroById(winner.heroId).name,
-          winner.level,
-          loser.name,
-          getHeroById(loser.heroId).name,
-          loser.level,
-          pot,
-        ),
-      );
-      await checkChallenger();
-      await checkOpponent();
+      const ms = showDuelFight('duel', outcome.challenger, outcome.opponent, outcome.fight);
+      sayAfter(ms, async () => {
+        await reply(
+          t.fought(
+            winner.name,
+            getHeroById(winner.heroId).name,
+            winner.level,
+            loser.name,
+            getHeroById(loser.heroId).name,
+            loser.level,
+            pot,
+          ),
+        );
+        await checkChallenger();
+        await checkOpponent();
+      });
     },
   });
 

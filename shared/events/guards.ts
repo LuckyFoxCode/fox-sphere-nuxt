@@ -313,6 +313,11 @@ export const isProfileShowPayload = (value: unknown): value is ProfileShowPayloa
   typeof value.isLuckyVip === 'boolean' &&
   typeof value.isFollower === 'boolean' &&
   isInt(value.earned, 0) &&
+  (value.duel === undefined ||
+    (isRecord(value.duel) &&
+      (value.duel.title === null || isNonEmptyString(value.duel.title)) &&
+      isInt(value.duel.wins, 0) &&
+      isInt(value.duel.botBestStreak, 0))) &&
   Array.isArray(value.badges) &&
   value.badges.length <= 8 &&
   value.badges.every(

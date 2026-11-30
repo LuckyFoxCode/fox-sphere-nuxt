@@ -1,6 +1,7 @@
 // Дуэли: вызов зрителя на 50 монет и бой с ботом. Правила и числа живут в shared/duel.ts; здесь открытые
 // вызовы в памяти, перевод монет одной транзакцией и запись статистики. Открытые вызовы при перезапуске
 // пропадают, монеты в них ещё не списаны, поэтому терять нечего.
+import type { TowerFightPayload } from '../../../shared/events';
 import { getHeroById } from '../../../shared/heroes';
 import {
   botFightMoney,
@@ -16,8 +17,10 @@ import {
   type DuelFight,
   type DuelTarget,
 } from '../../../shared/duel';
-import { dayKey } from '../../../shared/tower';
+import { dayKey, fightDurationMs } from '../../../shared/tower';
 import { prisma } from '../core/db';
+import { nextFightId } from '../core/fightId';
+import { emitEvent } from '../core/socket';
 import { bumpBank, showBank } from '../economy/bank';
 import { getActiveHeroId } from '../economy/heroes';
 
@@ -115,6 +118,9 @@ export const declineChallenge = (opponentTwitchId: string): { challenger: string
 };
 
 export type DuelResult = {
+  // Кто вызывал и кто принял: нужны оверлею, победитель и проигравший - для текста в чат
+  challenger: Side & { heroId: string; level: number };
+  opponent: Side & { heroId: string; level: number };
   winner: Side & { heroId: string; level: number };
   loser: Side & { heroId: string; level: number };
   pot: number;
@@ -199,6 +205,8 @@ export const acceptChallenge = async (opponentTwitchId: string): Promise<AcceptO
       status: 'fought',
       challengerId: challenger.viewerId,
       opponentId: opponent.viewerId,
+      challenger,
+      opponent: { ...opponent, ...opponentHero },
       winner,
       loser,
       pot,
@@ -217,6 +225,7 @@ export type BotOutcome =
   | {
       status: 'fought';
       heroId: string;
+      level: number;
       botHeroId: string;
       botLevel: number;
       won: boolean;
@@ -271,6 +280,7 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
     return {
       status: 'fought',
       heroId,
+      level,
       botHeroId,
       botLevel: botLvl,
       won,
@@ -283,4 +293,45 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
 
   if (result.status === 'fought' && result.bank !== undefined) showBank(result.bank);
   return result;
+};
+
+// Оттенок бота: копия героя зрителя должна отличаться от оригинала
+const BOT_TINT = 0xff9a9a;
+
+type Fighter = { twitchId?: string; name: string; heroId: string; level: number };
+
+// Бой на оверлее: то же событие и тот же виджет, что у башни. Возвращает, сколько играет анимация,
+// чтобы итог в чат пришёл после неё, а не поверх
+export const showDuelFight = (mode: 'duel' | 'bot', challenger: Fighter & { twitchId: string }, opponent: Fighter, fight: DuelFight): number => {
+  const payload: TowerFightPayload = {
+    id: nextFightId(),
+    mode,
+    userId: challenger.twitchId,
+    displayName: `${challenger.name} vs ${opponent.name}`,
+    heroId: challenger.heroId,
+    level: challenger.level,
+    floor: 0,
+    won: fight.winner === 'challenger',
+    hero: { name: challenger.name, maxHp: fight.challengerMaxHp },
+    enemy: {
+      kind: 'hero',
+      spriteId: opponent.heroId,
+      name: opponent.name,
+      maxHp: fight.opponentMaxHp,
+      tint: mode === 'bot' ? BOT_TINT : null,
+      level: opponent.level,
+    },
+    turns: fight.turns,
+    bonus: '',
+    queued: [],
+  };
+  emitEvent('tower:fight', payload);
+  return fightDurationMs(fight.turns.length);
+};
+
+// Итог в чат после анимации; ошибка отправки не должна ронять бота
+export const sayAfter = (ms: number, say: () => Promise<void>): void => {
+  setTimeout(() => {
+    void say().catch((error: unknown) => console.error('[duel] итог в чат не отправлен:', error));
+  }, ms);
 };

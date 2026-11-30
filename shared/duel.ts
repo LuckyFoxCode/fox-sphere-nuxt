@@ -1,7 +1,8 @@
 // Дуэли: бой героя с героем другого зрителя и бой с ботом. Чистые функции без базы и сети: бот
 // считает по ним результат и деньги, оверлей проигрывает те же ходы. Формулы боя общие с башней
-// (`runBattle` в tower.ts), здесь только правила дуэли: ставка, соперник, ничья, усиление бота.
+// (`runBattle` в tower.ts), здесь только правила дуэли: ставка, соперник, ничья, лестница бота.
 import { getHeroById, getHeroStats, type HeroStats } from './heroes';
+import type { EarnedAchievement } from './achievements';
 import { runBattle, dayKey, type BattleSide, type TowerTurn } from './tower';
 
 export const DUEL_CONFIG = {
@@ -162,3 +163,25 @@ export const botFightsLeft = (used: number, usedDay: string, today: string = day
 // засчитано сегодня (в любую сторону: иначе друзья по очереди сдают друг другу победы). Монеты и сам бой
 // от этого не зависят: страдает только накрутка статистики
 export const countsForStats = (pairFightsToday: number): boolean => pairFightsToday < DUEL_CONFIG.SAME_OPPONENT_DAILY;
+
+// Титулы за дуэльные ачивки: по одному на ступень категории. Ничего не хранится и не выдаётся руками,
+// титул считается из счётчиков, как и сами ачивки
+export const DUEL_TITLES: Readonly<Record<string, readonly string[]>> = {
+  'duel-wins': ['Новичок арены', 'Боец', 'Дуэлянт', 'Мастер дуэли', 'Чемпион арены'],
+  'bot-wins': ['Испытатель', 'Охотник за ботами', 'Укротитель', 'Гроза ботов', 'Повелитель машин'],
+  'bot-streak': ['На волне', 'Серийный боец', 'Неудержимый', 'Берсерк', 'Легенда серии'],
+  'duel-stronger': ['Смельчак', 'Дерзкий', 'Вызов принят', 'Сокрушитель гигантов', 'Убийца титанов'],
+};
+
+// Самый редкий из заработанных титулов; при равной редкости берётся тот, что выше ступенью. Нет ачивок - null
+export const duelTitleOf = (earned: readonly EarnedAchievement[]): string | null => {
+  let best: { rarity: number; level: number; title: string } | null = null;
+  for (const item of earned) {
+    const title = DUEL_TITLES[item.category]?.[item.level - 1];
+    if (!title) continue;
+    if (!best || item.rarity > best.rarity || (item.rarity === best.rarity && item.level > best.level)) {
+      best = { rarity: item.rarity, level: item.level, title };
+    }
+  }
+  return best?.title ?? null;
+};

@@ -71,4 +71,6 @@ export type ProfileShowPayload = {
   isFollower: boolean;
   badges: ProfileBadgePayload[];
   earned: number;
+  // Дуэли: титул за самую редкую дуэльную ачивку (null - пока нет), победы над зрителями и лучшая серия над ботом
+  duel?: { title: string | null; wins: number; botBestStreak: number };
 };

@@ -61,6 +61,7 @@ const heroStats = [
         :title="game.title"
         :icon="game.icon"
         :summary="game.summary"
+        :feature="game.feature"
         :commands="game.commands"
         :prefix="prefix"
         :links="game.links"

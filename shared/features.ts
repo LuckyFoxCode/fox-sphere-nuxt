@@ -23,6 +23,7 @@ export const FEATURES = {
   'achievement-alert': { stage: 'beta', since: '0.5.0' },
   events: { stage: 'beta', since: '0.1.0' },
   games: { stage: 'beta', since: '0.3.0' },
+  duel: { stage: 'beta', since: '0.6.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;
