@@ -270,12 +270,6 @@ onBeforeUnmount(() => {
           <div class="flex items-center justify-between text-lg font-extrabold">
             <span class="text-2xl" :class="zone === 'hot' ? 'prompt-hurry' : ''">Пиши <span class="rounded-md bg-sticker-track px-2.5 py-0.5 text-sticker-mint">!boss</span> и вступай в бой</span>
           </div>
-          <div class="h-2.5 w-full overflow-hidden rounded-full border-2 border-sticker-edge bg-sticker-well">
-            <div
-              class="h-full bg-sticker-mint"
-              :style="{ width: joinPct + '%' }"
-            />
-          </div>
         </div>
         <div
           v-else
