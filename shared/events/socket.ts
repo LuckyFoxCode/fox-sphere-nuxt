@@ -16,6 +16,11 @@ import type {
 import type { ShopShowPayload, LeaderboardShowPayload, ProfileShowPayload } from './cards';
 import type {
   TowerFightPayload,
+  RaidBossStartPayload,
+  RaidBossJoinPayload,
+  RaidBossFightPayload,
+  RaidBossHitsPayload,
+  RaidBossEndPayload,
   LotteryDrawPayload,
   LotteryParticipantsPayload,
   LotteryTicketPayload,
@@ -63,6 +68,11 @@ export type ServerToClientEvents = {
   'shop:show': (payload: ShopShowPayload) => void;
   'hero:changed': (payload: HeroChangedPayload) => void;
   'tower:fight': (payload: TowerFightPayload) => void;
+  'raid-boss:start': (payload: RaidBossStartPayload) => void;
+  'raid-boss:join': (payload: RaidBossJoinPayload) => void;
+  'raid-boss:fight': (payload: RaidBossFightPayload) => void;
+  'raid-boss:hits': (payload: RaidBossHitsPayload) => void;
+  'raid-boss:end': (payload: RaidBossEndPayload) => void;
 };
 
 export type DevAck = (result: { ok: boolean; reason?: string }) => void;

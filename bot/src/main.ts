@@ -19,6 +19,7 @@ import { getStreamState } from './stream/stream';
 import { getActiveTimer } from './stream/streamTimer';
 import { getActiveXpBoost } from './economy/xpBoost';
 import { awardBonusXp } from './economy/viewers';
+import { configureRaidBoss } from './games/raidBoss';
 import { createAlertHandlers } from './live/alerts';
 import { registerChatHandlers } from './live/chat';
 import { createXpHelpers } from './live/xp';
@@ -134,6 +135,8 @@ if (!config.enabled) {
     lottery,
     followers: createFollowerList(api, ensureBroadcaster),
   };
+
+  configureRaidBoss({ say });
 
   const registry = createRegistry({
     prefix: config.prefix,

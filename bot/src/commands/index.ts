@@ -8,6 +8,7 @@ import { registerFounderCommands } from './founder';
 import { registerHeroCommands } from './hero';
 import { registerLotteryCommands, type LotteryRunner } from './lottery';
 import { registerPivoCommand } from './pivo';
+import { registerRaidBossCommands } from './raidBoss';
 import { buildProfilePayload } from './profile';
 import { registerVipCommands, type VipDeps } from './vip';
 import { CommandRegistry } from './registry';
@@ -30,6 +31,7 @@ export const createRegistry = (deps: SpinDeps & Omit<VipDeps, 'prefix'> & { lott
   registerTimerCommands(registry, deps.prefix);
   registerTowerCommand(registry);
   registerDuelCommands(registry, deps.prefix);
+  registerRaidBossCommands(registry);
 
   registry.register({
     ...codeCommand('coins'),

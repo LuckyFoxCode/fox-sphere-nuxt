@@ -36,6 +36,15 @@ export type TowerMessages = {
   lost: (name: string, hero: string, floor: number, enemy: string, xp: number, levelUp: number | null, left: number) => string;
 };
 
+export type RaidBossMessages = {
+  // Босс вышел: `by` - ник рейдера или того, кто вызвал за баллы (иначе null)
+  appeared: (kind: 'raid' | 'admin' | 'points' | 'timer', by: string | null, boss: string, seconds: number, prefix: string) => string;
+  cancelled: (boss: string) => string;
+  won: (boss: string, count: number, pot: number, lastHit: string | null, top: string | null, topDamage: number) => string;
+  lost: (boss: string, count: number, coinsEach: number) => string;
+  busy: NameMessage;
+};
+
 export type DuelMessages = {
   usage: (name: string, prefix: string) => string;
   notFound: (name: string, target: string) => string;
@@ -176,6 +185,7 @@ export type BotMessages = {
   hero: HeroMessages;
   tower: TowerMessages;
   duel: DuelMessages;
+  raidBoss: RaidBossMessages;
   pivo: PivoMessages;
   vip: VipMessages;
   founder: FounderMessages;

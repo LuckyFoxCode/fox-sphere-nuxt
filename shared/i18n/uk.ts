@@ -52,6 +52,15 @@ export const uk: BotMessages = {
     lost: (name, hero, floor, enemy, xp, levelUp, left) =>
       `💀 @${name}: ${hero} програв ${enemy} на поверсі ${floor}. +${xp} досвіду героя${levelUp ? `, рівень ${levelUp}!` : ''}. Спроб залишилось: ${left}`,
   },
+  raidBoss: {
+    appeared: (kind, by, boss, seconds, prefix) =>
+      `⚔️ ${kind === 'raid' && by ? `Разом із рейдом від @${by} прийшов бос` : kind === 'points' && by ? `@${by} прикликає боса` : 'На стрім прийшов бос'} ${boss}! Пиши ${prefix}boss, щоб вступити в бій: ${seconds} с`,
+    cancelled: (boss) => `💨 Бос ${boss} нікого не дочекався і пішов. Потрібно щонайменше двоє`,
+    won: (boss, count, pot, lastHit, top, topDamage) =>
+      `🏆 Боса ${boss} переможено! Бійців: ${count}, банк ${pot} монет${lastHit ? `. Останній удар: @${lastHit}` : ''}${top ? `. Найбільше шкоди: @${top} (${topDamage})` : ''}`,
+    lost: (boss, count, coinsEach) => `💀 Бос ${boss} вистояв: бійців було ${count}, сил не вистачило. Кожному по ${coinsEach} монет за відвагу`,
+    busy: (name) => `@${name}, бос уже на арені`,
+  },
   duel: {
     usage: (name, prefix) => `@${name}, пиши: ${prefix}duel @нік або ${prefix}duel bot`,
     notFound: (name, target) => `@${name}, глядача ${target} я не знаю: він має бодай раз написати в чат`,

@@ -85,3 +85,63 @@ export type RouletteSpinResultPayload = {
 export type JackpotPayload = {
   jackpotTotal: number;
 };
+
+// Рейд-босс (shared/raidBoss.ts). Бот считает весь бой и шлёт его по ходу: `start` - босс вышел и ждёт
+// команду, `join` - герой встал в ряд, `fight` - окно закрылось (HP зафиксировано), `hits` - удары за
+// секунду, `end` - итог. `id` общий у всех событий одного босса. Удары героев сверх SHOWN_HEROES приходят
+// одним числом в `crowd`. Участники рисуются по `userId` из `join`.
+export type RaidBossSource = {
+  kind: 'raid' | 'admin' | 'points' | 'timer';
+  // Ник рейдера или того, кто вызвал за баллы; иначе null
+  by: string | null;
+};
+
+export type RaidBossStartPayload = {
+  id: number;
+  boss: { id: string; name: string };
+  source: RaidBossSource;
+  joinMs: number;
+  fightMs: number;
+  lang: Lang;
+};
+
+export type RaidBossJoinPayload = {
+  id: number;
+  userId: string;
+  displayName: string;
+  heroId: string;
+  // Сколько героев в бою с этим
+  count: number;
+};
+
+export type RaidBossFightPayload = {
+  id: number;
+  maxHp: number;
+  fightMs: number;
+  count: number;
+};
+
+export type RaidBossHitsPayload = {
+  id: number;
+  // Начало отрезка, мс от начала боя; `at` - мс удара от начала отрезка
+  atMs: number;
+  hits: { userId: string; damage: number; crit: boolean; at: number }[];
+  // Остальные герои, не вошедшие в SHOWN_HEROES: удары и урон одной суммой
+  crowd: { hits: number; damage: number } | null;
+  // HP босса после последнего удара пачки
+  bossHp: number;
+};
+
+export type RaidBossEndPayload = {
+  id: number;
+  // 'cancelled' - вступило меньше двух, бой не начинался
+  outcome: 'won' | 'lost' | 'cancelled';
+  bossHp: number;
+  maxHp: number;
+  // Банк монет, поделённый между участниками
+  pot: number;
+  count: number;
+  lastHit: { userId: string; displayName: string } | null;
+  // Первые три по урону
+  top: { userId: string; displayName: string; damage: number; hits: number }[];
+};

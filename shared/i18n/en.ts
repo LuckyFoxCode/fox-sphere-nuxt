@@ -47,6 +47,15 @@ export const en: BotMessages = {
     lost: (name, hero, floor, enemy, xp, levelUp, left) =>
       `💀 @${name}: ${hero} lost to ${enemy} on floor ${floor}. +${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}. Attempts left: ${left}`,
   },
+  raidBoss: {
+    appeared: (kind, by, boss, seconds, prefix) =>
+      `⚔️ ${kind === 'raid' && by ? `A boss came along with the raid from @${by}:` : kind === 'points' && by ? `@${by} summons a boss:` : 'A boss has arrived:'} ${boss}! Type ${prefix}boss to join the fight: ${seconds}s`,
+    cancelled: (boss) => `💨 ${boss} waited for nobody and left. At least two fighters are needed`,
+    won: (boss, count, pot, lastHit, top, topDamage) =>
+      `🏆 ${boss} is down! Fighters: ${count}, pot ${pot} coins${lastHit ? `. Last hit: @${lastHit}` : ''}${top ? `. Most damage: @${top} (${topDamage})` : ''}`,
+    lost: (boss, count, coinsEach) => `💀 ${boss} held out: ${count} fighters were not enough. ${coinsEach} coins each for bravery`,
+    busy: (name) => `@${name}, a boss is already on the arena`,
+  },
   duel: {
     usage: (name, prefix) => `@${name}, type: ${prefix}duel @nick or ${prefix}duel bot`,
     notFound: (name, target) => `@${name}, I don't know ${target}: they must write in chat at least once`,
