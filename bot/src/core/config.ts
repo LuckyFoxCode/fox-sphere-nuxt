@@ -29,6 +29,10 @@ export const config = {
   // Сколько ждать после остановки ленты, прежде чем писать итог спина в чат (и обновлять банк в шапке).
   // Видео на Twitch идёт с задержкой в несколько секунд, а чат нет: без запаса итог читают раньше, чем лента встала
   spinChatDelayMs: Math.max(0, Number.parseInt(process.env.SPIN_CHAT_DELAY_MS ?? '', 10) || 3000),
+  // Проверка босса «раз за стрим» без Twitch (только вне prod): через сколько минут после включения тумблера он выйдет.
+  // 0 - выключено, и в dev таймер босса не работает
+  raidBossTimerTestMinutes:
+    process.env.NODE_ENV === 'production' ? 0 : Math.max(0, Number.parseFloat(process.env.RAID_BOSS_TIMER_TEST_MINUTES ?? '') || 0),
   // Nuxt крутится на порту из OVERLAY_URL, там же живёт /auth/twitch/login
   loginUrl: `${process.env.OVERLAY_URL || 'http://localhost:3001'}/auth/twitch/login`,
 };
