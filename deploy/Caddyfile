@@ -1,0 +1,20 @@
+# Caddy на VM: https-сертификат берёт сам. Адрес сайта задаётся переменной SITE_ADDRESS
+# (например luckyfox.duckdns.org), см. docs/DEPLOY.md.
+{$SITE_ADDRESS} {
+	encode gzip
+
+	# Socket.io бота (оверлей подключается сюда по wss). Всё остальное в боте наружу не отдаём:
+	# внутренний API админки (/internal/*) защищён только секретом и живёт на том же порту
+	handle /socket.io/* {
+		reverse_proxy 127.0.0.1:3002
+	}
+
+	# Эмулятор событий не нужен в проде
+	handle /dev/* {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}

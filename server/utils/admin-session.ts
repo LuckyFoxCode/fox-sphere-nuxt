@@ -9,6 +9,8 @@ export type AdminUser = { twitchId: string; login: string };
 
 export const allowedAdminId = (): string => process.env.ADMIN_TWITCH_USER_ID || process.env.TWITCH_USER_ID || '';
 
+const isHttps = (): boolean => (process.env.OVERLAY_URL ?? '').startsWith('https://');
+
 // null — в .env не хватает того, без чего вход невозможен
 const sessionConfig = () => {
   const password = process.env.ADMIN_SESSION_SECRET;
@@ -20,8 +22,8 @@ const sessionConfig = () => {
     password,
     maxAge: MAX_AGE_SECONDS,
     sessionHeader: false as const,
-    // secure: false — админка открывается по http://localhost
-    cookie: { httpOnly: true, sameSite: 'lax' as const, secure: false, path: '/' },
+    // secure только за https (OVERLAY_URL=https://...): на http://localhost браузер такую cookie не принял бы
+    cookie: { httpOnly: true, sameSite: 'lax' as const, secure: isHttps(), path: '/' },
   };
 };
 
