@@ -2,10 +2,14 @@
 // Профиль зрителя для сайта: шапка с уровнем, главные числа и вкладки (ачивки, герои, стрики). Только то, что
 // отдаёт публичный API; историю монет показывает лишь «Мой профиль». Общий для /u/<ник> и /me.
 import type { PublicViewerProfile } from '#shared/viewerSite';
+import type { AdminCoinRecord } from '#shared/viewers';
 import { getLevelRange } from '#shared/xp';
 import { getRankConfigByLevel } from '~/utils/chat/ranks';
 
-const props = defineProps<{ profile: PublicViewerProfile }>();
+// history — операции с монетами: есть только на «Моём профиле», у чужих её нет, и вкладка «Монеты» не показывается.
+// Слот `settings` (тоже только «Мой профиль») добавляет последнюю вкладку «Настройки».
+const props = defineProps<{ profile: PublicViewerProfile; history?: readonly AdminCoinRecord[] }>();
+const slots = useSlots();
 
 const level = computed(() => {
   const { lvl, xp } = props.profile.viewer;
@@ -25,11 +29,24 @@ const secondary = computed<[string, number][]>(() => [
 ]);
 
 const tabs = computed(() => [
+  ...(props.history ? [{ label: 'Монеты', icon: 'i-lucide-coins', value: 'coins', badge: props.history.length }] : []),
   { label: 'Ачивки', icon: 'i-lucide-award', value: 'achievements' },
   { label: 'Герои', icon: 'i-lucide-swords', value: 'heroes', badge: props.profile.heroes.length },
   { label: 'Стрики', icon: 'i-lucide-flame', value: 'streaks', badge: props.profile.streaks.length },
+  ...(slots.settings ? [{ label: 'Настройки', icon: 'i-lucide-settings', value: 'settings' }] : []),
 ]);
-const tab = ref('achievements');
+// Вкладка живёт в адресе (?tab=), как в админке: ссылку можно переслать, обновление страницы её не сбрасывает
+const route = useRoute();
+const router = useRouter();
+const tab = computed({
+  get: () => {
+    const asked = String(route.query.tab ?? '');
+    return tabs.value.some((item) => item.value === asked) ? asked : tabs.value[0]!.value;
+  },
+  set: (value: string) => {
+    void router.replace({ query: { ...route.query, tab: value } });
+  },
+});
 </script>
 
 <template>
@@ -77,8 +94,10 @@ const tab = ref('achievements');
 
     <UTabs v-model="tab" :items="tabs" :content="false" variant="link" :ui="{ root: 'items-start', list: 'w-fit', trigger: 'grow-0 px-4' }" />
 
-    <AdminViewerAchievements v-if="tab === 'achievements'" :counters="profile.counters" />
+    <ViewerCoins v-if="tab === 'coins' && history" :history="history" :coins="profile.viewer.coins" />
+    <AdminViewerAchievements v-else-if="tab === 'achievements'" :counters="profile.counters" />
     <AdminViewerHeroes v-else-if="tab === 'heroes'" :heroes="profile.heroes" />
+    <slot v-else-if="tab === 'settings'" name="settings" />
     <UCard v-else>
       <template #header>
         <h2 class="text-lg font-semibold text-highlighted">Стрики просмотров</h2>
