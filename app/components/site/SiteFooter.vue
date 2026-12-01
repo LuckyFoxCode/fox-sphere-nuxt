@@ -6,6 +6,7 @@ const version = useAppVersion();
 const year = new Date().getFullYear();
 const { links, load } = useSocials();
 const christmas = useSiteChristmas();
+const { t } = useSiteI18n();
 onMounted(load);
 </script>
 
@@ -15,18 +16,18 @@ onMounted(load);
     <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-col gap-1 text-sm">
         <p class="text-default">
-          Made with
+          {{ t.footer.madeWith }}
           <!-- Закрашенное сердце: иконка из набора рисуется контуром -->
           <svg class="heart-beat inline-block size-4 text-error" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="love">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
           </svg>
-          in Ukraine by
+          {{ t.footer.inUkraine }}
           <a class="underline underline-offset-2" href="https://www.twitch.tv/luckyfoxcode" target="_blank" rel="noopener">LuckyFoxCode</a>
         </p>
-        <p class="text-xs text-muted">© {{ year }} Foxsphere · Not affiliated with Twitch · v{{ version }}</p>
+        <p class="text-xs text-muted">© {{ year }} Foxsphere · {{ t.footer.notAffiliated }} · v{{ version }}</p>
       </div>
 
-      <nav class="flex flex-wrap items-center gap-1" aria-label="Ссылки">
+      <nav class="flex flex-wrap items-center gap-1" :aria-label="t.footer.links">
         <!-- Подсказка над иконкой: подпись, которую стример задал в админке -->
         <UTooltip v-for="link in links ?? []" :key="link.url" :text="link.label" :content="{ side: 'top' }">
           <UButton
@@ -40,7 +41,7 @@ onMounted(load);
             size="sm"
           />
         </UTooltip>
-        <UButton to="/privacy" color="neutral" variant="link" size="sm">Privacy</UButton>
+        <UButton to="/privacy" color="neutral" variant="link" size="sm">{{ t.footer.privacy }}</UButton>
       </nav>
     </div>
   </footer>

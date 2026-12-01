@@ -17,6 +17,7 @@ export default defineConfig({
       include: ['shared/**/*.ts'],
       exclude: [
         'shared/i18n/**',
+        'shared/siteText/**',
       ],
       thresholds: {
         lines: 90,
