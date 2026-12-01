@@ -3,6 +3,9 @@
 // в админке («Сезонные события») и подходит по режиму и датам.
 const seasons = useSeasons();
 const christmas = computed(() => seasons.active('christmas'));
+const valentine = computed(() => seasons.active('valentine'));
+const affiliate = computed(() => seasons.active('affiliate'));
+const birthday = computed(() => seasons.active('birthday'));
 
 onMounted(seasons.start);
 onBeforeUnmount(seasons.stop);
@@ -10,4 +13,7 @@ onBeforeUnmount(seasons.stop);
 
 <template>
   <SeasonChristmas v-if="christmas" :intensity="christmas" />
+  <SeasonValentine v-if="valentine" :intensity="valentine" />
+  <SeasonDate v-if="affiliate" id="affiliate" :intensity="affiliate" />
+  <SeasonDate v-if="birthday" id="birthday" :intensity="birthday" />
 </template>

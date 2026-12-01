@@ -4,7 +4,7 @@
 import type { PublicViewerProfile } from '#shared/viewerSite';
 import type { AdminCoinRecord } from '#shared/viewers';
 import { getLevelRange } from '#shared/xp';
-import { getRankConfigByLevel } from '~/utils/chat/ranks';
+import { getRankConfigByLevel } from '~/utils/chat/rankTitles';
 import { formatDateIn } from '~/utils/siteFormat';
 
 // history — операции с монетами: есть только на «Моём профиле», у чужих её нет, и вкладка «Монеты» не показывается.

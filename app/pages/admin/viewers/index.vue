@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Зрители и балансы: поиск по нику и сортировка; ник открывает страницу зрителя. Ничего не меняет.
 import type { AdminViewer, AdminViewers } from '#shared/viewers';
-import { getRankConfigByLevel } from '~/utils/chat/ranks';
+import { getRankConfigByLevel } from '~/utils/chat/rankTitles';
 
 definePageMeta({ layout: 'admin', middleware: 'admin' });
 

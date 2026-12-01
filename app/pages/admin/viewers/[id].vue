@@ -6,7 +6,7 @@ import {
   type AdminViewerDetails,
 } from '#shared/viewers';
 import { getLevelRange } from '#shared/xp';
-import { getRankConfigByLevel } from '~/utils/chat/ranks';
+import { getRankConfigByLevel } from '~/utils/chat/rankTitles';
 
 definePageMeta({ layout: 'admin', middleware: 'admin' });
 

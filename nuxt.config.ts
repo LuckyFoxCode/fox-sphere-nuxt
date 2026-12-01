@@ -52,6 +52,8 @@ export default defineNuxtConfig({
     '/admin': { ssr: false },
     '/admin/**': { ssr: false },
   },
+  // Файлы сборки сжимаются заранее (brotli и gzip): сервер на VM отдаёт готовое и не тратит процессор на каждый запрос
+  nitro: { compressPublicAssets: { gzip: true, brotli: true } },
   // Компоненты без префикса папки: <StickerFrame>, <StreamXpWidget>
   components: [{ path: '~/components', pathPrefix: false }],
   runtimeConfig: {

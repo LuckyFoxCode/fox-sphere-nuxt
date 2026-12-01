@@ -15,6 +15,10 @@ const { load, loaded } = useSiteUser();
 // Праздничная тема: тот же переключатель, что у оверлея; на сайте достаточно прочитать его один раз
 const christmas = useSiteChristmas();
 const seasons = useSeasons();
+const birthday = computed(() => seasons.active('birthday'));
+const affiliate = computed(() => seasons.active('affiliate'));
+const confetti = computed(() => birthday.value ?? affiliate.value);
+const valentine = computed(() => seasons.active('valentine'));
 onMounted(() => {
   if (!loaded.value) load();
   void seasons.refresh();
@@ -30,6 +34,8 @@ onMounted(() => {
       </main>
       <SiteFooter />
       <SiteSnow v-if="christmas === 'full'" />
+      <SiteConfetti v-if="confetti" :full="confetti === 'full'" />
+      <SiteHearts v-if="valentine === 'full'" />
     </div>
   </UApp>
 </template>

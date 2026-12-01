@@ -9,6 +9,8 @@ useHead({ title: () => t.value.nav.home });
 const { stream } = usePublicStream();
 const { user } = useSiteUser();
 const christmas = useSiteChristmas();
+const dates = useSiteDates();
+const hasSide = computed(() => Boolean(christmas.value) || dates.value.length > 0);
 
 const viewers = ref<PublicViewers | null>(null);
 const economy = ref<PublicEconomy | null>(null);
@@ -33,8 +35,8 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
       <SiteLogo large plain />
       <p class="max-w-2xl text-base text-muted sm:text-lg">{{ t.home.tagline }}</p>
 
-      <!-- В праздничной теме статус эфира и плашка Нового года стоят рядом, а не друг над другом -->
-      <div class="grid w-full gap-4" :class="christmas ? 'max-w-4xl md:grid-cols-2' : 'max-w-2xl'">
+      <!-- Статус эфира слева, праздничные плашки (Новый год, Валентин, личные даты) справа -->
+      <div class="grid w-full gap-4" :class="hasSide ? 'max-w-4xl md:grid-cols-2' : 'max-w-2xl'">
         <UCard class="h-full" aria-live="polite">
           <div v-if="!stream" class="flex flex-col gap-2">
             <USkeleton class="h-5 w-40" />
@@ -63,7 +65,10 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
             </span>
           </div>
         </UCard>
-        <SiteNewYearBanner v-if="christmas" class="h-full" />
+        <div v-if="hasSide" class="flex flex-col gap-4 *:flex-1">
+          <SiteNewYearBanner v-if="christmas" />
+          <SiteDateBanner />
+        </div>
       </div>
     </section>
 

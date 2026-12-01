@@ -53,7 +53,8 @@ describe('сезоны: режимы', () => {
 
 describe('сезоны: разбор данных', () => {
   it('умолчание: всё выключено, интенсивность лёгкая', () => {
-    expect(defaultSeasons()).toEqual({ christmas: { mode: 'off', intensity: 'light' } });
+    const off = { mode: 'off', intensity: 'light' };
+    expect(defaultSeasons()).toEqual({ christmas: off, valentine: off, affiliate: off, birthday: off });
   });
 
   it('проверки значений', () => {
@@ -67,9 +68,11 @@ describe('сезоны: разбор данных', () => {
 
   it('toSeasons: берёт верное, отбрасывает неверное и лишнее', () => {
     expect(toSeasons({ christmas: { mode: 'on', intensity: 'full' }, easter: { mode: 'on' } })).toEqual({
+      ...defaultSeasons(),
       christmas: { mode: 'on', intensity: 'full' },
     });
     expect(toSeasons({ christmas: { mode: 'nope', intensity: 'full' } })).toEqual({
+      ...defaultSeasons(),
       christmas: { mode: 'off', intensity: 'full' },
     });
     expect(toSeasons({ christmas: 5 })).toEqual(defaultSeasons());
@@ -97,5 +100,16 @@ describe('сезоны: разбор данных', () => {
     expect(parseSeasonUpdate({ id: 'christmas', mode: 'bad' })).toBeNull();
     expect(parseSeasonUpdate({ id: 'christmas', intensity: 'bad' })).toBeNull();
     expect(parseSeasonUpdate(null)).toBeNull();
+  });
+});
+
+describe('сезон «Валентин»', () => {
+  const valentine = SEASONS.find((season) => season.id === 'valentine') as SeasonInfo;
+  it('окно 7–15 февраля', () => {
+    expect(isInSeasonWindow(valentine, new Date(2027, 1, 6))).toBe(false);
+    expect(isInSeasonWindow(valentine, new Date(2027, 1, 7))).toBe(true);
+    expect(isInSeasonWindow(valentine, new Date(2027, 1, 14))).toBe(true);
+    expect(isInSeasonWindow(valentine, new Date(2027, 1, 15))).toBe(true);
+    expect(isInSeasonWindow(valentine, new Date(2027, 1, 16))).toBe(false);
   });
 });
