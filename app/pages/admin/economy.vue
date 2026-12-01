@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // Экономика канала: сколько монет пришло и ушло за период, по дням, по причинам и у кого. Только чтение.
 // Итоги считаются по истории операций: изменения монет без строки в истории сюда не попадают.
-import type { AdminEconomy, EconomyPeriod } from '#shared/economyStats';
-import { COIN_REASONS } from '#shared/viewers';
+import type { AdminEconomy, EconomyPeriod, EconomyReportData } from '#shared/economyStats';
 
 definePageMeta({ layout: 'admin', middleware: 'admin' });
 
@@ -36,18 +35,12 @@ const load = async () => {
 onMounted(load);
 watch(period, load);
 
-const signed = (value: number): string => `${value > 0 ? '+' : value < 0 ? '−' : ''}${formatNumber(Math.abs(value))}`;
-const net = computed(() => (data.value ? data.value.summary.earned - data.value.summary.spent : 0));
-const reasonName = (reason: string): string => COIN_REASONS[reason] ?? reason;
-// Ширина полосок причин считается от самой крупной
-const reasons = computed(() => {
-  const list = data.value?.summary.reasons ?? [];
-  const max = Math.max(1, ...list.map((item) => Math.max(item.income, item.expense)));
-  return list.map((item) => ({
-    ...item,
-    incomeShare: Math.round((item.income / max) * 100),
-    expenseShare: Math.round((item.expense / max) * 100),
-  }));
+// Топы ведут на страницы зрителей админки
+const reportData = computed<EconomyReportData | null>(() => {
+  if (!data.value) return null;
+  const link = (list: AdminEconomy['topEarned']) =>
+    list.map(({ viewerId, username, amount }) => ({ username, amount, to: `/admin/viewers/${viewerId}` }));
+  return { ...data.value, topEarned: link(data.value.topEarned), topSpent: link(data.value.topSpent) };
 });
 </script>
 
@@ -77,77 +70,6 @@ const reasons = computed(() => {
       <USkeleton v-for="n in 4" :key="n" class="h-24 rounded-lg" />
     </div>
 
-    <template v-if="data">
-      <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <AdminStatTile label="В обороте сейчас" :value="data.circulation" :hint="`у ${data.holders} зрителей`" />
-        <AdminStatTile label="Пришло" :value="signed(data.summary.earned)" tone="success" hint="за период" />
-        <AdminStatTile label="Ушло" :value="signed(-data.summary.spent)" tone="error" hint="за период" />
-        <AdminStatTile
-          label="Итого за период"
-          :value="signed(net)"
-          :tone="net > 0 ? 'success' : net < 0 ? 'error' : undefined"
-          :hint="`операций: ${formatNumber(data.summary.count)}`"
-        />
-      </dl>
-
-      <UCard>
-        <template #header>
-          <h2 class="text-lg font-semibold text-highlighted">Обороты по времени</h2>
-        </template>
-        <p v-if="!data.summary.count" class="py-8 text-center text-sm text-muted">За период операций нет.</p>
-        <AdminEconomyChart v-else :buckets="data.summary.buckets" :size="data.summary.size" />
-        <div v-if="data.summary.count" class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-          <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-success" /> приход</span>
-          <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-error" /> расход</span>
-          <span class="sm:ml-auto">Отрезок: {{ data.summary.size < 86_400_000 ? `${data.summary.size / 3_600_000} ч` : `${data.summary.size / 86_400_000} дн.` }}</span>
-        </div>
-      </UCard>
-
-      <div class="grid gap-4 lg:grid-cols-2">
-        <UCard>
-          <template #header>
-            <h2 class="text-lg font-semibold text-highlighted">Откуда и куда уходят монеты</h2>
-          </template>
-          <p v-if="!reasons.length" class="text-sm text-muted">Операций за период нет.</p>
-          <ul v-else class="flex flex-col gap-3">
-            <li v-for="item in reasons" :key="item.reason">
-              <div class="flex items-baseline justify-between gap-2 text-sm">
-                <span class="font-medium text-highlighted">{{ reasonName(item.reason) }}</span>
-                <span class="tabular-nums text-muted">
-                  <span v-if="item.income" class="text-success">+{{ formatNumber(item.income) }}</span>
-                  <span v-if="item.income && item.expense"> / </span>
-                  <span v-if="item.expense" class="text-error">−{{ formatNumber(item.expense) }}</span>
-                </span>
-              </div>
-              <div class="mt-1 flex flex-col gap-1" role="presentation">
-                <div v-if="item.income" class="h-1.5 rounded-full bg-success" :style="{ width: `${Math.max(item.incomeShare, 2)}%` }" />
-                <div v-if="item.expense" class="h-1.5 rounded-full bg-error" :style="{ width: `${Math.max(item.expenseShare, 2)}%` }" />
-              </div>
-            </li>
-          </ul>
-        </UCard>
-
-        <div class="flex flex-col gap-4">
-          <UCard v-for="block in [
-            { title: 'Больше всех получили', list: data.topEarned, tone: 'text-success', sign: '+' },
-            { title: 'Больше всех потратили', list: data.topSpent, tone: 'text-error', sign: '−' },
-          ]" :key="block.title">
-            <template #header>
-              <h2 class="text-lg font-semibold text-highlighted">{{ block.title }}</h2>
-            </template>
-            <p v-if="!block.list.length" class="text-sm text-muted">Пока никого.</p>
-            <ol v-else class="flex flex-col divide-y divide-default">
-              <li v-for="(item, index) in block.list" :key="item.viewerId" class="flex items-center justify-between gap-3 py-2">
-                <NuxtLink :to="`/admin/viewers/${item.viewerId}`" class="flex min-w-0 items-center gap-3 hover:underline">
-                  <span class="w-5 text-sm text-muted tabular-nums">{{ index + 1 }}</span>
-                  <span class="truncate font-medium text-highlighted">{{ item.username }}</span>
-                </NuxtLink>
-                <span class="font-semibold tabular-nums" :class="block.tone">{{ block.sign }}{{ formatNumber(item.amount) }}</span>
-              </li>
-            </ol>
-          </UCard>
-        </div>
-      </div>
-    </template>
+    <EconomyReport v-if="reportData" :data="reportData" />
   </AdminPage>
 </template>

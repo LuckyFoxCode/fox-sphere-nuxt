@@ -8,6 +8,7 @@ export const en: BotMessages = {
   follow: (name) => `🎉 Thanks for the follow, @${name}! Welcome to the Foxsphere family! 🚀`,
   raid: (name, viewers) => `⚡ @${name} just raided with ${viewers} viewers! Welcome to the Sphere! 🦊🌐✨`,
   coins: (name, coins) => `💰 Wallet • @${name} ➔ ${coins} Coins 🪙`,
+  site: (name, url) => `🌐 @${name}, the channel site (profile, leaderboards, games): ${url}`,
   profile: (name, { lvl, xp, xpToNext, coins, rank }) =>
     `@${name}: level ${lvl}, XP ${xp}/${xpToNext} to the next one, coins ${coins}, rank #${rank}`,
   spin: {

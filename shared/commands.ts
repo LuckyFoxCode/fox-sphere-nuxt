@@ -46,6 +46,7 @@ type CodeCommandMeta = {
 };
 
 export const CODE_COMMANDS = {
+  site: { aliases: ['сайт', 'web'], role: 'viewer', category: 'about', description: 'Ссылка на сайт канала: профиль, топы, игры.' },
   coins: { aliases: ['balance', 'монеты'], role: 'viewer', category: 'coins', description: 'Баланс монет зрителя.' },
   profile: {
     aliases: ['профиль'],

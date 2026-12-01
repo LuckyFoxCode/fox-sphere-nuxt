@@ -179,6 +179,7 @@ export type BotMessages = {
   follow: NameMessage;
   raid: (name: string, viewers: number) => string;
   coins: CoinsMessage;
+  site: (name: string, url: string) => string;
   profile: (name: string, stats: ProfileStats) => string;
   spin: SpinMessages;
   fish: FishMessages;

@@ -10,8 +10,8 @@ export type FeatureInfo = {
   since: string;
 };
 
-/** Ярлык NEW висит, пока текущая версия новее версии появления меньше чем на два минорных шага */
-export const NEW_MINOR_STEPS = 2;
+/** Ярлык NEW висит, пока текущая версия новее версии появления меньше чем на четыре минорных шага */
+export const NEW_MINOR_STEPS = 4;
 
 // Ключ: `widget:<id>` для виджета сцены (id из shared/widgets.ts), остальное — произвольный id функции
 export const FEATURES = {
@@ -25,6 +25,7 @@ export const FEATURES = {
   'widget:raidboss': { stage: 'beta', since: '0.7.0' },
   'admin-palettes': { stage: 'beta', since: '0.8.0' },
   campfire: { stage: 'beta', since: '0.9.0' },
+  'viewer-site': { stage: 'beta', since: '0.10.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;
@@ -38,7 +39,7 @@ const parseVersion = (version: string): [number, number] | null => {
   return match ? [Number(match[1]), Number(match[2])] : null;
 };
 
-/** NEW по версии, не по дате: показываем, пока минорная версия проекта ушла от версии функции меньше чем на два шага */
+/** NEW по версии, не по дате: показываем, пока минорная версия проекта ушла от версии функции меньше чем на четыре шага */
 export const isNewFeature = (since: string, current: string): boolean => {
   const from = parseVersion(since);
   const now = parseVersion(current);

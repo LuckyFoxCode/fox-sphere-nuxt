@@ -179,12 +179,7 @@ const columns = [
       <UCard>
         <div class="flex flex-col gap-5 lg:flex-row lg:items-center">
           <div class="flex min-w-0 items-center gap-4">
-            <div
-              class="flex size-[4.5rem] shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-3xl font-bold text-primary ring-1 ring-primary/30"
-              aria-hidden="true"
-            >
-              {{ details.viewer.username.slice(0, 1).toUpperCase() }}
-            </div>
+            <ViewerAvatar :src="details.avatar" :name="details.viewer.username" />
             <div class="min-w-0">
               <h1 class="truncate text-3xl font-semibold text-highlighted">{{ details.viewer.username }}</h1>
               <AdminViewerBadges class="mt-1" :viewer="details.viewer" />

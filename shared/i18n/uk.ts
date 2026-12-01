@@ -12,6 +12,7 @@ export const uk: BotMessages = {
   raid: (name, viewers) =>
     `⚡ @${name} залітає з рейдом: ${count(viewers, 'глядач', 'глядачі', 'глядачів')}! Ласкаво просимо у Sphere! 🦊🌐✨`,
   coins: (name, coins) => `💰 Гаманець • @${name} ➔ ${coinsText(coins)} 🪙`,
+  site: (name, url) => `🌐 @${name}, сайт каналу (профіль, топи, ігри): ${url}`,
   profile: (name, { lvl, xp, xpToNext, coins, rank }) =>
     `@${name}: рівень ${lvl}, XP ${xp}/${xpToNext} до наступного, монет: ${coins}, місце в топі #${rank}`,
   spin: {

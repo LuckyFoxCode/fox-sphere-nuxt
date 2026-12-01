@@ -60,5 +60,12 @@ export const useAdminPalette = () => {
     }
   };
 
-  return { current, apply, load, choose };
+  // Для сайта зрителей: цвет только в этом браузере, в базу и в админский API не пишем
+  const chooseLocal = (id: AdminPaletteId) => {
+    current.value = id;
+    apply();
+    remember(id);
+  };
+
+  return { current, apply, load, choose, chooseLocal };
 };

@@ -1,0 +1,48 @@
+# Автообновление зависимостей. Раз в неделю Dependabot открывает PR в dev:
+# patch и minor — одним общим PR, каждое major-обновление — отдельным PR.
+# Prisma обновляем вместе, остальное — общей пачкой. Проверяет PR обычный CI.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /bot
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # Пакеты Prisma должны быть одной версии: client, adapter и cli обновляются вместе
+      prisma:
+        patterns:
+          - "prisma"
+          - "@prisma/*"
+        update-types:
+          - minor
+          - patch
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        update-types:
+          - minor
+          - patch

@@ -28,6 +28,8 @@ model Viewer {
   xpThisWeek     Int           @default(0)
   hasTicket      Boolean       @default(false)
   isLuckyVip     Boolean       @default(false)
+  // Зритель скрыл профиль на сайте: его нет в публичных списках и топах, страница /u/<ник> отвечает 404
+  hideProfile    Boolean       @default(false)
   // Башня: самый высокий этаж, за который уже заплатили монеты, и попытки за сегодня (`towerAttemptsDay` - дата YYYY-MM-DD)
   towerBest         Int           @default(0)
   towerAttemptsUsed Int           @default(0)
@@ -143,6 +145,7 @@ model SystemState {
   raidBossTimerFor  String? // начало стрима (ISO), для которого босс по таймеру уже вызван
   adminPalette      String? // id набора цветов админки (shared/adminPalette.ts); null — первый набор, Янтарь
   seasons           String? // JSON {id: {mode, intensity}} — сезонные темы оверлея; null — все выключены, см. shared/seasons.ts
+  socials           String? // JSON [{kind, url, label}] — ссылки подвала сайта (shared/socials.ts); null — ссылки по умолчанию
   updatedAt         DateTime  @updatedAt
 }
 
