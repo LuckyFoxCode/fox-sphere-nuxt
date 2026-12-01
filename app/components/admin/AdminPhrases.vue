@@ -40,7 +40,7 @@ const rows = computed(() =>
           </h4>
           <div class="mt-2 grid gap-x-4 gap-y-1 lg:grid-cols-3">
             <p v-for="lang in LANGS" :key="lang" :lang="lang" class="text-sm">
-              <span class="mr-2" :class="lang === botLang ? 'text-success' : 'text-dimmed'">{{ lang }}</span
+              <span class="mr-2" :class="lang === botLang ? 'text-success' : 'text-muted'">{{ lang }}</span
               >{{ row.render(MESSAGES[lang], lang) }}
             </p>
           </div>

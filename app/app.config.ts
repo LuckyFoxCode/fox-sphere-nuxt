@@ -3,6 +3,20 @@
 // описанного в assets/css/admin.css.
 export default defineAppConfig({
   ui: {
+    // Плашки-предупреждения: фон не красим в цвет роли (оранжевый рядом с янтарным акцентом сливался с ним),
+    // цвет роли остаётся у иконки и рамки, а текст нейтральный. Шапка таблиц — мелкий приглушённый заголовок
+    alert: {
+      slots: {
+        title: 'text-highlighted',
+        description: 'text-muted',
+      },
+    },
+    table: {
+      slots: {
+        th: 'px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted',
+        tr: 'hover:bg-elevated/40',
+      },
+    },
     colors: {
       primary: 'amber', // акцент: главные кнопки, активный пункт меню
       neutral: 'stone', // фоны, рамки и текст

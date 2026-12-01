@@ -120,7 +120,7 @@ const toggle = async (enabled: boolean) => {
             <div class="flex items-center justify-between gap-2">
               <span
                 class="text-xs tabular-nums"
-                :class="responseLength(text, prefix) > CHAT_MESSAGE_LIMIT ? 'text-error' : 'text-dimmed'"
+                :class="responseLength(text, prefix) > CHAT_MESSAGE_LIMIT ? 'text-error' : 'text-muted'"
               >
                 {{ responseLength(text, prefix) }} / {{ CHAT_MESSAGE_LIMIT }}
               </span>

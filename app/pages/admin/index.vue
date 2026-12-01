@@ -37,7 +37,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <AdminPage title="Пульт эфира">
+  <AdminPage title="Пульт эфира" description="Всё, что нужно во время стрима: буст опыта, таймер, лотерея, рейд-босс и тестовые показы на сцене.">
     <UAlert
       v-if="problem"
       color="error"

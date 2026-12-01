@@ -93,7 +93,7 @@ const heroStats = [
                     </dd>
                   </div>
                 </dl>
-                <div class="mt-1 text-xs text-dimmed">Уровень 1 → {{ hero.maxLevel }}</div>
+                <div class="mt-1 text-xs text-muted">Уровень 1 → {{ hero.maxLevel }}</div>
               </div>
             </li>
           </ul>

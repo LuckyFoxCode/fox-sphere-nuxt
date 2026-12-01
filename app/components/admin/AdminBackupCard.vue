@@ -51,13 +51,13 @@ const size = (bytes: number) =>
           <UIcon name="i-lucide-file-archive" class="size-5 shrink-0 text-muted" />
           <div class="min-w-0 flex-1">
             <div class="text-sm font-semibold text-highlighted">{{ formatDate(item.createdAt) }}</div>
-            <div class="truncate font-mono text-xs text-dimmed" :title="item.name">{{ item.name }}</div>
+            <div class="truncate font-mono text-xs text-muted" :title="item.name">{{ item.name }}</div>
           </div>
           <span class="shrink-0 text-sm text-muted tabular-nums">{{ size(item.size) }}</span>
         </li>
       </ul>
       <p v-else-if="backups" class="text-sm text-muted">Копий пока нет.</p>
-      <p v-if="items.length > SHOWN" class="text-xs text-dimmed">Показаны последние {{ SHOWN }}.</p>
+      <p v-if="items.length > SHOWN" class="text-xs text-muted">Показаны последние {{ SHOWN }}.</p>
 
       <p v-if="backups" class="text-sm text-muted">
         Копируется база <code>{{ backups.database }}</code> целиком, бота останавливать не нужно. Файлы лежат в

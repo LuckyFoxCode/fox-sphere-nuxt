@@ -61,7 +61,7 @@ const facts = computed(() => {
     ? { icon: 'i-lucide-heart', color: 'text-info', label: 'Фолловит с', value: formatDate(followedAt) }
     : {
         icon: 'i-lucide-heart-off',
-        color: 'text-dimmed',
+        color: 'text-muted',
         label: 'Фолловинг',
         value: isFollower === false ? 'Не фолловит' : 'Неизвестно',
       };
@@ -152,10 +152,7 @@ const columns = [
       </UCard>
 
       <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <UCard v-for="[label, value] in stats" :key="label">
-          <dt class="text-sm text-muted">{{ label }}</dt>
-          <dd class="text-2xl font-semibold text-highlighted tabular-nums">{{ formatNumber(value) }}</dd>
-        </UCard>
+        <AdminStatTile v-for="[label, value] in stats" :key="label" :label="label" :value="value" />
       </dl>
 
       <AdminViewerAchievements :counters="details.counters" />
@@ -187,7 +184,7 @@ const columns = [
             <ul v-if="details.streaks.length" class="max-h-96 divide-y divide-default overflow-y-auto">
               <li v-for="streak in details.streaks" :key="streak.value" class="flex justify-between gap-3 py-2">
                 <span class="font-semibold tabular-nums">Стримов подряд: {{ streak.value }}</span>
-                <span class="text-sm text-dimmed">{{ formatDate(streak.createdAt) }}</span>
+                <span class="text-sm text-muted">{{ formatDate(streak.createdAt) }}</span>
               </li>
             </ul>
             <p v-else class="text-sm text-muted">Наград за стрик ещё не было.</p>
