@@ -35,6 +35,7 @@ export const publicProfile = async (viewerId: number): Promise<PublicViewerProfi
 
   return {
     viewer: toPublicViewer(viewer, process.env.TWITCH_USER_ID, process.env.TWITCH_BOT_ID),
+    avatar: await avatarFor(viewer.twitchId),
     createdAt: viewer.createdAt.toISOString(),
     lastXpAt: viewer.lastXpAt.getTime() > 0 ? viewer.lastXpAt.toISOString() : null,
     spinsCount: viewer.spinsCount,

@@ -30,6 +30,7 @@ export default defineAdminHandler(async (event): Promise<AdminViewerDetails> => 
   const followers = await loadFollowers();
   return {
     viewer: toAdminViewer(viewer, followers),
+    avatar: await avatarFor(viewer.twitchId),
     followersProblem: followers.problem,
     spinsCount: viewer.spinsCount,
     totalWin: viewer.totalWin,

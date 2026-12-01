@@ -32,6 +32,8 @@ export type AdminViewers = { viewers: AdminViewer[]; followersProblem: string };
 
 export type AdminViewerDetails = {
   viewer: AdminViewer;
+  // Аватарка Twitch (https, *.jtvnw.net) или пусто — тогда рисуется буква
+  avatar: string;
   followersProblem: string;
   spinsCount: number;
   totalWin: number;
