@@ -103,7 +103,9 @@ const bossFighter = (tier: number): ArtShape[] => {
   const glow = EYE_GLOW[tier - 1]!;
   shapes.push(
     ...pair({ d: 'M29 58L47 65L45 75L29 71Z', fill: INK, stroke: INK, width: 1, solid: false }),
-    ...pair({ d: circle(39, 68, tier >= 2 ? 4 : 3), fill: glow, stroke: 'none', width: 0, solid: false }),
+    // Зрачки двумя кругами: mirror() не умеет относительные дуги из circle(), его результат был битым путём
+    { d: circle(39, 68, tier >= 2 ? 4 : 3), fill: glow, stroke: 'none', width: 0, solid: false },
+    { d: circle(61, 68, tier >= 2 ? 4 : 3), fill: glow, stroke: 'none', width: 0, solid: false },
   );
   if (tier >= 3) {
     shapes.push(
