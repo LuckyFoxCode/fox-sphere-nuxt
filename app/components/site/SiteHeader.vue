@@ -40,7 +40,7 @@ const menu = computed(() => {
           color="neutral"
           :variant="isNavActive(item.to, route.path) ? 'subtle' : 'ghost'"
           :aria-current="isNavActive(item.to, route.path) ? 'page' : undefined"
-          :class="isNavActive(item.to, route.path) && 'text-highlighted'"
+          :class="isNavActive(item.to, route.path) && choiceProps(true).class"
         >
           {{ item.label }}
         </UButton>
@@ -51,6 +51,18 @@ const menu = computed(() => {
       </UDropdownMenu>
 
       <div class="ms-auto flex items-center gap-2">
+        <UButton
+          to="https://www.twitch.tv/luckyfoxcode"
+          target="_blank"
+          rel="noopener"
+          icon="i-lucide-twitch"
+          color="neutral"
+          variant="soft"
+          aria-label="Смотреть на Twitch"
+          class="whitespace-nowrap"
+        >
+          <span class="hidden md:inline">Twitch</span>
+        </UButton>
         <!-- Пока не знаем, кто это, не мигаем кнопкой входа -->
         <template v-if="loaded">
           <UDropdownMenu v-if="user" :items="[...menu, [{ label: 'Выйти', icon: 'i-lucide-log-out', onSelect: logout }]]">
@@ -59,9 +71,8 @@ const menu = computed(() => {
               <span class="hidden max-w-40 truncate text-sm sm:inline">{{ user.displayName }}</span>
             </UButton>
           </UDropdownMenu>
-          <UButton v-else to="/auth/twitch/viewer/login" external icon="i-lucide-log-in" color="neutral" variant="subtle">
-            <span class="sm:hidden">Войти</span>
-            <span class="hidden sm:inline">Войти через Twitch</span>
+          <UButton v-else to="/auth/twitch/viewer/login" external icon="i-lucide-log-in" color="neutral" variant="subtle" class="whitespace-nowrap" aria-label="Войти через Twitch">
+            Войти
           </UButton>
         </template>
       </div>

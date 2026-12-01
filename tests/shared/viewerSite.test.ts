@@ -6,6 +6,8 @@ import {
   publicTextCommands,
   safeAvatarUrl,
   siteLinkFor,
+  OFFLINE_STREAM,
+  toPublicStream,
   toPublicTop,
   toPublicViewer,
 } from '../../shared/viewerSite';
@@ -139,5 +141,27 @@ describe('findViewerByName', () => {
     expect(findViewerByName(list, 'ghost')).toBeNull();
     expect(findViewerByName(list, 'nobody')).toBeNull();
     expect(findViewerByName(list, '  ')).toBeNull();
+  });
+});
+
+describe('toPublicStream', () => {
+  it('идущий эфир: только нужные поля', () => {
+    expect(
+      toPublicStream({ type: 'live', title: 'Играем', game_name: 'Tetris', viewer_count: 12.7, started_at: '2026-12-01T10:00:00Z', user_id: '1', thumbnail_url: 'x' }),
+    ).toEqual({ live: true, title: 'Играем', game: 'Tetris', viewers: 12, startedAt: '2026-12-01T10:00:00Z' });
+  });
+
+  it('нет строки или тип не live — офлайн', () => {
+    expect(toPublicStream(undefined)).toEqual(OFFLINE_STREAM);
+    expect(toPublicStream(null)).toEqual(OFFLINE_STREAM);
+    expect(toPublicStream({ type: '' })).toEqual(OFFLINE_STREAM);
+  });
+
+  it('кривые значения не ломают ответ и длинные тексты режутся', () => {
+    const result = toPublicStream({ type: 'live', title: 'я'.repeat(300), game_name: 5, viewer_count: 'много' });
+    expect(result.title).toHaveLength(140);
+    expect(result.game).toBe('');
+    expect(result.viewers).toBe(0);
+    expect(toPublicStream({ type: 'live', viewer_count: -3 }).viewers).toBe(0);
   });
 });
