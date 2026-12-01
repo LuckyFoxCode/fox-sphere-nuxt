@@ -16,6 +16,17 @@ export default defineEventHandler(async (event): Promise<ViewerSessionInfo> => {
     };
   }
   // Вошёл только в админку: на сайте он тот же человек
-  if (admin) return { user: { login: admin.login, displayName: admin.login, avatar: '', isAdmin: true } };
+  if (admin) {
+    // Имя с заглавными буквами берём из базы, если стример уже писал в чат; аватарку — из Twitch
+    const known = await prisma.viewer.findUnique({ where: { twitchId: admin.twitchId }, select: { username: true } });
+    return {
+      user: {
+        login: admin.login,
+        displayName: known?.username || admin.login,
+        avatar: await avatarFor(admin.twitchId),
+        isAdmin: true,
+      },
+    };
+  }
   return { user: null };
 });
