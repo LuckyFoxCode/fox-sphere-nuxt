@@ -1,29 +1,35 @@
 <script setup lang="ts">
-// Логотип: название и два мазка кисти под ним, синий и жёлтый. Цвета мазков постоянные, от палитры не зависят.
-// Неровный край и «щетину» даёт фильтр (турбулентность сдвигает контур), сами мазки заданы заливкой.
+// Логотип: лапка в плитке цвета акцента, название «Fox Sphere» и два мазка кисти под ним, синий и жёлтый.
+// Цвета мазков постоянные, от палитры не зависят. Неровный край и «щетину» даёт фильтр (турбулентность
+// сдвигает контур), сами мазки заданы заливкой. Мазок растягивается на ширину слова, поэтому высоту
+// в шапке берём побольше: на 8 px он слипался в тонкую линию.
 defineProps<{ large?: boolean }>();
 </script>
 
 <template>
-  <span class="relative inline-flex flex-col items-start leading-none">
-    <span class="font-bold text-highlighted" :class="large ? 'text-5xl sm:text-6xl' : 'text-lg'">Foxsphere</span>
-    <svg
-      class="w-full"
-      :class="large ? 'mt-1 h-5' : '-mt-0.5 h-2'"
-      viewBox="0 0 160 20"
-      preserveAspectRatio="none"
-      aria-hidden="true"
+  <span class="inline-flex items-center" :class="large ? 'gap-4' : 'gap-2.5'">
+    <span
+      class="flex shrink-0 items-center justify-center bg-primary/15 text-primary ring-1 ring-primary/30"
+      :class="large ? 'size-16 rounded-2xl sm:size-20' : 'size-8 rounded-lg'"
     >
-      <defs>
-        <filter id="brush" x="-5%" y="-40%" width="110%" height="180%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.015 0.7" numOctaves="2" seed="7" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" />
-        </filter>
-      </defs>
-      <g filter="url(#brush)">
-        <path fill="#0057b7" d="M1 3.2C22 0.6 58 1.6 92 1.9S146 0.8 159 2.4C150 6.4 118 5.8 80 6.2S22 7.2 1 6Z" />
-        <path fill="#ffd700" d="M3 11.2C30 8.8 66 10.2 98 10.4S150 9.6 157 11C148 15.2 112 14.6 76 15S28 16 3 14.6Z" />
-      </g>
-    </svg>
+      <UIcon name="i-lucide-paw-print" :class="large ? 'size-9 sm:size-11' : 'size-5'" />
+    </span>
+    <span class="inline-flex flex-col items-stretch leading-none">
+      <span class="font-bold whitespace-nowrap text-highlighted" :class="large ? 'text-5xl sm:text-6xl' : 'text-lg'">
+        Fox Sphere
+      </span>
+      <svg :class="large ? 'mt-1.5 h-6' : 'mt-1 h-3.5'" class="w-full" viewBox="0 0 160 20" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <filter id="brush" x="-5%" y="-40%" width="110%" height="180%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.015 0.7" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" />
+          </filter>
+        </defs>
+        <g filter="url(#brush)">
+          <path fill="#0057b7" d="M1 2.2C22 -0.6 58 0.6 92 0.9S146 -0.4 159 1.6C150 7.4 118 6.8 80 7.2S22 8.4 1 7Z" />
+          <path fill="#ffd700" d="M3 11.2C30 8.6 66 10 98 10.2S150 9.4 157 10.8C148 16.4 112 15.8 76 16.2S28 17.4 3 15.8Z" />
+        </g>
+      </svg>
+    </span>
   </span>
 </template>
