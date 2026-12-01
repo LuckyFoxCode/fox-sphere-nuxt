@@ -1,7 +1,18 @@
 // Виджеты общей сцены `/overlay/scene`, которые можно включать и выключать в админке.
 // Новый виджет — новая запись здесь и `v-if="widgets.on('id')"` в сцене.
+// Группы для админки: так 14 переключателей не идут одним списком
+export const WIDGET_GROUPS = [
+  { id: 'base', title: 'Базовое' },
+  { id: 'events', title: 'События' },
+  { id: 'games', title: 'Игры' },
+  { id: 'profile', title: 'Профиль' },
+] as const;
+
+export type WidgetGroupId = (typeof WIDGET_GROUPS)[number]['id'];
+
 export type WidgetInfo = {
   id: string;
+  group: WidgetGroupId;
   title: string;
   description: string;
   /** Включён, пока в админке его не трогали */
@@ -9,26 +20,26 @@ export type WidgetInfo = {
 };
 
 export const WIDGETS = [
-  { id: 'chat', title: 'Чат', description: 'Колонка слева внизу с последними сообщениями.', enabled: true },
-  { id: 'timer', title: 'Таймер', description: 'Таймер !timer над чатом.', enabled: true },
-  { id: 'header', title: 'Шапка стрима', description: 'Банк рулетки, уровень и XP стрима справа сверху.', enabled: true },
-  { id: 'music', title: 'Сейчас играет', description: 'Карточка трека справа под шапкой.', enabled: true },
-  { id: 'heroes', title: 'Герои', description: 'Герои зрителей ходят по нижнему краю.', enabled: true },
-  { id: 'alerts', title: 'Алерты', description: 'Follow, рейды, награды и подписки снизу по центру.', enabled: true },
-  { id: 'roulette', title: 'Рулетка', description: 'Лента призов и экран джекпота по команде !spin.', enabled: true },
-  { id: 'lottery', title: 'Лотерея VIP', description: 'Розыгрыш недельных VIP по центру.', enabled: true },
-  { id: 'profile', title: 'Карточка профиля', description: 'Карточка по команде !profile.', enabled: true },
-  { id: 'leaderboard', title: 'Лидерборд', description: 'Топ-5 по награде Flex Leaderboard.', enabled: true },
-  { id: 'tower', title: 'Башня', description: 'Арена боя героя справа внизу над полосой героев, по команде !tower.', enabled: true },
+  { id: 'chat', group: 'base', title: 'Чат', description: 'Колонка слева внизу с последними сообщениями.', enabled: true },
+  { id: 'timer', group: 'base', title: 'Таймер', description: 'Таймер !timer над чатом.', enabled: true },
+  { id: 'header', group: 'base', title: 'Шапка стрима', description: 'Банк рулетки, уровень и XP стрима справа сверху.', enabled: true },
+  { id: 'music', group: 'base', title: 'Сейчас играет', description: 'Карточка трека справа под шапкой.', enabled: true },
+  { id: 'heroes', group: 'games', title: 'Герои', description: 'Герои зрителей ходят по нижнему краю.', enabled: true },
+  { id: 'alerts', group: 'events', title: 'Алерты', description: 'Follow, рейды, награды и подписки снизу по центру.', enabled: true },
+  { id: 'roulette', group: 'games', title: 'Рулетка', description: 'Лента призов и экран джекпота по команде !spin.', enabled: true },
+  { id: 'lottery', group: 'events', title: 'Лотерея VIP', description: 'Розыгрыш недельных VIP по центру.', enabled: true },
+  { id: 'profile', group: 'profile', title: 'Карточка профиля', description: 'Карточка по команде !profile.', enabled: true },
+  { id: 'leaderboard', group: 'profile', title: 'Лидерборд', description: 'Топ-5 по награде Flex Leaderboard.', enabled: true },
+  { id: 'tower', group: 'games', title: 'Башня', description: 'Арена боя героя справа внизу над полосой героев, по команде !tower.', enabled: true },
   {
-    id: 'raidboss',
+    id: 'raidboss', group: 'games',
     title: 'Рейд-босс',
     description: 'Общий босс по центру: герои зрителей бьют его сами, награда делится по вкладу.',
     enabled: true,
   },
-  { id: 'shop', title: 'Магазин героев', description: 'Окно по команде !shop.', enabled: true },
+  { id: 'shop', group: 'profile', title: 'Магазин героев', description: 'Окно по команде !shop.', enabled: true },
   {
-    id: 'webcam',
+    id: 'webcam', group: 'base',
     title: 'Рамка вебки',
     description: 'Рамка под камеру справа под музыкой. Сама камера — отдельный источник в OBS под оверлеем.',
     enabled: false,
@@ -67,3 +78,6 @@ export const parseWidgetUpdate = (body: unknown): { id: WidgetId; enabled: boole
   const { id, enabled } = (body ?? {}) as { id?: unknown; enabled?: unknown };
   return isWidgetId(id) && typeof enabled === 'boolean' ? { id, enabled } : null;
 };
+
+// Виджеты группы в порядке списка
+export const widgetsOfGroup = (group: WidgetGroupId) => WIDGETS.filter((widget) => widget.group === group);

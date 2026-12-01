@@ -54,7 +54,7 @@ const heroStats = [
 
     <AdminTowerCard :prefix="prefix" :links="towerLinks" />
 
-    <div class="grid items-start gap-4 lg:grid-cols-2">
+    <div class="grid gap-4 lg:grid-cols-2 *:h-full">
       <AdminGameCard
         v-for="game in games"
         :key="game.id"

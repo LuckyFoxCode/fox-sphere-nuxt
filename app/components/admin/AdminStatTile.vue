@@ -5,10 +5,10 @@ defineProps<{ label: string; value: number | string; hint?: string; tone?: 'succ
 </script>
 
 <template>
-  <UCard>
+  <UCard :ui="{ body: 'p-3 sm:p-6' }">
     <dt class="text-sm text-muted">{{ label }}</dt>
     <dd
-      class="mt-1 text-3xl font-semibold tabular-nums"
+      class="mt-1 text-2xl font-semibold sm:text-3xl tabular-nums"
       :class="tone === 'success' ? 'text-success' : tone === 'error' ? 'text-error' : 'text-highlighted'"
     >
       {{ typeof value === 'number' ? formatNumber(value) : value }}

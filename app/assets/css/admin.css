@@ -23,3 +23,12 @@
 :root {
   --ui-radius: 0.5rem;
 }
+
+/* Телефон: кнопки и вкладки не ниже 44 px, чтобы в них попадал палец. Переключатели и флажки не трогаем */
+@media (max-width: 639px) {
+  button:not([role='switch']):not([role='checkbox']):not([role='radio']),
+  [role='tab'],
+  a.inline-flex {
+    min-height: 2.75rem;
+  }
+}

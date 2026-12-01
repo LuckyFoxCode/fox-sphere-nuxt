@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { BOT_SCOPES, BROADCASTER_SCOPES, isSameAccount, scopesFor } from '../../shared/twitch';
 import {
   WIDGETS,
+  WIDGET_GROUPS,
   defaultWidgets,
   isWidgetId,
   parseWidgetUpdate,
   parseWidgetsJson,
   toWidgets,
+  widgetsOfGroup,
 } from '../../shared/widgets';
 
 describe('права OAuth', () => {
@@ -80,5 +82,14 @@ describe('виджеты сцены', () => {
     expect(parseWidgetUpdate({ id: 'chat', enabled: 'no' })).toBeNull();
     expect(parseWidgetUpdate({ id: 'chat' })).toBeNull();
     expect(parseWidgetUpdate(null)).toBeNull();
+  });
+});
+
+describe('widget groups', () => {
+  it('puts every widget into a known group and every group holds a widget', () => {
+    const known = new Set(WIDGET_GROUPS.map((group) => group.id));
+    for (const widget of WIDGETS) expect(known.has(widget.group), widget.id).toBe(true);
+    for (const group of WIDGET_GROUPS) expect(widgetsOfGroup(group.id).length, group.id).toBeGreaterThan(0);
+    expect(WIDGET_GROUPS.reduce((sum, group) => sum + widgetsOfGroup(group.id).length, 0)).toBe(WIDGETS.length);
   });
 });
