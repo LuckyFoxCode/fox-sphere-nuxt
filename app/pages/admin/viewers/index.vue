@@ -92,7 +92,7 @@ const columns = [
         :description="data.followersProblem"
       />
 
-      <dl class="grid gap-3 sm:grid-cols-3">
+      <dl class="grid grid-cols-3 gap-2 sm:gap-3">
         <AdminStatTile v-for="[label, value] in totals" :key="label" :label="label" :value="value" />
       </dl>
 
@@ -124,7 +124,7 @@ const columns = [
         :data="rows"
         :columns="columns"
         :empty="viewers.length ? 'Никого не нашлось' : 'В базе пока нет зрителей'"
-        class="shrink-0 rounded-md border border-default"
+        class="hidden shrink-0 rounded-md border border-default sm:block"
       >
         <template #username-cell="{ row }">
           <div class="flex flex-wrap items-center gap-2">
@@ -152,6 +152,31 @@ const columns = [
         </template>
         <template #lastXpAt-cell="{ row }">{{ formatDate(row.original.lastXpAt) }}</template>
       </UTable>
+
+      <!-- На телефоне таблица с пятью колонками не помещается: вместо неё карточки -->
+      <ul class="flex flex-col gap-2 sm:hidden">
+        <li v-if="!rows.length" class="py-6 text-center text-sm text-muted">
+          {{ viewers.length ? 'Никого не нашлось' : 'В базе пока нет зрителей' }}
+        </li>
+        <li v-for="viewer in rows" :key="viewer.id">
+          <NuxtLink
+            :to="`/admin/viewers/${viewer.id}`"
+            class="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-default bg-elevated/30 px-4 py-3"
+          >
+            <span class="flex min-w-0 flex-col gap-1">
+              <span class="truncate font-semibold text-highlighted">{{ viewer.username }}</span>
+              <AdminViewerBadges :viewer="viewer" />
+              <span class="text-xs text-muted">
+                Уровень {{ viewer.lvl }} · {{ getRankConfigByLevel(viewer.lvl).rankTitle }}
+              </span>
+            </span>
+            <span class="shrink-0 text-right">
+              <span class="block text-lg font-semibold text-highlighted tabular-nums">{{ formatNumber(viewer.coins) }}</span>
+              <span class="block text-xs text-muted">монет</span>
+            </span>
+          </NuxtLink>
+        </li>
+      </ul>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-sm text-muted">Найдено: {{ found.length }}. Ник открывает страницу зрителя.</span>
