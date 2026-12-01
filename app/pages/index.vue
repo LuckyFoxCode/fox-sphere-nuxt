@@ -16,7 +16,7 @@ const soon = [
 <template>
   <div class="flex flex-col gap-12">
     <section class="flex flex-col items-start gap-6 py-6 sm:py-12">
-      <SiteLogo large />
+      <SiteLogo large plain />
       <p class="max-w-2xl text-base text-muted sm:text-lg">
         Сайт Twitch-канала luckyfoxcode: команды бота, игры, герои и экономика чата. Смотрите без входа, а войдя через
         Twitch, получите свой профиль.
