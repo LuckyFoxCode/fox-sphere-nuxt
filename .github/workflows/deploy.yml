@@ -1,0 +1,82 @@
+name: Deploy
+
+# Ручной запуск: Actions -> Deploy -> Run workflow. Сборка идёт в CI (на VM с 1 ГБ памяти nuxt build
+# не потянет), на сервер уходят готовые файлы, затем перезапускаются сервисы. Во время стрима не запускать:
+# бот на пару секунд отключается от чата.
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Папка проекта на VM, относительно домашней папки пользователя
+      REMOTE_DIR: fox-sphere-nuxt
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # Секретов сборке не нужно: все значения читаются на сервере при запуске
+      - name: Build
+        run: |
+          cp .env.example .env.production
+          pnpm build
+
+      - name: SSH setup
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      # data/ и .env.production на сервере не трогаем: --delete действует только на перечисленные пути
+      - name: Upload
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" \
+            .output bot shared prisma scripts \
+            --exclude node_modules \
+            "$SSH_USER@$SSH_HOST:$REMOTE_DIR/"
+          rsync -az -e "ssh -i ~/.ssh/deploy_key" \
+            package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts tsconfig.json \
+            "$SSH_USER@$SSH_HOST:$REMOTE_DIR/"
+
+      - name: Install on server and restart
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$SSH_USER@$SSH_HOST" "REMOTE_DIR=$REMOTE_DIR bash -se" <<'REMOTE'
+          set -e
+          cd ~/"$REMOTE_DIR"
+          # Скрипты установки (nuxt prepare) не нужны: клиент Prisma генерируем отдельно
+          corepack pnpm install --frozen-lockfile --ignore-scripts
+          corepack pnpm prisma:generate
+          # Без --accept-data-loss: если схема потребует удалить данные, команда остановится и деплой упадёт
+          corepack pnpm db:push:prod
+          sudo systemctl restart fox-sphere-web fox-sphere-bot
+          sleep 5
+          systemctl is-active fox-sphere-web fox-sphere-bot
+          REMOTE

@@ -63,6 +63,7 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 - [`docs/DESIGN.md`](docs/DESIGN.md) — визуальный стиль оверлея (наклейки, токены, виджеты)
 - [`docs/ADMIN-UI.md`](docs/ADMIN-UI.md) — правила интерфейса админки (цвет, типографика, общие компоненты, раскладка, телефон). **Читать перед любой правкой `app/pages/admin/` и `app/components/admin/`**
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — что перенесено и в каком порядке переносим
+- [`docs/DEPLOY.md`](docs/DEPLOY.md) — деплой на VM Oracle без Docker (systemd, Caddy, перенос базы)
 - [`docs/spec.md`](docs/spec.md) — спецификация: схема БД, команды бота, события Socket.io, структура папок
 
 ## Для ИИ-агентов

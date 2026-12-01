@@ -1,0 +1,21 @@
+# Сайт: Nuxt (оверлеи, админка). Ставится в /etc/systemd/system/, см. docs/DEPLOY.md.
+# User и пути ниже — для Ubuntu на Oracle (пользователь ubuntu, проект в ~/fox-sphere-nuxt).
+# Другой пользователь или папка: поправьте User= и WorkingDirectory=.
+[Unit]
+Description=fox-sphere web (Nuxt)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/fox-sphere-nuxt
+# Корень проекта нужен как рабочая папка: путь к базе (DATABASE_URL=file:./data/prod.db) считается от неё
+EnvironmentFile=/home/ubuntu/fox-sphere-nuxt/.env.production
+Environment=NODE_ENV=production
+Environment=NITRO_HOST=127.0.0.1
+ExecStart=/usr/bin/node .output/server/index.mjs
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
