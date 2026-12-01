@@ -32,6 +32,9 @@ onBeforeUnmount(() => {
       <TimerWidget compact />
     </div>
 
+    <!-- Отсчёт до босса «раз за стрим» в шапке правее таймера; сам стоит absolute, соседей не двигает -->
+    <RaidBossCountdown v-if="widgets.on('raidboss')" />
+
     <!-- С рамкой вебки (справа под шапкой) музыка живёт слева над чатом: карточка кончается на ~190 px,
          чат начинается с 211 px. Без рамки она справа под шапкой, как раньше -->
     <div v-if="webcam && widgets.on('music')" class="absolute top-2 left-0">

@@ -11,6 +11,7 @@ import {
   rollRaidBossPower,
   raidBossPot,
   raidBossGains,
+  raidBossTimerStatus,
   raidBossRewards,
   simulateRaidBoss,
   type RaidBossFighter,
@@ -271,5 +272,31 @@ describe('raidBossGains', () => {
   it('победа большим отрядом не малая', () => {
     const big = Array.from({ length: 4 }, () => ({ hits: 5, damage: 100, crits: 0 }));
     expect(raidBossGains({ won: true, stats: big, lastHit: 0, mvp: 0 }).some((g) => g.smallWins > 0)).toBe(false);
+  });
+});
+
+describe('raidBossTimerStatus', () => {
+  const base = { enabled: true, available: true, streamStartedAt: '2026-12-01T10:00:00.000Z', timerFor: null, afterMs: 7_200_000 };
+
+  it('тумблер выключен - off, что бы ни было с эфиром', () => {
+    expect(raidBossTimerStatus({ ...base, enabled: false })).toEqual({ state: 'off' });
+  });
+
+  it('таймер не работает в этом процессе - unavailable', () => {
+    expect(raidBossTimerStatus({ ...base, available: false })).toEqual({ state: 'unavailable' });
+  });
+
+  it('эфира нет - offline', () => {
+    expect(raidBossTimerStatus({ ...base, streamStartedAt: null })).toEqual({ state: 'offline' });
+    expect(raidBossTimerStatus({ ...base, streamStartedAt: 'не дата' })).toEqual({ state: 'offline' });
+  });
+
+  it('эфир идёт - ждёт, босс выйдет через afterMs после старта', () => {
+    expect(raidBossTimerStatus(base)).toEqual({ state: 'waiting', fireAt: Date.parse(base.streamStartedAt) + 7_200_000 });
+  });
+
+  it('за этот стрим босс уже был - fired, а за новый стрим снова ждёт', () => {
+    expect(raidBossTimerStatus({ ...base, timerFor: base.streamStartedAt })).toEqual({ state: 'fired' });
+    expect(raidBossTimerStatus({ ...base, timerFor: '2026-11-30T10:00:00.000Z' }).state).toBe('waiting');
   });
 });

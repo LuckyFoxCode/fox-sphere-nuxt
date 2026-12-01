@@ -10,7 +10,7 @@ import { createLotteryRunner, playLotteryScene, playParticipants } from './comma
 import { config } from './core/config';
 import { startEventSub } from './twitch/eventsub';
 import { createRaidBossReward } from './twitch/raidBossReward';
-import { startRaidBossTimer } from './stream/raidBossTimer';
+import { getRaidBossCountdown, startRaidBossTimer } from './stream/raidBossTimer';
 import { createFollowerChecker, createFollowerList } from './twitch/followers';
 import { startLanguageSync } from './core/language';
 import { getNowPlaying, startMusicReader } from './stream/music/index';
@@ -39,6 +39,7 @@ await startSocketServer({
   getJackpot,
   getXpBoost: getActiveXpBoost,
   getTimer: getActiveTimer,
+  getRaidBossCountdown,
   getMusic: getNowPlaying,
   playDevSpin: (result) => {
     // Эмулятор базу не трогает: банк в конце — тот, что пришёл в событии
@@ -183,8 +184,9 @@ if (!config.enabled) {
     ...createAlertHandlers({ chat, channel, showBotMessage, isFollower, announcer, lastColor, raidBossReward }),
   });
 
-  // Босс «раз за стрим»: только на боевом канале, в dev на тот же эфир уже смотрит боевой бот
-  const raidBossTimer = config.isProduction ? startRaidBossTimer(api) : null;
+  // Босс «раз за стрим»: только на боевом канале, в dev на тот же эфир уже смотрит боевой бот.
+  // Исключение - проверка без Twitch: RAID_BOSS_TIMER_TEST_MINUTES
+  const raidBossTimer = config.isProduction || config.raidBossTimerTestMinutes > 0 ? startRaidBossTimer(api) : null;
 
   await chat.connect();
 

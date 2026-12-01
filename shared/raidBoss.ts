@@ -293,3 +293,34 @@ export const raidBossPhase = (hp: number, maxHp: number): 0 | 1 | 2 => {
   if (ratio > RAID_BOSS_PHASE_AT[0]) return 0;
   return ratio > RAID_BOSS_PHASE_AT[1] ? 1 : 2;
 };
+
+// Состояние таймера «раз за стрим»: что показать в пульте и на оверлее
+export type RaidBossTimerStatus =
+  // Тумблер выключен
+  | { state: 'off' }
+  // Тумблер включён, но таймер в этом процессе не работает (dev без RAID_BOSS_TIMER_TEST_MINUTES)
+  | { state: 'unavailable' }
+  // Тумблер включён, эфира нет: отсчёт начнётся со стартом стрима
+  | { state: 'offline' }
+  // Отсчёт идёт: босс выйдет в fireAt (мс). Если время прошло, ждём свободную арену или очередную проверку
+  | { state: 'waiting'; fireAt: number }
+  // За этот стрим босс уже вызван
+  | { state: 'fired' };
+
+export const raidBossTimerStatus = (input: {
+  enabled: boolean;
+  available: boolean;
+  // Начало идущего стрима (ISO); null - эфира нет или он ещё не известен
+  streamStartedAt: string | null;
+  // Начало стрима, для которого босс уже вызван
+  timerFor: string | null;
+  afterMs: number;
+}): RaidBossTimerStatus => {
+  if (!input.enabled) return { state: 'off' };
+  if (!input.available) return { state: 'unavailable' };
+  if (!input.streamStartedAt) return { state: 'offline' };
+  if (input.timerFor === input.streamStartedAt) return { state: 'fired' };
+  const startMs = Date.parse(input.streamStartedAt);
+  if (Number.isNaN(startMs)) return { state: 'offline' };
+  return { state: 'waiting', fireAt: startMs + input.afterMs };
+};

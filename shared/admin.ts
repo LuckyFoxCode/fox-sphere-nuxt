@@ -1,7 +1,7 @@
 // Общее для админки: что бот принимает и отдаёт по внутреннему API (`/internal/*` на порту сокета)
 // и что показывает пульт эфира. Вызывает этот API только сервер Nuxt, уже проверив сессию стримера.
 import { BOOST_CONFIG, TIMER_CONFIG } from './economy';
-import { RAID_BOSS_CONFIG } from './raidBoss';
+import { RAID_BOSS_CONFIG, type RaidBossTimerStatus } from './raidBoss';
 import { TIMER_TITLE_MAX, type TimerPayload, type XpBoostPayload } from './events';
 
 export const INTERNAL_PREFIX = '/internal';
@@ -39,6 +39,8 @@ export type AdminRaidBoss = {
   auto: boolean;
   // Раз за стрим, через TIMER_AFTER_MS эфира
   timer: boolean;
+  // Что с отсчётом «раз за стрим»: выключен, ждёт эфира, идёт отсчёт, уже вызван
+  timerStatus: RaidBossTimerStatus;
   // Награда за баллы создана ботом; null - её нет
   rewardId: string | null;
   rewardCost: number;

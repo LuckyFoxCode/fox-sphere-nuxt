@@ -11,6 +11,7 @@ import { AdminError, type AdminActions } from '../core/internal';
 import { language, messages } from '../core/language';
 import { getLotteryWinners, getTicketHolders } from '../games/lottery';
 import { cancelRaidBoss, isRaidBossActive, startRaidBoss } from '../games/raidBoss';
+import { getRaidBossTimerStatus, refreshRaidBossTimer } from '../stream/raidBossTimer';
 import { getRaidBossSettings, saveRaidBossSettings } from '../games/raidBossSettings';
 import { emitEvent } from '../core/socket';
 import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer, DEFAULT_TIMER_COLOR } from '../stream/streamTimer';
@@ -54,12 +55,13 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
     getState: async (): Promise<AdminStreamState> => {
       const bot = live();
       const running = bot?.lottery.isRunning() ?? false;
-      const [boost, timer, tickets, winners, raidBoss] = await Promise.all([
+      const [boost, timer, tickets, winners, raidBoss, raidBossTimer] = await Promise.all([
         getActiveXpBoost(),
         getActiveTimer(),
         getTicketHolders(),
         getLotteryWinners(),
         getRaidBossSettings(),
+        getRaidBossTimerStatus(),
       ]);
       return {
         botEnabled: bot !== null,
@@ -71,6 +73,7 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
           active: isRaidBossActive(),
           auto: raidBoss.auto,
           timer: raidBoss.timer,
+          timerStatus: raidBossTimer,
           rewardId: raidBoss.rewardId,
           rewardCost: RAID_BOSS_CONFIG.POINTS_COST,
         },
@@ -160,6 +163,8 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
           ...(request.timer === undefined ? {} : { timer: request.timer }),
         });
         console.log(`[admin] настройки рейд-босса: ${JSON.stringify({ auto: request.auto, timer: request.timer })}`);
+        // Тумблер «раз за стрим»: сразу узнать, идёт ли эфир, и показать отсчёт
+        if (request.timer !== undefined) await refreshRaidBossTimer();
         return;
       }
       const bot = live();

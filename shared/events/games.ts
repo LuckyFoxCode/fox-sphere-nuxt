@@ -145,3 +145,6 @@ export type RaidBossEndPayload = {
   // Первые три по урону
   top: { userId: string; displayName: string; damage: number; hits: number }[];
 };
+
+// Отсчёт до босса «раз за стрим» в шапке сцены. null - отсчёта нет (тумблер выключен, эфира нет или босс уже был)
+export type RaidBossCountdownPayload = { fireAt: number } | null;

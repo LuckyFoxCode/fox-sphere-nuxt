@@ -21,6 +21,7 @@ import type {
   RaidBossFightPayload,
   RaidBossHitsPayload,
   RaidBossEndPayload,
+  RaidBossCountdownPayload,
   LotteryDrawPayload,
   LotteryParticipantsPayload,
   LotteryTicketPayload,
@@ -73,6 +74,7 @@ export type ServerToClientEvents = {
   'raid-boss:fight': (payload: RaidBossFightPayload) => void;
   'raid-boss:hits': (payload: RaidBossHitsPayload) => void;
   'raid-boss:end': (payload: RaidBossEndPayload) => void;
+  'raid-boss:countdown': (payload: RaidBossCountdownPayload) => void;
 };
 
 export type DevAck = (result: { ok: boolean; reason?: string }) => void;
@@ -88,6 +90,7 @@ export type ClientToServerEvents = {
   'stream:get-system-state': (ack: (state: StreamStatePayload | null) => void) => void;
   'stream:get-jackpot': (ack: (state: JackpotPayload | null) => void) => void;
   'stream:get-xp-boost': (ack: (state: XpBoostPayload | null) => void) => void;
+  'raid-boss:get-countdown': (ack: (state: RaidBossCountdownPayload) => void) => void;
   'twitch:get-timer': (ack: (state: TimerPayload | null) => void) => void;
   'music:get-current': (ack: (state: MusicNowPlayingPayload | null) => void) => void;
   'dev:music': (payload: unknown, ack?: DevAck) => void;

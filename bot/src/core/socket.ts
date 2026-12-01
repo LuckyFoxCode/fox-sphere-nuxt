@@ -39,6 +39,7 @@ import {
   type ServerToClientEvents,
   type StreamStatePayload,
   type TimerPayload,
+  type RaidBossCountdownPayload,
   type XpBoostPayload,
 } from '../../../shared/events';
 
@@ -99,6 +100,7 @@ type SocketSources = {
   getJackpot: () => Promise<JackpotPayload>;
   getXpBoost: () => Promise<XpBoostPayload | null>;
   getTimer: () => Promise<TimerPayload | null>;
+  getRaidBossCountdown: () => Promise<RaidBossCountdownPayload>;
   getMusic: () => MusicNowPlayingPayload | null;
   playDevSpin: (result: RouletteSpinResultPayload) => void;
   // Рейд-босс из эмулятора: false, если босс уже на арене
@@ -121,6 +123,7 @@ const load = async <T>(what: string, read: () => Promise<T>): Promise<T | null> 
 const loadStreamState = () => load('состояние стрима', () => sources.getStreamState());
 const loadJackpot = () => load('банк рулетки', () => sources.getJackpot());
 const loadXpBoost = () => load('буст XP', () => sources.getXpBoost());
+const loadRaidBossCountdown = () => load('отсчёт босса', () => sources.getRaidBossCountdown());
 const loadTimer = () => load('таймер', () => sources.getTimer());
 
 io.on('connection', (socket) => {
@@ -173,6 +176,11 @@ io.on('connection', (socket) => {
     if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
     emitEvent('stream:xp-boost', await loadXpBoost());
     ack?.({ ok: true });
+  });
+
+  socket.on('raid-boss:get-countdown', async (ack) => {
+    if (typeof ack !== 'function') return;
+    ack(await loadRaidBossCountdown());
   });
 
   socket.on('twitch:get-timer', async (ack) => {

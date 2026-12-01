@@ -20,6 +20,36 @@ const validFighters = computed(
 );
 const timerHours = RAID_BOSS_CONFIG.TIMER_AFTER_MS / 3_600_000;
 
+// Секунды до автозапуска; тикает каждую секунду, а не раз в 3 с обновления пульта
+const now = ref(Date.now());
+let clock: ReturnType<typeof setInterval> | undefined;
+onMounted(() => (clock = setInterval(() => (now.value = Date.now()), 1000)));
+onBeforeUnmount(() => clearInterval(clock));
+
+const formatLeft = (total: number) => {
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = String(total % 60).padStart(2, '0');
+  return hours > 0 ? `${hours} ч ${String(minutes).padStart(2, '0')} мин` : `${minutes}:${seconds}`;
+};
+
+// Что написать под тумблером «Раз за стрим»
+const timerLine = computed<{ icon: string; text: string; color: 'neutral' | 'warning' | 'success' | 'error' } | null>(() => {
+  const status = boss.value?.timerStatus;
+  if (!status || status.state === 'off') return null;
+  if (status.state === 'unavailable')
+    return { icon: 'i-lucide-circle-slash', text: 'Таймер работает только на боевом канале (в dev: RAID_BOSS_TIMER_TEST_MINUTES).', color: 'neutral' };
+  if (status.state === 'offline')
+    return { icon: 'i-lucide-radio', text: 'Ждёт эфира: отсчёт пойдёт со старта стрима.', color: 'neutral' };
+  if (status.state === 'fired') return { icon: 'i-lucide-check', text: 'За этот стрим босс уже вызван.', color: 'success' };
+  const left = Math.ceil((status.fireAt - now.value) / 1000);
+  return {
+    icon: 'i-lucide-hourglass',
+    text: left > 0 ? `Босс выйдет через ${formatLeft(left)}.` : 'Время пришло: босс выйдет в ближайшую минуту.',
+    color: 'warning',
+  };
+});
+
 const send = async (body: Record<string, unknown>, done: string) => {
   busy.value = true;
   if (await act('/api/admin/raid-boss', body, done)) emit('changed');
@@ -105,6 +135,13 @@ const send = async (body: Record<string, unknown>, done: string) => {
           label="Раз за стрим"
           :description="`Через ${timerHours} ч эфира босс выходит сам, один раз за стрим. Только на боевом канале.`"
           @update:model-value="send({ action: 'settings', timer: $event }, $event ? 'Босс раз за стрим включён' : 'Босс раз за стрим выключен')"
+        />
+        <UAlert
+          v-if="timerLine"
+          :color="timerLine.color"
+          variant="subtle"
+          :icon="timerLine.icon"
+          :title="timerLine.text"
         />
       </div>
 
