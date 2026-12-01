@@ -59,7 +59,7 @@ export const destroyAdminSession = async (event: H3Event): Promise<void> => {
 
 // Изменяющий запрос должен прийти со страницы этого же сайта: cookie с SameSite=Lax не защищает
 // от другой программы на соседнем порту localhost
-const isSameOrigin = (event: H3Event): boolean => {
+export const isSameOrigin = (event: H3Event): boolean => {
   const origin = getRequestHeader(event, 'origin');
   const host = getRequestHeader(event, 'host');
   if (!origin || !host) return false;

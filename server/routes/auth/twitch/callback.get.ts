@@ -1,6 +1,7 @@
 // Twitch возвращает сюда `code`; меняем его на токен и кладём в TwitchToken.
 // Роль (bot / broadcaster / admin) берём из cookie, выставленной при старте входа.
 // Бот токен сам не получает: он читает эту таблицу и обновляет токен через RefreshingAuthProvider.
+// Роль viewer — вход зрителя на сайт: тоже без токена, только имя и аватарка в cookie.
 // Роль admin — вход в админку: токен не сохраняется (он без прав и затёр бы токен стримера),
 // проверяется только Twitch ID, а ошибки показывает /admin/login.
 import { isSameAccount } from '../../../../shared/twitch';
@@ -28,18 +29,20 @@ export default defineEventHandler(async (event) => {
   const role = getCookie(event, 'twitch_oauth_role');
   deleteCookie(event, 'twitch_oauth_state', { path: '/auth/twitch' });
   deleteCookie(event, 'twitch_oauth_role', { path: '/auth/twitch' });
+  // Вход админки и зрителя заканчивается отказом на своей странице входа, не серой страницей с текстом
   const adminFailed = (reason: 'denied' | 'state' | 'setup' | 'twitch' | 'account') =>
-    sendRedirect(event, `/admin/login?error=${reason}`);
+    sendRedirect(event, `${role === 'viewer' ? '/me' : '/admin/login'}?error=${reason}`);
+  const isSiteLogin = role === 'admin' || role === 'viewer';
 
   if (query.error) {
-    if (role === 'admin') return adminFailed('denied');
+    if (isSiteLogin) return adminFailed('denied');
     setResponseStatus(event, 400);
     return page('Twitch отказал', escapeHtml(String(query.error_description ?? query.error)));
   }
 
   // Без известной роли токен не сохраняем: токен входа в админку не должен попасть на место токена стримера
   if (!isLoginRole(role) || !expectedState || query.state !== expectedState || typeof query.code !== 'string') {
-    if (role === 'admin') return adminFailed('state');
+    if (isSiteLogin) return adminFailed('state');
     setResponseStatus(event, 400);
     return page('Ошибка входа', 'Неверный state. Начните заново с /auth/twitch/login.');
   }
@@ -48,7 +51,7 @@ export default defineEventHandler(async (event) => {
   const clientSecret = process.env.TWITCH_CLIENT_SECRET;
   const redirectUri = process.env.TWITCH_BOT_REDIRECT_URI;
   if (!clientId || !clientSecret || !redirectUri) {
-    if (role === 'admin') return adminFailed('setup');
+    if (isSiteLogin) return adminFailed('setup');
     setResponseStatus(event, 500);
     return page('Ошибка настройки', 'Нет TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET / TWITCH_BOT_REDIRECT_URI.');
   }
@@ -70,9 +73,22 @@ export default defineEventHandler(async (event) => {
       headers: { Authorization: `OAuth ${token.access_token}` },
     });
   } catch {
-    if (role === 'admin') return adminFailed('twitch');
+    if (isSiteLogin) return adminFailed('twitch');
     setResponseStatus(event, 502);
     return page('Ошибка Twitch', 'Не удалось обменять код на токен. Проверьте Client ID/Secret и Redirect URL.');
+  }
+
+  // Зритель: токен не сохраняем (он без прав и затёр бы токен стримера), в cookie только имя и аватарка
+  if (role === 'viewer') {
+    if (!isViewerLoginConfigured()) return adminFailed('setup');
+    const profile = await fetchTwitchProfile(token.access_token, clientId, who.user_id);
+    await createViewerSession(event, {
+      twitchId: who.user_id,
+      login: who.login.toLowerCase(),
+      displayName: profile.displayName,
+      avatar: profile.avatar,
+    });
+    return sendRedirect(event, '/me');
   }
 
   if (role === 'admin') {

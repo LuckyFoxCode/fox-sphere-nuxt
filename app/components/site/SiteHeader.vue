@@ -1,0 +1,52 @@
+<script setup lang="ts">
+// Шапка сайта: логотип и разделы слева, справа вход или меню зрителя (аватарка, ник).
+// Место под язык сайта оставлено: переключатель появится, когда тексты будут переведены.
+import { avatarLetter } from '#shared/viewerSite';
+import { SITE_NAV } from '~/utils/siteLinks';
+
+const { user, loaded, logout } = useSiteUser();
+
+const menu = computed(() => {
+  const groups = [[{ label: 'Мой профиль', icon: 'i-lucide-user', to: '/me' }]];
+  if (user.value?.isAdmin) groups.push([{ label: 'Управление', icon: 'i-lucide-sliders-horizontal', to: '/admin' }]);
+  return groups;
+});
+</script>
+
+<template>
+  <header class="sticky top-0 z-20 border-b border-default bg-default/80 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+      <NuxtLink to="/" class="shrink-0" aria-label="Foxsphere, главная">
+        <SiteLogo />
+      </NuxtLink>
+
+      <nav class="hidden items-center gap-1 sm:flex" aria-label="Разделы">
+        <UButton
+          v-for="item in SITE_NAV"
+          :key="item.to"
+          :to="item.to"
+          :icon="item.icon"
+          color="neutral"
+          variant="ghost"
+        >
+          {{ item.label }}
+        </UButton>
+      </nav>
+
+      <div class="ms-auto flex items-center gap-2">
+        <!-- Пока не знаем, кто это, не мигаем кнопкой входа -->
+        <template v-if="loaded">
+          <UDropdownMenu v-if="user" :items="[...menu, [{ label: 'Выйти', icon: 'i-lucide-log-out', onSelect: logout }]]">
+            <UButton color="neutral" variant="ghost" class="gap-2" :aria-label="`Меню: ${user.displayName}`">
+              <UAvatar :src="user.avatar || undefined" :alt="user.displayName" :text="avatarLetter(user.displayName)" size="sm" />
+              <span class="hidden max-w-40 truncate text-sm sm:inline">{{ user.displayName }}</span>
+            </UButton>
+          </UDropdownMenu>
+          <UButton v-else to="/auth/twitch/viewer/login" external icon="i-lucide-log-in" color="neutral" variant="subtle">
+            Войти через Twitch
+          </UButton>
+        </template>
+      </div>
+    </div>
+  </header>
+</template>
