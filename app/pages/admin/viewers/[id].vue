@@ -319,23 +319,7 @@ const columns = [
 
       <AdminViewerAchievements v-else-if="tab === 'achievements'" :counters="details.counters" />
 
-      <UCard v-else-if="tab === 'heroes'">
-        <template #header>
-          <h2 class="text-lg font-semibold text-highlighted">Герои</h2>
-        </template>
-        <div v-if="details.heroes.length" class="flex flex-wrap gap-2">
-          <UBadge
-            v-for="hero in details.heroes"
-            :key="hero.id"
-            :color="hero.active ? 'primary' : 'neutral'"
-            :variant="hero.active ? 'solid' : 'subtle'"
-            size="lg"
-          >
-            {{ hero.name }}, ур. {{ hero.level }}{{ hero.active ? ' (надет)' : '' }}
-          </UBadge>
-        </div>
-        <p v-else class="text-sm text-muted">Героев пока нет.</p>
-      </UCard>
+      <AdminViewerHeroes v-else-if="tab === 'heroes'" :heroes="details.heroes" />
 
       <UCard v-else>
         <template #header>
