@@ -53,7 +53,8 @@ describe('сезоны: режимы', () => {
 
 describe('сезоны: разбор данных', () => {
   it('умолчание: всё выключено, интенсивность лёгкая', () => {
-    expect(defaultSeasons()).toEqual({ christmas: { mode: 'off', intensity: 'light' } });
+    const off = { mode: 'off', intensity: 'light' };
+    expect(defaultSeasons()).toEqual({ christmas: off, affiliate: off, birthday: off });
   });
 
   it('проверки значений', () => {
@@ -67,9 +68,11 @@ describe('сезоны: разбор данных', () => {
 
   it('toSeasons: берёт верное, отбрасывает неверное и лишнее', () => {
     expect(toSeasons({ christmas: { mode: 'on', intensity: 'full' }, easter: { mode: 'on' } })).toEqual({
+      ...defaultSeasons(),
       christmas: { mode: 'on', intensity: 'full' },
     });
     expect(toSeasons({ christmas: { mode: 'nope', intensity: 'full' } })).toEqual({
+      ...defaultSeasons(),
       christmas: { mode: 'off', intensity: 'full' },
     });
     expect(toSeasons({ christmas: 5 })).toEqual(defaultSeasons());
