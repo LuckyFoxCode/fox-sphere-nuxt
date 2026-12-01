@@ -7,6 +7,7 @@ import { getHeroStats, HEROES } from '#shared/heroes';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
 
 definePageMeta({ layout: 'site' });
+const { t } = useSiteI18n();
 useHead({ title: 'Игры' });
 
 const { info, problem, load } = usePublicInfo();
@@ -41,7 +42,7 @@ const heroStats = [
       </p>
     </div>
 
-    <UAlert v-if="problem" color="error" variant="subtle" icon="i-lucide-unplug" :description="problem" />
+    <UAlert v-if="problem" color="error" variant="subtle" icon="i-lucide-unplug" :description="t.common.loadError" />
 
     <AdminTowerCard :prefix="prefix" :links="towerLinks" />
 

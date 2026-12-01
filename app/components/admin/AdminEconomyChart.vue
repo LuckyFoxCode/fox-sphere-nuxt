@@ -2,8 +2,16 @@
 // Обороты монет канала по отрезкам времени: приход вверх от нулевой линии, расход вниз. Чистый SVG,
 // ширина берётся из реального размера блока. Подсказка по наведению показывает период и итоги отрезка.
 import type { FlowBucket } from '#shared/economyStats';
+import { fill, INTL_LOCALES, type SiteLocale } from '#shared/siteLocale';
+import { siteText } from '#shared/siteText';
 
-const props = defineProps<{ buckets: readonly FlowBucket[]; size: number }>();
+// locale — язык сайта для зрителей; админка не передаёт его и остаётся русской
+const props = withDefaults(defineProps<{ buckets: readonly FlowBucket[]; size: number; locale?: SiteLocale }>(), {
+  locale: 'ru',
+});
+const t = computed(() => siteText(props.locale).economy.report);
+const intl = computed(() => INTL_LOCALES[props.locale]);
+const formatNumber = (value: number): string => new Intl.NumberFormat(intl.value).format(value);
 
 const H = 220;
 const AXIS_H = 22;
@@ -41,8 +49,8 @@ const barWidth = computed(() => Math.min(30, Math.max(3, slot.value * 0.62)));
 const hourly = computed(() => props.size < DAY_MS);
 const label = (time: number): string =>
   hourly.value
-    ? new Date(time).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-    : new Date(time).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    ? new Date(time).toLocaleString(intl.value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : new Date(time).toLocaleDateString(intl.value, { day: 'numeric', month: 'short' });
 const axis = computed(() => {
   const every = Math.max(1, Math.ceil(props.buckets.length / Math.max(2, Math.floor(plotW.value / 90))));
   return props.buckets.map((bucket, index) => ({ index, text: label(bucket.start) })).filter((item) => item.index % every === 0);
@@ -60,8 +68,11 @@ const tip = computed(() => {
   const left = cx(hovered.value);
   return { bucket, left, flip: left > width.value * 0.6 };
 });
-const summary = computed(
-  () => `Приход ${formatNumber(props.buckets.reduce((s, b) => s + b.income, 0))}, расход ${formatNumber(props.buckets.reduce((s, b) => s + b.expense, 0))} монет за период`,
+const summary = computed(() =>
+  fill(t.value.summary, {
+    income: formatNumber(props.buckets.reduce((s, b) => s + b.income, 0)),
+    expense: formatNumber(props.buckets.reduce((s, b) => s + b.expense, 0)),
+  }),
 );
 </script>
 
@@ -97,9 +108,9 @@ const summary = computed(
       :style="tip.flip ? { right: `${width - tip.left + 12}px` } : { left: `${tip.left + 12}px` }"
     >
       <div class="font-medium text-highlighted">{{ label(tip.bucket.start) }}</div>
-      <div class="flex justify-between tabular-nums"><span class="text-muted">Приход</span><span class="text-success">+{{ formatNumber(tip.bucket.income) }}</span></div>
-      <div class="flex justify-between tabular-nums"><span class="text-muted">Расход</span><span class="text-error">−{{ formatNumber(tip.bucket.expense) }}</span></div>
-      <div class="text-muted">Операций: {{ tip.bucket.count }}</div>
+      <div class="flex justify-between tabular-nums"><span class="text-muted">{{ t.incomeTip }}</span><span class="text-success">+{{ formatNumber(tip.bucket.income) }}</span></div>
+      <div class="flex justify-between tabular-nums"><span class="text-muted">{{ t.expenseTip }}</span><span class="text-error">−{{ formatNumber(tip.bucket.expense) }}</span></div>
+      <div class="text-muted">{{ fill(t.operationsTip, { n: tip.bucket.count }) }}</div>
     </div>
   </div>
 </template>

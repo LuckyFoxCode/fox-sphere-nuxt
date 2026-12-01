@@ -9,9 +9,12 @@ import {
   type CodeCommandName,
   type CommandRole,
 } from '#shared/commands';
+import { commandText } from '#shared/siteText/commands';
 
 definePageMeta({ layout: 'site' });
-useHead({ title: 'Команды' });
+const { t, locale } = useSiteI18n();
+useHead({ title: () => t.value.commands.title });
+const texts = computed(() => commandText(locale.value));
 
 const { info, problem, load } = usePublicInfo();
 onMounted(load);
@@ -28,10 +31,14 @@ const entries = computed<Entry[]>(() => {
       aliases: command.aliases,
       role: 'viewer',
       category: meta?.category ?? 'other',
-      description: meta?.description ?? 'Бот отвечает фразой в чате.',
+      description: texts.value.description(command.name, false, meta?.description ?? t.value.commands.textFallback),
     };
   });
-  const code = (Object.keys(CODE_COMMANDS) as CodeCommandName[]).map((name): Entry => ({ name, ...CODE_COMMANDS[name] }));
+  const code = (Object.keys(CODE_COMMANDS) as CodeCommandName[]).map((name): Entry => ({
+    name,
+    ...CODE_COMMANDS[name],
+    description: texts.value.description(name, true, CODE_COMMANDS[name].description),
+  }));
   return [...code, ...text];
 });
 
@@ -43,33 +50,41 @@ const matches = (entry: Entry): boolean => {
   if (role.value !== 'all' && entry.role !== role.value) return false;
   const needle = query.value.trim().toLowerCase().replace(/^[!]/, '');
   if (!needle) return true;
-  const category = COMMAND_CATEGORIES.find((item) => item.id === entry.category)?.title ?? '';
+  const category = categories.value.find((item) => item.id === entry.category)?.title ?? '';
   return [entry.name, ...entry.aliases, entry.description, category].some((text) => text.toLowerCase().includes(needle));
 };
 
+const categories = computed(() =>
+  COMMAND_CATEGORIES.map((category) => ({ id: category.id, ...texts.value.category(category.id, category) })),
+);
 const groups = computed(() =>
-  COMMAND_CATEGORIES.map((category) => ({
+  categories.value.map((category) => ({
     ...category,
     entries: entries.value.filter((entry) => entry.category === category.id && matches(entry)),
   })).filter((group) => group.entries.length > 0),
 );
 
+const roleLabels = computed(() => ({
+  viewer: texts.value.role('viewer', COMMAND_ROLES.viewer),
+  moderator: texts.value.role('moderator', COMMAND_ROLES.moderator),
+  broadcaster: texts.value.role('broadcaster', COMMAND_ROLES.broadcaster),
+}));
 const filters = computed(() => [
-  { value: 'viewer' as const, label: COMMAND_ROLES.viewer },
-  { value: 'moderator' as const, label: COMMAND_ROLES.moderator },
-  { value: 'broadcaster' as const, label: COMMAND_ROLES.broadcaster },
-  { value: 'all' as const, label: 'Все' },
+  { value: 'viewer' as const, label: roleLabels.value.viewer },
+  { value: 'moderator' as const, label: roleLabels.value.moderator },
+  { value: 'broadcaster' as const, label: roleLabels.value.broadcaster },
+  { value: 'all' as const, label: t.value.commands.all },
 ]);
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex flex-col gap-1">
-      <h1 class="text-xl font-semibold text-highlighted">Команды</h1>
-      <p class="text-sm text-muted">Пишите их в чате канала. Часть команд нужна только модераторам и стримеру.</p>
+      <h1 class="text-xl font-semibold text-highlighted">{{ t.commands.title }}</h1>
+      <p class="text-sm text-muted">{{ t.commands.subtitle }}</p>
     </div>
 
-    <UAlert v-if="problem" color="error" variant="subtle" icon="i-lucide-unplug" :description="problem" />
+    <UAlert v-if="problem" color="error" variant="subtle" icon="i-lucide-unplug" :description="t.common.loadError" />
 
     <template v-if="info">
       <UInput
@@ -77,22 +92,22 @@ const filters = computed(() => [
         type="search"
         icon="i-lucide-search"
         size="lg"
-        placeholder="Найти команду: spin, рыбалка, герой"
-        aria-label="Поиск по командам"
+        :placeholder="t.commands.searchPlaceholder"
+        :aria-label="t.commands.searchAria"
         class="w-full max-w-md"
       />
 
-      <div class="flex flex-wrap gap-2" role="group" aria-label="Кто может вызвать команду">
+      <div class="flex flex-wrap gap-2" role="group" :aria-label="t.commands.roleAria">
         <UButton v-for="item in filters" :key="item.value" v-bind="choiceProps(role === item.value)" @click="role = item.value">
           {{ item.label }}
         </UButton>
       </div>
 
       <p class="text-sm text-muted">
-        Команды начинаются с <code>{{ info.prefix }}</code>, например <code>{{ info.prefix }}coins</code>.
+        {{ t.commands.prefixStart }} <code>{{ info.prefix }}</code>{{ t.commands.prefixExample }} <code>{{ info.prefix }}coins</code>.
       </p>
 
-      <p v-if="groups.length === 0" class="text-muted">Ничего не нашлось. Измените запрос или выберите «Все».</p>
+      <p v-if="groups.length === 0" class="text-muted">{{ t.commands.empty }}</p>
 
       <section v-for="group in groups" :key="group.id" class="flex flex-col gap-3">
         <div class="border-b border-default pb-2">
@@ -102,7 +117,7 @@ const filters = computed(() => [
         <UCard>
           <div class="flex flex-col divide-y divide-default">
             <div v-for="entry in group.entries" :key="entry.name" class="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
-              <AdminCommandTitle :name="entry.name" :aliases="entry.aliases" :prefix="info.prefix" :role="entry.role" />
+              <AdminCommandTitle :name="entry.name" :aliases="entry.aliases" :prefix="info.prefix" :role="entry.role" :role-label="roleLabels[entry.role]" />
               <p class="text-sm text-muted">{{ entry.description }}</p>
             </div>
           </div>
