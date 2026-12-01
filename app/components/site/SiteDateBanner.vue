@@ -9,6 +9,9 @@ const { t, fill, plural, num } = useSiteI18n();
 const items = computed(() => {
   const list: { id: string; icon: string; title: string; text: string }[] = [];
   const years = affiliateYears(new Date());
+  if (active('valentine')) {
+    list.push({ id: 'valentine', icon: 'i-lucide-heart', title: t.value.dates.valentine.title, text: t.value.dates.valentine.text });
+  }
   if (active('affiliate') && years >= 1) {
     list.push({
       id: 'affiliate',
