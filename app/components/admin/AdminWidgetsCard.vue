@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Тумблеры виджетов общей сцены: сохраняются сразу, оверлей в OBS подхватывает за несколько секунд.
-import { WIDGETS, type WidgetId, type WidgetStates } from '#shared/widgets';
+import { WIDGET_GROUPS, widgetsOfGroup, type WidgetGroupId, type WidgetId, type WidgetStates } from '#shared/widgets';
 
 const props = defineProps<{ states: WidgetStates | null }>();
 const emit = defineEmits<{ changed: [] }>();
@@ -8,6 +8,19 @@ const emit = defineEmits<{ changed: [] }>();
 const { leaveIfSignedOut } = useAdminApi();
 const toast = useToast();
 const saving = ref<WidgetId | null>(null);
+
+// Переключатель групп: «Все» или одна группа
+const active = ref<WidgetGroupId | 'all'>('all');
+const groups = computed(() =>
+  WIDGET_GROUPS.filter((group) => active.value === 'all' || active.value === group.id).map((group) => {
+    const widgets = widgetsOfGroup(group.id);
+    return { ...group, widgets, on: widgets.filter((widget) => props.states?.[widget.id]).length };
+  }),
+);
+const tabs = computed(() => [
+  { value: 'all' as const, label: 'Все' },
+  ...WIDGET_GROUPS.map((group) => ({ value: group.id, label: group.title })),
+]);
 
 const toggle = async (id: WidgetId, enabled: boolean) => {
   if (props.states === null) return;
@@ -31,23 +44,35 @@ const toggle = async (id: WidgetId, enabled: boolean) => {
     </template>
 
     <div class="flex flex-col gap-4">
-      <ul class="flex flex-col divide-y divide-default">
-        <li v-for="widget in WIDGETS" :key="widget.id" class="flex items-center justify-between gap-4 py-3">
-          <div class="min-w-0">
-            <p class="flex flex-wrap items-center gap-2 font-medium text-highlighted">
-              {{ widget.title }}
-              <AdminFeatureBadges :id="`widget:${widget.id}`" />
-            </p>
-            <p class="text-sm text-muted">{{ widget.description }}</p>
-          </div>
-          <USwitch
-            :model-value="states?.[widget.id] ?? false"
-            :disabled="states === null || saving === widget.id"
-            :aria-label="widget.title"
-            @update:model-value="toggle(widget.id, $event)"
-          />
-        </li>
-      </ul>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Группа виджетов">
+        <UButton v-for="tab in tabs" :key="tab.value" v-bind="choiceProps(active === tab.value)" @click="active = tab.value">
+          {{ tab.label }}
+        </UButton>
+      </div>
+
+      <section v-for="group in groups" :key="group.id" :aria-label="group.title">
+        <div class="flex items-baseline justify-between gap-2 border-b border-default pb-2">
+          <h3 class="text-sm font-semibold tracking-wide text-muted uppercase">{{ group.title }}</h3>
+          <span v-if="states" class="text-sm text-muted tabular-nums">включено {{ group.on }} из {{ group.widgets.length }}</span>
+        </div>
+        <ul class="flex flex-col divide-y divide-default">
+          <li v-for="widget in group.widgets" :key="widget.id" class="flex items-center justify-between gap-4 py-3">
+            <div class="min-w-0">
+              <p class="flex flex-wrap items-center gap-2 font-medium text-highlighted">
+                {{ widget.title }}
+                <AdminFeatureBadges :id="`widget:${widget.id}`" />
+              </p>
+              <p class="text-sm text-muted">{{ widget.description }}</p>
+            </div>
+            <USwitch
+              :model-value="states?.[widget.id] ?? false"
+              :disabled="states === null || saving === widget.id"
+              :aria-label="widget.title"
+              @update:model-value="toggle(widget.id, $event)"
+            />
+          </li>
+        </ul>
+      </section>
       <p class="text-sm text-muted">
         Действует на общую сцену <code>/overlay/scene</code>. Отдельные источники OBS этих переключателей не читают.
       </p>

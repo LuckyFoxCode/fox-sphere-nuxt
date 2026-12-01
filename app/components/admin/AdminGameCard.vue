@@ -19,7 +19,7 @@ const open = ref(false);
 </script>
 
 <template>
-  <UCard>
+  <UCard :ui="{ root: 'flex flex-col', body: 'flex-1' }">
     <template #header>
       <div class="flex items-start gap-3">
         <div class="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
@@ -35,7 +35,7 @@ const open = ref(false);
       </div>
     </template>
 
-    <div class="flex flex-col gap-4">
+    <div class="flex h-full flex-col gap-4">
       <slot />
 
       <div v-if="prefix && commands?.length" class="flex flex-wrap gap-2">
@@ -51,7 +51,7 @@ const open = ref(false);
         </UBadge>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="mt-auto flex flex-wrap items-center gap-2">
         <UButton
           color="neutral"
           variant="subtle"
@@ -61,7 +61,15 @@ const open = ref(false);
         >
           {{ open ? 'Свернуть' : 'Подробнее' }}
         </UButton>
-        <UButton v-for="link in links" :key="link.to" :to="link.to" :icon="link.icon" color="neutral" variant="ghost">
+        <UButton
+          v-for="link in links"
+          :key="link.to"
+          :to="link.to"
+          :icon="link.icon"
+          trailing-icon="i-lucide-arrow-right"
+          color="neutral"
+          variant="ghost"
+        >
           {{ link.label }}
         </UButton>
       </div>
