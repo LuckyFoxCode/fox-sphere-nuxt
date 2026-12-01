@@ -2,7 +2,6 @@
 // Каркас сайта для зрителей: шапка, страница, подвал. Стиль и цвета те же, что у админки (docs/ADMIN-UI.md).
 import { en, ru, uk } from '@nuxt/ui/locale';
 import '~/assets/css/admin.css';
-import { affiliateYears } from '#shared/channelDates';
 
 const { locale } = useSiteI18n();
 useHead({ htmlAttrs: { class: 'dark', lang: locale }, titleTemplate: (title) => (title ? `${title} · Foxsphere` : 'Foxsphere') });
@@ -17,7 +16,7 @@ const { load, loaded } = useSiteUser();
 const christmas = useSiteChristmas();
 const seasons = useSeasons();
 const birthday = computed(() => seasons.active('birthday'));
-const affiliate = computed(() => (affiliateYears(new Date()) >= 1 ? seasons.active('affiliate') : null));
+const affiliate = computed(() => seasons.active('affiliate'));
 const confetti = computed(() => birthday.value ?? affiliate.value);
 const valentine = computed(() => seasons.active('valentine'));
 onMounted(() => {
