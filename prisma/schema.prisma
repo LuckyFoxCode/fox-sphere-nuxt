@@ -28,6 +28,8 @@ model Viewer {
   xpThisWeek     Int           @default(0)
   hasTicket      Boolean       @default(false)
   isLuckyVip     Boolean       @default(false)
+  // Зритель скрыл профиль на сайте: его нет в публичных списках и топах, страница /u/<ник> отвечает 404
+  hideProfile    Boolean       @default(false)
   // Башня: самый высокий этаж, за который уже заплатили монеты, и попытки за сегодня (`towerAttemptsDay` - дата YYYY-MM-DD)
   towerBest         Int           @default(0)
   towerAttemptsUsed Int           @default(0)

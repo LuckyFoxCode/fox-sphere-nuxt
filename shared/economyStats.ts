@@ -92,3 +92,10 @@ export type AdminEconomy = {
   topEarned: { viewerId: number; username: string; amount: number }[];
   topSpent: { viewerId: number; username: string; amount: number }[];
 };
+
+// Что получает отчёт «Экономика» (компонент общий для админки и сайта): топы со ссылкой, если страница её даёт
+export type EconomyTopItem = { username: string; amount: number; to?: string };
+export type EconomyReportData = Omit<AdminEconomy, 'topEarned' | 'topSpent'> & {
+  topEarned: EconomyTopItem[];
+  topSpent: EconomyTopItem[];
+};
