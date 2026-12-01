@@ -107,6 +107,38 @@ const filters = computed(() => {
   ];
 });
 
+// Свёрнутость групп помним в браузере. Пока ничего не выбрано, открыта только первая группа
+const OPEN_KEY = 'admin-commands-open';
+const openIds = ref<string[] | null>(null);
+onMounted(() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPEN_KEY) ?? 'null');
+    if (Array.isArray(saved)) openIds.value = saved.filter((id): id is string => typeof id === 'string');
+  } catch {
+    // нет доступа к хранилищу: работаем без памяти
+  }
+});
+const currentOpen = (): string[] => openIds.value ?? groups.value.slice(0, 1).map((group) => group.id);
+const saveOpen = (ids: string[]) => {
+  openIds.value = ids;
+  try {
+    localStorage.setItem(OPEN_KEY, JSON.stringify(ids));
+  } catch {
+    // см. выше
+  }
+};
+// При поиске и фильтре группы с совпадениями раскрываются сами, выбор пользователя при этом не теряется
+const narrowed = computed(() => query.value.trim() !== '' || filter.value !== 'all');
+const isOpen = (group: Group): boolean => narrowed.value || currentOpen().includes(group.id);
+const toggleGroup = (group: Group) => {
+  const ids = currentOpen();
+  saveOpen(ids.includes(group.id) ? ids.filter((id) => id !== group.id) : [...ids, group.id]);
+};
+const setAll = (open: boolean) => saveOpen(open ? groups.value.map((group) => group.id) : []);
+const groupCount = (group: Group): number =>
+  group.text.filter((command) => visible(command.name, 'viewer')).length +
+  group.code.filter((name) => visible(name, CODE_COMMANDS[name].role)).length;
+
 // Несохранённые тексты: перед уходом со страницы спрашиваем
 const unsaved = new Set<string>();
 const setDirty = (name: string, value: boolean) => (value ? unsaved.add(name) : unsaved.delete(name));
@@ -167,15 +199,37 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warnUnload));
         description="Заполните их шаблонами: pnpm db:seed:dev (для боевой базы pnpm db:seed:prod)."
       />
 
+      <div v-if="!narrowed && groups.length > 1" class="flex gap-2">
+        <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-chevrons-up-down" @click="setAll(true)">Развернуть все</UButton>
+        <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-chevrons-down-up" @click="setAll(false)">Свернуть все</UButton>
+      </div>
+
       <p v-if="shownCount === 0" class="text-muted">Ничего не нашлось. Измените запрос или фильтр по ролям.</p>
 
       <!-- v-show, а не v-if: поиск и фильтр не должны стирать несохранённые правки -->
       <section v-for="group in groups" v-show="hasShown(group)" :key="group.id" class="flex flex-col gap-3">
-        <div class="mt-4">
-          <h2 class="text-lg font-semibold text-highlighted">{{ group.title }}</h2>
-          <p class="text-sm text-muted">{{ group.description }}</p>
-        </div>
+        <button
+          type="button"
+          class="mt-4 flex w-full items-center gap-3 rounded-lg border-b border-default px-1 pb-2 text-left hover:bg-elevated/40 focus-visible:outline-2 focus-visible:outline-primary"
+          :aria-expanded="isOpen(group)"
+          @click="toggleGroup(group)"
+        >
+          <UIcon
+            name="i-lucide-chevron-right"
+            class="size-5 shrink-0 text-muted transition-transform"
+            :class="isOpen(group) && 'rotate-90'"
+          />
+          <span class="min-w-0 flex-1">
+            <span class="flex items-center gap-2">
+              <span class="text-lg font-semibold text-highlighted">{{ group.title }}</span>
+              <UBadge color="neutral" variant="subtle">{{ groupCount(group) }}</UBadge>
+            </span>
+            <span class="block text-sm text-muted">{{ group.description }}</span>
+          </span>
+        </button>
 
+        <!-- v-show: свёрнутая группа не теряет несохранённые правки -->
+        <div v-show="isOpen(group)" class="flex flex-col gap-3">
         <AdminTextCommandCard
           v-for="command in group.text"
           v-show="visible(command.name, 'viewer')"
@@ -216,6 +270,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warnUnload));
           :prefix="data.prefix"
           :bot-lang="data.botLang"
         />
+        </div>
       </section>
     </template>
   </AdminPage>
