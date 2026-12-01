@@ -38,7 +38,15 @@ const owned = computed(() =>
 
 const missing = computed(() => {
   const have = new Set(props.heroes.map((hero) => hero.id));
-  return HEROES.filter((hero) => !have.has(hero.id)).map((hero) => ({ ...hero, portrait: buildPortraitStyle(hero) }));
+  return HEROES.filter((hero) => !have.has(hero.id)).map((hero) => {
+    const stats = getHeroStats(hero.id, 1);
+    return {
+      ...hero,
+      portrait: buildPortraitStyle(hero),
+      // Статы на 1 уровне: что зритель получит, купив героя
+      base: STAT_ROWS.map((row) => ({ key: row.key, label: row.label, value: Math.round(stats[row.key] * 10) / 10 })),
+    };
+  });
 });
 </script>
 
@@ -102,12 +110,25 @@ const missing = computed(() => {
       <template #header>
         <h2 class="text-lg font-semibold text-highlighted">Ещё не куплены</h2>
       </template>
-      <ul class="flex flex-wrap gap-3">
-        <li v-for="hero in missing" :key="hero.id" class="flex items-center gap-3 rounded-lg border border-default px-3 py-2 opacity-80">
-          <div class="size-10 shrink-0 overflow-hidden rounded-full border border-default bg-elevated" :style="hero.portrait" role="img" :aria-label="hero.name" />
-          <div>
-            <div class="font-medium text-highlighted">{{ hero.name }}</div>
-            <div class="text-sm text-muted tabular-nums">{{ hero.price > 0 ? `${formatNumber(hero.price)} монет` : 'бесплатный' }}</div>
+      <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <li v-for="hero in missing" :key="hero.id" class="flex items-center gap-4 rounded-lg border border-dashed border-default p-3">
+          <div class="relative shrink-0">
+            <div class="size-16 overflow-hidden rounded-xl border border-default bg-elevated grayscale" :style="hero.portrait" role="img" :aria-label="hero.name" />
+            <span class="absolute -right-1.5 -bottom-1.5 flex size-6 items-center justify-center rounded-full border border-default bg-default">
+              <UIcon name="i-lucide-lock" class="size-3.5 text-muted" />
+            </span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-x-2">
+              <h3 class="truncate text-lg font-semibold text-highlighted">{{ hero.name }}</h3>
+              <span class="flex items-center gap-1 text-sm font-semibold text-primary tabular-nums">
+                <UIcon name="i-lucide-coins" class="size-4" />
+                {{ hero.price > 0 ? formatNumber(hero.price) : 'бесплатно' }}
+              </span>
+            </div>
+            <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-muted tabular-nums">
+              <span v-for="stat in hero.base" :key="stat.key">{{ stat.label }} <b class="text-highlighted">{{ formatNumber(stat.value) }}</b></span>
+            </div>
           </div>
         </li>
       </ul>
