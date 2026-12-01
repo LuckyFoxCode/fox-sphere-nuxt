@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Личная дата канала на оверлее: наклейка под шапкой по центру, в полной теме ещё конфетти у боковых краёв.
+// Личная дата канала на оверлее: компактная наклейка под шапкой слева, в полной теме ещё конфетти у боковых краёв.
 // Текст английский, как плашки других виджетов. Слой не ловит клики.
 import { affiliateYears } from '#shared/channelDates';
 import type { SeasonIntensity } from '#shared/seasons';
@@ -10,8 +10,8 @@ const full = computed(() => props.intensity === 'full');
 const years = affiliateYears(new Date());
 const content = computed(() =>
   props.id === 'affiliate'
-    ? { icon: 'i-lucide-party-popper', title: `${years} ${years === 1 ? 'YEAR' : 'YEARS'} AS TWITCH AFFILIATE`, sub: 'Thank you for being here' }
-    : { icon: 'i-lucide-cake', title: 'HAPPY BIRTHDAY, LUCKYFOXCODE!', sub: 'October 18' },
+    ? { icon: 'i-lucide-party-popper', badge: String(years) }
+    : { icon: 'i-lucide-cake', badge: '' },
 );
 
 // Конфетти: цвета токенов наклеек, положение и задержки заданы заранее, чтобы кадр не прыгал при перерисовке
@@ -40,13 +40,13 @@ const pieces = Array.from({ length: 28 }, (_, index) => {
         :style="{ left: piece.side, right: piece.sideRight, background: piece.color, width: piece.size, height: piece.size, animationDelay: piece.delay, animationDuration: piece.duration }"
       />
     </template>
-    <StickerFrame class="absolute top-[84px] left-1/2 -translate-x-1/2 gap-3 px-5 py-3">
-      <UIcon :name="content.icon" class="size-8 shrink-0 text-sticker-rose" />
-      <div class="flex flex-col leading-tight">
-        <span class="text-lg font-bold tracking-wide whitespace-nowrap">{{ content.title }}</span>
-        <span class="text-sm text-sticker-muted">{{ content.sub }}</span>
-      </div>
-    </StickerFrame>
+    <div class="absolute top-[84px] left-3">
+      <StickerFrame class="gap-1.5 p-2.5">
+        <UIcon :name="content.icon" class="size-7 shrink-0 text-sticker-rose" />
+        <span v-if="content.badge" class="pr-1 text-lg leading-none font-bold">{{ content.badge }}</span>
+      </StickerFrame>
+    </div>
+
   </div>
 </template>
 

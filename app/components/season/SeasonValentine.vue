@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// День святого Валентина на оверлее: плашка под шапкой и розовые сердечки, плывущие вверх по боковым краям.
+// День святого Валентина на оверлее: компактная наклейка под шапкой слева и розовые сердечки, плывущие вверх по боковым краям.
 // В полной теме сердечек больше. Слой не ловит клики; у «уменьшить анимацию» сердечки не движутся.
 import type { SeasonIntensity } from '#shared/seasons';
 
@@ -34,13 +34,12 @@ const hearts = computed(() =>
     >
       <path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2 0 3.6 1.1 5.4 3.2 1.8-2.1 3.4-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z" />
     </svg>
-    <StickerFrame class="absolute top-[84px] left-1/2 -translate-x-1/2 gap-3 px-5 py-3">
-      <UIcon name="i-lucide-heart" class="size-8 shrink-0 text-sticker-rose" />
-      <div class="flex flex-col leading-tight">
-        <span class="text-lg font-bold tracking-wide whitespace-nowrap">HAPPY VALENTINE’S DAY!</span>
-        <span class="text-sm text-sticker-muted">Send some love to chat</span>
-      </div>
-    </StickerFrame>
+    <div class="absolute top-[84px] left-3">
+      <StickerFrame class="p-2.5">
+        <UIcon name="i-lucide-heart" class="size-7 shrink-0 text-sticker-rose" />
+      </StickerFrame>
+    </div>
+
   </div>
 </template>
 
