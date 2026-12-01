@@ -8,7 +8,10 @@ const { current, choose } = useAdminPalette();
 <template>
   <UCard>
     <template #header>
-      <h2 class="text-lg font-semibold text-highlighted">Цвета админки</h2>
+      <h2 class="flex items-center gap-2 text-lg font-semibold text-highlighted">
+        Цвета админки
+        <AdminFeatureBadges id="admin-palettes" />
+      </h2>
     </template>
 
     <div class="flex flex-col gap-4">
@@ -23,12 +26,17 @@ const { current, choose } = useAdminPalette();
           :aria-pressed="current === palette.id"
           @click="choose(palette.id)"
         >
-          <span class="size-4 rounded-full" :style="{ background: palette.swatch }" />
+          <span
+            class="flex size-6 items-center justify-center rounded-md ring-1 ring-default"
+            :style="{ background: palette.surface }"
+          >
+            <span class="size-3 rounded-full" :style="{ background: palette.swatch }" />
+          </span>
           {{ palette.label }}
         </UButton>
       </div>
       <p class="text-sm text-muted">
-        Меняются акцент и фон. Выбор запоминается в этом браузере, на оверлеи он не влияет.
+        Меняются акцент, фон и цвета меток. Выбор запоминается в этом браузере, на оверлеи он не влияет.
       </p>
     </div>
   </UCard>
