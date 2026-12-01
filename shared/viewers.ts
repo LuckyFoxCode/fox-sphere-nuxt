@@ -62,3 +62,15 @@ export const COIN_REASONS: Record<string, string> = {
   HERO_PURCHASE: 'Покупка героя',
   FRUIT_PURCHASE: 'Фрукт роста',
 };
+
+// Сколько монет пришло и ушло по истории операций (положительные и отрицательные суммы раздельно).
+// Это итог по записям истории, а не баланс: изменения монет без строки в истории сюда не попадают.
+export const coinTotals = (history: readonly Pick<AdminCoinRecord, 'amount'>[]) => {
+  let earned = 0;
+  let spent = 0;
+  for (const { amount } of history) {
+    if (amount > 0) earned += amount;
+    else spent -= amount;
+  }
+  return { earned, spent };
+};

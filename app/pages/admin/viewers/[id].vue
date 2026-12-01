@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Страница зрителя: уровень, статистика игр, ачивки, герои, стрики и вся история монет. Только чтение.
+// Страница зрителя: шапка с ником и уровнем, главные числа и вкладки (монеты, ачивки, герои, стрики). Только чтение.
 // Адрес по номеру в базе, а не по нику: ник зритель может сменить.
-import { COIN_REASONS, type AdminViewerDetails } from '#shared/viewers';
+import { COIN_REASONS, coinTotals, type AdminViewerDetails } from '#shared/viewers';
 import { getLevelRange } from '#shared/xp';
 import { getRankConfigByLevel } from '~/utils/chat/ranks';
 
@@ -47,40 +47,60 @@ const level = computed(() => {
   return { done, size, rank: getRankConfigByLevel(lvl).rankTitle };
 });
 
-// Даты под полоской опыта: каждая своим блоком с иконкой
+// Одна строка фактов под ником. Стример и бот — не зрители, фолловинг для них не показываем
 const facts = computed(() => {
   if (!details.value) return [];
   const { createdAt, lastXpAt, isFollower, followedAt, isStreamer, isBot } = details.value.viewer;
-  const dates = [
-    { icon: 'i-lucide-calendar-plus', color: 'text-primary', label: 'Первый раз в базе', value: formatDate(createdAt) },
-    { icon: 'i-lucide-message-circle', color: 'text-success', label: 'Последний XP за чат', value: formatDate(lastXpAt) },
+  const items = [
+    { icon: 'i-lucide-calendar-plus', text: `В базе с ${formatDate(createdAt)}`, hint: '' },
+    { icon: 'i-lucide-message-circle', text: `Последний XP: ${formatDate(lastXpAt)}`, hint: '' },
   ];
-  // Стример и бот — не зрители
-  if (isStreamer || isBot) return dates;
-  const follow = isFollower
-    ? { icon: 'i-lucide-heart', color: 'text-info', label: 'Фолловит с', value: formatDate(followedAt) }
-    : {
-        icon: 'i-lucide-heart-off',
-        color: 'text-muted',
-        label: 'Фолловинг',
-        value: isFollower === false ? 'Не фолловит' : 'Неизвестно',
-      };
-  return [...dates, follow];
+  if (isStreamer || isBot) return items;
+  if (isFollower) items.push({ icon: 'i-lucide-heart', text: `Фолловит с ${formatDate(followedAt)}`, hint: '' });
+  else if (isFollower === false) items.push({ icon: 'i-lucide-heart-off', text: 'Не фолловит', hint: '' });
+  // Статус неизвестен: причина (бот выключен и т. п.) в подсказке, а не отдельной плашкой на всю ширину
+  else {
+    items.push({
+      icon: 'i-lucide-heart-off',
+      text: 'Фолловинг неизвестен',
+      hint: details.value.followersProblem || 'Бот не ответил.',
+    });
+  }
+  return items;
 });
 
-const stats = computed(() => {
+const totals = computed(() => coinTotals(details.value?.history ?? []));
+const rouletteNet = computed(() => (details.value?.totalWin ?? 0) - (details.value?.totalLoss ?? 0));
+const signed = (value: number): string => `${value > 0 ? '+' : value < 0 ? '−' : ''}${formatNumber(Math.abs(value))}`;
+
+// Главные числа сверху, остальное мелкой строкой: монеты важнее золотого пива
+const secondary = computed(() => {
   const data = details.value;
   if (!data) return [];
   return [
-    ['Монеты', data.viewer.coins],
     ['Всего XP', data.viewer.xp],
     ['XP за неделю (лотерея)', data.xpThisWeek],
     ['Лучший стрик', data.counters.bestStreak],
-    ['Спинов рулетки', data.spinsCount],
-    ['Выиграно в рулетке', data.totalWin],
-    ['Проиграно в рулетке', data.totalLoss],
     ['Золотое пиво', data.goldenBeers],
   ] as const;
+});
+
+// Вкладка хранится в адресе: ссылку на «Ачивки» зрителя можно отправить
+const router = useRouter();
+const tabs = computed(() => [
+  { label: 'Монеты', icon: 'i-lucide-coins', value: 'coins', badge: details.value?.history.length },
+  { label: 'Ачивки', icon: 'i-lucide-award', value: 'achievements' },
+  { label: 'Герои', icon: 'i-lucide-swords', value: 'heroes', badge: details.value?.heroes.length },
+  { label: 'Стрики', icon: 'i-lucide-flame', value: 'streaks', badge: details.value?.streaks.length },
+]);
+const tab = computed({
+  get: () => {
+    const asked = String(route.query.tab ?? '');
+    return tabs.value.some((item) => item.value === asked) ? asked : 'coins';
+  },
+  set: (value: string) => {
+    void router.replace({ query: { ...route.query, tab: value } });
+  },
 });
 
 const page = ref(1);
@@ -99,133 +119,149 @@ const columns = [
       <UBreadcrumb :items="crumbs" />
     </template>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <AdminViewerBadges v-if="details" :viewer="details.viewer" />
-      <UButton
-        color="neutral"
-        variant="subtle"
-        icon="i-lucide-refresh-cw"
-        class="ml-auto"
-        :loading="loading"
-        @click="load"
-      >
-        Обновить
-      </UButton>
-    </div>
-
     <UAlert v-if="problem" color="error" variant="subtle" icon="i-lucide-unplug" :title="problem" />
     <p v-else-if="!details" class="text-muted">Загрузка…</p>
 
     <template v-if="details && level">
-      <UAlert
-        v-if="details.followersProblem"
-        color="warning"
-        variant="subtle"
-        icon="i-lucide-heart-off"
-        title="Фолловит ли зритель, сейчас неизвестно"
-        :description="details.followersProblem"
-      />
-
       <UCard>
-        <div class="flex flex-col gap-3">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <span class="text-xl font-semibold text-highlighted">
-              Уровень {{ details.viewer.lvl }} · {{ level.rank }}
-            </span>
-            <span class="text-sm text-muted tabular-nums">
-              {{ formatNumber(level.done) }} / {{ formatNumber(level.size) }} XP до следующего
-            </span>
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-center">
+          <div class="flex min-w-0 items-center gap-4">
+            <div
+              class="flex size-[4.5rem] shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-3xl font-bold text-primary ring-1 ring-primary/30"
+              aria-hidden="true"
+            >
+              {{ details.viewer.username.slice(0, 1).toUpperCase() }}
+            </div>
+            <div class="min-w-0">
+              <h1 class="truncate text-3xl font-semibold text-highlighted">{{ details.viewer.username }}</h1>
+              <AdminViewerBadges class="mt-1" :viewer="details.viewer" />
+              <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                <li v-for="fact in facts" :key="fact.text" class="flex items-center gap-1.5">
+                  <UIcon :name="fact.icon" class="size-4" />
+                  <UTooltip v-if="fact.hint" :text="fact.hint">
+                    <span class="cursor-help underline decoration-dotted underline-offset-4">{{ fact.text }}</span>
+                  </UTooltip>
+                  <span v-else>{{ fact.text }}</span>
+                </li>
+              </ul>
+            </div>
           </div>
-          <UProgress :model-value="level.done" :max="level.size" />
-          <dl class="mt-1 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <div v-for="fact in facts" :key="fact.label" class="flex items-center gap-3 rounded-md bg-elevated/50 p-3">
-              <span class="flex size-10 shrink-0 items-center justify-center rounded-md bg-elevated">
-                <UIcon :name="fact.icon" class="size-5" :class="fact.color" />
-              </span>
-              <div class="min-w-0">
-                <dt class="text-xs text-muted">{{ fact.label }}</dt>
-                <dd class="font-semibold text-highlighted tabular-nums">{{ fact.value }}</dd>
+
+          <div class="flex min-w-0 flex-1 items-start gap-3 lg:ml-auto lg:w-96 lg:shrink-0">
+            <div class="flex-1">
+              <div class="text-lg font-semibold whitespace-nowrap text-highlighted">Уровень {{ details.viewer.lvl }} · {{ level.rank }}</div>
+              <UProgress class="my-2" :model-value="level.done" :max="level.size" />
+              <div class="text-sm text-muted tabular-nums">
+                {{ formatNumber(level.done) }} / {{ formatNumber(level.size) }} XP до следующего
               </div>
             </div>
-          </dl>
+            <UButton
+              color="neutral"
+              variant="subtle"
+              icon="i-lucide-refresh-cw"
+              aria-label="Обновить"
+              :loading="loading"
+              @click="load"
+            />
+          </div>
         </div>
       </UCard>
 
       <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <AdminStatTile v-for="[label, value] in stats" :key="label" :label="label" :value="value" />
+        <AdminStatTile label="Монеты сейчас" :value="details.viewer.coins" />
+        <AdminStatTile
+          label="Заработано"
+          :value="`+${formatNumber(totals.earned)}`"
+          tone="success"
+          hint="по истории операций"
+        />
+        <AdminStatTile
+          label="Потрачено"
+          :value="`−${formatNumber(totals.spent)}`"
+          tone="error"
+          hint="по истории операций"
+        />
+        <AdminStatTile
+          label="Рулетка: итог"
+          :value="signed(rouletteNet)"
+          :tone="rouletteNet > 0 ? 'success' : rouletteNet < 0 ? 'error' : undefined"
+          :hint="`${formatNumber(details.spinsCount)} спинов · выиграно ${formatNumber(details.totalWin)}, проиграно ${formatNumber(details.totalLoss)}`"
+        />
       </dl>
 
-      <AdminViewerAchievements :counters="details.counters" />
-
-      <div class="grid items-start gap-4 xl:grid-cols-3">
-        <div class="flex flex-col gap-4">
-          <UCard>
-            <template #header>
-              <h2 class="text-lg font-semibold text-highlighted">Герои</h2>
-            </template>
-            <div v-if="details.heroes.length" class="flex flex-wrap gap-2">
-              <UBadge
-                v-for="hero in details.heroes"
-                :key="hero.id"
-                :color="hero.active ? 'primary' : 'neutral'"
-                :variant="hero.active ? 'solid' : 'subtle'"
-                size="lg"
-              >
-                {{ hero.name }}, ур. {{ hero.level }}{{ hero.active ? ' (надет)' : '' }}
-              </UBadge>
-            </div>
-            <p v-else class="text-sm text-muted">Героев пока нет.</p>
-          </UCard>
-
-          <UCard>
-            <template #header>
-              <h2 class="text-lg font-semibold text-highlighted">Стрики просмотров</h2>
-            </template>
-            <ul v-if="details.streaks.length" class="max-h-96 divide-y divide-default overflow-y-auto">
-              <li v-for="streak in details.streaks" :key="streak.value" class="flex justify-between gap-3 py-2">
-                <span class="font-semibold tabular-nums">Стримов подряд: {{ streak.value }}</span>
-                <span class="text-sm text-muted">{{ formatDate(streak.createdAt) }}</span>
-              </li>
-            </ul>
-            <p v-else class="text-sm text-muted">Наград за стрик ещё не было.</p>
-          </UCard>
+      <dl class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
+        <div v-for="[label, value] in secondary" :key="label" class="flex gap-1.5">
+          <dt>{{ label }}:</dt>
+          <dd class="font-semibold text-highlighted tabular-nums">{{ formatNumber(value) }}</dd>
         </div>
+      </dl>
 
-        <UCard class="xl:col-span-2">
-          <template #header>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-lg font-semibold text-highlighted">История монет</h2>
-              <UBadge color="neutral" variant="subtle" size="lg">операций: {{ history.length }}</UBadge>
-            </div>
-          </template>
-          <div class="flex flex-col gap-3">
-            <UTable
-              :data="rows"
-              :columns="columns"
-              empty="Операций нет"
-              class="shrink-0 rounded-md border border-default"
-            >
-              <template #createdAt-cell="{ row }">{{ formatDate(row.original.createdAt) }}</template>
-              <template #reason-cell="{ row }">{{ COIN_REASONS[row.original.reason] ?? row.original.reason }}</template>
-              <template #amount-cell="{ row }">
-                <span
-                  class="font-semibold tabular-nums"
-                  :class="row.original.amount < 0 ? 'text-error' : 'text-success'"
-                >
-                  {{ row.original.amount > 0 ? '+' : '' }}{{ formatNumber(row.original.amount) }}
-                </span>
-              </template>
-            </UTable>
-            <UPagination
-              v-if="history.length > PAGE_SIZE"
-              v-model:page="page"
-              :total="history.length"
-              :items-per-page="PAGE_SIZE"
-              class="self-end"
-            />
+      <UTabs v-model="tab" :items="tabs" :content="false" variant="link" :ui="{ root: 'items-start', list: 'w-fit', trigger: 'grow-0 px-4' }" />
+
+      <UCard v-if="tab === 'coins'">
+        <template #header>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-semibold text-highlighted">История монет</h2>
+            <UBadge color="neutral" variant="subtle" size="lg">операций: {{ history.length }}</UBadge>
           </div>
-        </UCard>
-      </div>
+        </template>
+        <div class="flex flex-col gap-3">
+          <UTable
+            :data="rows"
+            :columns="columns"
+            empty="Операций нет"
+            class="shrink-0 rounded-md border border-default"
+          >
+            <template #createdAt-cell="{ row }">{{ formatDate(row.original.createdAt) }}</template>
+            <template #reason-cell="{ row }">{{ COIN_REASONS[row.original.reason] ?? row.original.reason }}</template>
+            <template #amount-cell="{ row }">
+              <span class="font-semibold tabular-nums" :class="row.original.amount < 0 ? 'text-error' : 'text-success'">
+                {{ row.original.amount > 0 ? '+' : '' }}{{ formatNumber(row.original.amount) }}
+              </span>
+            </template>
+          </UTable>
+          <UPagination
+            v-if="history.length > PAGE_SIZE"
+            v-model:page="page"
+            :total="history.length"
+            :items-per-page="PAGE_SIZE"
+            class="self-end"
+          />
+        </div>
+      </UCard>
+
+      <AdminViewerAchievements v-else-if="tab === 'achievements'" :counters="details.counters" />
+
+      <UCard v-else-if="tab === 'heroes'">
+        <template #header>
+          <h2 class="text-lg font-semibold text-highlighted">Герои</h2>
+        </template>
+        <div v-if="details.heroes.length" class="flex flex-wrap gap-2">
+          <UBadge
+            v-for="hero in details.heroes"
+            :key="hero.id"
+            :color="hero.active ? 'primary' : 'neutral'"
+            :variant="hero.active ? 'solid' : 'subtle'"
+            size="lg"
+          >
+            {{ hero.name }}, ур. {{ hero.level }}{{ hero.active ? ' (надет)' : '' }}
+          </UBadge>
+        </div>
+        <p v-else class="text-sm text-muted">Героев пока нет.</p>
+      </UCard>
+
+      <UCard v-else>
+        <template #header>
+          <h2 class="text-lg font-semibold text-highlighted">Стрики просмотров</h2>
+        </template>
+        <ul v-if="details.streaks.length" class="max-h-96 divide-y divide-default overflow-y-auto">
+          <li v-for="streak in details.streaks" :key="streak.value" class="flex justify-between gap-3 py-2">
+            <span class="font-semibold tabular-nums">Стримов подряд: {{ streak.value }}</span>
+            <span class="text-sm text-muted">{{ formatDate(streak.createdAt) }}</span>
+          </li>
+        </ul>
+        <p v-else class="text-sm text-muted">Наград за стрик ещё не было.</p>
+      </UCard>
     </template>
   </AdminPage>
 </template>
