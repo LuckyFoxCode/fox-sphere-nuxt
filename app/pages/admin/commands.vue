@@ -144,9 +144,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warnUnload));
         <UButton
           v-for="item in filters"
           :key="item.value"
-          :color="filter === item.value ? 'primary' : 'neutral'"
-          :variant="filter === item.value ? 'solid' : 'subtle'"
-          :aria-pressed="filter === item.value"
+          v-bind="choiceProps(filter === item.value)"
           @click="filter = item.value"
         >
           {{ item.label }}: {{ item.count }}

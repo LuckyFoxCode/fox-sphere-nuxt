@@ -12,7 +12,7 @@ const isNew = computed(() => (info.value ? isNewFeature(info.value.since, versio
 
 <template>
   <span v-if="stageLabel || isNew" class="inline-flex shrink-0 items-center gap-1.5 align-middle">
-    <UBadge v-if="isNew" color="success" variant="solid" size="sm">NEW</UBadge>
-    <UBadge v-if="stageLabel" color="warning" variant="subtle" size="sm">{{ stageLabel }}</UBadge>
+    <UBadge v-if="isNew" color="success" variant="solid" size="md">NEW</UBadge>
+    <UBadge v-if="stageLabel" color="warning" variant="subtle" size="md">{{ stageLabel }}</UBadge>
   </span>
 </template>

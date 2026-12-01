@@ -35,7 +35,7 @@ const badges = computed(() => {
       :color="color"
       :variant="variant"
       :icon="icon"
-      :class="label === 'viewer' && 'text-dimmed'"
+      :class="label === 'viewer' && 'text-muted'"
     >
       {{ label }}
     </UBadge>

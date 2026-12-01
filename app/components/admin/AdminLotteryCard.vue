@@ -71,6 +71,7 @@ const run = async () => {
         <UButton
           size="xl"
           color="warning"
+          variant="soft"
           icon="i-lucide-dices"
           class="self-start"
           :disabled="Boolean(blocked)"

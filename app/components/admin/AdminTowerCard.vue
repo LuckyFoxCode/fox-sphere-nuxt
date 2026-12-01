@@ -81,11 +81,8 @@ const rules = computed(() => [
       </div>
     </div>
 
-    <dl class="grid grid-cols-3 gap-2 text-center">
-      <div v-for="item in numbers" :key="item.label" class="flex flex-col-reverse justify-end rounded-md border border-default p-2">
-        <dt class="text-xs text-muted">{{ item.label }}</dt>
-        <dd class="text-xl font-bold text-highlighted tabular-nums">{{ item.value }}</dd>
-      </div>
+    <dl class="grid grid-cols-3 gap-3">
+      <AdminStatTile v-for="item in numbers" :key="item.label" :label="item.label" :value="item.value" />
     </dl>
 
     <template #details>
@@ -105,7 +102,7 @@ const rules = computed(() => [
             <div class="min-w-0">
               <div class="font-semibold text-highlighted">{{ bonus.title }}</div>
               <div class="text-sm text-muted">{{ bonus.description }}</div>
-              <div class="text-xs" :class="step === 0 ? 'font-semibold text-primary' : 'text-dimmed'">
+              <div class="text-xs" :class="step === 0 ? 'font-semibold text-primary' : 'text-muted'">
                 {{ step === 0 ? 'действует сейчас' : `с ${formatDay(bonus.from)}` }}
               </div>
             </div>

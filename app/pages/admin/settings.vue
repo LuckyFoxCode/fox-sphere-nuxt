@@ -63,7 +63,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <AdminPage title="Настройки">
+  <AdminPage title="Настройки" description="Виджеты сцены, язык и подключения бота, цвета панели и резервные копии.">
     <UAlert
       v-if="problem"
       color="error"
@@ -73,7 +73,7 @@ onBeforeUnmount(() => {
       :description="problem"
     />
 
-    <UTabs v-model="tab" :items="tabs" :content="false" class="w-full" />
+    <UTabs v-model="tab" :items="tabs" :content="false" variant="link" :ui="{ root: 'items-start', list: 'w-fit', trigger: 'grow-0 px-4' }" />
 
     <div v-if="tab === 'scene'" class="grid items-start gap-4 lg:grid-cols-2">
       <AdminWidgetsCard :states="widgets" @changed="loadSettings" />

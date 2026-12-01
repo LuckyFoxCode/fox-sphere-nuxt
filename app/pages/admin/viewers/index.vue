@@ -72,7 +72,7 @@ const columns = [
 </script>
 
 <template>
-  <AdminPage title="Зрители">
+  <AdminPage title="Зрители" description="Все, кто писал в чат: монеты, уровни и метки. Ник открывает профиль зрителя.">
     <UAlert
       v-if="problem"
       color="error"
@@ -93,10 +93,7 @@ const columns = [
       />
 
       <dl class="grid gap-3 sm:grid-cols-3">
-        <UCard v-for="[label, value] in totals" :key="label">
-          <dt class="text-sm text-muted">{{ label }}</dt>
-          <dd class="text-2xl font-semibold text-highlighted tabular-nums">{{ formatNumber(value) }}</dd>
-        </UCard>
+        <AdminStatTile v-for="[label, value] in totals" :key="label" :label="label" :value="value" />
       </dl>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -145,7 +142,7 @@ const columns = [
         </template>
         <template #lvl-cell="{ row }">
           <span class="font-semibold text-highlighted tabular-nums">{{ row.original.lvl }}</span>
-          <span class="ml-2 text-xs text-dimmed">{{ getRankConfigByLevel(row.original.lvl).rankTitle }}</span>
+          <span class="ml-2 text-xs text-muted">{{ getRankConfigByLevel(row.original.lvl).rankTitle }}</span>
         </template>
         <template #xp-cell="{ row }">
           <span class="tabular-nums">{{ formatNumber(row.original.xp) }}</span>
@@ -165,7 +162,7 @@ const columns = [
           :items-per-page="PAGE_SIZE"
         />
       </div>
-      <p class="text-xs text-dimmed">
+      <p class="text-xs text-muted">
         Метки «mod» и «sub» берутся из последнего сообщения зрителя. «follower» и «viewer» бот спрашивает у Twitch не
         чаще раза в 5 минут.
       </p>

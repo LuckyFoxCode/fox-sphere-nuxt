@@ -55,8 +55,7 @@ const send = async (body: Record<string, unknown>, done: string) => {
           v-for="preset in presets"
           :key="preset"
           size="lg"
-          :color="minutes === preset ? 'primary' : 'neutral'"
-          :variant="minutes === preset ? 'solid' : 'subtle'"
+          v-bind="choiceProps(minutes === preset)"
           @click="minutes = preset"
         >
           {{ preset }} мин
@@ -82,8 +81,8 @@ const send = async (body: Record<string, unknown>, done: string) => {
         </UButton>
         <UButton
           size="xl"
-          color="neutral"
-          variant="subtle"
+          color="error"
+          variant="soft"
           icon="i-lucide-zap-off"
           :disabled="!secondsLeft || busy"
           @click="send({ action: 'stop' }, 'Буст выключен')"

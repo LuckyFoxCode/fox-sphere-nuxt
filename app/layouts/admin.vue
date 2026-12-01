@@ -54,7 +54,7 @@ const logout = async () => {
               <UButton color="neutral" variant="ghost" icon="i-lucide-log-out" @click="logout">Выйти</UButton>
             </div>
             <UButton v-else color="neutral" variant="ghost" icon="i-lucide-log-out" class="mx-auto" aria-label="Выйти" @click="logout" />
-            <span class="text-center text-xs text-dimmed">{{ collapsed ? `v${version}` : `Версия ${version}` }}</span>
+            <span class="text-center text-xs text-muted">{{ collapsed ? `v${version}` : `Версия ${version}` }}</span>
           </div>
         </template>
       </UDashboardSidebar>

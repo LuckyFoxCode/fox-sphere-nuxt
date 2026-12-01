@@ -53,8 +53,8 @@ const send = async (body: Record<string, unknown>, done: string) => {
         </UButton>
         <UButton
           size="xl"
-          color="neutral"
-          variant="subtle"
+          color="error"
+          variant="soft"
           icon="i-lucide-square"
           :disabled="!boss?.active || busy"
           @click="send({ action: 'stop' }, 'Босс остановлен')"
