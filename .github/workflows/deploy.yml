@@ -21,7 +21,7 @@ jobs:
       # Папка проекта на VM, относительно домашней папки пользователя
       REMOTE_DIR: fox-sphere-nuxt
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v4
 
