@@ -12,7 +12,7 @@ defineProps<{ large?: boolean; plain?: boolean }>();
       class="flex shrink-0 items-center justify-center bg-primary/15 text-primary ring-1 ring-primary/30"
       :class="large ? 'size-16 rounded-2xl sm:size-20' : 'size-8 rounded-lg'"
     >
-      <UIcon name="i-lucide-paw-print" :class="large ? 'size-9 sm:size-11' : 'size-5'" />
+      <SitePaw :class="large ? 'size-9 sm:size-11' : 'size-5'" />
     </span>
     <span class="relative inline-block leading-none whitespace-nowrap">
       <span class="font-bold text-highlighted" :class="large ? 'text-5xl sm:text-6xl' : 'text-lg'">Fox Sphere</span>
