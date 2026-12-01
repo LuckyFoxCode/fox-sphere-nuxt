@@ -1,15 +1,16 @@
 <script setup lang="ts">
 // Главная сайта. Разделы появляются по мере готовности: пока на месте неготовых стоят карточки «Скоро».
 definePageMeta({ layout: 'site' });
+const NuxtLink = resolveComponent('NuxtLink');
 useHead({ title: 'Главная' });
 
-const soon = [
-  { title: 'Команды', text: 'Что умеет бот в чате и как этим пользоваться.', icon: 'i-lucide-terminal' },
-  { title: 'Игры', text: 'Рулетка, рыбалка, башня, дуэли и рейд-босс: правила и числа.', icon: 'i-lucide-gamepad-2' },
-  { title: 'Герои и магазин', text: 'Все герои, их характеристики по уровням и цены.', icon: 'i-lucide-swords' },
+const sections = [
+  { title: 'Команды', text: 'Что умеет бот в чате и как этим пользоваться.', icon: 'i-lucide-terminal', to: '/commands' },
+  { title: 'Игры', text: 'Рулетка, рыбалка, башня, дуэли и рейд-босс: правила и числа.', icon: 'i-lucide-gamepad-2', to: '/games' },
+  { title: 'Герои и магазин', text: 'Все герои, их характеристики по уровням и цены.', icon: 'i-lucide-swords', to: '/heroes' },
   { title: 'Экономика', text: 'Сколько монет в обороте, куда уходят и откуда берутся.', icon: 'i-lucide-coins' },
   { title: 'Зрители', text: 'Список зрителей, профили и статистика каждого.', icon: 'i-lucide-users' },
-  { title: 'Мой профиль', text: 'Ваша статистика и цвета сайта. Нужен вход через Twitch.', icon: 'i-lucide-user' },
+  { title: 'Мой профиль', text: 'Ваша статистика и цвета сайта. Нужен вход через Twitch.', icon: 'i-lucide-user', to: '/me' },
 ];
 </script>
 
@@ -31,23 +32,27 @@ const soon = [
 
     <section aria-labelledby="soon-title" class="flex flex-col gap-4">
       <h2 id="soon-title" class="flex items-center gap-2 text-xl font-semibold text-highlighted">
-        Что здесь будет
+        Разделы сайта
         <AdminFeatureBadges id="viewer-site" />
       </h2>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 *:h-full">
-        <UCard v-for="item in soon" :key="item.title">
-          <div class="flex items-start gap-3">
+        <UCard
+          v-for="item in sections"
+          :key="item.title"
+          :class="item.to && 'transition hover:bg-elevated/40'"
+        >
+          <component :is="item.to ? NuxtLink : 'div'" :to="item.to" class="flex items-start gap-3">
             <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/30">
               <UIcon :name="item.icon" class="size-5" />
             </span>
             <div class="flex flex-col gap-1">
               <h3 class="flex items-center gap-2 font-semibold text-highlighted">
                 {{ item.title }}
-                <UBadge v-if="item.title !== 'Мой профиль'" color="neutral" variant="subtle" size="sm">Скоро</UBadge>
+                <UBadge v-if="!item.to" color="neutral" variant="subtle" size="sm">Скоро</UBadge>
               </h3>
               <p class="text-sm text-muted">{{ item.text }}</p>
             </div>
-          </div>
+          </component>
         </UCard>
       </div>
     </section>

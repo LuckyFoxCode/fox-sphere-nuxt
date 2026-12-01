@@ -1,3 +1,6 @@
+import type { AdminTextCommand } from './commands';
+import type { Lang } from './i18n';
+
 // Сайт для зрителей: что лежит в сессии зрителя и как проверяется то, что пришло от Twitch.
 
 export type ViewerUser = {
@@ -35,4 +38,19 @@ export const VIEWER_LOGIN_ERRORS: Record<string, string> = {
   state: 'Вход не завершён. Попробуйте ещё раз.',
   twitch: 'Twitch не подтвердил вход. Попробуйте ещё раз чуть позже.',
   setup: 'Вход на сайте пока не настроен.',
+};
+
+// --- Публичные данные для страниц сайта (`/api/public/*`) ---
+// Здесь только то, что можно показать любому посетителю: ответ собирается по списку полей, а не копией админского.
+export type PublicTextCommand = { name: string; aliases: string[] };
+export type PublicInfo = { prefix: string; botLang: Lang; textCommands: PublicTextCommand[] };
+
+// Включённые текстовые команды: только имя и алиасы. Тексты ответов, кулдауны и состояние остаются в админке
+export const publicTextCommands = (commands: readonly AdminTextCommand[]): PublicTextCommand[] =>
+  commands.filter((command) => command.enabled).map(({ name, aliases }) => ({ name, aliases: [...aliases] }));
+
+// Ссылки админских карточек игр на сайте: переход к командам остаётся, ссылки в админку убираются
+export const siteLinkFor = (to: string): string | null => {
+  if (to.startsWith('/admin/commands')) return to.replace('/admin/commands', '/commands');
+  return to.startsWith('/admin') ? null : to;
 };
