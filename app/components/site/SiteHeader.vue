@@ -2,9 +2,20 @@
 // Шапка сайта: логотип и разделы слева, справа вход или меню зрителя (аватарка, ник).
 // Место под язык сайта оставлено: переключатель появится, когда тексты будут переведены.
 import { avatarLetter } from '#shared/viewerSite';
-import { SITE_NAV } from '~/utils/siteLinks';
+import { isNavActive, SITE_NAV } from '~/utils/siteLinks';
 
 const { user, loaded, logout } = useSiteUser();
+const route = useRoute();
+
+// На телефоне разделы прячутся в выпадающее меню
+const navMenu = computed(() => [
+  SITE_NAV.map((item) => ({
+    label: item.label,
+    icon: item.icon,
+    to: item.to,
+    active: isNavActive(item.to, route.path),
+  })),
+]);
 
 const menu = computed(() => {
   const groups = [[{ label: 'Мой профиль', icon: 'i-lucide-user', to: '/me' }]];
@@ -27,11 +38,17 @@ const menu = computed(() => {
           :to="item.to"
           :icon="item.icon"
           color="neutral"
-          variant="ghost"
+          :variant="isNavActive(item.to, route.path) ? 'subtle' : 'ghost'"
+          :aria-current="isNavActive(item.to, route.path) ? 'page' : undefined"
+          :class="isNavActive(item.to, route.path) && 'text-highlighted'"
         >
           {{ item.label }}
         </UButton>
       </nav>
+
+      <UDropdownMenu :items="navMenu" class="sm:hidden">
+        <UButton color="neutral" variant="ghost" icon="i-lucide-menu" aria-label="Разделы сайта" class="sm:hidden" />
+      </UDropdownMenu>
 
       <div class="ms-auto flex items-center gap-2">
         <!-- Пока не знаем, кто это, не мигаем кнопкой входа -->
@@ -43,7 +60,8 @@ const menu = computed(() => {
             </UButton>
           </UDropdownMenu>
           <UButton v-else to="/auth/twitch/viewer/login" external icon="i-lucide-log-in" color="neutral" variant="subtle">
-            Войти через Twitch
+            <span class="sm:hidden">Войти</span>
+            <span class="hidden sm:inline">Войти через Twitch</span>
           </UButton>
         </template>
       </div>
