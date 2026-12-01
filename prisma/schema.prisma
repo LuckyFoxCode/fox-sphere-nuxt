@@ -145,6 +145,7 @@ model SystemState {
   raidBossTimerFor  String? // начало стрима (ISO), для которого босс по таймеру уже вызван
   adminPalette      String? // id набора цветов админки (shared/adminPalette.ts); null — первый набор, Янтарь
   seasons           String? // JSON {id: {mode, intensity}} — сезонные темы оверлея; null — все выключены, см. shared/seasons.ts
+  socials           String? // JSON [{kind, url, label}] — ссылки подвала сайта (shared/socials.ts); null — ссылки по умолчанию
   updatedAt         DateTime  @updatedAt
 }
 

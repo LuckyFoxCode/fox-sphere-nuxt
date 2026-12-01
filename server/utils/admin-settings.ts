@@ -1,6 +1,7 @@
 // Настройки из базы и состояние входов Twitch для админки. Сами токены наружу не отдаются.
 import { toAdminPaletteId, type AdminPaletteId } from '../../shared/adminPalette';
 import { toLang, type Lang } from '../../shared/i18n';
+import { DEFAULT_SOCIALS, parseSocials, type SocialLink } from '../../shared/socials';
 import type { AdminAccount } from '../../shared/settings';
 import { isSameAccount } from '../../shared/twitch';
 import { parseSeasonsJson, type SeasonStates, type SeasonUpdate } from '../../shared/seasons';
@@ -75,4 +76,15 @@ export const setAdminPalette = async (adminPalette: AdminPaletteId): Promise<voi
     create: { id: STATE_ID, adminPalette },
     update: { adminPalette },
   });
+};
+
+// Ссылки подвала сайта. null в базе — значения по умолчанию; сохранённый пустой список остаётся пустым
+export const getSocials = async (): Promise<SocialLink[]> => {
+  const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { socials: true } });
+  return parseSocials(row?.socials) ?? [...DEFAULT_SOCIALS];
+};
+
+export const setSocials = async (links: SocialLink[]): Promise<void> => {
+  const socials = JSON.stringify(links);
+  await prisma.systemState.upsert({ where: { id: STATE_ID }, create: { id: STATE_ID, socials }, update: { socials } });
 };

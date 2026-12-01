@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // Подвал: подпись автора, копирайт с версией и ссылки. Оговорка про Twitch нужна, пока сайт использует его вход.
-import { SITE_LINKS } from '~/utils/siteLinks';
+import { SOCIAL_KINDS } from '#shared/socials';
 
 const version = useAppVersion();
 const year = new Date().getFullYear();
+const { links, load } = useSocials();
+onMounted(load);
 </script>
 
 <template>
@@ -24,10 +26,10 @@ const year = new Date().getFullYear();
 
       <nav class="flex flex-wrap items-center gap-1" aria-label="Ссылки">
         <UButton
-          v-for="link in SITE_LINKS"
-          :key="link.to"
-          :to="link.to"
-          :icon="link.icon"
+          v-for="link in links ?? []"
+          :key="link.url"
+          :to="link.url"
+          :icon="SOCIAL_KINDS[link.kind].icon"
           :aria-label="link.label"
           target="_blank"
           rel="noopener"

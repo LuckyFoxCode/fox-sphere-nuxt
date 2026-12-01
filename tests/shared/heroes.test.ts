@@ -119,12 +119,12 @@ describe('статы героя по уровню', () => {
 describe('функции и ярлыки', () => {
   const version = (JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as { version: string }).version;
 
-  it('NEW горит на версии появления и ещё на один минор, потом гаснет', () => {
-    expect(NEW_MINOR_STEPS).toBe(2);
+  it('NEW горит на версии появления и ещё три минора, потом гаснет', () => {
+    expect(NEW_MINOR_STEPS).toBe(4);
     expect(isNewFeature('0.2.0', '0.2.0')).toBe(true);
     expect(isNewFeature('0.2.0', '0.2.7')).toBe(true);
-    expect(isNewFeature('0.2.0', '0.3.0')).toBe(true);
-    expect(isNewFeature('0.2.0', '0.4.0')).toBe(false);
+    expect(isNewFeature('0.2.0', '0.5.3')).toBe(true);
+    expect(isNewFeature('0.2.0', '0.6.0')).toBe(false);
   });
 
   it('NEW не горит у функции из будущего, другой мажорной и при кривой версии', () => {
