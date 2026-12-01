@@ -4,8 +4,11 @@
 // расходящиеся столбики прихода (вверх) и расхода (вниз). Чистый SVG без библиотек, ширина берётся из
 // реального размера блока, чтобы линии и подписи не растягивались.
 import { bucketCoins, type AdminCoinRecordWithBalance, type CoinBucket } from '#shared/viewers';
+import { fill, INTL_LOCALES, type SiteLocale } from '#shared/siteLocale';
+import { siteText } from '#shared/siteText';
 
-const props = defineProps<{
+// locale — язык сайта для зрителей; админка не передаёт его и остаётся русской
+const props = withDefaults(defineProps<{
   // Операции периода, от новых к старым
   records: readonly AdminCoinRecordWithBalance[];
   // Баланс до первой операции периода
@@ -13,7 +16,11 @@ const props = defineProps<{
   // Границы времени по оси X, мс
   from: number;
   to: number;
-}>();
+  locale?: SiteLocale;
+}>(), { locale: 'ru' });
+const t = computed(() => siteText(props.locale).coins.chart);
+const intl = computed(() => INTL_LOCALES[props.locale]);
+const formatNumber = (value: number): string => new Intl.NumberFormat(intl.value).format(value);
 
 const LINE_H = 190;
 const BAR_H = 90;
@@ -88,8 +95,8 @@ const bars = computed(() =>
 const hourly = computed(() => model.value.size < DAY_MS);
 const timeLabel = (time: number): string =>
   hourly.value
-    ? new Date(time).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-    : new Date(time).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    ? new Date(time).toLocaleString(intl.value, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : new Date(time).toLocaleDateString(intl.value, { day: 'numeric', month: 'short' });
 const axisLabels = computed(() => {
   const every = Math.max(1, Math.ceil(buckets.value.length / Math.max(2, Math.floor(plotW.value / 90))));
   return buckets.value
@@ -111,17 +118,26 @@ const tip = computed(() => {
   return { bucket, left, flip: left > width.value * 0.6 };
 });
 const range = (bucket: CoinBucket): string =>
-  hourly.value ? `${timeLabel(bucket.start)} — ${new Date(bucket.end).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}` : timeLabel(bucket.start);
+  hourly.value ? `${timeLabel(bucket.start)} — ${new Date(bucket.end).toLocaleTimeString(intl.value, { hour: '2-digit', minute: '2-digit' })}` : timeLabel(bucket.start);
 
 const totalH = LINE_H + 8 + BAR_H + AXIS_H;
-const summary = computed(
-  () => `Баланс зрителя: от ${formatNumber(props.startBalance)} до ${formatNumber(buckets.value.at(-1)?.balance ?? props.startBalance)}, операций: ${props.records.length}`,
+const summary = computed(() =>
+  fill(t.value.summary, {
+    from: formatNumber(props.startBalance),
+    to: formatNumber(buckets.value.at(-1)?.balance ?? props.startBalance),
+    n: props.records.length,
+  }),
 );
+const segment = computed(() => {
+  const siteEconomy = siteText(props.locale).economy.report;
+  const size = model.value.size;
+  return size < DAY_MS ? fill(siteEconomy.hours, { n: size / 3_600_000 }) : fill(siteEconomy.days, { n: size / DAY_MS });
+});
 </script>
 
 <template>
   <div class="flex flex-col gap-2">
-    <p v-if="!records.length" class="py-10 text-center text-sm text-muted">За выбранный период операций нет.</p>
+    <p v-if="!records.length" class="py-10 text-center text-sm text-muted">{{ t.noOperations }}</p>
     <div v-else ref="box" class="relative">
       <svg
         :width="width"
@@ -155,8 +171,8 @@ const summary = computed(
         />
 
         <line :x1="PAD_L" :x2="width - PAD_R" :y1="mid" :y2="mid" stroke="var(--ui-border-accented)" stroke-width="1" />
-        <text :x="PAD_L - 8" :y="barTop + 10" text-anchor="end" font-size="11" fill="var(--ui-success)">приход</text>
-        <text :x="PAD_L - 8" :y="barTop + BAR_H - 2" text-anchor="end" font-size="11" fill="var(--ui-error)">расход</text>
+        <text :x="PAD_L - 8" :y="barTop + 10" text-anchor="end" font-size="11" fill="var(--ui-success)">{{ t.income }}</text>
+        <text :x="PAD_L - 8" :y="barTop + BAR_H - 2" text-anchor="end" font-size="11" fill="var(--ui-error)">{{ t.expense }}</text>
         <g v-for="bar in bars" :key="bar.index">
           <rect v-if="bar.up > 0" :x="bar.x" :y="mid - bar.up" :width="barWidth" :height="bar.up" rx="2" fill="var(--ui-success)" opacity="0.85" />
           <rect v-if="bar.down > 0" :x="bar.x" :y="mid" :width="barWidth" :height="bar.down" rx="2" fill="var(--ui-error)" opacity="0.85" />
@@ -176,19 +192,19 @@ const summary = computed(
       >
         <div class="font-medium text-highlighted">{{ range(tip.bucket) }}</div>
         <template v-if="tip.bucket.count">
-          <div class="flex justify-between tabular-nums"><span class="text-muted">Приход</span><span class="text-success">+{{ formatNumber(tip.bucket.income) }}</span></div>
-          <div class="flex justify-between tabular-nums"><span class="text-muted">Расход</span><span class="text-error">−{{ formatNumber(tip.bucket.expense) }}</span></div>
-          <div class="text-muted">Операций: {{ tip.bucket.count }}</div>
+          <div class="flex justify-between tabular-nums"><span class="text-muted">{{ t.incomeTip }}</span><span class="text-success">+{{ formatNumber(tip.bucket.income) }}</span></div>
+          <div class="flex justify-between tabular-nums"><span class="text-muted">{{ t.expenseTip }}</span><span class="text-error">−{{ formatNumber(tip.bucket.expense) }}</span></div>
+          <div class="text-muted">{{ fill(t.operationsTip, { n: tip.bucket.count }) }}</div>
         </template>
-        <div v-else class="text-muted">Без операций</div>
-        <div class="mt-1 border-t border-default pt-1 text-muted tabular-nums">Баланс: <b class="text-highlighted">{{ formatNumber(tip.bucket.balance) }}</b></div>
+        <div v-else class="text-muted">{{ t.none }}</div>
+        <div class="mt-1 border-t border-default pt-1 text-muted tabular-nums">{{ t.balance }}: <b class="text-highlighted">{{ formatNumber(tip.bucket.balance) }}</b></div>
       </div>
     </div>
     <div v-if="records.length" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
       <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 bg-primary" /> баланс на конец отрезка</span>
       <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-success" /> приход</span>
       <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-error" /> расход</span>
-      <span class="sm:ml-auto">Отрезок: {{ model.size < 86_400_000 ? `${model.size / 3_600_000} ч` : `${model.size / 86_400_000} дн.` }} · баланс восстановлен по истории</span>
+      <span class="sm:ml-auto">{{ fill(t.segment, { value: segment }) }}</span>
     </div>
   </div>
 </template>

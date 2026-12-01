@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Личная страница зрителя: свой профиль, переключатель приватности, цвета сайта, последние операции с монетами и выход.
-import { avatarLetter, VIEWER_LOGIN_ERRORS, type MeProfile } from '#shared/viewerSite';
+import { avatarLetter, type MeProfile } from '#shared/viewerSite';
 
 definePageMeta({ layout: 'site' });
-useHead({ title: 'Мой профиль' });
+const { t } = useSiteI18n();
+useHead({ title: () => t.value.me.title });
 
 const { user, loaded } = useSiteUser();
 
@@ -29,19 +30,19 @@ const saveHide = async (value: boolean) => {
     await $fetch('/api/me/settings', { method: 'POST', body: { hideProfile: value } });
   } catch {
     hide.value = !value;
-    saveError.value = 'Не удалось сохранить. Попробуйте ещё раз.';
+    saveError.value = t.value.me.saveError;
   } finally {
     saving.value = false;
   }
 };
 
 const route = useRoute();
-const error = computed(() => VIEWER_LOGIN_ERRORS[String(route.query.error ?? '')]);
+const error = computed(() => (t.value.me.errors as Record<string, string>)[String(route.query.error ?? '')]);
 </script>
 
 <template>
   <div class="mx-auto flex max-w-5xl flex-col gap-6">
-    <h1 class="text-xl font-semibold text-highlighted">Мой профиль</h1>
+    <h1 class="text-xl font-semibold text-highlighted">{{ t.me.title }}</h1>
 
     <UAlert v-if="error" color="error" variant="subtle" icon="i-lucide-triangle-alert" :description="error" />
 
@@ -49,10 +50,9 @@ const error = computed(() => VIEWER_LOGIN_ERRORS[String(route.query.error ?? '')
       <UCard v-if="!user">
         <div class="flex flex-col items-start gap-4">
           <p class="text-sm text-muted">
-            Войдите через Twitch, чтобы увидеть свой профиль и выбрать цвета сайта. Сайт получит только ваш ник и
-            аватарку, никаких прав на ваш аккаунт.
+            {{ t.me.loginText }}
           </p>
-          <UButton to="/auth/twitch/viewer/login" external size="xl" icon="i-lucide-log-in">Войти через Twitch</UButton>
+          <UButton to="/auth/twitch/viewer/login" external size="xl" icon="i-lucide-log-in">{{ t.home.loginLink }}</UButton>
         </div>
       </UCard>
 
@@ -64,7 +64,7 @@ const error = computed(() => VIEWER_LOGIN_ERRORS[String(route.query.error ?? '')
             <div class="flex min-w-0 flex-col gap-1">
               <span class="truncate text-xl font-semibold text-highlighted">{{ user.displayName }}</span>
               <span class="truncate text-sm text-muted">@{{ user.login }}</span>
-              <UBadge v-if="user.isAdmin" color="primary" variant="subtle" class="w-fit">Стример</UBadge>
+              <UBadge v-if="user.isAdmin" color="primary" variant="subtle" class="w-fit">{{ t.me.streamer }}</UBadge>
             </div>
           </div>
         </UCard>
@@ -76,8 +76,8 @@ const error = computed(() => VIEWER_LOGIN_ERRORS[String(route.query.error ?? '')
           color="neutral"
           variant="subtle"
           icon="i-lucide-message-circle"
-          title="Вас пока нет в базе"
-          description="Напишите что-нибудь в чат на стриме, и здесь появятся уровень, монеты и ачивки."
+          :title="t.me.notInBase"
+          :description="t.me.notInBaseText"
         />
         <template v-if="me?.profile">
           <ViewerProfile :profile="me.profile" :history="me.history">

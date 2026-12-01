@@ -5,13 +5,23 @@ import {
   achievementArtPath,
   achievementLevel,
   achievementRarity,
-  requirementLabel,
   visibleLevels,
   type AchievementCounters,
 } from '#shared/achievements';
 import { achievementAccent, achievementRarityLabel } from '~/utils/achievements';
+import { fill, INTL_LOCALES, type SiteLocale } from '#shared/siteLocale';
+import { siteText } from '#shared/siteText';
 
-const props = defineProps<{ counters: AchievementCounters }>();
+// locale — язык сайта для зрителей; админка не передаёт его и остаётся русской
+const props = withDefaults(defineProps<{ counters: AchievementCounters; locale?: SiteLocale }>(), { locale: 'ru' });
+const t = computed(() => siteText(props.locale).achievements);
+const number = computed(() => new Intl.NumberFormat(INTL_LOCALES[props.locale]));
+const formatNumber = (value: number): string => number.value.format(value);
+// Подпись ступени отряда на языке сайта
+const tierLabel = (category: (typeof ACHIEVEMENT_CATEGORIES)[number], level: number): string | null => {
+  const tier = category.requirements?.[level - 1];
+  return tier ? fill(t.value.squadTier, { heroes: tier.heroes, floor: tier.floor }) : null;
+};
 
 const items = computed(() =>
   ACHIEVEMENT_CATEGORIES.map((category) => {
@@ -30,7 +40,7 @@ const items = computed(() =>
       level,
       levels: reachable,
       next: level < reachable ? (category.thresholds[level] ?? null) : null,
-      nextLabel: requirementLabel(category, level + 1),
+      nextLabel: tierLabel(category, level + 1),
       squad: Boolean(category.requirements),
       rarity: achievementRarity(shown, levels),
       art: achievementArtPath(category, shown),
@@ -44,8 +54,8 @@ const earned = computed(() => items.value.filter((item) => item.level > 0).lengt
   <UCard>
     <template #header>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-semibold text-highlighted">Ачивки</h2>
-        <UBadge color="neutral" variant="subtle" size="lg">взято: {{ earned }} из {{ items.length }}</UBadge>
+        <h2 class="text-lg font-semibold text-highlighted">{{ t.title }}</h2>
+        <UBadge color="neutral" variant="subtle" size="lg">{{ fill(t.earned, { a: earned, b: items.length }) }}</UBadge>
       </div>
     </template>
 
@@ -65,8 +75,8 @@ const earned = computed(() => items.value.filter((item) => item.level > 0).lengt
           >
             {{
               item.level
-                ? `Уровень ${item.level} из ${item.levels} · ${achievementRarityLabel(item.rarity)}`
-                : 'Ещё не взята'
+                ? fill(t.level, { n: item.level, m: item.levels, rarity: achievementRarityLabel(item.rarity) })
+                : t.notEarned
             }}
           </span>
           <UProgress :model-value="item.next === null ? 1 : item.value" :max="item.next ?? 1" size="sm" />
@@ -74,11 +84,11 @@ const earned = computed(() => items.value.filter((item) => item.level > 0).lengt
             {{
               item.next === null
                 ? item.squad
-                  ? 'Все доступные ступени взяты, новые появятся с новыми героями'
-                  : `${formatNumber(item.value)} ${item.unit}, все уровни взяты`
+                  ? t.squadDone
+                  : fill(t.allDone, { value: formatNumber(item.value), unit: item.unit })
                 : item.nextLabel
-                  ? `Дальше: ${item.nextLabel}`
-                  : `${formatNumber(item.value)} из ${formatNumber(item.next)} ${item.unit}`
+                  ? fill(t.next, { label: item.nextLabel })
+                  : fill(t.progress, { value: formatNumber(item.value), next: formatNumber(item.next), unit: item.unit })
             }}
           </span>
         </div>

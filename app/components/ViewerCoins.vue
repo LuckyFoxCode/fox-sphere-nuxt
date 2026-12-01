@@ -14,8 +14,20 @@ import {
   type CoinPeriodId,
   type CoinReasonGroupId,
 } from '#shared/viewers';
+import { fill, INTL_LOCALES, type SiteLocale } from '#shared/siteLocale';
+import { siteText } from '#shared/siteText';
+import { formatShortDateIn } from '~/utils/siteFormat';
 
-const props = defineProps<{ history: readonly AdminCoinRecord[]; coins: number }>();
+// locale — язык сайта для зрителей; админка не передаёт его и остаётся русской
+const props = withDefaults(defineProps<{ history: readonly AdminCoinRecord[]; coins: number; locale?: SiteLocale }>(), {
+  locale: 'ru',
+});
+const text = computed(() => siteText(props.locale));
+const t = computed(() => text.value.coins);
+const number = computed(() => new Intl.NumberFormat(INTL_LOCALES[props.locale]));
+const formatNumber = (value: number): string => number.value.format(value);
+const reasonName = (reason: string): string =>
+  (text.value.economy.reasons as Record<string, string>)[reason] ?? COIN_REASONS[reason] ?? reason;
 
 const PAGE_SIZE = 30;
 // Момент, от которого считаются периоды графика
@@ -44,10 +56,10 @@ const chartFrom = computed(() => {
 const periodTotals = computed(() => coinTotals(periodRecords.value));
 
 const groupItems = computed(() => [
-  { id: 'all' as const, label: 'Все', count: periodRecords.value.length },
+  { id: 'all' as const, label: t.value.all, count: periodRecords.value.length },
   ...COIN_REASON_GROUPS.map((item) => ({
     id: item.id,
-    label: item.label,
+    label: t.value.groups[item.id],
     count: periodRecords.value.filter((record) => coinReasonGroup(record.reason) === item.id).length,
   })),
 ]);
@@ -59,12 +71,12 @@ const shownTotals = computed(() => coinTotals(shownRecords.value));
 const page = ref(1);
 watch([periodId, group], () => (page.value = 1));
 const rows = computed(() => shownRecords.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE));
-const columns = [
-  { accessorKey: 'createdAt', header: 'Когда' },
-  { accessorKey: 'reason', header: 'Операция' },
-  { accessorKey: 'amount', header: 'Монеты' },
-  { accessorKey: 'balanceAfter', header: 'Баланс после' },
-];
+const columns = computed(() => [
+  { accessorKey: 'createdAt', header: t.value.colWhen },
+  { accessorKey: 'reason', header: t.value.colOperation },
+  { accessorKey: 'amount', header: t.value.colCoins },
+  { accessorKey: 'balanceAfter', header: t.value.colBalance },
+]);
 </script>
 
 <template>
@@ -72,8 +84,8 @@ const columns = [
         <UCard>
           <template #header>
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-lg font-semibold text-highlighted">Движение монет</h2>
-              <div class="flex gap-1" role="group" aria-label="Период">
+              <h2 class="text-lg font-semibold text-highlighted">{{ t.title }}</h2>
+              <div class="flex gap-1" role="group" :aria-label="t.periodAria">
                 <UButton
                   v-for="item in COIN_PERIODS"
                   :key="item.id"
@@ -81,28 +93,28 @@ const columns = [
                   v-bind="choiceProps(periodId === item.id)"
                   @click="periodId = item.id"
                 >
-                  {{ item.label }}
+                  {{ t.periods[item.id] }}
                 </UButton>
               </div>
             </div>
           </template>
-          <AdminCoinChart :records="periodRecords" :start-balance="startBalance" :from="chartFrom" :to="now" />
+          <AdminCoinChart :records="periodRecords" :start-balance="startBalance" :from="chartFrom" :to="now" :locale="locale" />
         </UCard>
 
         <UCard>
           <template #header>
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-lg font-semibold text-highlighted">История монет</h2>
+              <h2 class="text-lg font-semibold text-highlighted">{{ t.historyTitle }}</h2>
               <p class="text-sm text-muted tabular-nums">
                 <span class="font-semibold text-success">{{ signed(shownTotals.earned) }}</span>
                 /
                 <span class="font-semibold text-error">{{ signed(-shownTotals.spent) }}</span>
-                · операций: {{ shownRecords.length }}
+                · {{ fill(t.operations, { n: shownRecords.length }) }}
               </p>
             </div>
           </template>
           <div class="flex flex-col gap-3">
-            <div class="flex flex-wrap gap-2" role="group" aria-label="Тип операции">
+            <div class="flex flex-wrap gap-2" role="group" :aria-label="t.typeAria">
               <UButton
                 v-for="item in groupItems"
                 :key="item.id"
@@ -114,9 +126,9 @@ const columns = [
                 {{ item.label }}: {{ item.count }}
               </UButton>
             </div>
-            <UTable :data="rows" :columns="columns" empty="Операций нет" class="shrink-0 rounded-md border border-default">
-              <template #createdAt-cell="{ row }">{{ formatShortDate(row.original.createdAt) }}</template>
-              <template #reason-cell="{ row }">{{ COIN_REASONS[row.original.reason] ?? row.original.reason }}</template>
+            <UTable :data="rows" :columns="columns" :empty="t.empty" class="shrink-0 rounded-md border border-default">
+              <template #createdAt-cell="{ row }">{{ formatShortDateIn(locale, row.original.createdAt, t) }}</template>
+              <template #reason-cell="{ row }">{{ reasonName(row.original.reason) }}</template>
               <template #amount-cell="{ row }">
                 <span class="font-semibold tabular-nums" :class="row.original.amount < 0 ? 'text-error' : 'text-success'">
                   {{ row.original.amount > 0 ? '+' : '' }}{{ formatNumber(row.original.amount) }}
