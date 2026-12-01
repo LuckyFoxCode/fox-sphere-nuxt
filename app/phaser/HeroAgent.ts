@@ -34,14 +34,6 @@ export class HeroAgent {
     this.wander.start();
   }
 
-  get xPercent(): number {
-    return this.wander.currentXPercent;
-  }
-
-  goTo(targetX: number, holdMs: number, faceX: number, onRelease?: () => void): void {
-    this.wander.goTo(targetX, holdMs, faceX, onRelease);
-  }
-
   setLabel(label: HTMLElement): void {
     this.label = label;
     this.syncLabel(true);
