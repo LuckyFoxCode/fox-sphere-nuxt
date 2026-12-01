@@ -22,7 +22,7 @@ const sections = [
   { label: 'Настройки', icon: 'i-lucide-settings', to: '/admin/settings' },
 ];
 // Обычные переходы с перезагрузкой: стили админки не должны ехать на другие страницы
-const links = [{ label: 'Оверлеи', icon: 'i-lucide-layers', to: '/', external: true }];
+const links = [{ label: 'Оверлеи', icon: 'i-lucide-layers', to: '/overlays', external: true }];
 
 const palette = useAdminPalette();
 palette.apply();

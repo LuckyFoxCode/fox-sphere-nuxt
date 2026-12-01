@@ -1,85 +1,55 @@
 <script setup lang="ts">
-// Главная: навигатор по оверлеям (список в utils/overlays.ts). В OBS не добавляется.
-// useRequestURL даёт один и тот же origin на сервере и в браузере.
-const { origin } = useRequestURL();
+// Главная сайта. Разделы появляются по мере готовности: пока на месте неготовых стоят карточки «Скоро».
+definePageMeta({ layout: 'site' });
+useHead({ title: 'Главная' });
 
-useHead({ title: 'fox-sphere', bodyAttrs: { class: 'bg-bg' } });
-
-// Путь оверлея, по которому нажали «Скопировать», и чем это закончилось
-const copied = ref<{ path: string; ok: boolean } | null>(null);
-let resetTimer: ReturnType<typeof setTimeout> | undefined;
-
-const copy = async (path: string) => {
-  let ok = true;
-  try {
-    // Вне localhost по http буфер обмена недоступен — тогда попадём в catch
-    await navigator.clipboard.writeText(origin + path);
-  } catch {
-    ok = false;
-  }
-  copied.value = { path, ok };
-  clearTimeout(resetTimer);
-  resetTimer = setTimeout(() => (copied.value = null), 2000);
-};
-
-const copyLabel = (path: string) => {
-  if (copied.value?.path !== path) return 'Скопировать';
-  return copied.value.ok ? 'Скопировано' : 'Не вышло';
-};
-
-onBeforeUnmount(() => clearTimeout(resetTimer));
+const soon = [
+  { title: 'Команды', text: 'Что умеет бот в чате и как этим пользоваться.', icon: 'i-lucide-terminal' },
+  { title: 'Игры', text: 'Рулетка, рыбалка, башня, дуэли и рейд-босс: правила и числа.', icon: 'i-lucide-gamepad-2' },
+  { title: 'Герои и магазин', text: 'Все герои, их характеристики по уровням и цены.', icon: 'i-lucide-swords' },
+  { title: 'Экономика', text: 'Сколько монет в обороте, куда уходят и откуда берутся.', icon: 'i-lucide-coins' },
+  { title: 'Зрители', text: 'Список зрителей, профили и статистика каждого.', icon: 'i-lucide-users' },
+  { title: 'Мой профиль', text: 'Ваша статистика и цвета сайта. Нужен вход через Twitch.', icon: 'i-lucide-user' },
+];
 </script>
 
 <template>
-  <div class="min-h-screen bg-bg text-text-main">
-    <main class="mx-auto max-w-3xl px-4 py-10">
-      <h1 class="text-2xl font-bold">fox-sphere</h1>
-      <p class="mt-2 text-text-second">
-        Оверлеи для OBS. Добавьте источник «Браузер», вставьте адрес и задайте указанный размер.
+  <div class="flex flex-col gap-12">
+    <section class="flex flex-col items-start gap-6 py-6 sm:py-12">
+      <SiteLogo large />
+      <p class="max-w-2xl text-base text-muted sm:text-lg">
+        Сайт Twitch-канала luckyfoxcode: команды бота, игры, герои и экономика чата. Смотрите без входа, а войдя через
+        Twitch, получите свой профиль.
       </p>
+      <div class="flex flex-wrap gap-3">
+        <UButton to="https://www.twitch.tv/luckyfoxcode" target="_blank" rel="noopener" size="xl" icon="i-lucide-twitch">
+          Смотреть на Twitch
+        </UButton>
+        <UButton to="/me" size="xl" color="neutral" variant="subtle" icon="i-lucide-user">Мой профиль</UButton>
+      </div>
+    </section>
 
-      <ul class="mt-8 space-y-4">
-        <li v-for="overlay in OVERLAYS" :key="overlay.path" class="rounded-lg border border-line bg-card p-4">
-          <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="text-lg font-semibold">{{ overlay.title }}</h2>
-            <span class="text-sm text-text-second">{{ overlay.width }}×{{ overlay.height }}</span>
+    <section aria-labelledby="soon-title" class="flex flex-col gap-4">
+      <h2 id="soon-title" class="flex items-center gap-2 text-xl font-semibold text-highlighted">
+        Что здесь будет
+        <AdminFeatureBadges id="viewer-site" />
+      </h2>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 *:h-full">
+        <UCard v-for="item in soon" :key="item.title">
+          <div class="flex items-start gap-3">
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/30">
+              <UIcon :name="item.icon" class="size-5" />
+            </span>
+            <div class="flex flex-col gap-1">
+              <h3 class="flex items-center gap-2 font-semibold text-highlighted">
+                {{ item.title }}
+                <UBadge v-if="item.title !== 'Мой профиль'" color="neutral" variant="subtle" size="sm">Скоро</UBadge>
+              </h3>
+              <p class="text-sm text-muted">{{ item.text }}</p>
+            </div>
           </div>
-          <p class="mt-1 text-sm text-text-second">{{ overlay.description }}</p>
-          <div class="mt-3 flex flex-wrap items-center gap-2">
-            <code class="min-w-0 grow basis-64 rounded border border-line bg-bg px-3 py-2 text-sm break-all select-all">{{
-              origin + overlay.path
-            }}</code>
-            <button
-              type="button"
-              class="w-32 cursor-pointer rounded border border-line py-2 text-sm hover:bg-line"
-              @click="copy(overlay.path)"
-            >
-              {{ copyLabel(overlay.path) }}
-            </button>
-            <a class="px-2 py-2 text-sm text-link hover:underline" :href="overlay.path" target="_blank">Открыть</a>
-          </div>
-        </li>
-      </ul>
-
-      <section class="mt-10 border-t border-line pt-6">
-        <h2 class="text-lg font-semibold">Инструменты</h2>
-        <p class="mt-2 text-sm text-text-second">
-          <a class="text-link hover:underline" href="/admin">Админка</a>
-          — пульт эфира: буст XP, VIP-лотерея, тестовые алерты. Вход только для стримера.
-        </p>
-        <p class="mt-2 text-sm text-text-second">
-          <NuxtLink class="text-link hover:underline" to="/dev/events">Эмулятор событий</NuxtLink>
-          — проверка виджетов без Twitch. Нужен запущенный бот, в prod по умолчанию выключен. События видит и OBS.
-        </p>
-        <p class="mt-2 text-sm text-text-second">
-          <NuxtLink class="text-link hover:underline" to="/dev/roulette">Карточки рулетки</NuxtLink>
-          — превью всех призов и экрана джекпота, на стрим не влияет.
-        </p>
-        <p class="mt-2 text-sm text-text-second">
-          <NuxtLink class="text-link hover:underline" to="/dev/seasons">Сезонные темы</NuxtLink>
-          — превью рождественских украшений, на стрим не влияет.
-        </p>
-      </section>
-    </main>
+        </UCard>
+      </div>
+    </section>
   </div>
 </template>

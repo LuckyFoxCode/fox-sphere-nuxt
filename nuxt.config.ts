@@ -13,6 +13,10 @@ export default defineNuxtConfig({
   routeRules: {
     '/overlay/**': { ssr: false },
     '/dev/**': { ssr: false },
+    // Сайт для зрителей: тоже только клиентский рендер, сервер на VM с 1 ГБ отдаёт лишь JSON
+    '/': { ssr: false },
+    '/me': { ssr: false },
+    '/privacy': { ssr: false },
     '/admin': { ssr: false },
     '/admin/**': { ssr: false },
   },
