@@ -5,11 +5,13 @@ import { SOCIAL_KINDS } from '#shared/socials';
 const version = useAppVersion();
 const year = new Date().getFullYear();
 const { links, load } = useSocials();
+const christmas = useSiteChristmas();
 onMounted(load);
 </script>
 
 <template>
-  <footer class="border-t border-default">
+  <footer class="relative border-t border-default">
+    <SiteTree v-if="christmas" />
     <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-col gap-1 text-sm">
         <p class="text-default">

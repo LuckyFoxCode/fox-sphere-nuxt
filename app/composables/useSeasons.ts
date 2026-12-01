@@ -32,5 +32,7 @@ export const useSeasons = () => {
     const season = SEASONS.find((item) => item.id === id);
     return season ? resolveSeason(season, states.value[id], date) : null;
   };
-  return { states, active, start, stop };
+  // Один раз прочитать состояние без опроса: сайту для зрителей хватает, украшения не должны ждать секунды
+  const refresh = load;
+  return { states, active, start, stop, refresh };
 };

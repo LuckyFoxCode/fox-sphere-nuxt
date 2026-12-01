@@ -5,6 +5,7 @@ import { avatarLetter } from '#shared/viewerSite';
 import { isNavActive, SITE_NAV } from '~/utils/siteLinks';
 
 const { user, loaded, logout } = useSiteUser();
+const christmas = useSiteChristmas();
 const route = useRoute();
 const path = computed(() => route.path);
 
@@ -21,6 +22,7 @@ const menu = computed(() => {
 
 <template>
   <header class="sticky top-0 z-20 border-b border-default bg-default/80 backdrop-blur">
+    <SiteGarland v-if="christmas" />
     <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
       <NuxtLink to="/" class="shrink-0" aria-label="Fox Sphere, главная">
         <SiteLogo />

@@ -7,6 +7,7 @@ useHead({ title: 'Главная' });
 
 const { stream } = usePublicStream();
 const { user } = useSiteUser();
+const christmas = useSiteChristmas();
 
 const viewers = ref<PublicViewers | null>(null);
 const economy = ref<PublicEconomy | null>(null);
@@ -35,6 +36,8 @@ const steps = [
       <p class="max-w-2xl text-base text-muted sm:text-lg">
         Сайт Twitch-канала luckyfoxcode: команды бота, игры, герои и экономика чата. Смотреть можно без входа.
       </p>
+
+      <SiteNewYearBanner v-if="christmas" />
 
       <UCard class="w-full max-w-2xl" aria-live="polite">
         <div v-if="!stream" class="flex flex-col gap-2">
