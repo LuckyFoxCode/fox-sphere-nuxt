@@ -9,8 +9,12 @@ useHead({ htmlAttrs: { class: 'dark', lang: 'ru' }, titleTemplate: (title) => (t
 useAdminPalette().apply();
 
 const { load, loaded } = useSiteUser();
+// Праздничная тема: тот же переключатель, что у оверлея; на сайте достаточно прочитать его один раз
+const christmas = useSiteChristmas();
+const seasons = useSeasons();
 onMounted(() => {
   if (!loaded.value) load();
+  void seasons.refresh();
 });
 </script>
 
@@ -22,6 +26,7 @@ onMounted(() => {
         <slot />
       </main>
       <SiteFooter />
+      <SiteSnow v-if="christmas === 'full'" />
     </div>
   </UApp>
 </template>
