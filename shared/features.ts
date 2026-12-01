@@ -19,6 +19,7 @@ export const FEATURES = {
   'achievement-alert': { stage: 'beta', since: '0.5.0' },
   events: { stage: 'beta', since: '0.1.0' },
   games: { stage: 'beta', since: '0.3.0' },
+  economy: { stage: 'beta', since: '0.8.0' },
   duel: { stage: 'beta', since: '0.6.0' },
   'raid-boss': { stage: 'beta', since: '0.7.0' },
   'widget:raidboss': { stage: 'beta', since: '0.7.0' },

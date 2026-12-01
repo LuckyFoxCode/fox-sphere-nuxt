@@ -17,6 +17,7 @@ const sections = [
   { label: 'Игры', icon: 'i-lucide-gamepad-2', to: '/admin/games' },
   { label: 'Команды', icon: 'i-lucide-terminal', to: '/admin/commands' },
   { label: 'Зрители', icon: 'i-lucide-users', to: '/admin/viewers' },
+  { label: 'Экономика', icon: 'i-lucide-coins', to: '/admin/economy' },
   { label: 'События', icon: 'i-lucide-party-popper', to: '/admin/events' },
   { label: 'Настройки', icon: 'i-lucide-settings', to: '/admin/settings' },
 ];
