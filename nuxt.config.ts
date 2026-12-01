@@ -3,6 +3,8 @@ import pkg from './package.json' with { type: 'json' };
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
   devtools: { enabled: true },
+  // Иконка вкладки: лапка, как в логотипе сайта и в админке
+  app: { head: { link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }] } },
   // Nuxt UI нужен только админке (/admin). Он же подключает плагин Tailwind для Vite
   modules: ['@pinia/nuxt', '@nuxt/ui'],
   // Тема админки всегда тёмная, шрифты локальные: ни переключатель темы, ни загрузка шрифтов не нужны
