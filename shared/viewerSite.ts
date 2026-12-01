@@ -155,3 +155,25 @@ export const findViewerByName = <T extends { username: string; hideProfile: bool
   const found = list.find((viewer) => viewer.username.toLowerCase() === needle);
   return found && !found.hideProfile ? found : null;
 };
+
+// Статус эфира на главной. live: null — Twitch не ответил, статус неизвестен (показываем нейтрально, не «офлайн»)
+export type PublicStream = { live: boolean | null; title: string; game: string; viewers: number; startedAt: string };
+
+export const UNKNOWN_STREAM: PublicStream = { live: null, title: '', game: '', viewers: 0, startedAt: '' };
+export const OFFLINE_STREAM: PublicStream = { live: false, title: '', game: '', viewers: 0, startedAt: '' };
+
+const text = (value: unknown, max: number): string => (typeof value === 'string' ? value.slice(0, max) : '');
+
+// Первая строка ответа Twitch Get Streams (или её отсутствие) в публичный вид. Только эти поля, остального Twitch не отдаём
+export const toPublicStream = (row: unknown): PublicStream => {
+  const stream = (row ?? null) as Record<string, unknown> | null;
+  if (!stream || stream.type !== 'live') return OFFLINE_STREAM;
+  const viewers = Number(stream.viewer_count);
+  return {
+    live: true,
+    title: text(stream.title, 140),
+    game: text(stream.game_name, 80),
+    viewers: Number.isFinite(viewers) && viewers > 0 ? Math.trunc(viewers) : 0,
+    startedAt: text(stream.started_at, 40),
+  };
+};
