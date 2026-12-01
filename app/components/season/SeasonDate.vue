@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // Личная дата канала на оверлее: компактная наклейка под шапкой слева, в полной теме ещё конфетти у боковых краёв.
 // Текст английский, как плашки других виджетов. Слой не ловит клики.
-import { affiliateYears } from '#shared/channelDates';
+import { affiliateYearsShown } from '#shared/channelDates';
 import type { SeasonIntensity } from '#shared/seasons';
 
 const props = defineProps<{ id: 'affiliate' | 'birthday'; intensity: SeasonIntensity }>();
 const full = computed(() => props.intensity === 'full');
 
-const years = affiliateYears(new Date());
+const years = affiliateYearsShown(new Date());
 const content = computed(() =>
   props.id === 'affiliate'
     ? { icon: 'i-lucide-party-popper', badge: String(years) }
@@ -31,7 +31,7 @@ const pieces = Array.from({ length: 28 }, (_, index) => {
 </script>
 
 <template>
-  <div v-if="id !== 'affiliate' || years >= 1" class="season-date pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+  <div class="season-date pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
     <template v-if="full">
       <span
         v-for="piece in pieces"
