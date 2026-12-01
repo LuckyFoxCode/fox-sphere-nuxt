@@ -37,36 +37,38 @@ const steps = [
         Сайт Twitch-канала luckyfoxcode: команды бота, игры, герои и экономика чата. Смотреть можно без входа.
       </p>
 
-      <SiteNewYearBanner v-if="christmas" />
-
-      <UCard class="w-full max-w-2xl" aria-live="polite">
-        <div v-if="!stream" class="flex flex-col gap-2">
-          <USkeleton class="h-5 w-40" />
-          <USkeleton class="h-4 w-64" />
-        </div>
-        <div v-else-if="stream.live" class="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <!-- В праздничной теме статус эфира и плашка Нового года стоят рядом, а не друг над другом -->
+      <div class="grid w-full gap-4" :class="christmas ? 'max-w-4xl md:grid-cols-2' : 'max-w-2xl'">
+        <UCard class="h-full" aria-live="polite">
+          <div v-if="!stream" class="flex flex-col gap-2">
+            <USkeleton class="h-5 w-40" />
+            <USkeleton class="h-4 w-64" />
+          </div>
+          <div v-else-if="stream.live" class="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <div class="flex min-w-0 flex-1 flex-col gap-1">
+              <span class="flex items-center gap-2 font-semibold text-highlighted">
+                <span class="size-2.5 rounded-full bg-error" aria-hidden="true" />
+                Сейчас в эфире
+              </span>
+              <span class="truncate text-sm text-default">{{ stream.title || 'Без названия' }}</span>
+              <span class="text-sm text-muted">
+                {{ stream.game || 'Игра не указана' }} · {{ formatNumber(stream.viewers) }} смотрят
+              </span>
+            </div>
+            <UButton to="https://www.twitch.tv/luckyfoxcode" target="_blank" rel="noopener" icon="i-lucide-twitch">Смотреть</UButton>
+          </div>
+          <div v-else class="flex flex-col gap-1">
             <span class="flex items-center gap-2 font-semibold text-highlighted">
-              <span class="size-2.5 rounded-full bg-error" aria-hidden="true" />
-              Сейчас в эфире
+              <span class="size-2.5 rounded-full bg-accented" aria-hidden="true" />
+              {{ stream?.live === false ? 'Сейчас офлайн' : 'Статус эфира неизвестен' }}
             </span>
-            <span class="truncate text-sm text-default">{{ stream.title || 'Без названия' }}</span>
             <span class="text-sm text-muted">
-              {{ stream.game || 'Игра не указана' }} · {{ formatNumber(stream.viewers) }} смотрят
+              {{ stream?.live === false ? 'Эфира нет. Загляните позже или напишите в чат на Twitch.' : 'Откройте Twitch, чтобы проверить самим.' }}
             </span>
           </div>
-          <UButton to="https://www.twitch.tv/luckyfoxcode" target="_blank" rel="noopener" icon="i-lucide-twitch">Смотреть</UButton>
-        </div>
-        <div v-else class="flex flex-col gap-1">
-          <span class="flex items-center gap-2 font-semibold text-highlighted">
-            <span class="size-2.5 rounded-full bg-accented" aria-hidden="true" />
-            {{ stream?.live === false ? 'Сейчас офлайн' : 'Статус эфира неизвестен' }}
-          </span>
-          <span class="text-sm text-muted">
-            {{ stream?.live === false ? 'Эфира нет. Загляните позже или напишите в чат на Twitch.' : 'Откройте Twitch, чтобы проверить самим.' }}
-          </span>
-        </div>
-      </UCard>
+        </UCard>
+        <SiteNewYearBanner v-if="christmas" class="h-full" />
+      </div>
     </section>
 
     <div class="grid items-start gap-4 lg:grid-cols-2 *:h-full">
