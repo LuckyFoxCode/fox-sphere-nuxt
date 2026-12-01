@@ -2,8 +2,12 @@
 // Карточка игры на странице «Игры»: что это и зачем, команды чата и ссылки. Слот по умолчанию виден
 // всегда, слот `details` свёрнут, чтобы страница оставалась короткой.
 import { CODE_COMMANDS, type CodeCommandName } from '#shared/commands';
+import type { SiteLocale } from '#shared/siteLocale';
+import { commandText } from '#shared/siteText/commands';
+import { UI_TEXT } from '#shared/siteText/games';
 
-defineProps<{
+// locale — язык сайта для зрителей; админка не передаёт его и остаётся русской
+const props = withDefaults(defineProps<{
   title: string;
   icon: string;
   summary: string;
@@ -13,7 +17,11 @@ defineProps<{
   /** Префикс команд; пока не загружен, команды не показываются */
   prefix: string;
   links?: readonly { label: string; to: string; icon: string }[];
-}>();
+  locale?: SiteLocale;
+}>(), { locale: 'ru' });
+const ui = computed(() => UI_TEXT[props.locale]);
+const hint = (name: CodeCommandName): string =>
+  commandText(props.locale).description(name, true, CODE_COMMANDS[name].description);
 
 const open = ref(false);
 </script>
@@ -45,7 +53,7 @@ const open = ref(false);
           color="neutral"
           variant="outline"
           class="font-mono"
-          :title="CODE_COMMANDS[name].description"
+          :title="hint(name)"
         >
           {{ prefix }}{{ name }}
         </UBadge>
@@ -59,7 +67,7 @@ const open = ref(false);
           :aria-expanded="open"
           @click="open = !open"
         >
-          {{ open ? 'Свернуть' : 'Подробнее' }}
+          {{ open ? ui.less : ui.more }}
         </UButton>
         <UButton
           v-for="link in links"

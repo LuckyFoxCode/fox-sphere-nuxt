@@ -62,6 +62,7 @@ export const en: SiteText = {
     openProfile: 'Open my profile',
   },
   common: { loadError: 'Could not load the data. Please refresh the page a bit later.' },
+  games: { title: 'Games', subtitle: 'Everything works in chat through commands. Press “Details” to see the rules and numbers.', commands: 'Commands' },
   commands: {
     title: 'Commands',
     subtitle: 'Type them in the channel chat. Some commands are for moderators and the streamer only.',
