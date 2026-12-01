@@ -20,6 +20,22 @@ export const SEASONS = [
     from: { month: 12, day: 1 },
     to: { month: 1, day: 10 },
   },
+  {
+    id: 'affiliate',
+    title: 'Годовщина партнёрки',
+    description:
+      'Личная дата канала: 12 января, год с получения статуса партнёра Twitch. Оверлей: плашка под шапкой, в полной теме ещё конфетти. Сайт: плашка на главной. В год получения (2026) ничего не показывается.',
+    from: { month: 1, day: 10 },
+    to: { month: 1, day: 14 },
+  },
+  {
+    id: 'birthday',
+    title: 'День рождения стримера',
+    description:
+      'Личная дата канала: 18 октября. Оверлей: плашка с поздравлением под шапкой, в полной теме ещё конфетти. Сайт: плашка на главной.',
+    from: { month: 10, day: 17 },
+    to: { month: 10, day: 19 },
+  },
 ] as const satisfies readonly SeasonInfo[];
 
 export type SeasonId = (typeof SEASONS)[number]['id'];

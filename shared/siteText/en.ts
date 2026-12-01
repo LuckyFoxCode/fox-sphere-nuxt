@@ -63,6 +63,17 @@ export const en: SiteText = {
   },
   common: { loadError: 'Could not load the data. Please refresh the page a bit later.' },
   games: { title: 'Games', subtitle: 'Everything works in chat through commands. Press “Details” to see the rules and numbers.', commands: 'Commands' },
+  dates: {
+    affiliate: {
+      title: '{n} {years} as a Twitch affiliate!',
+      years: ['year', 'years'],
+      text: 'Affiliate since January 12, 2026. Thank you for being here.',
+    },
+    birthday: {
+      title: 'The streamer’s birthday',
+      text: 'luckyfoxcode celebrates a birthday on October 18. Congratulate in chat!',
+    },
+  },
   commands: {
     title: 'Commands',
     subtitle: 'Type them in the channel chat. Some commands are for moderators and the streamer only.',

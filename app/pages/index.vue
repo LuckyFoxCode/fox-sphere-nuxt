@@ -65,6 +65,7 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
         </UCard>
         <SiteNewYearBanner v-if="christmas" class="h-full" />
       </div>
+      <SiteDateBanner />
     </section>
 
     <div class="grid items-start gap-4 lg:grid-cols-2 *:h-full">
