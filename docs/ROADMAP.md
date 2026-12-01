@@ -200,7 +200,8 @@
 - ✅ Каркас: layout `site` (шапка, подвал), главная `/`, `/me`, `/privacy`, вход зрителя через Twitch без прав (`/auth/twitch/viewer/login`, cookie `fox_viewer_<порт>`, `/api/me/session`, `/api/me/logout`)
 - ✅ Команды, игры, герои и магазин (`/commands`, `/games`, `/heroes`), публичный `/api/public/info`
 - ✅ Экономика `/economy`, зрители `/viewers`, профиль `/u/<ник>`, свой профиль `/me` с историей монет и флагом «скрыть профиль» (`Viewer.hideProfile`, нужен `pnpm db:push:dev`), лимит запросов по IP
-- Дальше: страница «Соцсети» в админке, перевод интерфейса
+- ✅ Страница «Соцсети» в админке (`/admin/socials`, `SystemState.socials`, `/api/public/socials`): ссылки подвала из базы; нужен `pnpm prisma:generate` и `pnpm db:push:dev`
+- Дальше: команда `!site`, перевод интерфейса
 
 Большое:
 
