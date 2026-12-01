@@ -208,3 +208,14 @@ export const getHeroStats = (id: string, level = 1): HeroStats => {
     speed: hero.baseStats.speed,
   };
 };
+
+// Предел каждого стата по каталогу: лучший герой на своём максимальном уровне. По нему рисуются полоски в карточках
+export const getMaxHeroStats = (): HeroStats => {
+  const all = HEROES.map((hero) => getHeroStats(hero.id, hero.maxLevel));
+  return {
+    health: Math.max(0, ...all.map((stats) => stats.health)),
+    attack: Math.max(0, ...all.map((stats) => stats.attack)),
+    defense: Math.max(0, ...all.map((stats) => stats.defense)),
+    speed: Math.max(0, ...all.map((stats) => stats.speed)),
+  };
+};

@@ -42,7 +42,8 @@ export type AdminViewerDetails = {
   counters: AchievementCounters;
   // Награждённые стрики просмотров, новые сверху
   streaks: { value: number; createdAt: string }[];
-  heroes: { id: string; name: string; level: number; active: boolean }[];
+  // towerFloor — этажей башни, пройденных именно этим героем; since — когда куплен
+  heroes: { id: string; name: string; level: number; active: boolean; towerFloor: number; since: string }[];
   // Все операции с монетами, новые сверху
   history: AdminCoinRecord[];
 };
