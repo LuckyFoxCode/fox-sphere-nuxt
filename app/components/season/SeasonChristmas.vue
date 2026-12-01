@@ -3,7 +3,8 @@
 // Лёгкая тема — сдержанная: гирлянда с бегущим мягким свечением огней и немного снега.
 // Полная — богаче: огни горят ярче и быстрее, на гирлянде качаются шары, звёзды и капли, на крючках остролист,
 // в верхних углах еловые ветки. Снег в обеих темах один и тот же по характеру (в полной его больше).
-// Внизу справа стоит небольшая ёлочка. Центр кадра свободен: снег падает только в боковых полосах, гирлянда занимает верхние ~90 px и рисуется
+// Внизу справа стоит небольшая ёлочка, а по центру внизу костёр: вокруг него греются герои (см. shared/campfire.ts).
+// Остальной центр кадра свободен: снег падает только в боковых полосах, гирлянда занимает верхние ~90 px и рисуется
 // под виджетами (в сцене слой стоит первым). Слой не ловит клики: pointer-events отключены.
 import type { SeasonIntensity } from '#shared/seasons';
 
@@ -125,6 +126,11 @@ const treeBulbs = swags.flatMap((swag, row) =>
     };
   }),
 );
+// Угли костра: только в полной теме, детерминированно (как и снег)
+const embers = computed(() =>
+  full.value ? Array.from({ length: 6 }, (_, i) => ({ x: 40 + ((i * 7) % 24), delay: -(i * 0.9), drift: ((i % 3) - 1) * 10 })) : [],
+);
+
 // Снег: детерминированный набор (без Math.random), чтобы сцена выглядела одинаково при каждой перезагрузке OBS
 type Flake = { side: 'left' | 'right'; offset: number; size: number; duration: number; delay: number; sway: number; opacity: number };
 const STRIP = 150; // ширина боковой полосы, px
@@ -260,6 +266,37 @@ const flakes = computed<Flake[]>(() => {
       <polygon :points="STAR" transform="translate(60 15) scale(1.15)" fill="#f6d98a" stroke="#fff3c4" stroke-width="1" stroke-linejoin="round" class="star" />
     </svg>
 
+    <!-- Костёр по центру нижней полосы: герои собираются вокруг него (shared/campfire.ts, CAMPFIRE_X_PERCENT = 50).
+         Пламя мерцает на CSS-анимации, угли в полной теме летят вверх; на кадр ничего не считается -->
+    <svg class="campfire absolute bottom-1 left-1/2 -translate-x-1/2" width="104" height="112" viewBox="0 0 104 112">
+      <defs>
+        <radialGradient id="fire-glow">
+          <stop offset="0" stop-color="#ffb36b" stop-opacity="0.55" />
+          <stop offset="1" stop-color="#ffb36b" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="fire-outer" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#e8743b" />
+          <stop offset="1" stop-color="#f6c36a" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="52" cy="96" rx="50" ry="14" fill="url(#fire-glow)" class="fire-glow" />
+      <g class="flame flame-outer">
+        <path d="M52 20 C66 40 78 54 70 78 C66 92 38 92 34 78 C26 54 40 40 52 20 Z" fill="url(#fire-outer)" />
+      </g>
+      <g class="flame flame-inner">
+        <path d="M52 44 C60 56 66 66 62 80 C59 88 45 88 42 80 C38 66 46 56 52 44 Z" fill="#fff0b3" />
+      </g>
+      <!-- Брёвна крест-накрест и снежная кромка -->
+      <g stroke-linecap="round">
+        <line x1="22" y1="96" x2="82" y2="84" stroke="#6b4a3c" stroke-width="9" />
+        <line x1="22" y1="84" x2="82" y2="96" stroke="#7b5b4d" stroke-width="9" />
+      </g>
+      <ellipse cx="52" cy="100" rx="46" ry="5" fill="#f2ecf6" fill-opacity="0.8" />
+      <g class="embers" fill="#ffd27a">
+        <circle v-for="(ember, index) in embers" :key="index" :cx="ember.x" cy="70" r="1.8" class="ember" :style="{ animationDelay: `${ember.delay}s`, '--drift': `${ember.drift}px` }" />
+      </g>
+    </svg>
+
     <div
       v-for="(flake, index) in flakes"
       :key="`f${index}`"
@@ -291,6 +328,63 @@ const flakes = computed<Flake[]>(() => {
 /* Ёлочка светится мягким тёплым светом */
 .tree {
   filter: drop-shadow(0 0 8px rgba(255, 220, 160, 0.3));
+}
+
+/* Костёр: пламя качается и подрагивает, свечение дышит. В лёгкой теме он меньше и спокойнее */
+.campfire {
+  filter: drop-shadow(0 0 10px rgba(255, 170, 90, 0.35));
+}
+.is-light .campfire {
+  transform-origin: bottom center;
+  scale: 0.8;
+}
+.flame {
+  transform-origin: 52px 90px;
+  animation: flame-flicker 1.1s ease-in-out infinite alternate;
+}
+.flame-inner {
+  animation-duration: 0.8s;
+  animation-delay: -0.3s;
+}
+.fire-glow {
+  animation: fire-breath 2.4s ease-in-out infinite alternate;
+}
+.ember {
+  opacity: 0;
+  animation: ember-rise 3.2s ease-out infinite;
+}
+@keyframes flame-flicker {
+  from {
+    transform: scale(1, 0.94) skewX(-2deg);
+  }
+  to {
+    transform: scale(0.96, 1.05) skewX(2deg);
+  }
+}
+@keyframes fire-breath {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ember-rise {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -60px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flame,
+  .fire-glow,
+  .ember {
+    animation: none;
+  }
 }
 
 /* Гирлянда заметнее снега: прозрачность стоит на ней, а не на всём слое, снег остался прежним */

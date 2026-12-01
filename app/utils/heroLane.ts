@@ -5,6 +5,12 @@ export type HeroLaneHost = {
   addHero: (userId: string, heroId: string) => void;
   attachLabel: (userId: string, label: HTMLElement) => void;
   removeHero: (userId: string) => void;
+  // Костёр темы: включить/выключить, отправить греться, подойти к другому герою. Поведение, не состояние:
+  // в буфер не попадает, а без сцены тихо ничего не делает
+  setCampfire: (on: boolean) => void;
+  warm: (userId: string) => boolean;
+  visit: (userId: string, targetId: string) => boolean;
+  isWarming: (userId: string) => boolean;
 };
 
 const requested = new Map<string, string>();
@@ -16,6 +22,7 @@ const generations = new Map<string, number>();
 
 let host: HeroLaneHost | null = null;
 let nextGeneration = 0;
+let campfireOn = false;
 
 const flush = (): void => {
   if (!host) return;
@@ -34,6 +41,7 @@ const flush = (): void => {
 export const setHeroLaneHost = (next: HeroLaneHost | null): void => {
   host = next;
   added.clear();
+  host?.setCampfire(campfireOn);
   flush();
 };
 
@@ -63,3 +71,13 @@ export const removeHero = (userId: string, generation?: number): void => {
   added.delete(userId);
   host?.removeHero(userId);
 };
+
+// Костёр запоминается и переживает пересоздание сцены (ресайз OBS, перезагрузка источника)
+export const setCampfire = (on: boolean): void => {
+  campfireOn = on;
+  host?.setCampfire(on);
+};
+
+export const warmHero = (userId: string): boolean => host?.warm(userId) ?? false;
+export const visitHero = (userId: string, targetId: string): boolean => host?.visit(userId, targetId) ?? false;
+export const isHeroWarming = (userId: string): boolean => host?.isWarming(userId) ?? false;

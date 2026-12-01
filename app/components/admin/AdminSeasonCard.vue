@@ -52,7 +52,10 @@ const save = async (patch: { mode?: SeasonMode; intensity?: SeasonIntensity }) =
   <UCard>
     <template #header>
       <div class="flex items-center justify-between gap-4">
-        <h2 class="text-lg font-semibold text-highlighted">{{ season.title }}</h2>
+        <h2 class="flex items-center gap-2 text-lg font-semibold text-highlighted">
+          {{ season.title }}
+          <AdminFeatureBadges id="campfire" />
+        </h2>
         <UBadge :color="showing ? 'success' : 'neutral'" variant="subtle">
           {{ showing ? 'сейчас на сцене' : 'сейчас не показывается' }}
         </UBadge>
