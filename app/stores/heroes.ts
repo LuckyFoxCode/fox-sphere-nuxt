@@ -1,9 +1,13 @@
 import { defineStore } from 'pinia';
+import { findMentionedUserIds } from '#shared/campfire';
+import { visitHero } from '~/utils/heroLane';
 import type { ChatMessagePayload, HeroChangedPayload } from '#shared/events';
 
 // Зритель на полосе героев: данные для подписи над спрайтом и пузырь с его последним сообщением
 export type ActiveHero = {
   userId: string;
+  // Логин Twitch (строчными): по нему и по displayName находят адресата @упоминания
+  username: string;
   heroId: string;
   displayName: string;
   color: string;
@@ -27,6 +31,8 @@ export const useHeroesStore = defineStore('heroes', () => {
   const heroes = ref(new Map<string, ActiveHero>());
   // Таймеры вне реактивного состояния и по userId: таймер, захвативший сырой объект, писал бы мимо
   // реактивного прокси, и пузырь не пропал бы. Поэтому в колбэке запись берётся из Map заново.
+  // Когда в чате писали в последний раз: костёр зовёт греться, пока чат молчит
+  const lastMessageAt = ref(Date.now());
   const ttlTimers = new Map<string, ReturnType<typeof setTimeout>>();
   const messageTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -44,6 +50,7 @@ export const useHeroesStore = defineStore('heroes', () => {
     const { userId } = payload;
 
     const fields = {
+      username: payload.username,
       heroId: payload.hero.heroId,
       displayName: payload.displayName,
       color: payload.color,
@@ -65,8 +72,24 @@ export const useHeroesStore = defineStore('heroes', () => {
 
     const entry = heroes.value.get(userId);
     if (!entry) return;
-    entry.message = payload.text;
-    entry.emotes = payload.emotes;
+    lastMessageAt.value = Date.now();
+    showMessage(userId, payload.text, payload.emotes);
+
+    // @ник другого героя на полосе: автор подходит к нему (сцена сама решает, включён ли костёр)
+    const mentioned = findMentionedUserIds(payload.text, userId, [...heroes.value.values()]);
+    if (mentioned[0]) {
+      const target = mentioned[0];
+      // После отрисовки: у только что появившегося автора спрайт готов лишь к концу кадра
+      void nextTick(() => visitHero(userId, target));
+    }
+  };
+
+  // Пузырь над героем на 8 секунд; им же говорит и костёр (реплика-зов)
+  const showMessage = (userId: string, text: string, emotes: Record<string, string[]> = {}) => {
+    const entry = heroes.value.get(userId);
+    if (!entry) return;
+    entry.message = text;
+    entry.emotes = emotes;
     clearTimeout(messageTimers.get(userId));
     messageTimers.set(
       userId,
@@ -88,5 +111,5 @@ export const useHeroesStore = defineStore('heroes', () => {
 
   const list = computed(() => [...heroes.value.values()]);
 
-  return { list, onMessage, onHeroChanged };
+  return { list, lastMessageAt, onMessage, onHeroChanged, showMessage };
 });

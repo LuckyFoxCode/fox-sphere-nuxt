@@ -24,6 +24,7 @@ export const FEATURES = {
   'raid-boss': { stage: 'beta', since: '0.7.0' },
   'widget:raidboss': { stage: 'beta', since: '0.7.0' },
   'admin-palettes': { stage: 'beta', since: '0.8.0' },
+  campfire: { stage: 'beta', since: '0.9.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;

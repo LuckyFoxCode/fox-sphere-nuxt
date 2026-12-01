@@ -1,11 +1,22 @@
 import Phaser from 'phaser';
 import { HEROES } from '#shared/heroes';
 import { getRandomInt, WANDER_START_X } from '~/utils/wander';
+import {
+  CAMPFIRE_X_PERCENT,
+  pickFreeSlot,
+  randomVisitMs,
+  randomWarmMs,
+  slotX,
+  visitX,
+} from '#shared/campfire';
 import { setHeroLaneHost } from '~/utils/heroLane';
 import { HeroAgent, heroIdleKey, heroWalkKey } from './HeroAgent';
 
 export class HeroScene extends Phaser.Scene {
   private readonly agents = new Map<string, HeroAgent>();
+  // userId -> место у костра; пока герой греется, место занято
+  private readonly slots = new Map<string, number>();
+  private campfire = false;
 
   constructor() {
     super({ key: 'HeroScene' });
@@ -40,6 +51,10 @@ export class HeroScene extends Phaser.Scene {
       addHero: (userId, heroId) => this.addHero(userId, heroId),
       attachLabel: (userId, label) => this.agents.get(userId)?.setLabel(label),
       removeHero: (userId) => this.removeHero(userId),
+      setCampfire: (on) => this.setCampfire(on),
+      warm: (userId) => this.warm(userId),
+      visit: (userId, targetId) => this.visit(userId, targetId),
+      isWarming: (userId) => this.slots.has(userId),
     });
 
     this.events.on(Phaser.Scenes.Events.UPDATE, this.handleUpdate, this);
@@ -54,7 +69,45 @@ export class HeroScene extends Phaser.Scene {
     this.agents.set(userId, new HeroAgent(this, heroId, startX));
   }
 
+  // Костёр включается вместе с темой. Выключение ничего не обрывает: греющиеся доживают свои 10-15 секунд
+  private setCampfire(on: boolean): void {
+    this.campfire = on;
+  }
+
+  // Герой идёт к ближайшему свободному месту у костра; false, если костра нет, героя нет или круг полон
+  private warm(userId: string): boolean {
+    const agent = this.agents.get(userId);
+    if (!this.campfire || !agent) return false;
+
+    const taken = new Set(this.slots.values());
+    const current = this.slots.get(userId);
+    if (current !== undefined) taken.delete(current);
+    const slot = pickFreeSlot(taken, agent.xPercent);
+    if (slot === null) return false;
+
+    this.slots.set(userId, slot);
+    agent.goTo(slotX(slot), randomWarmMs(), CAMPFIRE_X_PERCENT, () => {
+      // Место отпускаем только если оно всё ещё наше: новый заход мог занять другое
+      if (this.slots.get(userId) === slot) this.slots.delete(userId);
+    });
+    return true;
+  }
+
+  // @упоминание: автор подходит к адресату и встаёт рядом. Если адресат греется, автор садится к костру
+  private visit(userId: string, targetId: string): boolean {
+    const agent = this.agents.get(userId);
+    const target = this.agents.get(targetId);
+    if (!this.campfire || !agent || !target || userId === targetId) return false;
+
+    if (this.slots.has(targetId) && this.warm(userId)) return true;
+
+    const targetX = target.xPercent;
+    agent.goTo(visitX(agent.xPercent, targetX), randomVisitMs(), targetX);
+    return true;
+  }
+
   private removeHero(userId: string): void {
+    this.slots.delete(userId);
     const agent = this.agents.get(userId);
     if (!agent) return;
     agent.destroy();
