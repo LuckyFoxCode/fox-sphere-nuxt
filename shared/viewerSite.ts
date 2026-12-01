@@ -82,6 +82,8 @@ export type PublicViewers = { viewers: PublicViewer[]; hiddenCount: number };
 
 export type PublicViewerProfile = {
   viewer: PublicViewer;
+  // Аватарка Twitch (https, *.jtvnw.net) или пусто — тогда рисуется буква
+  avatar: string;
   createdAt: string;
   lastXpAt: string | null;
   spinsCount: number;

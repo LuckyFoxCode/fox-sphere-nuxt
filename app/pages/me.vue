@@ -104,7 +104,7 @@ const error = computed(() => VIEWER_LOGIN_ERRORS[String(route.query.error ?? '')
             <h2 class="text-lg font-semibold text-highlighted">Приватность</h2>
           </template>
           <div class="flex flex-col gap-3">
-            <USwitch v-model="hide" :disabled="saving" label="Скрыть мой профиль" description="Вас не будет в списке зрителей и в топах, а страница /u/ник перестанет открываться." @update:model-value="saveHide" />
+            <USwitch v-model="hide" :disabled="saving || !me?.profile" label="Скрыть мой профиль" :description="me && !me.profile ? 'Станет доступно после вашего первого сообщения в чате на стриме.' : 'Вас не будет в списке зрителей и в топах, а страница /u/ник перестанет открываться.'" @update:model-value="saveHide" />
             <p v-if="saveError" class="text-sm text-error">{{ saveError }}</p>
             <NuxtLink v-if="me?.profile && !hide" :to="`/u/${encodeURIComponent(me.profile.viewer.username)}`" class="text-sm text-primary hover:underline">
               Так вас видят другие
