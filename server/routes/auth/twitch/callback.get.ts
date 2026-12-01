@@ -88,6 +88,10 @@ export default defineEventHandler(async (event) => {
       displayName: profile.displayName,
       avatar: profile.avatar,
     });
+    // Стример, вошедший на сайт, сразу входит и в админку: личность уже подтверждена Twitch, второй вход не нужен
+    if (isAdminConfigured() && who.user_id === allowedAdminId()) {
+      await createAdminSession(event, { twitchId: who.user_id, login: who.login });
+    }
     return sendRedirect(event, '/me');
   }
 
