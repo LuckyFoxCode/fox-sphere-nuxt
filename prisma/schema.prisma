@@ -141,6 +141,7 @@ model SystemState {
   raidBossTimer     Boolean   @default(false) // раз за стрим, через несколько часов эфира
   raidBossRewardId  String? // id награды за баллы, созданной ботом (Twitch не даёт управлять чужими)
   raidBossTimerFor  String? // начало стрима (ISO), для которого босс по таймеру уже вызван
+  adminPalette      String? // id набора цветов админки (shared/adminPalette.ts); null — первый набор, Янтарь
   seasons           String? // JSON {id: {mode, intensity}} — сезонные темы оверлея; null — все выключены, см. shared/seasons.ts
   updatedAt         DateTime  @updatedAt
 }

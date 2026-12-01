@@ -3,6 +3,10 @@
 // иначе «выбрано» и «успех» или «инфо» выглядят одинаково. error везде красный.
 // Значения — имена цветов Tailwind. swatch и surface — цвета для превью набора в настройках.
 // Первый набор — тот, что в app/app.config.ts.
+import type { AdminPaletteId } from '../../shared/adminPalette';
+
+export type { AdminPaletteId };
+
 export const ADMIN_PALETTES = [
   {
     id: 'amber',
@@ -101,8 +105,3 @@ export const ADMIN_PALETTES = [
     surface: 'oklch(21.6% 0.006 56)',
   },
 ] as const;
-
-export type AdminPaletteId = (typeof ADMIN_PALETTES)[number]['id'];
-
-// Наборы, которых больше нет: сохранённый выбор переходит на ближайший по смыслу
-export const LEGACY_PALETTES: Record<string, AdminPaletteId> = { teal: 'emerald', lime: 'emerald' };

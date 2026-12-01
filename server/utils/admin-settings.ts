@@ -1,4 +1,5 @@
 // Настройки из базы и состояние входов Twitch для админки. Сами токены наружу не отдаются.
+import { toAdminPaletteId, type AdminPaletteId } from '../../shared/adminPalette';
 import { toLang, type Lang } from '../../shared/i18n';
 import type { AdminAccount } from '../../shared/settings';
 import { isSameAccount } from '../../shared/twitch';
@@ -62,3 +63,16 @@ export const setSeason = async ({ id, mode, intensity }: SeasonUpdate): Promise<
     await tx.systemState.upsert({ where: { id: STATE_ID }, create: { id: STATE_ID, seasons }, update: { seasons } });
     return next;
   });
+
+export const getAdminPalette = async (): Promise<AdminPaletteId | null> => {
+  const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { adminPalette: true } });
+  return toAdminPaletteId(row?.adminPalette);
+};
+
+export const setAdminPalette = async (adminPalette: AdminPaletteId): Promise<void> => {
+  await prisma.systemState.upsert({
+    where: { id: STATE_ID },
+    create: { id: STATE_ID, adminPalette },
+    update: { adminPalette },
+  });
+};
