@@ -201,6 +201,7 @@
 - ✅ Команды, игры, герои и магазин (`/commands`, `/games`, `/heroes`), публичный `/api/public/info`
 - ✅ Экономика `/economy`, зрители `/viewers`, профиль `/u/<ник>`, свой профиль `/me` с историей монет и флагом «скрыть профиль» (`Viewer.hideProfile`, нужен `pnpm db:push:dev`), лимит запросов по IP
 - ✅ Страница «Соцсети» в админке (`/admin/socials`, `SystemState.socials`, `/api/public/socials`): ссылки подвала из базы; нужен `pnpm prisma:generate` и `pnpm db:push:dev`
+- ✅ Lighthouse (боевая сборка со сжатием, как за Caddy): доступность 100, SEO 100, практики 100; скорость компьютер 97–99, телефон 75–80 (упирается в размер JS, сайт рисуется в браузере)
 - ✅ Превью ссылок (og-теги, `public/og.png`, `SITE_URL`), `robots.txt`, `sitemap.xml`, noindex для `/u/*` и `/me`; аватарки Twitch у зрителей (`server/utils/twitch-app.ts`)
 - ✅ Новая главная (статус эфира через Twitch Get Streams `/api/public/stream`, топ-5, экономика, «как это работает»), кнопка «Twitch» в шапке, подсветка текущего раздела
 - Дальше: команда `!site`, перевод интерфейса

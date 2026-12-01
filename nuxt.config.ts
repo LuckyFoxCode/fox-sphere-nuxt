@@ -27,6 +27,8 @@ export default defineNuxtConfig({
       ],
     },
   },
+  // Пока JS грузится, вместо белого экрана тёмная заставка (app/spa-loading-template.html)
+  spaLoadingTemplate: true,
   // Nuxt UI нужен только админке (/admin). Он же подключает плагин Tailwind для Vite
   modules: ['@pinia/nuxt', '@nuxt/ui'],
   // Тема админки всегда тёмная, шрифты локальные: ни переключатель темы, ни загрузка шрифтов не нужны

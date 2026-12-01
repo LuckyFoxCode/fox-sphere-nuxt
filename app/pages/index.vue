@@ -119,8 +119,8 @@ const steps = [
       </div>
       <p class="text-sm text-muted">
         Свой профиль виден всем по умолчанию, но его можно скрыть в настройках.
-        <NuxtLink v-if="!user" to="/auth/twitch/viewer/login" external class="text-primary hover:underline">Войти через Twitch</NuxtLink>
-        <NuxtLink v-else to="/me" class="text-primary hover:underline">Открыть мой профиль</NuxtLink>
+        <NuxtLink v-if="!user" to="/auth/twitch/viewer/login" external class="text-primary underline underline-offset-2">Войти через Twitch</NuxtLink>
+        <NuxtLink v-else to="/me" class="text-primary underline underline-offset-2">Открыть мой профиль</NuxtLink>
       </p>
     </section>
   </div>
