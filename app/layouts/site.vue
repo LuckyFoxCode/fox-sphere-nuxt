@@ -2,6 +2,7 @@
 // Каркас сайта для зрителей: шапка, страница, подвал. Стиль и цвета те же, что у админки (docs/ADMIN-UI.md).
 import { en, ru, uk } from '@nuxt/ui/locale';
 import '~/assets/css/admin.css';
+import { affiliateYears } from '#shared/channelDates';
 
 const { locale } = useSiteI18n();
 useHead({ htmlAttrs: { class: 'dark', lang: locale }, titleTemplate: (title) => (title ? `${title} · Foxsphere` : 'Foxsphere') });
@@ -15,6 +16,10 @@ const { load, loaded } = useSiteUser();
 // Праздничная тема: тот же переключатель, что у оверлея; на сайте достаточно прочитать его один раз
 const christmas = useSiteChristmas();
 const seasons = useSeasons();
+const birthday = computed(() => seasons.active('birthday'));
+const affiliate = computed(() => (affiliateYears(new Date()) >= 1 ? seasons.active('affiliate') : null));
+const confetti = computed(() => birthday.value ?? affiliate.value);
+const valentine = computed(() => seasons.active('valentine'));
 onMounted(() => {
   if (!loaded.value) load();
   void seasons.refresh();
@@ -30,6 +35,8 @@ onMounted(() => {
       </main>
       <SiteFooter />
       <SiteSnow v-if="christmas === 'full'" />
+      <SiteConfetti v-if="confetti" :full="confetti === 'full'" />
+      <SiteHearts v-if="valentine === 'full'" />
     </div>
   </UApp>
 </template>

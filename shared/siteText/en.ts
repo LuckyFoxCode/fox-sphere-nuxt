@@ -64,6 +64,10 @@ export const en: SiteText = {
   common: { loadError: 'Could not load the data. Please refresh the page a bit later.' },
   games: { title: 'Games', subtitle: 'Everything works in chat through commands. Press “Details” to see the rules and numbers.', commands: 'Commands' },
   dates: {
+    valentine: {
+      title: 'Happy Valentine’s Day!',
+      text: 'It’s the day of love. Send a little warmth in chat to someone you appreciate.',
+    },
     affiliate: {
       title: '{n} {years} as a Twitch affiliate!',
       years: ['year', 'years'],
