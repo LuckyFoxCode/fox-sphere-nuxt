@@ -1,13 +1,11 @@
 <script setup lang="ts">
 // Личная страница зрителя: свой профиль, переключатель приватности, цвета сайта, последние операции с монетами и выход.
 import { avatarLetter, VIEWER_LOGIN_ERRORS, type MeProfile } from '#shared/viewerSite';
-import { ADMIN_PALETTES } from '~/utils/adminPalettes';
 
 definePageMeta({ layout: 'site' });
 useHead({ title: 'Мой профиль' });
 
 const { user, loaded } = useSiteUser();
-const { current, chooseLocal } = useAdminPalette();
 
 const me = ref<MeProfile | null>(null);
 const hide = ref(false);
@@ -71,44 +69,7 @@ const error = computed(() => VIEWER_LOGIN_ERRORS[String(route.query.error ?? '')
           </div>
         </UCard>
 
-        <UCard>
-          <template #header>
-            <h2 class="text-lg font-semibold text-highlighted">Цвета сайта</h2>
-          </template>
-          <div class="flex flex-col gap-4">
-            <div class="flex flex-wrap gap-2" role="group" aria-label="Набор цветов">
-              <UButton
-                v-for="palette in ADMIN_PALETTES"
-                :key="palette.id"
-                size="lg"
-                color="neutral"
-                :variant="current === palette.id ? 'outline' : 'subtle'"
-                :class="current === palette.id && 'ring-2 ring-primary'"
-                :aria-pressed="current === palette.id"
-                @click="chooseLocal(palette.id)"
-              >
-                <span class="flex size-6 items-center justify-center rounded-md ring-1 ring-default" :style="{ background: palette.surface }">
-                  <span class="size-3 rounded-full" :style="{ background: palette.swatch }" />
-                </span>
-                {{ palette.label }}
-              </UButton>
-            </div>
-            <p class="text-sm text-muted">Выбор запоминается в этом браузере.</p>
-          </div>
-        </UCard>
-
-        <UCard>
-          <template #header>
-            <h2 class="text-lg font-semibold text-highlighted">Приватность</h2>
-          </template>
-          <div class="flex flex-col gap-3">
-            <USwitch v-model="hide" :disabled="saving || !me?.profile" label="Скрыть мой профиль" :description="me && !me.profile ? 'Станет доступно после вашего первого сообщения в чате на стриме.' : 'Вас не будет в списке зрителей и в топах, а страница /u/ник перестанет открываться.'" @update:model-value="saveHide" />
-            <p v-if="saveError" class="text-sm text-error">{{ saveError }}</p>
-            <NuxtLink v-if="me?.profile && !hide" :to="`/u/${encodeURIComponent(me.profile.viewer.username)}`" class="text-sm text-primary hover:underline">
-              Так вас видят другие
-            </NuxtLink>
-          </div>
-        </UCard>
+        <MeSettings v-if="me && !me.profile" v-model:hide="hide" :username="null" :saving="saving" :save-error="saveError" @save="saveHide" />
 
         <UAlert
           v-if="me && !me.profile"
@@ -119,8 +80,11 @@ const error = computed(() => VIEWER_LOGIN_ERRORS[String(route.query.error ?? '')
           description="Напишите что-нибудь в чат на стриме, и здесь появятся уровень, монеты и ачивки."
         />
         <template v-if="me?.profile">
-          <ViewerProfile :profile="me.profile" />
-          <ViewerCoins :history="me.history" :coins="me.profile.viewer.coins" />
+          <ViewerProfile :profile="me.profile" :history="me.history">
+            <template #settings>
+              <MeSettings v-model:hide="hide" :username="me.profile.viewer.username" :saving="saving" :save-error="saveError" @save="saveHide" />
+            </template>
+          </ViewerProfile>
         </template>
       </template>
     </template>
