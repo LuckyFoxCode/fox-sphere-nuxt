@@ -3,7 +3,13 @@
 // Twitch. Белый цвет neutral не берём: метка сливалась бы с ником; `viewer` приглушён до серого.
 import type { AdminViewer } from '#shared/viewers';
 
-const props = defineProps<{ viewer: AdminViewer }>();
+// Нужны только флаги: метки показывают и админка (AdminViewer), и сайт (PublicViewer)
+const props = defineProps<{
+  viewer: Pick<
+    AdminViewer,
+    'isStreamer' | 'isBot' | 'isFollower' | 'isMod' | 'isSubscriber' | 'isFounder' | 'isPermanentVip' | 'isLuckyVip' | 'hasTicket'
+  >;
+}>();
 
 const badges = computed(() => {
   const viewer = props.viewer;

@@ -8,8 +8,8 @@ const sections = [
   { title: 'Команды', text: 'Что умеет бот в чате и как этим пользоваться.', icon: 'i-lucide-terminal', to: '/commands' },
   { title: 'Игры', text: 'Рулетка, рыбалка, башня, дуэли и рейд-босс: правила и числа.', icon: 'i-lucide-gamepad-2', to: '/games' },
   { title: 'Герои и магазин', text: 'Все герои, их характеристики по уровням и цены.', icon: 'i-lucide-swords', to: '/heroes' },
-  { title: 'Экономика', text: 'Сколько монет в обороте, куда уходят и откуда берутся.', icon: 'i-lucide-coins' },
-  { title: 'Зрители', text: 'Список зрителей, профили и статистика каждого.', icon: 'i-lucide-users' },
+  { title: 'Экономика', text: 'Сколько монет в обороте, куда уходят и откуда берутся.', icon: 'i-lucide-coins', to: '/economy' },
+  { title: 'Зрители', text: 'Список зрителей, профили и статистика каждого.', icon: 'i-lucide-users', to: '/viewers' },
   { title: 'Мой профиль', text: 'Ваша статистика и цвета сайта. Нужен вход через Twitch.', icon: 'i-lucide-user', to: '/me' },
 ];
 </script>

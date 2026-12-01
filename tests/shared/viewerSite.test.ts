@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { avatarLetter, publicTextCommands, safeAvatarUrl, siteLinkFor } from '../../shared/viewerSite';
+import {
+  avatarLetter,
+  findViewerByName,
+  HIDDEN_VIEWER_NAME,
+  publicTextCommands,
+  safeAvatarUrl,
+  siteLinkFor,
+  toPublicTop,
+  toPublicViewer,
+} from '../../shared/viewerSite';
 
 describe('safeAvatarUrl', () => {
   it('пропускает https-адрес с CDN Twitch', () => {
@@ -62,5 +71,73 @@ describe('siteLinkFor', () => {
   });
   it('остальное не трогает', () => {
     expect(siteLinkFor('/heroes')).toBe('/heroes');
+  });
+});
+
+describe('toPublicViewer', () => {
+  const row = {
+    twitchId: '42',
+    username: 'Fox',
+    lvl: 3,
+    xp: 120,
+    coins: 55,
+    isMod: false,
+    isSubscriber: true,
+    isFounder: false,
+    isPermanentVip: false,
+    isLuckyVip: false,
+    hasTicket: true,
+    secretToken: 'x',
+  };
+
+  it('отдаёт только перечисленные поля и не показывает twitchId', () => {
+    const result = toPublicViewer(row, '1', '2');
+    expect(Object.keys(result).sort()).toEqual(
+      [
+        'coins', 'hasTicket', 'isBot', 'isFollower', 'isFounder', 'isLuckyVip', 'isMod', 'isPermanentVip',
+        'isStreamer', 'isSubscriber', 'lvl', 'username', 'xp',
+      ].sort(),
+    );
+    expect(JSON.stringify(result)).not.toContain('42');
+    expect(JSON.stringify(result)).not.toContain('secretToken');
+  });
+
+  it('узнаёт стримера и бота', () => {
+    expect(toPublicViewer(row, '42', '2').isStreamer).toBe(true);
+    expect(toPublicViewer(row, '1', '42').isBot).toBe(true);
+    // бот и стример — один аккаунт: это стример
+    expect(toPublicViewer(row, '42', '42').isBot).toBe(false);
+  });
+});
+
+describe('toPublicTop', () => {
+  it('прячет ник скрытого зрителя', () => {
+    const result = toPublicTop(
+      [
+        { viewerId: 1, username: 'open', amount: 10 },
+        { viewerId: 2, username: 'secret', amount: 5 },
+      ],
+      new Set([2]),
+    );
+    expect(result).toEqual([
+      { username: 'open', hidden: false, amount: 10 },
+      { username: HIDDEN_VIEWER_NAME, hidden: true, amount: 5 },
+    ]);
+    expect(JSON.stringify(result)).not.toContain('secret');
+  });
+});
+
+describe('findViewerByName', () => {
+  const list = [
+    { username: 'LuckyFox', hideProfile: false },
+    { username: 'Ghost', hideProfile: true },
+  ];
+  it('ищет без учёта регистра и с @', () => {
+    expect(findViewerByName(list, '@luckyfox')?.username).toBe('LuckyFox');
+  });
+  it('скрытый и несуществующий неотличимы', () => {
+    expect(findViewerByName(list, 'ghost')).toBeNull();
+    expect(findViewerByName(list, 'nobody')).toBeNull();
+    expect(findViewerByName(list, '  ')).toBeNull();
   });
 });

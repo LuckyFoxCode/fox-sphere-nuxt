@@ -1,5 +1,8 @@
+import type { AchievementCounters } from './achievements';
 import type { AdminTextCommand } from './commands';
+import type { AdminEconomy } from './economyStats';
 import type { Lang } from './i18n';
+import type { AdminCoinRecord, AdminViewerDetails } from './viewers';
 
 // Сайт для зрителей: что лежит в сессии зрителя и как проверяется то, что пришло от Twitch.
 
@@ -53,4 +56,102 @@ export const publicTextCommands = (commands: readonly AdminTextCommand[]): Publi
 export const siteLinkFor = (to: string): string | null => {
   if (to.startsWith('/admin/commands')) return to.replace('/admin/commands', '/commands');
   return to.startsWith('/admin') ? null : to;
+};
+
+// --- Зрители и экономика на сайте ---
+// Каждый тип ниже перечисляет поля явно: твитч-ID, токены, история чужих монет и флаги бота сюда не попадают.
+
+export type PublicViewer = {
+  username: string;
+  lvl: number;
+  xp: number;
+  coins: number;
+  isStreamer: boolean;
+  isBot: boolean;
+  isMod: boolean;
+  isSubscriber: boolean;
+  isFounder: boolean;
+  isPermanentVip: boolean;
+  isLuckyVip: boolean;
+  hasTicket: boolean;
+  // Фолловеров знает только бот; сайт его не спрашивает (метки AdminViewerBadges принимают null)
+  isFollower: null;
+};
+
+export type PublicViewers = { viewers: PublicViewer[]; hiddenCount: number };
+
+export type PublicViewerProfile = {
+  viewer: PublicViewer;
+  createdAt: string;
+  lastXpAt: string | null;
+  spinsCount: number;
+  totalWin: number;
+  totalLoss: number;
+  goldenBeers: number;
+  xpThisWeek: number;
+  counters: AchievementCounters;
+  streaks: { value: number; createdAt: string }[];
+  heroes: AdminViewerDetails['heroes'];
+};
+
+// Своя страница: профиль (null — зритель в базе ещё не появился, то есть не писал в чат), флаг скрытия и свои операции
+export type MeProfile = { profile: PublicViewerProfile | null; hideProfile: boolean; history: AdminCoinRecord[] };
+
+export type PublicTop = { username: string; hidden: boolean; amount: number };
+export type PublicEconomy = Omit<AdminEconomy, 'topEarned' | 'topSpent'> & {
+  topEarned: PublicTop[];
+  topSpent: PublicTop[];
+};
+
+export const HIDDEN_VIEWER_NAME = 'Скрытый зритель';
+
+type ViewerLike = {
+  twitchId: string;
+  username: string;
+  lvl: number;
+  xp: number;
+  coins: number;
+  isMod: boolean;
+  isSubscriber: boolean;
+  isFounder: boolean;
+  isPermanentVip: boolean;
+  isLuckyVip: boolean;
+  hasTicket: boolean;
+};
+
+// Зритель для сайта: поля перечислены вручную, поэтому лишнее из базы (twitchId, время активности) не просочится
+export const toPublicViewer = (viewer: ViewerLike, streamerId?: string, botId?: string): PublicViewer => ({
+  username: viewer.username,
+  lvl: viewer.lvl,
+  xp: viewer.xp,
+  coins: viewer.coins,
+  isStreamer: viewer.twitchId === streamerId,
+  isBot: viewer.twitchId === botId && botId !== streamerId,
+  isMod: viewer.isMod,
+  isSubscriber: viewer.isSubscriber,
+  isFounder: viewer.isFounder,
+  isPermanentVip: viewer.isPermanentVip,
+  isLuckyVip: viewer.isLuckyVip,
+  hasTicket: viewer.hasTicket,
+  isFollower: null,
+});
+
+// Топ экономики: скрытый зритель остаётся в строке, но без ника и без ссылки на профиль
+export const toPublicTop = (
+  list: readonly { viewerId: number; username: string; amount: number }[],
+  hiddenIds: ReadonlySet<number>,
+): PublicTop[] =>
+  list.map(({ viewerId, username, amount }) =>
+    hiddenIds.has(viewerId) ? { username: HIDDEN_VIEWER_NAME, hidden: true, amount } : { username, hidden: false, amount },
+  );
+
+// Зритель по нику из адреса: регистр не важен. Скрытый и несуществующий неотличимы (null)
+export const findViewerByName = <T extends { username: string; hideProfile: boolean }>(
+  list: readonly T[],
+  name: string,
+): T | null => {
+  const needle = name.trim().replace(/^@/, '').toLowerCase();
+  if (!needle) return null;
+  const found = list.find((viewer) => viewer.username.toLowerCase() === needle);
+  return found && !found.hideProfile ? found : null;
 };
