@@ -16,7 +16,7 @@ export const SEASONS = [
     id: 'christmas',
     title: 'Рождество и Новый год',
     description: 'Гирлянда по верхней кромке, снег по краям, ёлочка справа и костёр по центру внизу: герои греются и подходят друг к другу по @.',
-    from: { month: 12, day: 15 },
+    from: { month: 12, day: 1 },
     to: { month: 1, day: 10 },
   },
 ] as const satisfies readonly SeasonInfo[];

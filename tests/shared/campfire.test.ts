@@ -7,6 +7,7 @@ import {
   VISIT_HOLD_MS,
   campfireBehavior,
   findMentionedUserIds,
+  meetingPoints,
   pickCall,
   pickFollowers,
   pickFreeSlot,
@@ -14,7 +15,6 @@ import {
   randomVisitMs,
   randomWarmMs,
   slotX,
-  visitX,
 } from '../../shared/campfire';
 
 const heroes = [
@@ -32,8 +32,8 @@ describe('костёр: места', () => {
   });
 
   it('берёт ближайшее свободное место', () => {
-    expect(pickFreeSlot(new Set(), 0)).toBe(CAMPFIRE_SLOT_OFFSETS.indexOf(-21));
-    expect(pickFreeSlot(new Set(), 100)).toBe(CAMPFIRE_SLOT_OFFSETS.indexOf(21));
+    expect(pickFreeSlot(new Set(), 0)).toBe(CAMPFIRE_SLOT_OFFSETS.indexOf(-18.5));
+    expect(pickFreeSlot(new Set(), 100)).toBe(CAMPFIRE_SLOT_OFFSETS.indexOf(18.5));
     expect(pickFreeSlot(new Set([0]), 44)).not.toBe(0);
   });
 
@@ -42,11 +42,18 @@ describe('костёр: места', () => {
     expect(pickFreeSlot(all)).toBeNull();
   });
 
-  it('visitX встаёт со стороны героя и не выходит за границы', () => {
-    expect(visitX(80, 50)).toBe(56);
-    expect(visitX(20, 50)).toBe(44);
-    expect(visitX(99, 94)).toBe(95);
-    expect(visitX(1, 6)).toBe(5);
+  it('meetingPoints: сходятся посередине, автор со своей стороны', () => {
+    expect(meetingPoints(80, 20)).toEqual({ author: 53, target: 47 });
+    expect(meetingPoints(20, 80)).toEqual({ author: 47, target: 53 });
+  });
+
+  it('meetingPoints: у края полосы не выходят за границы', () => {
+    const right = meetingPoints(99, 96);
+    expect(right.author).toBeLessThanOrEqual(95);
+    expect(right.target).toBeLessThanOrEqual(95);
+    const left = meetingPoints(1, 4);
+    expect(left.author).toBeGreaterThanOrEqual(5);
+    expect(left.target).toBeGreaterThanOrEqual(5);
   });
 });
 
