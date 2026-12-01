@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// Логотип: лапка в плитке цвета акцента и название «Fox Sphere». В шапке под нижней частью букв лежит
-// мазок кисти, как маркер: синий и жёлтый, цвета постоянные и от палитры не зависят. Текст лежит поверх мазка.
-// `plain` — без мазка (крупный заголовок главной: флаг один раз, в шапке, больше не повторяем).
-// Текстуру и неровный край даёт фильтр: турбулентность сдвигает контур и светлит «прожилки» кисти.
+// Логотип: лапка в плитке цвета акцента и название «Fox Sphere». Под текстом лежат две тонкие полоски кисти,
+// синяя и жёлтая (цвета постоянные, от палитры не зависят). Полоски висят под словом и не занимают места,
+// поэтому иконка и текст стоят по центру на одной линии. `plain` — без полосок (крупный заголовок главной:
+// флаг один раз, в шапке). Неровный край и «щетину» даёт фильтр: турбулентность сдвигает контур.
 defineProps<{ large?: boolean; plain?: boolean }>();
 </script>
 
@@ -14,36 +14,27 @@ defineProps<{ large?: boolean; plain?: boolean }>();
     >
       <UIcon name="i-lucide-paw-print" :class="large ? 'size-9 sm:size-11' : 'size-5'" />
     </span>
-    <span class="relative inline-block leading-none whitespace-nowrap" :class="large ? 'px-1' : 'px-3 py-2'">
+    <span class="relative inline-block leading-none whitespace-nowrap">
+      <span class="font-bold text-highlighted" :class="large ? 'text-5xl sm:text-6xl' : 'text-lg'">Fox Sphere</span>
       <svg
         v-if="!plain"
-        class="pointer-events-none absolute -inset-x-2 -inset-y-1 h-[calc(100%+0.5rem)] w-[calc(100%+1rem)]"
-        viewBox="0 0 300 64"
+        class="pointer-events-none absolute inset-x-0 top-full w-full"
+        :class="large ? 'mt-1 h-5' : 'mt-0.5 h-3'"
+        viewBox="0 0 160 20"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
         <defs>
-          <filter id="paint" x="-3%" y="-15%" width="106%" height="130%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.22" numOctaves="3" seed="4" result="streak" />
-            <feColorMatrix in="streak" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -.55" result="light" />
-            <feTurbulence type="fractalNoise" baseFrequency="0.01 0.35" numOctaves="2" seed="9" result="n2" />
-            <feDisplacementMap in="SourceGraphic" in2="n2" scale="9" result="rough" />
-            <feComposite in="light" in2="rough" operator="in" result="hl" />
-            <feComponentTransfer in="hl" result="hl2"><feFuncA type="linear" slope=".35" /></feComponentTransfer>
-            <feMerge><feMergeNode in="rough" /><feMergeNode in="hl2" /></feMerge>
+          <filter id="brush" x="-5%" y="-40%" width="110%" height="180%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.015 0.7" numOctaves="2" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2" />
           </filter>
         </defs>
-        <g filter="url(#paint)">
-          <path fill="#0057b7" d="M2 26C70 18 210 18 298 36C200 32 70 34 6 42C0 36 0 30 2 26Z" />
-          <path fill="#ffd700" d="M6 40C80 34 215 34 298 38C230 50 110 62 12 58C5 52 3 46 6 40Z" />
+        <g filter="url(#brush)">
+          <path fill="#0057b7" d="M1 2.2C22 -0.6 58 0.6 92 0.9S146 -0.4 159 1.6C150 7.4 118 6.8 80 7.2S22 8.4 1 7Z" />
+          <path fill="#ffd700" d="M3 11.2C30 8.6 66 10 98 10.2S150 9.4 157 10.8C148 16.4 112 15.8 76 16.2S28 17.4 3 15.8Z" />
         </g>
       </svg>
-      <span
-        class="relative font-bold text-highlighted"
-        :class="[large ? 'text-5xl sm:text-6xl' : 'text-lg', !plain && '[text-shadow:0_1px_3px_rgb(0_0_0/0.8),0_0_2px_rgb(0_0_0/0.8)]']"
-      >
-        Fox Sphere
-      </span>
     </span>
   </span>
 </template>
