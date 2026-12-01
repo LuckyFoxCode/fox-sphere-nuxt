@@ -60,7 +60,7 @@ jobs:
             --exclude node_modules \
             "$SSH_USER@$SSH_HOST:$REMOTE_DIR/"
           rsync -az -e "ssh -i ~/.ssh/deploy_key" \
-            package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts tsconfig.json \
+            package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts \
             "$SSH_USER@$SSH_HOST:$REMOTE_DIR/"
 
       - name: Install on server and restart
@@ -71,6 +71,8 @@ jobs:
           ssh -i ~/.ssh/deploy_key "$SSH_USER@$SSH_HOST" "REMOTE_DIR=$REMOTE_DIR bash -se" <<'REMOTE'
           set -e
           cd ~/"$REMOTE_DIR"
+          # tsconfig.json ссылается на .nuxt/, которого на сервере нет: prisma читает его и падает
+          rm -f tsconfig.json
           # Скрипты установки (nuxt prepare) не нужны: клиент Prisma генерируем отдельно
           corepack pnpm install --frozen-lockfile --ignore-scripts
           corepack pnpm prisma:generate
