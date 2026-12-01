@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COIN_REASON_GROUPS, coinReasonGroup, inPeriod, periodStart, withBalances } from '../../shared/viewers';
+import { COIN_REASON_GROUPS, bucketCoins, coinReasonGroup, inPeriod, periodStart, pickBucketSize, withBalances } from '../../shared/viewers';
 
 const record = (id: number, amount: number, createdAt: string, reason = 'SPIN') => ({ id, amount, reason, createdAt });
 
@@ -43,5 +43,35 @@ describe('periods', () => {
     expect(inPeriod(records, 7, now).map((item) => item.id)).toEqual([1]);
     expect(inPeriod(records, 30, now).map((item) => item.id)).toEqual([1, 2]);
     expect(inPeriod(records, null, now).map((item) => item.id)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('bucketCoins', () => {
+  const DAY = 86_400_000;
+  const base = Date.UTC(2026, 10, 1);
+  const rec = (id: number, offset: number, amount: number, balanceAfter: number) =>
+    ({ id, createdAt: new Date(base + offset).toISOString(), amount, reason: 'x', balanceAfter }) as never;
+
+  it('picks the smallest step that keeps the bucket count in range', () => {
+    expect(pickBucketSize(DAY)).toBe(3_600_000);
+    expect(pickBucketSize(30 * DAY)).toBe(DAY);
+    expect(pickBucketSize(5000 * DAY)).toBe(30 * DAY);
+  });
+
+  it('sums operations per bucket and carries the balance through empty ones', () => {
+    const records = [rec(1, 100, 50, 150), rec(2, 200, -20, 130), rec(3, 3 * DAY + 5, 10, 140)];
+    const { size, buckets } = bucketCoins(records, 100, base, base + 4 * DAY);
+    expect(size).toBe(3_600_000 * 3);
+    const first = buckets[0]!;
+    expect([first.income, first.expense, first.count, first.balance]).toEqual([50, 20, 2, 130]);
+    expect(buckets[1]!.balance).toBe(130);
+    expect(buckets.at(-1)!.balance).toBe(140);
+    expect(buckets.reduce((sum, b) => sum + b.count, 0)).toBe(3);
+  });
+
+  it('keeps start balance when there are no operations and clamps an edge record', () => {
+    expect(bucketCoins([], 70, base, base + DAY).buckets.every((b) => b.balance === 70)).toBe(true);
+    const { buckets } = bucketCoins([rec(1, DAY, 5, 75)], 70, base, base + DAY);
+    expect(buckets.at(-1)!.count).toBe(1);
   });
 });

@@ -1,7 +1,9 @@
 <script setup lang="ts">
-// График баланса зрителя по истории операций: ступенчатая линия, под ней столбики прихода и расхода.
-// Рисуется чистым SVG без библиотек. Подсказка по наведению показывает ближайшую операцию.
-import { COIN_REASONS, type AdminCoinRecordWithBalance } from '#shared/viewers';
+// График баланса зрителя. Операции складываются в отрезки времени (час, день, неделя — по длине периода),
+// поэтому серия сделок подряд не рисует иглу: линия идёт по балансу на конец отрезка, а под ней
+// расходящиеся столбики прихода (вверх) и расхода (вниз). Чистый SVG без библиотек, ширина берётся из
+// реального размера блока, чтобы линии и подписи не растягивались.
+import { bucketCoins, type AdminCoinRecordWithBalance, type CoinBucket } from '#shared/viewers';
 
 const props = defineProps<{
   // Операции периода, от новых к старым
@@ -13,82 +15,119 @@ const props = defineProps<{
   to: number;
 }>();
 
-const W = 760;
-const LINE_H = 180;
-const BAR_H = 44;
-const PAD_X = 6;
-const PAD_Y = 12;
+const LINE_H = 190;
+const BAR_H = 90;
+const AXIS_H = 22;
+const PAD_L = 52;
+const PAD_R = 10;
+const PAD_Y = 14;
+const DAY_MS = 86_400_000;
 
-const ordered = computed(() => [...props.records].reverse());
-const times = computed(() => ordered.value.map((record) => new Date(record.createdAt).getTime()));
+const box = useTemplateRef<HTMLElement>('box');
+const width = ref(760);
+onMounted(() => {
+  if (!box.value) return;
+  width.value = Math.max(320, box.value.clientWidth);
+  const observer = new ResizeObserver(([entry]) => {
+    if (entry) width.value = Math.max(320, Math.round(entry.contentRect.width));
+  });
+  observer.observe(box.value);
+  onBeforeUnmount(() => observer.disconnect());
+});
 
-const x = (time: number): number => PAD_X + ((time - props.from) / Math.max(props.to - props.from, 1)) * (W - 2 * PAD_X);
+const model = computed(() => bucketCoins([...props.records].reverse(), props.startBalance, props.from, props.to));
+const buckets = computed(() => model.value.buckets);
+const plotW = computed(() => width.value - PAD_L - PAD_R);
+const slot = computed(() => plotW.value / buckets.value.length);
+// Центр отрезка по X
+const cx = (index: number): number => PAD_L + slot.value * (index + 0.5);
 
-const range = computed(() => {
-  const values = [props.startBalance, ...ordered.value.map((record) => record.balanceAfter)];
+// Шкала баланса с «круглыми» делениями
+const scale = computed(() => {
+  const values = [props.startBalance, ...buckets.value.map((bucket) => bucket.balance)];
   const min = Math.min(...values);
   const max = Math.max(...values);
-  // Плоская линия получает запас, иначе деление на ноль
-  return { min, max, span: Math.max(max - min, 1) };
+  const span = Math.max(max - min, 1);
+  const rough = span / 3;
+  const pow = 10 ** Math.floor(Math.log10(rough));
+  const step = ([1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= rough) ?? 10 * pow);
+  const lo = Math.floor(min / step) * step;
+  const hi = Math.max(Math.ceil(max / step) * step, lo + step);
+  const ticks: number[] = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(v);
+  return { lo, hi, ticks };
 });
-const y = (balance: number): number => PAD_Y + (1 - (balance - range.value.min) / range.value.span) * (LINE_H - 2 * PAD_Y);
+const y = (balance: number): number => PAD_Y + (1 - (balance - scale.value.lo) / (scale.value.hi - scale.value.lo)) * (LINE_H - 2 * PAD_Y);
 
-// Ступенька: баланс держится до следующей операции, потом скачок
+// Линия по точкам-концам отрезков; начинается с баланса до периода
+const points = computed(() => buckets.value.map((bucket, index) => ({ x: cx(index), y: y(bucket.balance), bucket, index })));
 const linePath = computed(() => {
-  let path = `M${x(props.from).toFixed(1)} ${y(props.startBalance).toFixed(1)}`;
-  let previous = props.startBalance;
-  ordered.value.forEach((record, index) => {
-    const px = x(times.value[index]!).toFixed(1);
-    path += ` L${px} ${y(previous).toFixed(1)} L${px} ${y(record.balanceAfter).toFixed(1)}`;
-    previous = record.balanceAfter;
-  });
-  return `${path} L${x(props.to).toFixed(1)} ${y(previous).toFixed(1)}`;
+  const start = `M${PAD_L} ${y(props.startBalance).toFixed(1)}`;
+  return points.value.reduce((path, point) => `${path} L${point.x.toFixed(1)} ${point.y.toFixed(1)}`, start);
 });
-const areaPath = computed(() => `${linePath.value} L${x(props.to).toFixed(1)} ${LINE_H} L${x(props.from).toFixed(1)} ${LINE_H} Z`);
+const areaPath = computed(() => {
+  const last = points.value.at(-1);
+  return last ? `${linePath.value} L${last.x.toFixed(1)} ${LINE_H} L${PAD_L} ${LINE_H} Z` : '';
+});
 
-const maxAmount = computed(() => Math.max(1, ...ordered.value.map((record) => Math.abs(record.amount))));
+// Столбики: нулевая линия посередине своей полосы
+const barTop = LINE_H + 8;
+const mid = barTop + BAR_H / 2;
+const maxFlow = computed(() => Math.max(1, ...buckets.value.map((bucket) => Math.max(bucket.income, bucket.expense))));
+const barWidth = computed(() => Math.min(28, Math.max(3, slot.value * 0.62)));
 const bars = computed(() =>
-  ordered.value.map((record, index) => {
-    const height = Math.max(3, (Math.abs(record.amount) / maxAmount.value) * (BAR_H - 4));
-    return { id: record.id, x: x(times.value[index]!) - 1.5, height, positive: record.amount > 0 };
-  }),
+  buckets.value.map((bucket, index) => ({
+    index,
+    x: cx(index) - barWidth.value / 2,
+    up: (bucket.income / maxFlow.value) * (BAR_H / 2 - 4),
+    down: (bucket.expense / maxFlow.value) * (BAR_H / 2 - 4),
+  })),
 );
 
-// Подсказка: ближайшая к курсору операция
+// Подписи оси времени
+const hourly = computed(() => model.value.size < DAY_MS);
+const timeLabel = (time: number): string =>
+  hourly.value
+    ? new Date(time).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : new Date(time).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+const axisLabels = computed(() => {
+  const every = Math.max(1, Math.ceil(buckets.value.length / Math.max(2, Math.floor(plotW.value / 90))));
+  return buckets.value
+    .map((bucket, index) => ({ index, text: timeLabel(bucket.start) }))
+    .filter((label) => label.index % every === 0);
+});
+
+// Наведение: ближайший отрезок
 const hovered = ref<number | null>(null);
 const onMove = (event: PointerEvent) => {
-  const box = (event.currentTarget as SVGElement).getBoundingClientRect();
-  const px = ((event.clientX - box.left) / box.width) * W;
-  let best: number | null = null;
-  let bestDistance = Infinity;
-  times.value.forEach((time, index) => {
-    const distance = Math.abs(x(time) - px);
-    if (distance < bestDistance) {
-      best = index;
-      bestDistance = distance;
-    }
-  });
-  hovered.value = best;
+  const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
+  const index = Math.floor((event.clientX - rect.left - PAD_L) / slot.value);
+  hovered.value = Math.min(buckets.value.length - 1, Math.max(0, index));
 };
 const tip = computed(() => {
   if (hovered.value === null) return null;
-  const record = ordered.value[hovered.value]!;
-  const left = (x(times.value[hovered.value]!) / W) * 100;
-  return { record, left, flip: left > 62 };
+  const bucket: CoinBucket = buckets.value[hovered.value]!;
+  const left = cx(hovered.value);
+  return { bucket, left, flip: left > width.value * 0.6 };
 });
+const range = (bucket: CoinBucket): string =>
+  hourly.value ? `${timeLabel(bucket.start)} — ${new Date(bucket.end).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}` : timeLabel(bucket.start);
 
+const totalH = LINE_H + 8 + BAR_H + AXIS_H;
 const summary = computed(
-  () => `Баланс зрителя: от ${formatNumber(props.startBalance)} до ${formatNumber(ordered.value.at(-1)?.balanceAfter ?? props.startBalance)}, операций: ${ordered.value.length}`,
+  () => `Баланс зрителя: от ${formatNumber(props.startBalance)} до ${formatNumber(buckets.value.at(-1)?.balance ?? props.startBalance)}, операций: ${props.records.length}`,
 );
 </script>
 
 <template>
   <div class="flex flex-col gap-2">
-    <p v-if="!ordered.length" class="py-10 text-center text-sm text-muted">За выбранный период операций нет.</p>
-    <div v-else class="relative">
+    <p v-if="!records.length" class="py-10 text-center text-sm text-muted">За выбранный период операций нет.</p>
+    <div v-else ref="box" class="relative">
       <svg
-        :viewBox="`0 0 ${W} ${LINE_H + BAR_H + 6}`"
-        class="block h-auto w-full touch-none"
+        :width="width"
+        :height="totalH"
+        :viewBox="`0 0 ${width} ${totalH}`"
+        class="block max-w-full touch-none select-none"
         role="img"
         :aria-label="summary"
         @pointermove="onMove"
@@ -96,57 +135,60 @@ const summary = computed(
       >
         <defs>
           <linearGradient id="coin-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="var(--ui-primary)" stop-opacity="0.32" />
+            <stop offset="0" stop-color="var(--ui-primary)" stop-opacity="0.28" />
             <stop offset="1" stop-color="var(--ui-primary)" stop-opacity="0" />
           </linearGradient>
         </defs>
-        <g stroke="var(--ui-border)" stroke-width="1">
-          <line v-for="n in 3" :key="n" x1="0" :x2="W" :y1="(LINE_H / 4) * n" :y2="(LINE_H / 4) * n" />
+        <g v-for="tick in scale.ticks" :key="tick">
+          <line :x1="PAD_L" :x2="width - PAD_R" :y1="y(tick)" :y2="y(tick)" stroke="var(--ui-border)" stroke-width="1" />
+          <text :x="PAD_L - 8" :y="y(tick) + 4" text-anchor="end" font-size="12" fill="var(--ui-text-muted)" class="tabular-nums">{{ formatNumber(tick) }}</text>
         </g>
         <path :d="areaPath" fill="url(#coin-area)" />
-        <path :d="linePath" fill="none" stroke="var(--ui-primary)" stroke-width="2.5" stroke-linejoin="round" />
-        <rect
-          v-for="bar in bars"
-          :key="bar.id"
-          :x="bar.x"
-          :y="LINE_H + 6"
-          width="3"
-          :height="bar.height"
-          :fill="bar.positive ? 'var(--ui-success)' : 'var(--ui-error)'"
-          opacity="0.85"
+        <path :d="linePath" fill="none" stroke="var(--ui-primary)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+        <circle
+          v-for="point in points.filter((p) => p.bucket.count > 0 && buckets.length <= 40)"
+          :key="point.index"
+          :cx="point.x"
+          :cy="point.y"
+          r="3"
+          fill="var(--ui-primary)"
         />
+
+        <line :x1="PAD_L" :x2="width - PAD_R" :y1="mid" :y2="mid" stroke="var(--ui-border-accented)" stroke-width="1" />
+        <text :x="PAD_L - 8" :y="barTop + 10" text-anchor="end" font-size="11" fill="var(--ui-success)">приход</text>
+        <text :x="PAD_L - 8" :y="barTop + BAR_H - 2" text-anchor="end" font-size="11" fill="var(--ui-error)">расход</text>
+        <g v-for="bar in bars" :key="bar.index">
+          <rect v-if="bar.up > 0" :x="bar.x" :y="mid - bar.up" :width="barWidth" :height="bar.up" rx="2" fill="var(--ui-success)" opacity="0.85" />
+          <rect v-if="bar.down > 0" :x="bar.x" :y="mid" :width="barWidth" :height="bar.down" rx="2" fill="var(--ui-error)" opacity="0.85" />
+        </g>
+
+        <text v-for="label in axisLabels" :key="label.index" :x="cx(label.index)" :y="totalH - 4" text-anchor="middle" font-size="12" fill="var(--ui-text-muted)">{{ label.text }}</text>
+
         <template v-if="tip">
-          <line
-            :x1="x(times[hovered!]!)"
-            :x2="x(times[hovered!]!)"
-            y1="0"
-            :y2="LINE_H + BAR_H + 6"
-            stroke="var(--ui-text-muted)"
-            stroke-dasharray="3 3"
-          />
-          <circle :cx="x(times[hovered!]!)" :cy="y(tip.record.balanceAfter)" r="4.5" fill="var(--ui-primary)" stroke="var(--ui-bg)" stroke-width="2" />
+          <rect :x="tip.left - slot / 2" :y="0" :width="slot" :height="LINE_H + 8 + BAR_H" fill="var(--ui-text-muted)" opacity="0.1" />
+          <circle :cx="tip.left" :cy="y(tip.bucket.balance)" r="5" fill="var(--ui-primary)" stroke="var(--ui-bg)" stroke-width="2" />
         </template>
-        <text x="4" y="11" class="fill-current text-[11px] text-muted [paint-order:stroke]" stroke="var(--ui-bg)" stroke-width="3">{{ formatNumber(range.max) }}</text>
-        <text x="4" :y="LINE_H - 4" class="fill-current text-[11px] text-muted [paint-order:stroke]" stroke="var(--ui-bg)" stroke-width="3">{{ formatNumber(range.min) }}</text>
       </svg>
       <div
         v-if="tip"
-        class="pointer-events-none absolute top-2 z-10 w-52 rounded-md border border-default bg-elevated p-2 text-sm shadow-lg"
-        :style="tip.flip ? { right: `${100 - tip.left + 1}%` } : { left: `${tip.left + 1}%` }"
+        class="pointer-events-none absolute top-2 z-10 w-56 rounded-md border border-default bg-elevated p-2 text-sm shadow-lg"
+        :style="tip.flip ? { right: `${width - tip.left + 12}px` } : { left: `${tip.left + 12}px` }"
       >
-        <div class="text-muted">{{ formatShortDate(tip.record.createdAt) }}</div>
-        <div class="font-medium text-highlighted">{{ COIN_REASONS[tip.record.reason] ?? tip.record.reason }}</div>
-        <div class="font-semibold tabular-nums" :class="tip.record.amount < 0 ? 'text-error' : 'text-success'">
-          {{ tip.record.amount > 0 ? '+' : '−' }}{{ formatNumber(Math.abs(tip.record.amount)) }}
-        </div>
-        <div class="text-muted tabular-nums">Баланс после: {{ formatNumber(tip.record.balanceAfter) }}</div>
+        <div class="font-medium text-highlighted">{{ range(tip.bucket) }}</div>
+        <template v-if="tip.bucket.count">
+          <div class="flex justify-between tabular-nums"><span class="text-muted">Приход</span><span class="text-success">+{{ formatNumber(tip.bucket.income) }}</span></div>
+          <div class="flex justify-between tabular-nums"><span class="text-muted">Расход</span><span class="text-error">−{{ formatNumber(tip.bucket.expense) }}</span></div>
+          <div class="text-muted">Операций: {{ tip.bucket.count }}</div>
+        </template>
+        <div v-else class="text-muted">Без операций</div>
+        <div class="mt-1 border-t border-default pt-1 text-muted tabular-nums">Баланс: <b class="text-highlighted">{{ formatNumber(tip.bucket.balance) }}</b></div>
       </div>
     </div>
-    <div v-if="ordered.length" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-      <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 bg-primary" /> баланс</span>
-      <span class="flex items-center gap-1.5"><span class="h-3 w-1 bg-success" /> приход</span>
-      <span class="flex items-center gap-1.5"><span class="h-3 w-1 bg-error" /> расход</span>
-      <span class="sm:ml-auto">Баланс восстановлен по истории операций</span>
+    <div v-if="records.length" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+      <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 bg-primary" /> баланс на конец отрезка</span>
+      <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-success" /> приход</span>
+      <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-error" /> расход</span>
+      <span class="sm:ml-auto">Отрезок: {{ model.size < 86_400_000 ? `${model.size / 3_600_000} ч` : `${model.size / 86_400_000} дн.` }} · баланс восстановлен по истории</span>
     </div>
   </div>
 </template>

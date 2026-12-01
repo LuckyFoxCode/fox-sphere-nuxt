@@ -125,3 +125,55 @@ export const inPeriod = <T extends Pick<AdminCoinRecord, 'createdAt'>>(
   const start = periodStart(days, now);
   return start === null ? [...records] : records.filter((record) => new Date(record.createdAt).getTime() >= start);
 };
+
+// Корзина графика: все операции одного отрезка времени сложены в одну точку
+export type CoinBucket = {
+  start: number;
+  end: number;
+  income: number;
+  expense: number;
+  count: number;
+  // Баланс на конец отрезка; в пустом отрезке держится прежним
+  balance: number;
+};
+
+const HOUR_MS = 3_600_000;
+const BUCKET_SIZES_MS = [HOUR_MS, 3 * HOUR_MS, 6 * HOUR_MS, 12 * HOUR_MS, DAY_MS, 2 * DAY_MS, 7 * DAY_MS, 30 * DAY_MS] as const;
+
+// Самый мелкий шаг, при котором на графике не больше maxBuckets столбиков
+export const pickBucketSize = (span: number, maxBuckets = 36): number =>
+  BUCKET_SIZES_MS.find((size) => span / size <= maxBuckets) ?? BUCKET_SIZES_MS[BUCKET_SIZES_MS.length - 1]!;
+
+// records — от старых к новым, balanceAfter уже посчитан. Пустые отрезки тоже возвращаются, чтобы ось времени была ровной
+export const bucketCoins = (
+  records: readonly AdminCoinRecordWithBalance[],
+  startBalance: number,
+  from: number,
+  to: number,
+): { size: number; buckets: CoinBucket[] } => {
+  const span = Math.max(to - from, 1);
+  const size = pickBucketSize(span);
+  const count = Math.max(1, Math.ceil(span / size));
+  const buckets: CoinBucket[] = Array.from({ length: count }, (_, index) => ({
+    start: from + index * size,
+    end: Math.min(from + (index + 1) * size, to),
+    income: 0,
+    expense: 0,
+    count: 0,
+    balance: startBalance,
+  }));
+  for (const record of records) {
+    const index = Math.min(count - 1, Math.max(0, Math.floor((new Date(record.createdAt).getTime() - from) / size)));
+    const bucket = buckets[index]!;
+    if (record.amount > 0) bucket.income += record.amount;
+    else bucket.expense += -record.amount;
+    bucket.count += 1;
+    bucket.balance = record.balanceAfter;
+  }
+  let carried = startBalance;
+  for (const bucket of buckets) {
+    if (bucket.count === 0) bucket.balance = carried;
+    else carried = bucket.balance;
+  }
+  return { size, buckets };
+};
