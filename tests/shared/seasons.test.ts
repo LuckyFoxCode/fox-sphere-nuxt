@@ -17,14 +17,14 @@ const christmas = SEASONS[0] as SeasonInfo;
 
 describe('сезоны: окно дат', () => {
   it('окно через Новый год: обе границы входят', () => {
-    expect(isInSeasonWindow(christmas, new Date(2026, 11, 15))).toBe(true);
+    expect(isInSeasonWindow(christmas, new Date(2026, 11, 1))).toBe(true);
     expect(isInSeasonWindow(christmas, new Date(2026, 11, 31))).toBe(true);
     expect(isInSeasonWindow(christmas, new Date(2027, 0, 1))).toBe(true);
     expect(isInSeasonWindow(christmas, new Date(2027, 0, 10))).toBe(true);
   });
 
   it('вне окна: за день до начала и за день после конца', () => {
-    expect(isInSeasonWindow(christmas, new Date(2026, 11, 14))).toBe(false);
+    expect(isInSeasonWindow(christmas, new Date(2026, 10, 30))).toBe(false);
     expect(isInSeasonWindow(christmas, new Date(2027, 0, 11))).toBe(false);
     expect(isInSeasonWindow(christmas, new Date(2026, 6, 1))).toBe(false);
   });

@@ -268,7 +268,7 @@ const flakes = computed<Flake[]>(() => {
 
     <!-- Костёр по центру нижней полосы: герои собираются вокруг него (shared/campfire.ts, CAMPFIRE_X_PERCENT = 50).
          Пламя мерцает на CSS-анимации, угли в полной теме летят вверх; на кадр ничего не считается -->
-    <svg class="campfire absolute bottom-1 left-1/2 -translate-x-1/2" width="104" height="112" viewBox="0 0 104 112">
+    <svg class="campfire absolute bottom-0 left-1/2 -translate-x-1/2" width="104" height="112" viewBox="0 0 104 112">
       <defs>
         <radialGradient id="fire-glow">
           <stop offset="0" stop-color="#ffb36b" stop-opacity="0.55" />
@@ -279,19 +279,27 @@ const flakes = computed<Flake[]>(() => {
           <stop offset="1" stop-color="#f6c36a" />
         </linearGradient>
       </defs>
-      <ellipse cx="52" cy="96" rx="50" ry="14" fill="url(#fire-glow)" class="fire-glow" />
+      <ellipse cx="52" cy="98" rx="50" ry="16" fill="url(#fire-glow)" class="fire-glow" />
       <g class="flame flame-outer">
         <path d="M52 20 C66 40 78 54 70 78 C66 92 38 92 34 78 C26 54 40 40 52 20 Z" fill="url(#fire-outer)" />
       </g>
       <g class="flame flame-inner">
         <path d="M52 44 C60 56 66 66 62 80 C59 88 45 88 42 80 C38 66 46 56 52 44 Z" fill="#fff0b3" />
       </g>
-      <!-- Брёвна крест-накрест и снежная кромка -->
+      <!-- Дрова лежат прямо на земле: два полена скрещены, третье позади; на торцах годовые кольца. Ни подставок, ни камней -->
       <g stroke-linecap="round">
-        <line x1="22" y1="96" x2="82" y2="84" stroke="#6b4a3c" stroke-width="9" />
-        <line x1="22" y1="84" x2="82" y2="96" stroke="#7b5b4d" stroke-width="9" />
+        <line x1="30" y1="102" x2="76" y2="100" stroke="#4a3328" stroke-width="8" />
+        <line x1="22" y1="108" x2="80" y2="94" stroke="#6b4a3c" stroke-width="10" />
+        <line x1="82" y1="108" x2="24" y2="94" stroke="#7b5b4d" stroke-width="10" />
+        <line x1="22" y1="106.5" x2="80" y2="92.5" stroke="#9c7a68" stroke-width="2" stroke-opacity="0.7" />
+        <line x1="82" y1="106.5" x2="24" y2="92.5" stroke="#a88672" stroke-width="2" stroke-opacity="0.7" />
       </g>
-      <ellipse cx="52" cy="100" rx="46" ry="5" fill="#f2ecf6" fill-opacity="0.8" />
+      <g>
+        <circle cx="22" cy="108" r="4.6" fill="#d9b58a" />
+        <circle cx="22" cy="108" r="2.4" fill="none" stroke="#a07c56" stroke-width="1" />
+        <circle cx="82" cy="108" r="4.6" fill="#d9b58a" />
+        <circle cx="82" cy="108" r="2.4" fill="none" stroke="#a07c56" stroke-width="1" />
+      </g>
       <g class="embers" fill="#ffd27a">
         <circle v-for="(ember, index) in embers" :key="index" :cx="ember.x" cy="70" r="1.8" class="ember" :style="{ animationDelay: `${ember.delay}s`, '--drift': `${ember.drift}px` }" />
       </g>

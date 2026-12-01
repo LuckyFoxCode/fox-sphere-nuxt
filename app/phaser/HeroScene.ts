@@ -6,8 +6,8 @@ import {
   pickFreeSlot,
   randomVisitMs,
   randomWarmMs,
+  meetingPoints,
   slotX,
-  visitX,
 } from '#shared/campfire';
 import { setHeroLaneHost } from '~/utils/heroLane';
 import { HeroAgent, heroIdleKey, heroWalkKey } from './HeroAgent';
@@ -93,16 +93,25 @@ export class HeroScene extends Phaser.Scene {
     return true;
   }
 
-  // @упоминание: автор подходит к адресату и встаёт рядом. Если адресат греется, автор садится к костру
+  // @упоминание. Греется один из двоих — второй садится рядом у костра; иначе оба идут навстречу
+  // и встречаются посередине, лицом друг к другу
   private visit(userId: string, targetId: string): boolean {
     const agent = this.agents.get(userId);
     const target = this.agents.get(targetId);
     if (!this.campfire || !agent || !target || userId === targetId) return false;
 
-    if (this.slots.has(targetId) && this.warm(userId)) return true;
+    const authorWarming = this.slots.has(userId);
+    const targetWarming = this.slots.has(targetId);
+    if (authorWarming && !targetWarming && this.warm(targetId)) return true;
+    if (targetWarming && !authorWarming && this.warm(userId)) return true;
+    if (authorWarming && targetWarming) return true;
 
+    const authorX = agent.xPercent;
     const targetX = target.xPercent;
-    agent.goTo(visitX(agent.xPercent, targetX), randomVisitMs(), targetX);
+    const meet = meetingPoints(authorX, targetX);
+    const hold = randomVisitMs();
+    agent.goTo(meet.author, hold, meet.target);
+    target.goTo(meet.target, hold, meet.author);
     return true;
   }
 

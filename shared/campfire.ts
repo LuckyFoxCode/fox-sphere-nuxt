@@ -6,13 +6,13 @@ import type { SeasonIntensity } from './seasons';
 export const CAMPFIRE_X_PERCENT = 50;
 
 /** Места вокруг костра: смещения от центра в процентах ширины. Больше героев просто гуляют дальше */
-export const CAMPFIRE_SLOT_OFFSETS = [-6, 6, -11, 11, -16, 16, -21, 21] as const;
+export const CAMPFIRE_SLOT_OFFSETS = [-5, 5, -9.5, 9.5, -14, 14, -18.5, 18.5] as const;
 
 /** Сколько герой греется, мс */
 export const CAMPFIRE_WARM_MS = { min: 10_000, max: 15_000 } as const;
 /** Сколько герой стоит рядом с тем, к кому подошёл по @, мс */
 export const VISIT_HOLD_MS = { min: 6_000, max: 9_000 } as const;
-/** Расстояние от героя, к которому подошли, в процентах ширины */
+/** Расстояние между двумя героями, которые сошлись по @, в процентах ширины */
 export const VISIT_GAP_PERCENT = 6;
 
 /** Чат молчит дольше этого — герои сами тянутся к костру, мс */
@@ -78,10 +78,18 @@ export const pickFreeSlot = (taken: ReadonlySet<number>, fromX: number = CAMPFIR
   return best;
 };
 
-/** Где встать рядом с целью: со стороны, откуда пришёл герой, в границах полосы */
-export const visitX = (fromX: number, targetX: number, gap: number = VISIT_GAP_PERCENT): number => {
-  const side = fromX >= targetX ? 1 : -1;
-  return Math.min(95, Math.max(5, targetX + side * gap));
+/**
+ * Где встретятся двое после @упоминания: каждый идёт навстречу к середине между ними и встаёт на расстоянии
+ * `gap` друг от друга, автор со своей стороны. Точки не выходят за границы полосы.
+ */
+export const meetingPoints = (
+  authorX: number,
+  targetX: number,
+  gap: number = VISIT_GAP_PERCENT,
+): { author: number; target: number } => {
+  const middle = Math.min(95 - gap / 2, Math.max(5 + gap / 2, (authorX + targetX) / 2));
+  const side = authorX >= targetX ? 1 : -1;
+  return { author: middle + (side * gap) / 2, target: middle - (side * gap) / 2 };
 };
 
 const MENTION = /(?:^|[^\p{L}\p{N}_])@([\p{L}\p{N}_]+)/gu;
