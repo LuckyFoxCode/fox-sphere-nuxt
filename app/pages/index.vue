@@ -3,7 +3,8 @@
 import type { PublicEconomy, PublicViewers } from '#shared/viewerSite';
 
 definePageMeta({ layout: 'site' });
-useHead({ title: 'Главная' });
+const { t, fill, plural, num } = useSiteI18n();
+useHead({ title: () => t.value.nav.home });
 
 const { stream } = usePublicStream();
 const { user } = useSiteUser();
@@ -22,20 +23,15 @@ onMounted(async () => {
 
 const top = computed(() => [...(viewers.value?.viewers ?? [])].sort((a, b) => b.coins - a.coins).slice(0, 5));
 
-const steps = [
-  { icon: 'i-lucide-message-circle', title: 'Пишите в чат', text: 'За сообщения и просмотры идут XP, растёт уровень.' },
-  { icon: 'i-lucide-coins', title: 'Копите монеты', text: 'Монеты дают активность, награды и игры на стриме.' },
-  { icon: 'i-lucide-swords', title: 'Тратьте и играйте', text: 'Рулетка, рыбалка, башня, дуэли и герои с магазином.' },
-];
+const STEP_ICONS = ['i-lucide-message-circle', 'i-lucide-coins', 'i-lucide-swords'];
+const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star';
 </script>
 
 <template>
   <div class="flex flex-col gap-10">
     <section class="flex flex-col items-start gap-6 py-4 sm:py-10">
       <SiteLogo large plain />
-      <p class="max-w-2xl text-base text-muted sm:text-lg">
-        Сайт Twitch-канала luckyfoxcode: команды бота, игры, герои и экономика чата. Смотреть можно без входа.
-      </p>
+      <p class="max-w-2xl text-base text-muted sm:text-lg">{{ t.home.tagline }}</p>
 
       <!-- В праздничной теме статус эфира и плашка Нового года стоят рядом, а не друг над другом -->
       <div class="grid w-full gap-4" :class="christmas ? 'max-w-4xl md:grid-cols-2' : 'max-w-2xl'">
@@ -48,22 +44,22 @@ const steps = [
             <div class="flex min-w-0 flex-1 flex-col gap-1">
               <span class="flex items-center gap-2 font-semibold text-highlighted">
                 <span class="size-2.5 rounded-full bg-error" aria-hidden="true" />
-                Сейчас в эфире
+                {{ t.home.live }}
               </span>
-              <span class="truncate text-sm text-default">{{ stream.title || 'Без названия' }}</span>
+              <span class="truncate text-sm text-default">{{ stream.title || t.home.noTitle }}</span>
               <span class="text-sm text-muted">
-                {{ stream.game || 'Игра не указана' }} · {{ formatNumber(stream.viewers) }} смотрят
+                {{ stream.game || t.home.noGame }} · {{ fill(t.home.watching, { n: num(stream.viewers) }) }}
               </span>
             </div>
-            <UButton to="https://www.twitch.tv/luckyfoxcode" target="_blank" rel="noopener" icon="i-lucide-twitch">Смотреть</UButton>
+            <UButton to="https://www.twitch.tv/luckyfoxcode" target="_blank" rel="noopener" icon="i-lucide-twitch">{{ t.home.watch }}</UButton>
           </div>
           <div v-else class="flex flex-col gap-1">
             <span class="flex items-center gap-2 font-semibold text-highlighted">
               <span class="size-2.5 rounded-full bg-accented" aria-hidden="true" />
-              {{ stream?.live === false ? 'Сейчас офлайн' : 'Статус эфира неизвестен' }}
+              {{ stream?.live === false ? t.home.offline : t.home.unknown }}
             </span>
             <span class="text-sm text-muted">
-              {{ stream?.live === false ? 'Эфира нет. Загляните позже или напишите в чат на Twitch.' : 'Откройте Twitch, чтобы проверить самим.' }}
+              {{ stream?.live === false ? t.home.offlineText : t.home.unknownText }}
             </span>
           </div>
         </UCard>
@@ -75,8 +71,8 @@ const steps = [
       <UCard>
         <template #header>
           <div class="flex items-center justify-between gap-3">
-            <h2 class="text-lg font-semibold text-highlighted">Топ-5 по монетам</h2>
-            <UButton to="/viewers" color="neutral" variant="link" size="sm">Все зрители</UButton>
+            <h2 class="text-lg font-semibold text-highlighted">{{ t.home.topTitle }}</h2>
+            <UButton to="/viewers" color="neutral" variant="link" size="sm">{{ t.home.allViewers }}</UButton>
           </div>
         </template>
         <ol v-if="top.length" class="flex flex-col divide-y divide-default">
@@ -85,35 +81,35 @@ const steps = [
             <NuxtLink :to="`/u/${encodeURIComponent(viewer.username)}`" class="min-w-0 flex-1 truncate font-semibold text-highlighted hover:underline">
               {{ viewer.username }}
             </NuxtLink>
-            <span class="font-semibold tabular-nums">{{ formatNumber(viewer.coins) }}</span>
+            <span class="font-semibold tabular-nums">{{ num(viewer.coins) }}</span>
           </li>
         </ol>
-        <p v-else-if="viewers" class="text-sm text-muted">Пока никого нет.</p>
+        <p v-else-if="viewers" class="text-sm text-muted">{{ t.home.nobody }}</p>
         <USkeleton v-else class="h-32 w-full" />
       </UCard>
 
       <UCard>
         <template #header>
           <div class="flex items-center justify-between gap-3">
-            <h2 class="text-lg font-semibold text-highlighted">Экономика в цифрах</h2>
-            <UButton to="/economy" color="neutral" variant="link" size="sm">Подробнее</UButton>
+            <h2 class="text-lg font-semibold text-highlighted">{{ t.home.economyTitle }}</h2>
+            <UButton to="/economy" color="neutral" variant="link" size="sm">{{ t.home.more }}</UButton>
           </div>
         </template>
         <dl v-if="economy" class="grid grid-cols-2 gap-3">
-          <AdminStatTile label="В обороте" :value="economy.circulation" :hint="`у ${formatNumber(economy.holders)} зрителей`" />
-          <AdminStatTile label="Пришло за 30 дней" :value="economy.summary.earned" tone="success" />
+          <AdminStatTile :label="t.home.circulation" :value="economy.circulation" :hint="fill(plural(economy.holders, t.home.holders), { n: num(economy.holders) })" />
+          <AdminStatTile :label="t.home.earned30" :value="economy.summary.earned" tone="success" />
         </dl>
         <USkeleton v-else class="h-32 w-full" />
       </UCard>
     </div>
 
     <section aria-labelledby="how-title" class="flex flex-col gap-4">
-      <h2 id="how-title" class="text-xl font-semibold text-highlighted">Как это работает</h2>
+      <h2 id="how-title" class="text-xl font-semibold text-highlighted">{{ t.home.howTitle }}</h2>
       <div class="grid gap-4 sm:grid-cols-3 *:h-full">
-        <UCard v-for="(step, index) in steps" :key="step.title">
+        <UCard v-for="(step, index) in t.home.steps" :key="step.title">
           <div class="flex items-start gap-3">
             <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/30">
-              <UIcon :name="step.icon" class="size-5" />
+              <UIcon :name="stepIcon(index)" class="size-5" />
             </span>
             <div class="flex flex-col gap-1">
               <h3 class="font-semibold text-highlighted">{{ index + 1 }}. {{ step.title }}</h3>
@@ -123,9 +119,9 @@ const steps = [
         </UCard>
       </div>
       <p class="text-sm text-muted">
-        Свой профиль виден всем по умолчанию, но его можно скрыть в настройках.
-        <NuxtLink v-if="!user" to="/auth/twitch/viewer/login" external class="text-primary underline underline-offset-2">Войти через Twitch</NuxtLink>
-        <NuxtLink v-else to="/me" class="text-primary underline underline-offset-2">Открыть мой профиль</NuxtLink>
+        {{ t.home.profileNote }}
+        <NuxtLink v-if="!user" to="/auth/twitch/viewer/login" external class="text-primary underline underline-offset-2">{{ t.home.loginLink }}</NuxtLink>
+        <NuxtLink v-else to="/me" class="text-primary underline underline-offset-2">{{ t.home.openProfile }}</NuxtLink>
       </p>
     </section>
   </div>

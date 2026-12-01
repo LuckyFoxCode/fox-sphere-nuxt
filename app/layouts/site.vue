@@ -1,12 +1,15 @@
 <script setup lang="ts">
 // Каркас сайта для зрителей: шапка, страница, подвал. Стиль и цвета те же, что у админки (docs/ADMIN-UI.md).
-import { ru } from '@nuxt/ui/locale';
+import { en, ru, uk } from '@nuxt/ui/locale';
 import '~/assets/css/admin.css';
 
-useHead({ htmlAttrs: { class: 'dark', lang: 'ru' }, titleTemplate: (title) => (title ? `${title} · Foxsphere` : 'Foxsphere') });
+const { locale } = useSiteI18n();
+useHead({ htmlAttrs: { class: 'dark', lang: locale }, titleTemplate: (title) => (title ? `${title} · Foxsphere` : 'Foxsphere') });
 
 // Цвета: выбор зрителя хранится в браузере (на сайт из базы подтягивается только админская палитра)
 useAdminPalette().apply();
+// Подписи самих компонентов (пагинация, поиск и т. п.) тоже на языке сайта
+const uiLocale = computed(() => ({ ru, en, uk })[locale.value]);
 
 const { load, loaded } = useSiteUser();
 // Праздничная тема: тот же переключатель, что у оверлея; на сайте достаточно прочитать его один раз
@@ -19,7 +22,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <UApp :locale="ru">
+  <UApp :locale="uiLocale">
     <div class="flex min-h-screen flex-col bg-default text-default">
       <SiteHeader />
       <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
