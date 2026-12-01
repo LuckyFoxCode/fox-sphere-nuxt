@@ -75,3 +75,53 @@ export const coinTotals = (history: readonly Pick<AdminCoinRecord, 'amount'>[]) 
   }
   return { earned, spent };
 };
+
+// Группы причин для фильтра истории. Незнакомая причина попадает в «Прочее»: список растёт вместе с ботом.
+export const COIN_REASON_GROUPS = [
+  { id: 'roulette', label: 'Рулетка', reasons: ['SPIN', 'SPIN_PRIZE', 'JACKPOT'] },
+  { id: 'rewards', label: 'Награды', reasons: ['BOSS_REWARD', 'TOWER_REWARD', 'WATCH_STREAK', 'FISH', 'LOTTERY'] },
+  { id: 'purchases', label: 'Покупки', reasons: ['HERO_PURCHASE', 'FRUIT_PURCHASE'] },
+  { id: 'other', label: 'Прочее', reasons: [] },
+] as const;
+
+export type CoinReasonGroupId = (typeof COIN_REASON_GROUPS)[number]['id'];
+
+export const coinReasonGroup = (reason: string): CoinReasonGroupId =>
+  COIN_REASON_GROUPS.find((group) => (group.reasons as readonly string[]).includes(reason))?.id ?? 'other';
+
+export type AdminCoinRecordWithBalance = AdminCoinRecord & { balanceAfter: number };
+
+// Баланс после каждой операции. История идёт от новых к старым, поэтому баланс после самой новой равен текущему,
+// а дальше откатываем суммы назад. Если какое-то изменение монет не записалось в историю, баланс в прошлом
+// отличается от настоящего: график показывает «по истории», а не «как было».
+export const withBalances = (history: readonly AdminCoinRecord[], currentCoins: number): AdminCoinRecordWithBalance[] => {
+  let running = currentCoins;
+  return history.map((record) => {
+    const balanceAfter = running;
+    running -= record.amount;
+    return { ...record, balanceAfter };
+  });
+};
+
+// Периоды графика: число дней или null — всё время
+export const COIN_PERIODS = [
+  { id: '7', label: '7 дней', days: 7 },
+  { id: '30', label: '30 дней', days: 30 },
+  { id: 'all', label: 'Всё время', days: null },
+] as const;
+
+export type CoinPeriodId = (typeof COIN_PERIODS)[number]['id'];
+
+const DAY_MS = 86_400_000;
+
+// Начало периода в мс; null — всё время. Операции с createdAt не раньше этого момента входят в период
+export const periodStart = (days: number | null, now: number): number | null => (days === null ? null : now - days * DAY_MS);
+
+export const inPeriod = <T extends Pick<AdminCoinRecord, 'createdAt'>>(
+  records: readonly T[],
+  days: number | null,
+  now: number,
+): T[] => {
+  const start = periodStart(days, now);
+  return start === null ? [...records] : records.filter((record) => new Date(record.createdAt).getTime() >= start);
+};
