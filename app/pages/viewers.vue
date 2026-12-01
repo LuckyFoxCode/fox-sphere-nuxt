@@ -4,7 +4,8 @@ import type { PublicViewer, PublicViewers } from '#shared/viewerSite';
 import { getRankConfigByLevel } from '~/utils/chat/ranks';
 
 definePageMeta({ layout: 'site' });
-useHead({ title: 'Зрители' });
+const { t, fill, plural, num } = useSiteI18n();
+useHead({ title: () => t.value.viewers.title });
 
 const PAGE_SIZE = 25;
 
@@ -16,18 +17,21 @@ const load = async () => {
     data.value = await $fetch<PublicViewers>('/api/public/viewers');
     problem.value = '';
   } catch {
-    problem.value = 'Не удалось загрузить зрителей. Попробуйте чуть позже.';
+    problem.value = 'loadError';
   }
 };
 onMounted(load);
 
 const SORTS = {
-  coins: { label: 'По монетам', compare: (a: PublicViewer, b: PublicViewer) => b.coins - a.coins },
-  xp: { label: 'По уровню и XP', compare: (a: PublicViewer, b: PublicViewer) => b.lvl - a.lvl || b.xp - a.xp },
-  name: { label: 'По нику', compare: (a: PublicViewer, b: PublicViewer) => a.username.localeCompare(b.username) },
+  coins: { compare: (a: PublicViewer, b: PublicViewer) => b.coins - a.coins },
+  xp: { compare: (a: PublicViewer, b: PublicViewer) => b.lvl - a.lvl || b.xp - a.xp },
+  name: { compare: (a: PublicViewer, b: PublicViewer) => a.username.localeCompare(b.username) },
 };
 type Sort = keyof typeof SORTS;
-const sortItems = (Object.keys(SORTS) as Sort[]).map((value) => ({ value, label: SORTS[value].label }));
+const SORT_LABELS = { coins: 'sortCoins', xp: 'sortXp', name: 'sortName' } as const;
+const sortItems = computed(() =>
+  (Object.keys(SORTS) as Sort[]).map((value) => ({ value, label: t.value.viewers[SORT_LABELS[value]] })),
+);
 
 const query = ref('');
 const sort = ref<Sort>('coins');
@@ -44,32 +48,32 @@ const found = computed(() => {
 const rows = computed(() => found.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE));
 
 const totals = computed(() => [
-  ['Зрителей', viewers.value.length],
-  ['Монет у всех', viewers.value.reduce((sum, viewer) => sum + viewer.coins, 0)],
-  ['XP у всех', viewers.value.reduce((sum, viewer) => sum + viewer.xp, 0)],
+  [t.value.viewers.totalViewers, viewers.value.length],
+  [t.value.viewers.totalCoins, viewers.value.reduce((sum, viewer) => sum + viewer.coins, 0)],
+  [t.value.viewers.totalXp, viewers.value.reduce((sum, viewer) => sum + viewer.xp, 0)],
 ] as const);
 
-const columns = [
-  { accessorKey: 'username', header: 'Ник' },
-  { accessorKey: 'coins', header: 'Монеты' },
-  { accessorKey: 'lvl', header: 'Уровень' },
-  { accessorKey: 'xp', header: 'XP' },
-];
+const columns = computed(() => [
+  { accessorKey: 'username', header: t.value.viewers.colName },
+  { accessorKey: 'coins', header: t.value.viewers.colCoins },
+  { accessorKey: 'lvl', header: t.value.viewers.colLevel },
+  { accessorKey: 'xp', header: t.value.viewers.colXp },
+]);
 const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(viewer.username)}`;
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
     <div class="flex flex-col gap-1">
-      <h1 class="text-xl font-semibold text-highlighted">Зрители</h1>
-      <p class="text-sm text-muted">Все, кто писал в чат: монеты, уровни и метки. Ник открывает профиль.</p>
+      <h1 class="text-xl font-semibold text-highlighted">{{ t.viewers.title }}</h1>
+      <p class="text-sm text-muted">{{ t.viewers.subtitle }}</p>
     </div>
 
-    <UAlert v-if="problem" color="error" variant="subtle" icon="i-lucide-unplug" :description="problem" />
+    <UAlert v-if="problem" color="error" variant="subtle" icon="i-lucide-unplug" :description="t.common.loadError" />
 
     <template v-if="data">
       <dl class="grid grid-cols-3 gap-2 sm:gap-3">
-        <AdminStatTile v-for="[label, value] in totals" :key="label" :label="label" :value="value" />
+        <AdminStatTile v-for="[label, value] in totals" :key="label" :label="label" :value="num(value)" />
       </dl>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -78,17 +82,17 @@ const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(v
           type="search"
           icon="i-lucide-search"
           size="lg"
-          placeholder="Найти по нику"
-          aria-label="Поиск зрителя по нику"
+          :placeholder="t.viewers.searchPlaceholder"
+          :aria-label="t.viewers.searchAria"
           class="w-full max-w-md"
         />
-        <USelect v-model="sort" :items="sortItems" size="lg" class="w-56" aria-label="Сортировка" />
+        <USelect v-model="sort" :items="sortItems" size="lg" class="w-56" :aria-label="t.viewers.sortAria" />
       </div>
 
       <UTable
         :data="rows"
         :columns="columns"
-        :empty="viewers.length ? 'Никого не нашлось' : 'Пока никого нет'"
+        :empty="viewers.length ? t.viewers.notFound : t.viewers.nobodyYet"
         class="hidden shrink-0 rounded-md border border-default sm:block"
       >
         <template #username-cell="{ row }">
@@ -103,16 +107,16 @@ const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(v
           <span class="font-semibold text-highlighted tabular-nums">{{ row.original.lvl }}</span>
           <span class="ml-2 text-xs text-muted">{{ getRankConfigByLevel(row.original.lvl).rankTitle }}</span>
         </template>
-        <template #xp-cell="{ row }"><span class="tabular-nums">{{ formatNumber(row.original.xp) }}</span></template>
+        <template #xp-cell="{ row }"><span class="tabular-nums">{{ num(row.original.xp) }}</span></template>
         <template #coins-cell="{ row }">
-          <span class="font-semibold text-highlighted tabular-nums">{{ formatNumber(row.original.coins) }}</span>
+          <span class="font-semibold text-highlighted tabular-nums">{{ num(row.original.coins) }}</span>
         </template>
       </UTable>
 
       <!-- На телефоне таблица не помещается: вместо неё карточки -->
       <ul class="flex flex-col gap-2 sm:hidden">
         <li v-if="!rows.length" class="py-6 text-center text-sm text-muted">
-          {{ viewers.length ? 'Никого не нашлось' : 'Пока никого нет' }}
+          {{ viewers.length ? t.viewers.notFound : t.viewers.nobodyYet }}
         </li>
         <li v-for="viewer in rows" :key="viewer.username">
           <NuxtLink
@@ -122,22 +126,22 @@ const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(v
             <span class="flex min-w-0 flex-col gap-1">
               <span class="truncate font-semibold text-highlighted">{{ viewer.username }}</span>
               <AdminViewerBadges :viewer="viewer" />
-              <span class="text-xs text-muted">Уровень {{ viewer.lvl }} · {{ getRankConfigByLevel(viewer.lvl).rankTitle }}</span>
+              <span class="text-xs text-muted">{{ t.viewers.colLevel }} {{ viewer.lvl }} · {{ getRankConfigByLevel(viewer.lvl).rankTitle }}</span>
             </span>
             <span class="shrink-0 text-right">
-              <span class="block text-lg font-semibold text-highlighted tabular-nums">{{ formatNumber(viewer.coins) }}</span>
-              <span class="block text-xs text-muted">монет</span>
+              <span class="block text-lg font-semibold text-highlighted tabular-nums">{{ num(viewer.coins) }}</span>
+              <span class="block text-xs text-muted">{{ t.viewers.coinsUnit }}</span>
             </span>
           </NuxtLink>
         </li>
       </ul>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-sm text-muted">Найдено: {{ found.length }}</span>
+        <span class="text-sm text-muted">{{ fill(t.viewers.found, { n: found.length }) }}</span>
         <UPagination v-if="found.length > PAGE_SIZE" v-model:page="page" :total="found.length" :items-per-page="PAGE_SIZE" />
       </div>
       <p v-if="data.hiddenCount" class="text-xs text-muted">
-        Ещё {{ data.hiddenCount }} зрителей скрыли профиль и в списке не показаны.
+        {{ fill(plural(data.hiddenCount, t.viewers.hidden), { n: data.hiddenCount }) }}
       </p>
     </template>
     <USkeleton v-else-if="!problem" class="h-64 w-full" />
