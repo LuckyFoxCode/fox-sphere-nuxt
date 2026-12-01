@@ -3,7 +3,12 @@ import { defineConfig } from 'vitest/config';
 // Тесты пока только на чистые функции и константы из shared/ — без Nuxt, базы и Twitch.
 export default defineConfig({
   // Алиас Nuxt для тестов чистых функций из app/utils
-  resolve: { alias: { '~': new URL('./app', import.meta.url).pathname } },
+  resolve: {
+    alias: {
+      '~': new URL('./app', import.meta.url).pathname,
+      '#shared': new URL('./shared', import.meta.url).pathname,
+    },
+  },
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
@@ -17,6 +22,7 @@ export default defineConfig({
       include: ['shared/**/*.ts'],
       exclude: [
         'shared/i18n/**',
+        'shared/siteText/**',
       ],
       thresholds: {
         lines: 90,

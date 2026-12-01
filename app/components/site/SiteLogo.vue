@@ -4,15 +4,28 @@
 // поэтому иконка и текст стоят по центру на одной линии. `plain` — без полосок (крупный заголовок главной:
 // флаг один раз, в шапке). Неровный край и «щетину» даёт фильтр: турбулентность сдвигает контур.
 defineProps<{ large?: boolean; plain?: boolean }>();
+const christmas = useSiteChristmas();
 </script>
 
 <template>
   <span class="inline-flex items-center" :class="large ? 'gap-4' : 'gap-2.5'">
     <span
-      class="flex shrink-0 items-center justify-center bg-primary/15 text-primary ring-1 ring-primary/30"
+      class="relative flex shrink-0 items-center justify-center bg-primary/15 text-primary ring-1 ring-primary/30"
       :class="large ? 'size-16 rounded-2xl sm:size-20' : 'size-8 rounded-lg'"
     >
-      <UIcon name="i-lucide-paw-print" :class="large ? 'size-9 sm:size-11' : 'size-5'" />
+      <SitePaw :class="large ? 'size-9 sm:size-11' : 'size-5'" />
+      <!-- Праздничная тема: шапка Деда Мороза на уголке плитки -->
+      <svg
+        v-if="christmas"
+        class="absolute -top-2.5 -left-2 -rotate-12"
+        :class="large ? 'h-8 w-9 sm:h-10 sm:w-11' : 'h-5 w-6'"
+        viewBox="0 0 30 24"
+        aria-hidden="true"
+      >
+        <path d="M3 17 C5 6 14 2 24 8 C20 8 17 11 16 17 Z" fill="#dc2626" />
+        <rect x="1.5" y="15.5" width="19" height="6" rx="3" fill="#f8fafc" />
+        <circle cx="25" cy="8" r="3.4" fill="#f8fafc" />
+      </svg>
     </span>
     <span class="relative inline-block leading-none whitespace-nowrap">
       <span class="font-bold text-highlighted" :class="large ? 'text-5xl sm:text-6xl' : 'text-lg'">Fox Sphere</span>

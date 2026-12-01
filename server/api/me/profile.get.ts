@@ -16,7 +16,7 @@ export default defineEventHandler(async (event): Promise<MeProfile> => {
     prisma.coinHistory.findMany({
       where: { viewerId: viewer.id },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      take: 50,
+      take: 2000,
     }),
   ]);
   return {

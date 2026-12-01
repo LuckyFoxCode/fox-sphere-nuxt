@@ -26,6 +26,8 @@ export const FEATURES = {
   'admin-palettes': { stage: 'beta', since: '0.8.0' },
   campfire: { stage: 'beta', since: '0.9.0' },
   'viewer-site': { stage: 'beta', since: '0.10.0' },
+  'site-christmas': { stage: 'beta', since: '0.13.0' },
+  'site-locale': { stage: 'beta', since: '0.14.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;

@@ -4,8 +4,15 @@
 import { HEROES, getHeroById, getHeroStats, getMaxHeroStats, type HeroStats } from '#shared/heroes';
 import type { AdminViewerDetails } from '#shared/viewers';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
+import { fill, INTL_LOCALES, type SiteLocale } from '#shared/siteLocale';
+import { siteText } from '#shared/siteText';
+import { formatDateIn } from '~/utils/siteFormat';
 
-const props = defineProps<{ heroes: AdminViewerDetails['heroes'] }>();
+// locale — язык сайта для зрителей; админка не передаёт его и остаётся русской
+const props = withDefaults(defineProps<{ heroes: AdminViewerDetails['heroes']; locale?: SiteLocale }>(), { locale: 'ru' });
+const t = computed(() => siteText(props.locale).heroCards);
+const number = computed(() => new Intl.NumberFormat(INTL_LOCALES[props.locale]));
+const formatNumber = (value: number): string => number.value.format(value);
 
 const STAT_ROWS = [
   { key: 'health', label: 'HP', bar: 'bg-error' },
@@ -55,12 +62,12 @@ const missing = computed(() => {
     <UCard>
       <template #header>
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-semibold text-highlighted">Герои</h2>
-          <UBadge color="neutral" variant="subtle" size="lg">куплено {{ heroes.length }} из {{ HEROES.length }}</UBadge>
+          <h2 class="text-lg font-semibold text-highlighted">{{ t.title }}</h2>
+          <UBadge color="neutral" variant="subtle" size="lg">{{ fill(t.bought, { a: heroes.length, b: HEROES.length }) }}</UBadge>
         </div>
       </template>
 
-      <p v-if="!owned.length" class="text-sm text-muted">Героев пока нет.</p>
+      <p v-if="!owned.length" class="text-sm text-muted">{{ t.none }}</p>
       <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <article
           v-for="hero in owned"
@@ -78,9 +85,9 @@ const missing = computed(() => {
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="truncate text-xl font-semibold text-highlighted">{{ hero.name }}</h3>
-                <UBadge v-if="hero.active" color="primary" variant="subtle" icon="i-lucide-check">надет</UBadge>
+                <UBadge v-if="hero.active" color="primary" variant="subtle" icon="i-lucide-check">{{ t.active }}</UBadge>
               </div>
-              <div class="text-sm text-muted tabular-nums">Уровень {{ hero.level }} из {{ hero.maxLevel }}</div>
+              <div class="text-sm text-muted tabular-nums">{{ fill(t.level, { n: hero.level, m: hero.maxLevel }) }}</div>
               <UProgress class="mt-1.5" size="sm" :model-value="hero.level" :max="hero.maxLevel" />
             </div>
           </div>
@@ -98,9 +105,9 @@ const missing = computed(() => {
           <div class="flex flex-wrap justify-between gap-x-3 gap-y-1 border-t border-default pt-3 text-sm text-muted">
             <span class="flex items-center gap-1.5">
               <UIcon name="i-lucide-castle" class="size-4" />
-              Этажей башни: <b class="text-highlighted tabular-nums">{{ hero.towerFloor }}</b>
+              {{ t.floors }} <b class="text-highlighted tabular-nums">{{ hero.towerFloor }}</b>
             </span>
-            <span>Куплен {{ formatDate(hero.since) }}</span>
+            <span>{{ fill(t.boughtOn, { date: formatDateIn(locale, hero.since) }) }}</span>
           </div>
         </article>
       </div>
@@ -108,7 +115,7 @@ const missing = computed(() => {
 
     <UCard v-if="missing.length">
       <template #header>
-        <h2 class="text-lg font-semibold text-highlighted">Ещё не куплены</h2>
+        <h2 class="text-lg font-semibold text-highlighted">{{ t.notBought }}</h2>
       </template>
       <ul class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <li v-for="hero in missing" :key="hero.id" class="flex items-center gap-4 rounded-lg border border-dashed border-default p-3">
@@ -123,7 +130,7 @@ const missing = computed(() => {
               <h3 class="truncate text-lg font-semibold text-highlighted">{{ hero.name }}</h3>
               <span class="flex items-center gap-1 text-sm font-semibold text-primary tabular-nums">
                 <UIcon name="i-lucide-coins" class="size-4" />
-                {{ hero.price > 0 ? formatNumber(hero.price) : 'бесплатно' }}
+                {{ hero.price > 0 ? formatNumber(hero.price) : t.free }}
               </span>
             </div>
             <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-muted tabular-nums">

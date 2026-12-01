@@ -6,6 +6,7 @@ definePageMeta({ layout: 'site' });
 
 const route = useRoute();
 const name = computed(() => String(route.params.name ?? ''));
+const { t } = useSiteI18n();
 useHead({ title: computed(() => name.value) });
 
 const profile = ref<PublicViewerProfile | null>(null);
@@ -27,8 +28,8 @@ watch(name, load);
 
 <template>
   <div class="flex flex-col gap-4">
-    <nav class="flex items-center gap-1.5 text-sm text-muted" aria-label="Путь">
-      <NuxtLink to="/viewers" class="hover:text-highlighted">Зрители</NuxtLink>
+    <nav class="flex items-center gap-1.5 text-sm text-muted" :aria-label="t.viewerPage.path">
+      <NuxtLink to="/viewers" class="hover:text-highlighted">{{ t.viewers.title }}</NuxtLink>
       <UIcon name="i-lucide-chevron-right" class="size-4" />
       <span class="truncate text-highlighted">{{ name }}</span>
     </nav>
@@ -36,11 +37,11 @@ watch(name, load);
     <ViewerProfile v-if="state === 'ok' && profile" :profile="profile" />
     <UCard v-else-if="state === 'missing'">
       <div class="flex flex-col items-start gap-3">
-        <p class="text-lg font-semibold text-highlighted">Такого зрителя нет</p>
-        <p class="text-sm text-muted">Возможно, ник написан с ошибкой или зритель скрыл свой профиль.</p>
-        <UButton to="/viewers" color="neutral" variant="subtle" icon="i-lucide-users">К списку зрителей</UButton>
+        <p class="text-lg font-semibold text-highlighted">{{ t.viewerPage.missing }}</p>
+        <p class="text-sm text-muted">{{ t.viewerPage.missingText }}</p>
+        <UButton to="/viewers" color="neutral" variant="subtle" icon="i-lucide-users">{{ t.viewerPage.toList }}</UButton>
       </div>
     </UCard>
-    <UAlert v-else-if="state === 'error'" color="error" variant="subtle" icon="i-lucide-unplug" description="Не удалось загрузить профиль. Попробуйте чуть позже." />
+    <UAlert v-else-if="state === 'error'" color="error" variant="subtle" icon="i-lucide-unplug" :description="t.viewerPage.loadError" />
   </div>
 </template>

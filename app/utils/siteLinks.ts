@@ -1,11 +1,12 @@
 // Разделы шапки. Новая страница сайта — строка здесь
+// `id` — ключ названия в shared/siteText (раздел `nav`)
 export const SITE_NAV = [
-  { label: 'Главная', to: '/', icon: 'i-lucide-house' },
-  { label: 'Команды', to: '/commands', icon: 'i-lucide-terminal' },
-  { label: 'Игры', to: '/games', icon: 'i-lucide-gamepad-2' },
-  { label: 'Герои', to: '/heroes', icon: 'i-lucide-swords' },
-  { label: 'Экономика', to: '/economy', icon: 'i-lucide-coins' },
-  { label: 'Зрители', to: '/viewers', icon: 'i-lucide-users' },
+  { id: 'home', to: '/', icon: 'i-lucide-house' },
+  { id: 'commands', to: '/commands', icon: 'i-lucide-terminal' },
+  { id: 'games', to: '/games', icon: 'i-lucide-gamepad-2' },
+  { id: 'heroes', to: '/heroes', icon: 'i-lucide-swords' },
+  { id: 'economy', to: '/economy', icon: 'i-lucide-coins' },
+  { id: 'viewers', to: '/viewers', icon: 'i-lucide-users' },
 ] as const;
 
 // Какой раздел шапки подсвечивать на этой странице. Главная только точно, остальные по началу пути;

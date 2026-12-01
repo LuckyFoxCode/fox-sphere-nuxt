@@ -11,7 +11,7 @@ export const usePublicInfo = () => {
       info.value = await $fetch<PublicInfo>('/api/public/info');
       problem.value = '';
     } catch {
-      problem.value = 'Не удалось загрузить данные. Обновите страницу чуть позже.';
+      problem.value = 'loadError';
     }
   };
 
