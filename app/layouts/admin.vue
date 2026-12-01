@@ -86,12 +86,9 @@ const searchGroups = computed(() => [
       <UDashboardSidebar collapsible :default-size="14" :collapsed-size="4.5">
         <template #header="{ collapsed }">
           <div class="flex w-full items-center">
-            <!-- Логотип: плитка с лапой цвета акцента. В свёрнутой полоске места только под кнопку разворота -->
-            <NuxtLink v-if="!collapsed" to="/admin" class="flex items-center gap-2.5" aria-label="fox-sphere, пульт эфира">
-              <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/30">
-                <UIcon name="i-lucide-paw-print" class="size-5" />
-              </span>
-              <span class="text-lg font-bold text-highlighted">fox-sphere</span>
+            <!-- Логотип тот же, что на сайте. В свёрнутой полоске места только под кнопку разворота -->
+            <NuxtLink v-if="!collapsed" to="/admin" class="flex items-center" aria-label="Fox Sphere, пульт эфира">
+              <SiteLogo />
             </NuxtLink>
             <UDashboardSidebarCollapse :class="collapsed ? 'mx-auto' : 'ms-auto'" />
           </div>
