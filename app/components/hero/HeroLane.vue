@@ -6,12 +6,10 @@ import type Phaser from 'phaser';
 // оверлея и так без SSR, но так компонент безопасен и там, где SSR включат.
 const heroes = useHeroesStore();
 const host = ref<HTMLElement | null>(null);
-const campfire = useCampfire();
 let game: Phaser.Game | null = null;
 let disposed = false;
 
 onMounted(async () => {
-  campfire.start();
   const { createHeroGame } = await import('~/phaser/createHeroGame');
   // Страницу могли закрыть, пока грузился chunk
   if (disposed || !host.value) return;
@@ -20,7 +18,6 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   disposed = true;
-  campfire.stop();
   game?.destroy(true);
   game = null;
 });
