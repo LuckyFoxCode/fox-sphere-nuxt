@@ -1,4 +1,5 @@
 import { codeCommand } from '../../../shared/commands';
+import { normalizeSiteUrl } from '../../../shared/seo';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
 import { registerXpBoostCommand } from './boost';
@@ -38,6 +39,15 @@ export const createRegistry = (deps: SpinDeps & Omit<VipDeps, 'prefix'> & { lott
     cooldownMs: 5000,
     run: async ({ viewer, displayName, reply }) => {
       await reply(messages().coins(displayName, viewer.coins));
+    },
+  });
+
+  registry.register({
+    ...codeCommand('site'),
+    cooldownMs: 10_000,
+    cooldownScope: 'global',
+    run: async ({ displayName, reply }) => {
+      await reply(messages().site(displayName, normalizeSiteUrl(process.env.SITE_URL)));
     },
   });
 
