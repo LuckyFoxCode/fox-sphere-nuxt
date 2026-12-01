@@ -14,12 +14,14 @@ Twitch принимает адрес входа только с https, а с г�
 2. Создать имя (например `luckyfox`) и указать IP VM. Получится `luckyfox.duckdns.org`.
 
 ### 2. Порты в Oracle
-В консоли Oracle: VM → Virtual Cloud Network → Security List → Add Ingress Rules: источник `0.0.0.0/0`, TCP, порты 80 и 443. На самой Ubuntu из образа Oracle ещё свой фильтр iptables:
+В консоли Oracle: VM → Virtual Cloud Network → Security List → Add Ingress Rules: источник `0.0.0.0/0`, TCP, порты 80 и 443. На самой Ubuntu из образа Oracle ещё свой фильтр iptables, и в нём правило REJECT стоит раньше ваших. Правила для 80 и 443 надо вставить **перед** REJECT, иначе порты останутся закрытыми (`Connection timed out`):
 
 ```bash
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
+sudo iptables -L INPUT -n --line-numbers      # найти номер строки с REJECT (обычно 5)
+sudo iptables -I INPUT 5 -m state --state NEW -p tcp --dport 443 -j ACCEPT
+sudo iptables -I INPUT 5 -m state --state NEW -p tcp --dport 80 -j ACCEPT
 sudo apt-get install -y iptables-persistent && sudo netfilter-persistent save
+sudo iptables -L INPUT -n --line-numbers      # 80 и 443 должны быть выше REJECT
 ```
 
 ### 3. Остановить старый стек (не удалять)
@@ -117,6 +119,13 @@ sudo systemctl restart caddy
 5. На VM: `sha256sum ~/fox-sphere-nuxt/data/prod.db`. Суммы должны совпасть; если нет, повторить копирование.
 6. Оригинал на компьютере не удалять, пока не проверите работу.
 
+После копирования базы, **до запуска бота**, достройте схему: боевая база может быть старее кода (иначе в логе `no such column`):
+
+```bash
+cd ~/fox-sphere-nuxt && corepack pnpm db:push:prod
+```
+Команда ничего не удаляет: если для синхронизации потребуется удалить данные, она остановится.
+
 ## Первый деплой и проверка
 
 1. GitHub → Actions → Deploy → Run workflow.
@@ -125,6 +134,22 @@ sudo systemctl restart caddy
 4. В OBS заменить адреса источников: `http://localhost:3000/overlay/...` → `https://ВАШЕ-ИМЯ.duckdns.org/overlay/...`.
 
 Логи: `journalctl -u fox-sphere-bot -f` и `journalctl -u fox-sphere-web -f`.
+
+## Эксплуатация
+
+```bash
+sudo systemctl restart fox-sphere-bot fox-sphere-web   # перезапуск (бот на пару секунд пропадает из чата)
+sudo systemctl status fox-sphere-bot fox-sphere-web --no-pager
+journalctl -u fox-sphere-bot -f                        # логи бота (выход: Ctrl+C)
+journalctl -u fox-sphere-web -f                        # логи сайта
+sudo journalctl -u caddy -n 30 --no-pager              # логи Caddy и сертификата
+```
+
+- **Обновление кода:** слить изменения в `main`, затем Actions → Deploy → Run workflow. Не во время стрима.
+- **Резервная копия базы:** в админке есть кнопка копии (VACUUM INTO). Скачать с VM на компьютер: `scp -i $HOME\.ssh\foxsphere_oracle ubuntu@IP:~/fox-sphere-nuxt/data/prod.db .`. Копия лежит рядом с базой, поэтому периодически забирайте её на другой диск.
+- **Бот выключить:** `BOT_ENABLED=false` в `~/fox-sphere-nuxt/.env.production`, затем `sudo systemctl restart fox-sphere-bot`.
+- **Ключ деплоя:** секрет `SSH_KEY` в GitHub должен быть ключом **без парольной фразы**. На Windows `ssh-keygen ... -N '""'` создаёт ключ с фразой из двух кавычек; делайте `ssh-keygen -t ed25519 -f ключ` и жмите Enter на вопросах о фразе.
+- **Что в деплое не меняется:** `data/` и `.env.production` на сервере. Музыкальный виджет на VM выключен (читает Windows-плеер).
 
 ## Безопасность
 
