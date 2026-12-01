@@ -125,7 +125,8 @@ const filters = computed(() => [
       </section>
     </template>
 
-    <div v-else-if="!problem" class="flex flex-col gap-3">
+    <!-- Заглушка высотой в экран: подвал не прыгает вниз, когда приходят команды -->
+    <div v-else-if="!problem" class="flex min-h-[70vh] flex-col gap-3">
       <USkeleton v-for="n in 3" :key="n" class="h-28 w-full" />
     </div>
   </div>

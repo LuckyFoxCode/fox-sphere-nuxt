@@ -2,7 +2,7 @@
 import type { ActiveHero } from '~/stores/heroes';
 import { CHAT_ROLE_STYLES, resolveChatRole } from '~/utils/chat/chatRoles';
 import { parseTwitchEmotes } from '~/utils/chat/parseTwitchEmotes';
-import { getRankConfigByLevel } from '~/utils/chat/ranks';
+import { getRankConfigByLevel } from '~/utils/chat/rankTitles';
 import { attachHeroLabel, removeHero, spawnHero } from '~/utils/heroLane';
 
 // Подпись над героем в стиле старого fox-sphere: ник, титул градиентом ранга, полоска цвета роли и облачко с хвостиком. Сам спрайт рисует
