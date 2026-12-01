@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Зрители канала: поиск по нику, сортировка, страницы. Ник открывает профиль. Скрытые зрители в списке не показаны.
 import type { PublicViewer, PublicViewers } from '#shared/viewerSite';
-import { getRankConfigByLevel } from '~/utils/chat/ranks';
+import { getRankConfigByLevel } from '~/utils/chat/rankTitles';
 
 definePageMeta({ layout: 'site' });
 const { t, fill, plural, num } = useSiteI18n();
