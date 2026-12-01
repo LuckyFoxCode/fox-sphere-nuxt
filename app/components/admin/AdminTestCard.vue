@@ -5,6 +5,8 @@ import { TEST_EVENTS, TEST_NAME_MAX, parseTestName, type TestEventKind } from '#
 defineProps<{ disabled: boolean }>();
 
 const { act } = useAdminApi();
+// Редкая вещь во время стрима, поэтому по умолчанию свёрнуто
+const open = ref(false);
 const username = ref('TestViewer');
 const name = computed(() => parseTestName(username.value));
 const groups = [
@@ -17,12 +19,16 @@ const send = (kind: TestEventKind, label: string) =>
 </script>
 
 <template>
-  <UCard>
+  <UCard :ui="{ body: open ? '' : 'hidden' }">
     <template #header>
-      <h2 class="text-lg font-semibold text-highlighted">Тестовые алерты и карточки</h2>
+      <button type="button" class="flex w-full items-center gap-3 text-left" :aria-expanded="open" @click="open = !open">
+        <UIcon name="i-lucide-chevron-right" class="size-5 shrink-0 text-muted transition-transform" :class="open && 'rotate-90'" />
+        <h2 class="flex-1 text-lg font-semibold text-highlighted">Тестовые показы</h2>
+        <span class="text-sm text-muted">алерты и карточки на сцене</span>
+      </button>
     </template>
 
-    <div class="flex flex-col gap-4">
+    <div v-show="open" class="flex flex-col gap-4">
       <UAlert
         color="warning"
         variant="subtle"

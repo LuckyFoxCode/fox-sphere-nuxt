@@ -7,6 +7,8 @@ definePageMeta({ layout: 'admin', middleware: 'admin' });
 const { leaveIfSignedOut } = useAdminApi();
 const state = ref<AdminStreamState | null>(null);
 const problem = ref('');
+// Первая загрузка: до первого ответа показываем скелетоны, а не пустые карточки
+const loaded = ref(false);
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 let alive = true;
@@ -21,10 +23,12 @@ const refresh = async () => {
     if (request !== latest) return;
     state.value = next;
     problem.value = '';
+    loaded.value = true;
   } catch (error) {
     if (request !== latest || (await leaveIfSignedOut(error))) return;
     state.value = null;
     problem.value = adminErrorText(error);
+    loaded.value = true;
   }
   if (alive) timer = setTimeout(refresh, 3000);
 };
@@ -45,6 +49,7 @@ onBeforeUnmount(() => {
       icon="i-lucide-unplug"
       title="Нет связи с ботом"
       :description="problem"
+      :actions="[{ label: 'Повторить', icon: 'i-lucide-refresh-cw', color: 'neutral', variant: 'subtle', onClick: refresh }]"
     />
     <UAlert
       v-else-if="state && !state.botEnabled"
@@ -55,16 +60,27 @@ onBeforeUnmount(() => {
       description="Буст и тестовые показы работают, розыгрыш лотереи — нет."
     />
 
-    <div class="grid items-start gap-4 xl:grid-cols-2">
-      <div class="flex flex-col gap-4">
+    <template v-if="!loaded">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy="true" aria-label="Загрузка">
+        <USkeleton v-for="n in 4" :key="n" class="h-20 rounded-lg" />
+      </div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <USkeleton v-for="n in 4" :key="n" class="h-64 rounded-lg" />
+      </div>
+    </template>
+
+    <template v-else>
+      <AdminLiveStrip v-if="state" :state="state" />
+
+      <!-- Одна сетка вместо двух колонок: карточки в ряду одной высоты, без дыр -->
+      <div class="grid gap-4 md:grid-cols-2 *:h-full">
         <AdminBoostCard :state="state" @changed="refresh" />
         <AdminTimerCard :state="state" @changed="refresh" />
-        <AdminTestCard :disabled="!state" />
-      </div>
-      <div class="flex flex-col gap-4">
         <AdminLotteryCard :state="state" @changed="refresh" />
         <AdminRaidBossCard :state="state" @changed="refresh" />
       </div>
-    </div>
+
+      <AdminTestCard :disabled="!state" />
+    </template>
   </AdminPage>
 </template>
