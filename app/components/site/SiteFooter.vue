@@ -25,18 +25,19 @@ onMounted(load);
       </div>
 
       <nav class="flex flex-wrap items-center gap-1" aria-label="Ссылки">
-        <UButton
-          v-for="link in links ?? []"
-          :key="link.url"
-          :to="link.url"
-          :icon="SOCIAL_KINDS[link.kind].icon"
-          :aria-label="link.label"
-          target="_blank"
-          rel="noopener"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-        />
+        <!-- Подсказка над иконкой: подпись, которую стример задал в админке -->
+        <UTooltip v-for="link in links ?? []" :key="link.url" :text="link.label" :content="{ side: 'top' }">
+          <UButton
+            :to="link.url"
+            :icon="SOCIAL_KINDS[link.kind].icon"
+            :aria-label="link.label"
+            target="_blank"
+            rel="noopener"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+          />
+        </UTooltip>
         <UButton to="/privacy" color="neutral" variant="link" size="sm">Privacy</UButton>
       </nav>
     </div>
