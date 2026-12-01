@@ -45,7 +45,10 @@ const error = computed(() => VIEWER_LOGIN_ERRORS[String(route.query.error ?? '')
 
 <template>
   <div class="mx-auto flex max-w-5xl flex-col gap-6">
-    <h1 class="text-xl font-semibold text-highlighted">Мой профиль</h1>
+    <div class="flex items-center justify-between gap-3">
+      <h1 class="text-xl font-semibold text-highlighted">Мой профиль</h1>
+      <UButton v-if="user && me?.profile" color="neutral" variant="ghost" icon="i-lucide-log-out" @click="logout">Выйти</UButton>
+    </div>
 
     <UAlert v-if="error" color="error" variant="subtle" icon="i-lucide-triangle-alert" :description="error" />
 
@@ -61,7 +64,8 @@ const error = computed(() => VIEWER_LOGIN_ERRORS[String(route.query.error ?? '')
       </UCard>
 
       <template v-else>
-        <UCard>
+        <!-- Если профиль уже есть, имя и аватарка показаны в его карточке ниже: не дублируем -->
+        <UCard v-if="!me?.profile">
           <div class="flex items-center gap-4">
             <UAvatar :src="user.avatar || undefined" :alt="user.displayName" :text="avatarLetter(user.displayName)" size="3xl" />
             <div class="flex min-w-0 flex-col gap-1">
