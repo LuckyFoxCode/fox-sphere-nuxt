@@ -57,7 +57,7 @@ jobs:
         run: |
           rsync -az --delete -e "ssh -i ~/.ssh/deploy_key" \
             .output bot shared prisma scripts \
-            --exclude node_modules \
+            --exclude /bot/node_modules \
             "$SSH_USER@$SSH_HOST:$REMOTE_DIR/"
           rsync -az -e "ssh -i ~/.ssh/deploy_key" \
             package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts \
