@@ -178,6 +178,23 @@
     100% { transform: translateY(0) scale(1); opacity: 1; }
   }
   /* Блик: полоса света один раз проходит по пластине слева направо */
+  /* Сердце в подвале: два быстрых удара и пауза, как пульс */
+  @keyframes heart-beat {
+    0%, 40%, 100% {
+      transform: scale(1);
+    }
+    10%, 30% {
+      transform: scale(1.25);
+    }
+    20% {
+      transform: scale(1.05);
+    }
+  }
+  .heart-beat {
+    animation: heart-beat 1.6s ease-in-out infinite;
+    transform-origin: center;
+  }
+
   @keyframes plate-shine {
     0% { transform: translateX(-160%) skewX(-20deg); }
     100% { transform: translateX(260%) skewX(-20deg); }
@@ -208,6 +225,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .plate-icon,
+    .heart-beat,
     .plate::after {
       animation: none !important;
     }
