@@ -7,7 +7,7 @@ paths:
 
 # Архитектура: куда класть файлы
 
-Статус: **целевая раскладка, переезд идёт по шагам.** Уже в `core/`: `config`, `db`, `internal`, `socket`, `language`. Уже в `economy/`: `bank`, `exchange`, `viewers`, `xpBoost`, `watchStreak`, `leaderboard`, `achievements`, `vip`, `founder`, `heroes`. Уже в `games/`: `roulette`, `spinStage`, `fishing`, `pivo`, `lottery`, `tower`. Уже в `twitch/`: `auth`, `eventsub`, `followers`, `badges`, `announcements`, `rewards`, `botMessages`. Уже в `stream/`: `stream`, `streamTimer`, `music/`. Уже в `admin/`: `admin`. `main.ts` разобран: в нём остались запуск и сборка, обработчики лежат в `live/`. Новые файлы клади по этой схеме. Перенос между папками — отдельной правкой, после неё `pnpm --filter bot typecheck`.
+Статус: **целевая раскладка, переезд идёт по шагам.** Уже в `core/`: `config`, `db`, `internal`, `socket`, `language`. Уже в `economy/`: `bank`, `exchange`, `viewers`, `xpBoost`, `watchStreak`, `leaderboard`, `achievements`, `vip`, `founder`, `heroes`. Уже в `games/`: `roulette`, `spinStage`, `fishing`, `pivo`, `lottery`, `tower`, `duel`, `raidBoss`, `raidBossSettings`. Уже в `twitch/`: `auth`, `eventsub`, `followers`, `badges`, `announcements`, `rewards`, `raidBossReward`, `botMessages`. Уже в `stream/`: `stream`, `streamTimer`, `raidBossTimer`, `music/`. Уже в `admin/`: `admin`. `main.ts` разобран: в нём остались запуск и сборка, обработчики лежат в `live/`. Новые файлы клади по этой схеме. Перенос между папками — отдельной правкой, после неё `pnpm --filter bot typecheck`.
 
 ## bot/src
 
@@ -16,11 +16,11 @@ bot/src/
   main.ts       только запуск и сборка частей
   live/         обработчики живого бота: chat (сообщения, стрик), alerts (EventSub), xp (после начисления XP)
   core/         config, db, internal, socket, language
-  twitch/       auth, eventsub, followers, badges, announcements, rewards, botMessages
+  twitch/       auth, eventsub, followers, badges, announcements, rewards, raidBossReward, botMessages
   economy/      bank, exchange, viewers, xpBoost, watchStreak,
                 leaderboard, achievements, vip, founder, heroes
-  games/        roulette, spinStage, fishing, pivo, lottery, tower
-  stream/       stream, streamTimer, music/ (с reader.ps1)
+  games/        roulette, spinStage, fishing, pivo, lottery, tower, duel, raidBoss, raidBossSettings
+  stream/       stream, streamTimer, raidBossTimer, music/ (с reader.ps1)
   admin/        admin
   commands/     по одному файлу на команду + registry/index/types
 ```
