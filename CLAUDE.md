@@ -64,6 +64,7 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 - [`docs/ADMIN-UI.md`](docs/ADMIN-UI.md) — правила интерфейса админки (цвет, типографика, общие компоненты, раскладка, телефон). **Читать перед любой правкой `app/pages/admin/` и `app/components/admin/`**
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — что перенесено, что сделано сверх переноса и что ещё не проверено на живом канале
 - [`docs/READINESS.md`](docs/READINESS.md) — оценка готовности и план доработок (бэкапы, проверка на живом канале, журнал ошибок)
+- [`docs/OPERATIONS.md`](docs/OPERATIONS.md) — мониторинг `/api/health`, секреты и их замена, проверка отката, чек-лист прогона на стриме
 - [`docs/DEPLOY.md`](docs/DEPLOY.md) — деплой на VM Oracle без Docker (systemd, Caddy, перенос базы)
 - [`docs/REFERENCE.md`](docs/REFERENCE.md) — подробный справочник: оверлеи, события Socket.io, игры, админка, вход через Twitch
 - [`docs/MIGRATION.md`](docs/MIGRATION.md) — как делали переезд со старого fox-sphere (`pnpm db:sync-old`); переезд выполнен, бот и сайт задеплоены на VM
