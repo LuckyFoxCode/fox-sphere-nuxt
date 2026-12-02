@@ -29,6 +29,7 @@ export const FEATURES = {
   'site-christmas': { stage: 'beta', since: '0.13.0' },
   'site-locale': { stage: 'beta', since: '0.14.0' },
   'season-valentine': { stage: 'beta', since: '0.15.1' },
+  'error-log': { stage: 'beta', since: '0.16.0' },
   'season-dates': { stage: 'beta', since: '0.15.0' },
 } as const satisfies Record<string, FeatureInfo>;
 

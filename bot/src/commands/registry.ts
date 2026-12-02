@@ -1,5 +1,6 @@
 import type { CodeCommandName } from '../../../shared/commands';
 import type { Command, CommandContext } from './types';
+import { logError } from '../core/errorLog';
 
 // Один канал: ключ кулдауна — только команда + twitchId зрителя.
 export class CommandRegistry {
@@ -61,7 +62,7 @@ export class CommandRegistry {
     } catch (error) {
       // Как в старом боте: неудачная попытка кулдаун не тратит
       releaseCooldown();
-      console.error(`[bot] команда ${command.name} упала:`, error);
+      await logError(`команда ${command.name}`, error);
     }
     return true;
   }
