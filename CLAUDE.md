@@ -22,8 +22,8 @@ pnpm dev                           # Nuxt на :3001, база dev.db, бот в
 pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, бот включён
 ```
 
-Оверлей: `http://localhost:3001/overlay` (dev), `http://localhost:3000/overlay` (prod).
-Прочее: `pnpm db:push:prod`, `pnpm db:copy-prod-to-dev`, `pnpm prisma:generate`, `pnpm typecheck`, `pnpm test`, `pnpm test:coverage`.
+Оверлей: `http://localhost:3001/overlay` (dev), `http://localhost:3000/overlay` (prod). Список всех оверлеев для OBS — `/overlays`, сайт для зрителей — `/`, админка — `/admin`.
+Прочее: `pnpm db:push:prod`, `pnpm db:seed:dev|prod` (стартовые текстовые команды), `pnpm db:copy-prod-to-dev`, `pnpm db:sync-old` и `pnpm db:import` (перенос из старого бота, см. `docs/MIGRATION.md`), `pnpm prisma:generate`, `pnpm typecheck`, `pnpm --filter bot typecheck`, `pnpm test`, `pnpm test:coverage`.
 
 ## Правила
 
@@ -62,9 +62,13 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 
 - [`docs/DESIGN.md`](docs/DESIGN.md) — визуальный стиль оверлея (наклейки, токены, виджеты)
 - [`docs/ADMIN-UI.md`](docs/ADMIN-UI.md) — правила интерфейса админки (цвет, типографика, общие компоненты, раскладка, телефон). **Читать перед любой правкой `app/pages/admin/` и `app/components/admin/`**
-- [`docs/ROADMAP.md`](docs/ROADMAP.md) — что перенесено и в каком порядке переносим
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — что перенесено, что сделано сверх переноса и что ещё не проверено на живом канале
 - [`docs/DEPLOY.md`](docs/DEPLOY.md) — деплой на VM Oracle без Docker (systemd, Caddy, перенос базы)
-- [`docs/spec.md`](docs/spec.md) — спецификация: схема БД, команды бота, события Socket.io, структура папок
+- [`docs/REFERENCE.md`](docs/REFERENCE.md) — подробный справочник: оверлеи, события Socket.io, игры, админка, вход через Twitch
+- [`docs/MIGRATION.md`](docs/MIGRATION.md) — как делали переезд со старого fox-sphere (`pnpm db:sync-old`); переезд выполнен, бот и сайт задеплоены на VM
+- [`docs/spec.md`](docs/spec.md) — исходная спецификация: схема БД, команды бота, события Socket.io. Писалась до разработки, поэтому местами историческая: за истину считать `prisma/schema.prisma`, `shared/events/` и `shared/commands.ts`
+
+`docs/IDEAS.md` — личные заметки владельца, в git не входят (`.gitignore`); в чистом клоне файла нет.
 
 ## Для ИИ-агентов
 
@@ -76,18 +80,36 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 
 | Что | Почему важно |
 |---|---|
-| **Прод — отдельная папка с отдельной базой** (`prod.db`, порт 3000, `.env.production`). Dev — `dev.db`, порт 3001 | Правки в dev на прод не влияют. Во время стрима в папке прода код не меняем и `git pull` не делаем |
+| **Прод — отдельная папка с отдельной базой** (`prod.db`, порт 3000, `.env.production`): на VM Oracle (`docs/DEPLOY.md`) и, если нужно, отдельная копия на компьютере. Dev — `dev.db`, порт 3001 | Правки в dev на прод не влияют. Во время стрима в папке прода код не меняем, `git pull` не делаем и деплой не запускаем |
 | **`pnpm db:sync-old` после запуска нового бота в бою запускать нельзя** | Он перезаписывает балансы зрителей значениями старой базы и затирает новые монеты и XP (`docs/MIGRATION.md`) |
 | **`TwitchToken.obtainmentTimestamp` — `BigInt`** | `JSON.stringify` падает; сырой `TwitchToken` не отдавать ни в `res`, ни в сокет |
 | **В dev бот выключен** (`BOT_ENABLED=false`) и префикс команд `!t` | Иначе dev-бот отвечал бы в чате вместе с боевым |
 | **У бота и Nuxt общий файл SQLite** | После правки `prisma/schema.prisma`: `pnpm prisma:generate` и `pnpm db:push:dev` |
 | **Один Socket.io-сервер, он живёт в боте** (порт `SOCKET_PORT`; у dev и prod разные порты) | Оверлей без запущенного бота не получает событий |
+| **Виджет «Сейчас играет» читает плеер Windows** (`bot/src/stream/music/reader.ps1`), поэтому он только для Windows: в сцене он выключен по умолчанию (включается в админке, «Настройки»), на Mac ставим `MUSIC_ENABLED=false`, на VM (Linux) юнит бота задаёт `MUSIC_ENABLED=false` сам | Без этого бот на Mac и Linux пытается запустить `powershell.exe`; карточка трека на сцене без включённого виджета не появится |
 | **Версии пакетов — конкретные (`^x.y.z`), не `latest`** | Обновлять осознанно по навыку `upgrade-deps` и не во время стрима |
 | **Тесты есть только на чистый код `shared/`** (`pnpm test`, vitest, папка `tests/`); CI (`.github/workflows/ci.yml`) гоняет тесты с планкой покрытия, typecheck и сборку на каждом PR; планка и список «долга» (файлы без тестов) — в `vitest.config.ts` | Тесты не проверяют Twitch, сокеты и оверлей. «Проверено» значит тесты, typecheck и сборку; живой канал проверяет владелец (`docs/ROADMAP.md`, «Проверить на живом канале») |
 
 ## Сайт для зрителей
 
-Страницы `/`, `/commands`, `/games`, `/heroes`, `/economy`, `/viewers`, `/u/<ник>`, `/me`, `/privacy` (layout `site`) открыты всем; админка живёт отдельно в `/admin`. Вход зрителя (`/auth/twitch/viewer/login`) ничего не просит у Twitch и не сохраняет токен: в cookie `fox_viewer_<порт>` лежат только `twitchId`, ник, имя и аватарка. Для зрителей отдавать данные можно только через `server/api/me/*` и `server/api/public/*`, собирая ответ по списку полей: ответ админского API (`/api/admin/*`) зрителю не отдаём. Зритель с `hideProfile` для публики не существует (404, нет в списке и топах); историю монет видит только сам владелец профиля, через `/api/me/profile`. Публичные запросы режет `server/middleware/rate-limit.ts` по IP. Статус эфира на главной берёт `server/utils/twitch-stream.ts` (токен приложения, `TWITCH_CLIENT_ID/SECRET`, `TWITCH_USER_ID`), кэш 30 с; нет ключей или Twitch не ответил — «статус неизвестен», не «офлайн». Список оверлеев для OBS переехал на `/overlays`.
+Страницы `/`, `/commands`, `/games`, `/heroes`, `/economy`, `/viewers`, `/u/<ник>`, `/me`, `/privacy` (layout `site`) открыты всем; админка живёт отдельно в `/admin`. Ролей три: гость (ничего не нужно), зритель (вход через Twitch) и админ (только стример, `ADMIN_TWITCH_USER_ID` или `TWITCH_USER_ID`); стример, вошедший на сайт, сразу входит и в админку. Вход зрителя (`/auth/twitch/viewer/login`) ничего не просит у Twitch и не сохраняет токен: в cookie `fox_viewer_<порт>` лежат только `twitchId`, ник, имя и аватарка. Для зрителей отдавать данные можно только через `server/api/me/*` и `server/api/public/*`, собирая ответ по списку полей: ответ админского API (`/api/admin/*`) зрителю не отдаём. Зритель с `hideProfile` для публики не существует (404, нет в списке и топах); историю монет видит только сам владелец профиля, через `/api/me/profile`. Публичные запросы режет `server/middleware/rate-limit.ts` по IP (120 в минуту на `/api/public/*`, 60 на `/api/me/*`). Статус эфира на главной берёт `server/utils/twitch-stream.ts` (токен приложения, `TWITCH_CLIENT_ID/SECRET`, `TWITCH_USER_ID`), кэш 30 с; нет ключей или Twitch не ответил — «статус неизвестен», не «офлайн». Список оверлеев для OBS переехал на `/overlays`.
+
+Сайт на трёх языках (`ru`, `en`, `uk`): язык по выбору зрителя или по языку браузера, по умолчанию `en` (`shared/siteLocale.ts`). Тексты — `shared/siteText/`; новая строка добавляется сразу во все три языка, тест сверяет ключи. Админка остаётся только на русском. Названия ачивок, их редкость, звания уровней и имена боссов не переводятся. Превью ссылок и `robots.txt` / `sitemap.xml` берут адрес из `SITE_URL` (`shared/seo.ts`; без переменной — адрес по умолчанию из `DEFAULT_SITE_URL`).
+
+## Сезонные темы
+
+Праздничные украшения оверлея и сайта (Рождество, День святого Валентина, годовщина партнёрки, день рождения стримера) описаны в `shared/seasons.ts`, личные даты канала — в `shared/channelDates.ts`, компоненты — `app/components/season/`. У каждой темы режим «выкл / авто по датам / вкл» и интенсивность «лёгкая / полная»; настройка хранится в `SystemState.seasons` и меняется в админке («События»), превью — `/dev/seasons`. Новая тема — запись в `SEASONS` и компонент украшений.
+
+## Игры и бой
+
+Игры: рулетка, рыбалка, `!pivo`, VIP-лотерея, башня героев (`!tower`), дуэли (`!duel`, `!accept`, `!deny`) и рейд-босс (`!boss`, `!bossstart`). Правила и числа лежат в `shared/` (`tower.ts`, `duel.ts`, `raidBoss.ts`), игровая логика бота — `bot/src/games/`. Рейд-босс управляется из пульта админки (вызвать, остановить, «босс за рейд», «раз за стрим») и награды за баллы создаёт сам. Подробности и состояние проверки — `docs/ROADMAP.md`.
+
+## Ветки, CI и выкладка
+
+- Рабочая ветка называется `type/short-description`; изменения идут PR-ами в `dev`, из `dev` в `main` — тоже PR-ом.
+- CI (`.github/workflows/ci.yml`) на каждом PR и пуше в `main`: тесты с планкой покрытия, typecheck сайта и бота, сборка.
+- Деплой — `.github/workflows/deploy.yml`, **только ручной запуск** (Actions → Deploy → Run workflow): сборка в CI, `rsync` на VM, `prisma db push` без `--accept-data-loss`, перезапуск `fox-sphere-web` и `fox-sphere-bot`. Не во время стрима. Подробности — `docs/DEPLOY.md`, юниты systemd и Caddyfile — `deploy/`.
+- Dependabot (`.github/dependabot.yml`) раз в неделю открывает PR в `dev`: patch и minor одной пачкой, каждый major отдельно, пакеты Prisma вместе. Мажорные обновления — по навыку `upgrade-deps`, не во время стрима.
 
 ## Префикс команд
 
