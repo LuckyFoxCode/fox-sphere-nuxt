@@ -7,6 +7,7 @@ useHead({ title: 'Журнал · админка' });
 
 const { act, leaveIfSignedOut } = useAdminApi();
 
+const health = ref<{ load: () => Promise<void> } | null>(null);
 const log = ref<AdminErrorLog | null>(null);
 const problem = ref('');
 const filter = ref<'all' | ErrorSource>('all');
@@ -22,6 +23,7 @@ const filters: { value: 'all' | ErrorSource; label: string }[] = [
 const sourceLabel: Record<ErrorSource, string> = { bot: 'Бот', web: 'Сайт' };
 
 const load = async () => {
+  void health.value?.load();
   try {
     const query = filter.value === 'all' ? {} : { source: filter.value };
     log.value = await $fetch<AdminErrorLog>('/api/admin/logs', { query });
@@ -52,8 +54,10 @@ const clear = async () => {
   <AdminPage
     title="Журнал"
     feature="error-log"
-    description="Ошибки бота и сайта. Если бот упал и сам поднялся, здесь будет запись «fatal». Хранится 30 дней."
+    description="Состояние сервисов и ошибки бота и сайта. Если бот упал и сам поднялся, здесь будет запись «fatal». Хранится 30 дней."
   >
+    <AdminHealthStrip ref="health" />
+
     <UAlert v-if="problem" color="error" variant="subtle" icon="i-lucide-unplug" title="Не удалось загрузить" :description="problem">
       <template #actions>
         <UButton color="neutral" variant="subtle" @click="load">Повторить</UButton>
