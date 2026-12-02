@@ -1,5 +1,6 @@
 import type { ApiClient } from '@twurple/api';
 import { EventSubWsListener } from '@twurple/eventsub-ws';
+import { logError } from '../core/errorLog';
 import type { BitsPayload, FollowPayload, RaidPayload, RewardRedeemPayload, SubPayload } from '../../../shared/events';
 
 // Чуть больше паузы между попытками внутри ensureBroadcaster (60 с)
@@ -30,9 +31,7 @@ export const startEventSub = (options: EventSubOptions) => {
   let stopped = false;
 
   const run = <T>(what: string, handler: Handler<T>, payload: T): void => {
-    void (async () => handler(payload))().catch((error) =>
-      console.error(`[eventsub] ошибка обработки события ${what}:`, error),
-    );
+    void (async () => handler(payload))().catch((error) => logError(`EventSub ${what}`, error));
   };
 
   const lastFollowAt = new Map<string, number>();

@@ -175,3 +175,21 @@ model TextCommand {
 
   @@unique([name, lang])
 }
+
+// Журнал ошибок бота и сайта: что упало, где и когда. Пишут бот (bot/src/core/errorLog.ts) и сайт
+// (server/plugins/error-log.ts), читает админка (/admin/logs). Строки старше 30 дней и сверх 1000 удаляются сами.
+model ErrorLog {
+  id          Int      @id @default(autoincrement())
+  createdAt   DateTime @default(now())
+  source      String // bot | web
+  level       String // error | fatal (fatal — после него процесс перезапускается)
+  place       String // где случилось: команда, событие, обработчик
+  message     String
+  stack       String?
+  fingerprint String // отпечаток ошибки: одинаковые подряд не плодят строки, а увеличивают count
+  count       Int      @default(1)
+  lastAt      DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([fingerprint])
+}

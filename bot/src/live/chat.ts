@@ -3,6 +3,7 @@ import type { createRegistry } from '../commands';
 import type { createBadgeResolver } from '../twitch/badges';
 import type { createFollowerChecker } from '../twitch/followers';
 import { config } from '../core/config';
+import { logError } from '../core/errorLog';
 import { emitEvent } from '../core/socket';
 import { getActiveHeroId } from '../economy/heroes';
 import { awardWatchStreak } from '../economy/watchStreak';
@@ -137,7 +138,7 @@ export const registerChatHandlers = ({
         await showXpAward({ viewer, username: info.displayName }, result, reply, await tryAddStreamXp(result.xp));
       }
     } catch (error) {
-      console.error('[bot] ошибка обработки сообщения:', error);
+      await logError('обработка сообщения чата', error);
     }
   });
 
@@ -203,7 +204,7 @@ export const registerChatHandlers = ({
         await showXpAward({ viewer, username: info.displayName }, xpAward, reply, await tryAddStreamXp(award.xp));
       }
     } catch (error) {
-      console.error(`[streak] рубеж ${streak} для ${info.displayName} не обработан:`, error);
+      await logError(`watch streak ${streak}`, error);
     }
   });
 };
