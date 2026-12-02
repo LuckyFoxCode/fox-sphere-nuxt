@@ -2,7 +2,7 @@
 
 Схема: на VM два сервиса systemd (`fox-sphere-web` — Nuxt на :3000, `fox-sphere-bot` — бот и Socket.io на :3002) и Caddy перед ними. Caddy сам выдаёт https-сертификат. Наружу открыты только порты 80 и 443. База — один файл `data/prod.db` на диске VM.
 
-Сборка делается в GitHub Actions (на VM с 1 ГБ памяти `nuxt build` не пройдёт), на сервер уходят готовые файлы (`.github/workflows/deploy.yml`, запуск вручную).
+Сборка делается в GitHub Actions (на VM с 1 ГБ памяти `nuxt build` не пройдёт), на сервер уходят готовые файлы (`.github/workflows/deploy.yml`, запуск вручную). Одним запуском workflow собирает проект, заливает `.output`, `bot`, `shared`, `prisma`, `scripts` через `rsync`, ставит зависимости, генерирует клиент Prisma, **применяет схему (`pnpm db:push:prod`, без `--accept-data-loss`: если потребуется удалить данные, деплой остановится)** и перезапускает оба сервиса.
 
 Во время стрима деплой не запускать: бот на пару секунд пропадает из чата.
 
@@ -70,6 +70,7 @@ COMMAND_PREFIX=!
 OVERLAY_URL=https://ВАШЕ-ИМЯ.duckdns.org
 NUXT_PUBLIC_SOCKET_URL=https://ВАШЕ-ИМЯ.duckdns.org
 TWITCH_BOT_REDIRECT_URI=https://ВАШЕ-ИМЯ.duckdns.org/auth/twitch/callback
+SITE_URL=https://ВАШЕ-ИМЯ.duckdns.org
 SOCKET_PORT=3002
 TWITCH_CHANNEL_NAME=...
 TWITCH_USER_ID=...
@@ -80,7 +81,7 @@ INTERNAL_SECRET=...
 ADMIN_SESSION_SECRET=...
 ```
 
-Правила файла: без кавычек и без комментариев в конце строки (systemd читает его как есть). `NUXT_PUBLIC_SOCKET_URL` обязателен: без него оверлей полез бы на порт 3002 напрямую, а он закрыт. Остальные необязательные переменные берите из `.env.example`, если они у вас были в prod-папке.
+Правила файла: без кавычек и без комментариев в конце строки (systemd читает его как есть). `NUXT_PUBLIC_SOCKET_URL` обязателен: без него оверлей полез бы на порт 3002 напрямую, а он закрыт. `SITE_URL` нужен, если адрес сайта не `https://fox-sphere.duckdns.org` (значение по умолчанию в `shared/seo.ts`): по нему ссылку на сайт отдаёт команда `!site`, а `robots.txt` и `sitemap.xml` строятся при запросе. Теги превью ссылок (`og:image`) вшиваются при сборке, а CI собирает проект с шаблоном `.env.example`, поэтому для другого домена поправьте значение по умолчанию в `shared/seo.ts`. Остальные необязательные переменные берите из `.env.example`, если они у вас были в prod-папке.
 
 ### 6. Сервисы и Caddy
 ```bash
@@ -145,11 +146,13 @@ journalctl -u fox-sphere-web -f                        # логи сайта
 sudo journalctl -u caddy -n 30 --no-pager              # логи Caddy и сертификата
 ```
 
-- **Обновление кода:** слить изменения в `main`, затем Actions → Deploy → Run workflow. Не во время стрима.
+- **Обновление кода:** слить изменения в `main` (из `dev` через PR), затем Actions → Deploy → Run workflow. Не во время стрима. Workflow сам применяет схему базы, отдельно `db:push:prod` на VM запускать не нужно.
 - **Резервная копия базы:** в админке есть кнопка копии (VACUUM INTO). Скачать с VM на компьютер: `scp -i $HOME\.ssh\foxsphere_oracle ubuntu@IP:~/fox-sphere-nuxt/data/prod.db .`. Копия лежит рядом с базой, поэтому периодически забирайте её на другой диск.
 - **Бот выключить:** `BOT_ENABLED=false` в `~/fox-sphere-nuxt/.env.production`, затем `sudo systemctl restart fox-sphere-bot`.
 - **Ключ деплоя:** секрет `SSH_KEY` в GitHub должен быть ключом **без парольной фразы**. На Windows `ssh-keygen ... -N '""'` создаёт ключ с фразой из двух кавычек; делайте `ssh-keygen -t ed25519 -f ключ` и жмите Enter на вопросах о фразе.
-- **Что в деплое не меняется:** `data/` и `.env.production` на сервере. Музыкальный виджет на VM выключен (читает Windows-плеер).
+- **Что в деплое не меняется:** `data/` и `.env.production` на сервере. Музыкальный виджет на VM выключен (читает Windows-плеер): юнит бота задаёт `MUSIC_ENABLED=false`, а в сцене виджет «Сейчас играет» по умолчанию выключен.
+- **Сайт для зрителей** (`/`, `/commands`, `/games`, `/heroes`, `/economy`, `/viewers`, `/u/<ник>`, `/me`) открыт всем и живёт на том же сервисе `fox-sphere-web`. Вход зрителя идёт через тот же Redirect URL, отдельного не нужно. Публичные запросы режутся по IP (`server/middleware/rate-limit.ts`), настоящий адрес Caddy передаёт в `X-Forwarded-For`.
+- **Обновление зависимостей:** Dependabot раз в неделю открывает PR в `dev`; в прод они попадают только обычным путём (`dev` → `main` → ручной Deploy).
 
 ## Безопасность
 
