@@ -20,6 +20,7 @@ const sections = [
   { label: 'Экономика', icon: 'i-lucide-coins', to: '/admin/economy' },
   { label: 'События', icon: 'i-lucide-party-popper', to: '/admin/events' },
   { label: 'Соцсети', icon: 'i-lucide-share-2', to: '/admin/socials' },
+  { label: 'Журнал', icon: 'i-lucide-scroll-text', to: '/admin/logs' },
   { label: 'Настройки', icon: 'i-lucide-settings', to: '/admin/settings' },
 ];
 // Обычные переходы с перезагрузкой: стили админки не должны ехать на другие страницы

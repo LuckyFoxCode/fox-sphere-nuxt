@@ -15,6 +15,7 @@ import { createFollowerChecker, createFollowerList } from './twitch/followers';
 import { startLanguageSync } from './core/language';
 import { getNowPlaying, startMusicReader } from './stream/music/index';
 import { prisma } from './core/db';
+import { installCrashGuards, pruneErrorLog } from './core/errorLog';
 import { emitEvent, startSocketServer, stopSocketServer } from './core/socket';
 import { createSpinStage } from './games/spinStage';
 import { getStreamState } from './stream/stream';
@@ -25,6 +26,14 @@ import { configureRaidBoss, startRaidBoss } from './games/raidBoss';
 import { createAlertHandlers } from './live/alerts';
 import { registerChatHandlers } from './live/chat';
 import { createXpHelpers } from './live/xp';
+
+// Непойманная ошибка не должна молча класть бота: пишем в журнал, при тяжёлой ошибке перезапускаемся (systemd)
+installCrashGuards(async () => {
+  await stopSocketServer();
+  await prisma.$disconnect();
+});
+await pruneErrorLog();
+setInterval(() => void pruneErrorLog(), 24 * 3600_000).unref();
 
 // Одна очередь вращений на настоящие спины и эмулятор
 const playSpin = createSpinStage();
