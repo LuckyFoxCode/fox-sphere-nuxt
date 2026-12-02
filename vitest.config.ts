@@ -12,6 +12,10 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // Тесты бота работают на отдельной временной базе (tests/bot/globalSetup.ts), по очереди: база одна на всех
+    globalSetup: ['tests/bot/globalSetup.ts'],
+    env: { DATABASE_URL: 'file:./data/vitest.db' },
+    fileParallelism: false,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'text-summary'],
