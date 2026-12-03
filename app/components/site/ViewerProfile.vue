@@ -94,7 +94,17 @@ const tab = computed({
       </div>
     </dl>
 
-    <UTabs v-model="tab" :items="tabs" :content="false" variant="link" :ui="{ root: 'items-start', list: 'w-fit', trigger: 'grow-0 px-4' }" />
+    <UTabs
+      v-model="tab"
+      :items="tabs"
+      :content="false"
+      variant="link"
+      :ui="{
+        root: 'w-full max-w-full items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        list: 'w-fit',
+        trigger: 'grow-0 shrink-0 px-4',
+      }"
+    />
 
     <ViewerCoins v-if="tab === 'coins' && history" :history="history" :coins="profile.viewer.coins" :locale="locale" />
     <AdminViewerAchievements v-else-if="tab === 'achievements'" :counters="profile.counters" :locale="locale" />
