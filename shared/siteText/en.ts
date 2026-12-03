@@ -20,6 +20,7 @@ export const en: SiteText = {
     madeWith: 'Made with',
     inUkraine: 'in Ukraine by',
     notAffiliated: 'Not affiliated with Twitch',
+    changelog: "What's new",
     privacy: 'Privacy',
     links: 'Links',
   },
@@ -293,5 +294,14 @@ export const en: SiteText = {
     deleteTitle: 'Deleting data',
     delete: 'To delete your data from the site and the bot, message the streamer in chat or on Twitch. You can log out at any time from the profile menu.',
     unofficial: 'The site is unofficial and is not affiliated with Twitch.',
+  },
+  changelog: {
+    title: "What's new",
+    lead: 'Notable updates to the site and bot that viewers can see.',
+    kinds: {
+      added: 'New',
+      improved: 'Improved',
+      fixed: 'Fixed',
+    },
   },
 };

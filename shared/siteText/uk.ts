@@ -20,6 +20,7 @@ export const uk: SiteText = {
     madeWith: 'Зроблено з',
     inUkraine: 'в Україні, автор',
     notAffiliated: 'Не пов’язаний з Twitch',
+    changelog: 'Що нового',
     privacy: 'Конфіденційність',
     links: 'Посилання',
   },
@@ -293,5 +294,14 @@ export const uk: SiteText = {
     deleteTitle: 'Видалення даних',
     delete: 'Щоб видалити свої дані із сайту та з бота, напишіть стримеру в чаті або в Twitch. Вийти можна будь-коли в меню профілю.',
     unofficial: 'Сайт неофіційний і ніяк не пов’язаний з Twitch.',
+  },
+  changelog: {
+    title: 'Що нового',
+    lead: 'Помітні оновлення сайту та бота, які бачать глядачі.',
+    kinds: {
+      added: 'Нове',
+      improved: 'Покращено',
+      fixed: 'Виправлено',
+    },
   },
 };
