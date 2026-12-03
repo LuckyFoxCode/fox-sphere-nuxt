@@ -34,7 +34,7 @@ const version = useAppVersion();
 const login = useAdminLogin();
 const { act } = useAdminApi();
 const logout = async () => {
-  if (await act('/api/admin/logout', undefined, 'Вы вышли')) await navigateTo('/admin/login');
+  if (await act('/api/admin/logout', undefined, 'Вы вышли')) await navigateTo('/', { external: true });
 };
 
 // Поиск по ⌘K (на Windows Ctrl+K): разделы, вкладки настроек, зрители по нику и выход
@@ -88,8 +88,8 @@ const searchGroups = computed(() => [
       <UDashboardSidebar collapsible :default-size="14" :collapsed-size="4.5">
         <template #header="{ collapsed }">
           <div class="flex w-full items-center">
-            <!-- Логотип тот же, что на сайте. В свёрнутой полоске места только под кнопку разворота -->
-            <NuxtLink v-if="!collapsed" to="/admin" class="flex items-center" aria-label="Fox Sphere, пульт эфира">
+            <!-- Логотип тот же, что на сайте, ведёт на главную с перезагрузкой, чтобы стили админки не протекали наружу. В свёрнутой полоске места только под кнопку разворота -->
+            <NuxtLink v-if="!collapsed" to="/" external class="flex items-center" aria-label="Fox Sphere, на главную">
               <SiteLogo />
             </NuxtLink>
             <UDashboardSidebarCollapse :class="collapsed ? 'mx-auto' : 'ms-auto'" />
