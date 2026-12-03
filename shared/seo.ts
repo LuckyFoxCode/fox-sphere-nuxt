@@ -3,7 +3,7 @@
 export const DEFAULT_SITE_URL = 'https://fox-sphere.duckdns.org';
 
 // Публичные страницы для карты сайта. Профили /u/<ник>, /me и админка сюда не попадают
-export const SITEMAP_PATHS = ['/', '/commands', '/games', '/heroes', '/economy', '/viewers', '/privacy'] as const;
+export const SITEMAP_PATHS = ['/', '/commands', '/games', '/heroes', '/economy', '/viewers', '/changelog', '/privacy'] as const;
 
 // Закрыто от поисковиков: админка, личная страница, вход, API и профили зрителей (ник найтись через поиск не должен)
 export const ROBOTS_DISALLOW = ['/admin', '/me', '/auth', '/api', '/u/'] as const;
