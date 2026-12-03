@@ -41,6 +41,16 @@ onMounted(load);
             size="sm"
           />
         </UTooltip>
+        <UButton
+          to="/changelog"
+          icon="i-lucide-sparkles"
+          color="neutral"
+          variant="soft"
+          size="sm"
+          :ui="{ leadingIcon: 'text-amber-400 fill-amber-400' }"
+        >
+          {{ t.footer.changelog }}
+        </UButton>
         <UButton to="/privacy" color="neutral" variant="link" size="sm">{{ t.footer.privacy }}</UButton>
       </nav>
     </div>

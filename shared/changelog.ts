@@ -1,0 +1,140 @@
+// История заметных обновлений сайта и бота для зрителей (страница /changelog).
+// Пишем простым языком: только то, что видят зрители на сайте и на стриме (правила — в CLAUDE.md).
+import type { SiteLocale } from './siteLocale';
+
+export type ChangelogKind = 'added' | 'improved' | 'fixed';
+
+export type ChangelogItem = {
+  kind: ChangelogKind;
+  text: Record<SiteLocale, string>;
+};
+
+export type ChangelogEntry = {
+  version: string;
+  /** Дата в формате YYYY-MM-DD */
+  date: string;
+  title: Record<SiteLocale, string>;
+  items: readonly ChangelogItem[];
+};
+
+export const CHANGELOG: readonly ChangelogEntry[] = [
+  {
+    version: '0.17.0',
+    date: '2026-12-03',
+    title: {
+      ru: 'Страница обновлений и профиль на телефоне',
+      en: "What's new page & mobile profile",
+      uk: 'Сторінка оновлень та профіль на телефоні',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Раздел «Что нового» в подвале сайта — здесь собраны заметные обновления сайта и бота.',
+          en: "Added a What's new page in the site footer with notable site and bot updates.",
+          uk: 'Розділ «Що нового» у підвалі сайту — тут зібрані помітні оновлення сайту та бота.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Вкладки в профиле зрителя («Монеты», «Ачивки», «Герои», «Стрики», «Настройки») на телефоне теперь прокручиваются сами, не растягивая страницу.',
+          en: 'Viewer profile tabs (Coins, Achievements, Heroes, Streaks, Settings) now scroll horizontally on mobile instead of stretching the page.',
+          uk: 'Вкладки у профілі глядача («Монети», «Досягнення», «Герої», «Стріки», «Налаштування») на телефоні тепер прокручуються самі, не розтягуючи сторінку.',
+        },
+      },
+    ],
+  },
+  {
+    version: '0.16.2',
+    date: '2026-12-02',
+    title: {
+      ru: 'Праздничные темы на сайте',
+      en: 'Seasonal site themes',
+      uk: 'Святкові теми на сайті',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Праздничное оформление сайта и стрима для особых дат канала: День святого Валентина, годовщина партнёрки и день рождения стримера.',
+          en: 'Seasonal decorations for special channel dates: Valentine’s Day, affiliate anniversary, and streamer birthday.',
+          uk: 'Святкове оформлення сайту та стріму для особливих дат каналу: День святого Валентина, річниця партнерки та день народження стрімера.',
+        },
+      },
+      {
+        kind: 'fixed',
+        text: {
+          ru: 'Обновлена иконка лапки на экране загрузки.',
+          en: 'Updated the paw icon on the loading screen.',
+          uk: 'Оновлено іконку лапки на екрані завантаження.',
+        },
+      },
+    ],
+  },
+  {
+    version: '0.14.0',
+    date: '2026-12-02',
+    title: {
+      ru: 'Сайт на трёх языках',
+      en: 'Site in three languages',
+      uk: 'Сайт трьома мовами',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Переключение языка сайта в шапке: русский, английский и украинский.',
+          en: 'Language switcher in the header: English, Russian, and Ukrainian.',
+          uk: 'Перемикання мови сайту в шапці: українська, англійська та російська.',
+        },
+      },
+    ],
+  },
+  {
+    version: '0.13.0',
+    date: '2026-12-01',
+    title: {
+      ru: 'Новогоднее оформление',
+      en: 'New Year theme',
+      uk: 'Новорічне оформлення',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Праздничная гирлянда, ёлочка и снег на сайте и на стриме.',
+          en: 'Festive garland, Christmas tree, and snow on the site and stream overlay.',
+          uk: 'Святкова гірлянда, ялинка та сніг на сайті й на стрімі.',
+        },
+      },
+    ],
+  },
+  {
+    version: '0.10.0',
+    date: '2026-12-01',
+    title: {
+      ru: 'Запуск сайта для зрителей',
+      en: 'Viewer website launch',
+      uk: 'Запуск сайту для глядачів',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Открыт сайт канала: команды бота, правила игр, каталог героев, экономика и рейтинг зрителей.',
+          en: 'Launched the channel website with bot commands, game rules, hero catalog, economy, and viewer leaderboard.',
+          uk: 'Відкрито сайт каналу: команди бота, правила ігор, каталог героїв, економіка та рейтинг глядачів.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Вход через Twitch и личный профиль зрителя с историей монет, ачивками, героями и стриками.',
+          en: 'Twitch login and personal viewer profile with coin history, achievements, heroes, and streaks.',
+          uk: 'Вхід через Twitch та особистий профіль глядача з історією монет, досягненнями, героями та стріками.',
+        },
+      },
+    ],
+  },
+];
