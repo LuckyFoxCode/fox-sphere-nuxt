@@ -6,7 +6,7 @@ import { getHeroStats } from './heroes';
 
 export const RAID_BOSS_CONFIG = {
   // Сколько босс ждёт тех, кто напишет команду, и сколько длится сам бой
-  JOIN_WINDOW_MS: 30_000,
+  JOIN_WINDOW_MS: 60_000,
   FIGHT_MS: 90_000,
   // Рейд меньше этого числа зрителей босса не вызывает (одиночка не должен запускать его сам)
   MIN_RAID_VIEWERS: 2,

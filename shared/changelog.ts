@@ -19,6 +19,25 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.17.2',
+    date: '2026-12-06',
+    title: {
+      ru: 'Больше времени на вход в рейд-босса',
+      en: 'More time to join the raid boss',
+      uk: 'Більше часу на вхід до рейд-боса',
+    },
+    items: [
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Окно вступления в бой с рейд-боссом увеличено с 30 до 60 секунд — теперь рейдеры и зрители успевают написать !boss.',
+          en: 'Increased the raid boss join window from 30 to 60 seconds so raiders and viewers have enough time to type !boss.',
+          uk: 'Вікно вступу в бій з рейд-босом збільшено з 30 до 60 секунд — тепер рейдери та глядачі встигають написати !boss.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.17.0',
     date: '2026-12-03',
     title: {
