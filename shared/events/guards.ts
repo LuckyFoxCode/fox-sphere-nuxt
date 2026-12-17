@@ -29,12 +29,7 @@ import type {
   RouletteSpinResultPayload,
   JackpotPayload,
 } from './games';
-import type {
-  StreamStatePayload,
-  XpBoostPayload,
-  TimerPayload,
-  MusicNowPlayingPayload,
-} from './stream';
+import type { StreamStatePayload, XpBoostPayload, TimerPayload } from './stream';
 import { TIMER_COLORS, TIMER_TITLE_MAX } from './stream';
 
 const TIMER_COLOR_LIST: readonly unknown[] = TIMER_COLORS;
@@ -262,30 +257,6 @@ export const isRouletteSpinPayload = (value: unknown): value is RouletteSpinResu
 
 export const isJackpotPayload = (value: unknown): value is JackpotPayload =>
   isRecord(value) && isInt(value.jackpotTotal, 0);
-
-// `payload === null` — «ничего не играет»: так же проверяется и строка от читателя, и эмулятор.
-const MAX_ARTWORK_LENGTH = 400_000;
-const MAX_MUSIC_MS = 7 * 24 * 3600 * 1000;
-
-export const isMusicNowPlayingPayload = (value: unknown): value is MusicNowPlayingPayload =>
-  isRecord(value) &&
-  typeof value.title === 'string' &&
-  value.title.length > 0 &&
-  value.title.length <= 300 &&
-  typeof value.artist === 'string' &&
-  value.artist.length <= 300 &&
-  (value.album === null || (typeof value.album === 'string' && value.album.length <= 300)) &&
-  (value.artwork === null ||
-    (typeof value.artwork === 'string' &&
-      value.artwork.startsWith('data:image/') &&
-      value.artwork.length <= MAX_ARTWORK_LENGTH)) &&
-  isInt(value.durationMs, 0, MAX_MUSIC_MS) &&
-  isInt(value.positionMs, 0, MAX_MUSIC_MS) &&
-  typeof value.isPlaying === 'boolean' &&
-  isInt(value.sentAt, 0, Number.MAX_SAFE_INTEGER);
-
-export const isMusicPayloadOrNull = (value: unknown): value is MusicNowPlayingPayload | null =>
-  value === null || isMusicNowPlayingPayload(value);
 
 export const isProfileShowPayload = (value: unknown): value is ProfileShowPayload =>
   isRecord(value) &&

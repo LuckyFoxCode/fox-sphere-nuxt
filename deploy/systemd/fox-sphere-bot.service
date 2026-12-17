@@ -9,8 +9,6 @@ User=ubuntu
 WorkingDirectory=/home/ubuntu/fox-sphere-nuxt/bot
 EnvironmentFile=/home/ubuntu/fox-sphere-nuxt/.env.production
 Environment=NODE_ENV=production
-# Музыкальный виджет читает Windows-плеер и на Linux не работает
-Environment=MUSIC_ENABLED=false
 ExecStart=/home/ubuntu/fox-sphere-nuxt/bot/node_modules/.bin/tsx src/main.ts
 Restart=always
 RestartSec=5

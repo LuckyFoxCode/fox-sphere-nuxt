@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { BOT_SCOPES, BROADCASTER_SCOPES, isSameAccount, scopesFor } from '../../shared/twitch';
 import {
+  DEFAULT_HEADER_MODE,
+  HEADER_MODES,
   WIDGETS,
   WIDGET_GROUPS,
   defaultWidgets,
+  isHeaderMode,
   isWidgetId,
+  parseHeaderModeUpdate,
   parseWidgetUpdate,
   parseWidgetsJson,
+  toHeaderMode,
   toWidgets,
   widgetsOfGroup,
 } from '../../shared/widgets';
@@ -45,10 +50,10 @@ describe('виджеты сцены', () => {
     for (const widget of WIDGETS) expect(widget.title.length, widget.id).toBeGreaterThan(0);
   });
 
-  it('умолчания берутся из каталога: рамка вебки выключена, остальное включено', () => {
+  it('умолчания берутся из каталога: все базовые виджеты включены', () => {
     const defaults = defaultWidgets();
-    expect(defaults.webcam).toBe(false);
     expect(defaults.chat).toBe(true);
+    expect(defaults.header).toBe(true);
     expect(Object.keys(defaults)).toHaveLength(WIDGETS.length);
   });
 
@@ -59,9 +64,9 @@ describe('виджеты сцены', () => {
   });
 
   it('toWidgets: берёт булевы значения известных id, остальное отбрасывает', () => {
-    const result = toWidgets({ chat: false, webcam: true, нет: true, timer: 'yes' });
+    const result = toWidgets({ chat: false, header: false, нет: true, timer: 'yes' });
     expect(result.chat).toBe(false);
-    expect(result.webcam).toBe(true);
+    expect(result.header).toBe(false);
     expect(result.timer).toBe(true);
     expect(result).not.toHaveProperty('нет');
     expect(toWidgets(null)).toEqual(defaultWidgets());
@@ -91,5 +96,27 @@ describe('widget groups', () => {
     for (const widget of WIDGETS) expect(known.has(widget.group), widget.id).toBe(true);
     for (const group of WIDGET_GROUPS) expect(widgetsOfGroup(group.id).length, group.id).toBeGreaterThan(0);
     expect(WIDGET_GROUPS.reduce((sum, group) => sum + widgetsOfGroup(group.id).length, 0)).toBe(WIDGETS.length);
+  });
+});
+
+describe('режим шапки', () => {
+  it('знает full и minimal, остальное приводит к умолчанию', () => {
+    expect(HEADER_MODES).toEqual(['full', 'minimal']);
+    expect(DEFAULT_HEADER_MODE).toBe('full');
+    expect(isHeaderMode('full')).toBe(true);
+    expect(isHeaderMode('minimal')).toBe(true);
+    expect(isHeaderMode('compact')).toBe(false);
+    expect(isHeaderMode(null)).toBe(false);
+    expect(toHeaderMode('minimal')).toBe('minimal');
+    expect(toHeaderMode('unknown')).toBe('full');
+    expect(toHeaderMode(undefined)).toBe('full');
+  });
+
+  it('parseHeaderModeUpdate принимает только известный режим', () => {
+    expect(parseHeaderModeUpdate({ mode: 'minimal' })).toBe('minimal');
+    expect(parseHeaderModeUpdate({ mode: 'full' })).toBe('full');
+    expect(parseHeaderModeUpdate({ mode: 'other' })).toBeNull();
+    expect(parseHeaderModeUpdate({})).toBeNull();
+    expect(parseHeaderModeUpdate(null)).toBeNull();
   });
 });

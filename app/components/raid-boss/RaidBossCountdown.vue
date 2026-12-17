@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// Чип «Босс через 1:23:45» в шапке сцены: по центру, пока таймера `!timer` нет, и правее него, пока он идёт (таймер до ~11 rem в каждую сторону). Виден, только пока тумблер «Раз за стрим» включён,
-// эфир идёт и босса за этот стрим ещё не было. `absolute` стоит здесь, а не в родителе: чип не двигает соседей.
+// Чип отсчёта до босса «раз за стрим». Виден, только пока тумблер включён, эфир идёт и босса ещё не было.
+// inline — внутри общей линии шапки (одной высоты с банком и XP).
+const { inline = false } = defineProps<{ inline?: boolean }>();
 const countdown = useRaidBossCountdownStore();
-// Таймер `!timer` стоит по центру шапки: пока он идёт, чип уходит правее него, иначе занимает центр сам
 const timer = useTimerStore();
 
 const formatLeft = (total: number) => {
@@ -11,24 +11,29 @@ const formatLeft = (total: number) => {
   const seconds = String(total % 60).padStart(2, '0');
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${minutes}:${seconds}`;
 };
-const text = computed(() => (countdown.secondsLeft > 0 ? `через ${formatLeft(countdown.secondsLeft)}` : 'скоро'));
+const text = computed(() => (countdown.secondsLeft > 0 ? formatLeft(countdown.secondsLeft) : 'скоро'));
 </script>
 
 <template>
   <Transition name="boss-countdown-fade">
     <div
       v-if="countdown.countdown"
-      :class="[
-        'absolute top-2 z-10',
-        timer.timer ? 'left-[calc(50%+11.5rem)]' : 'left-1/2 -translate-x-1/2',
-      ]"
+      :class="
+        inline
+          ? ''
+          : ['absolute top-2 z-10', timer.timer ? 'left-[calc(50%+11.5rem)]' : 'left-1/2 -translate-x-1/2']
+      "
     >
-      <StickerFrame role="status" :aria-label="`Босс ${text}`" class="gap-x-2 py-1.5 pr-3 pl-1.5">
+      <StickerFrame
+        role="status"
+        :aria-label="`Босс через ${text}`"
+        :class="inline ? 'h-14 gap-x-2 py-1 pr-3 pl-2' : 'gap-x-2 py-1.5 pr-3 pl-1.5'"
+      >
         <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-paper-red">
           <IconSword class="size-4 text-sticker-body" />
         </span>
         <span class="text-sm font-bold text-sticker-ink">Босс</span>
-        <span class="text-xs font-semibold text-sticker-muted tabular-nums">{{ text }}</span>
+        <span class="text-xs font-semibold text-sticker-muted tabular-nums">· {{ text }}</span>
       </StickerFrame>
     </div>
   </Transition>

@@ -14,8 +14,6 @@ import {
   isLotteryDrawPayload,
   isLotteryParticipantsPayload,
   isLotteryTicketPayload,
-  isMusicNowPlayingPayload,
-  isMusicPayloadOrNull,
   isProfileShowPayload,
   isRaidPayload,
   isRaidBossTestPayload,
@@ -253,40 +251,6 @@ describe('лотерея, рулетка, банк', () => {
   it('банк', () => {
     expectGuard(isJackpotPayload, { jackpotTotal: 100 }, ['jackpotTotal']);
     expect(isJackpotPayload({ jackpotTotal: -1 })).toBe(false);
-  });
-});
-
-describe('музыка', () => {
-  const music = {
-    title: 'Song',
-    artist: 'Band',
-    album: null,
-    artwork: null,
-    durationMs: 200_000,
-    positionMs: 1000,
-    isPlaying: true,
-    sentAt: Date.now(),
-  };
-
-  it('трек и null вместо трека', () => {
-    expectGuard(isMusicNowPlayingPayload, music, ['title', 'artist', 'album', 'artwork', 'durationMs', 'positionMs', 'isPlaying', 'sentAt']);
-    expect(isMusicPayloadOrNull(null)).toBe(true);
-    expect(isMusicPayloadOrNull(music)).toBe(true);
-    expect(isMusicPayloadOrNull(undefined)).toBe(false);
-  });
-
-  it('названия, обложка и длительность ограничены', () => {
-    expect(bad(isMusicNowPlayingPayload, music, { title: '' })).toBe(false);
-    expect(bad(isMusicNowPlayingPayload, music, { title: 'x'.repeat(301) })).toBe(false);
-    expect(bad(isMusicNowPlayingPayload, music, { artist: 'x'.repeat(301) })).toBe(false);
-    expect(bad(isMusicNowPlayingPayload, music, { album: 'Album' })).toBe(true);
-    expect(bad(isMusicNowPlayingPayload, music, { album: 'x'.repeat(301) })).toBe(false);
-    expect(bad(isMusicNowPlayingPayload, music, { artwork: 'data:image/png;base64,AAA' })).toBe(true);
-    expect(bad(isMusicNowPlayingPayload, music, { artwork: 'http://evil/x.png' })).toBe(false);
-    expect(bad(isMusicNowPlayingPayload, music, { artwork: `data:image/png;base64,${'A'.repeat(400_001)}` })).toBe(false);
-    expect(bad(isMusicNowPlayingPayload, music, { durationMs: 0 })).toBe(true);
-    expect(bad(isMusicNowPlayingPayload, music, { durationMs: 8 * 24 * 3600 * 1000 })).toBe(false);
-    expect(bad(isMusicNowPlayingPayload, music, { positionMs: -1 })).toBe(false);
   });
 });
 

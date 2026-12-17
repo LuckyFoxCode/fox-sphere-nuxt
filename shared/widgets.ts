@@ -21,9 +21,8 @@ export type WidgetInfo = {
 
 export const WIDGETS = [
   { id: 'chat', group: 'base', title: 'Чат', description: 'Колонка слева внизу с последними сообщениями.', enabled: true },
-  { id: 'timer', group: 'base', title: 'Таймер', description: 'Таймер !timer над чатом.', enabled: true },
-  { id: 'header', group: 'base', title: 'Шапка стрима', description: 'Банк рулетки, уровень и XP стрима справа сверху.', enabled: true },
-  { id: 'music', group: 'base', title: 'Сейчас играет', description: 'Карточка трека справа под шапкой. Читает плеер Windows, поэтому на сервере (Linux) не работает: по умолчанию выключена.', enabled: false },
+  { id: 'timer', group: 'base', title: 'Таймер', description: 'Таймер !timer в верхней шапке.', enabled: true },
+  { id: 'header', group: 'base', title: 'Шапка стрима', description: 'Банк рулетки, уровень, XP стрима и буст XP справа сверху.', enabled: true },
   { id: 'heroes', group: 'games', title: 'Герои', description: 'Герои зрителей ходят по нижнему краю.', enabled: true },
   { id: 'alerts', group: 'events', title: 'Алерты', description: 'Follow, рейды, награды и подписки снизу по центру.', enabled: true },
   { id: 'roulette', group: 'games', title: 'Рулетка', description: 'Лента призов и экран джекпота по команде !spin.', enabled: true },
@@ -38,16 +37,26 @@ export const WIDGETS = [
     enabled: true,
   },
   { id: 'shop', group: 'profile', title: 'Магазин героев', description: 'Окно по команде !shop.', enabled: true },
-  {
-    id: 'webcam', group: 'base',
-    title: 'Рамка вебки',
-    description: 'Рамка под камеру справа под музыкой. Сама камера — отдельный источник в OBS под оверлеем.',
-    enabled: false,
-  },
 ] as const satisfies readonly WidgetInfo[];
 
 export type WidgetId = (typeof WIDGETS)[number]['id'];
 export type WidgetStates = Record<WidgetId, boolean>;
+
+// Вид шапки общей сцены `/overlay/scene`: обычный ряд наклеек или компактная информативная плашка
+export const HEADER_MODES = ['full', 'minimal'] as const;
+export type HeaderMode = (typeof HEADER_MODES)[number];
+export const DEFAULT_HEADER_MODE: HeaderMode = 'full';
+
+export const isHeaderMode = (value: unknown): value is HeaderMode =>
+  value === 'full' || value === 'minimal';
+
+export const toHeaderMode = (value: unknown): HeaderMode =>
+  isHeaderMode(value) ? value : DEFAULT_HEADER_MODE;
+
+export const parseHeaderModeUpdate = (body: unknown): HeaderMode | null => {
+  const mode = (body as { mode?: unknown } | null)?.mode;
+  return isHeaderMode(mode) ? mode : null;
+};
 
 export const defaultWidgets = (): WidgetStates =>
   Object.fromEntries(WIDGETS.map((widget) => [widget.id, widget.enabled])) as WidgetStates;
