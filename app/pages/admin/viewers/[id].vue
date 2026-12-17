@@ -5,6 +5,7 @@ import {
   coinTotals,
   type AdminViewerDetails,
 } from '#shared/viewers';
+import { formatFollowDuration } from '#shared/followers';
 import { getLevelRange } from '#shared/xp';
 import { getRankConfigByLevel } from '~/utils/chat/rankTitles';
 
@@ -52,7 +53,7 @@ const level = computed(() => {
 });
 
 // Три факта плашками под ником. Стример и бот — не зрители, фолловинг для них не показываем
-type Fact = { icon: string; label: string; value: string; hint: string; tone: 'default' | 'success' | 'muted' };
+type Fact = { icon: string; label: string; value: string; hint: string; tone: 'default' | 'success' | 'error' | 'muted' };
 const facts = computed<Fact[]>(() => {
   if (!details.value) return [];
   const { createdAt, lastXpAt, isFollower, followedAt, isStreamer, isBot } = details.value.viewer;
@@ -62,7 +63,18 @@ const facts = computed<Fact[]>(() => {
   ];
   if (isStreamer || isBot) return items;
   if (isFollower) items.push({ icon: 'i-lucide-heart', label: 'Фолловит с', value: formatDate(followedAt), hint: '', tone: 'success' });
-  else if (isFollower === false) items.push({ icon: 'i-lucide-heart-off', label: 'Фолловинг', value: 'Не фолловит', hint: '', tone: 'muted' });
+  else if (details.value.unfollowed) {
+    const { followedAt: from, unfollowedAt: to } = details.value.unfollowed;
+    items.push({
+      icon: 'i-lucide-heart-off',
+      label: 'Отписался',
+      value: formatShortDate(to),
+      hint: `Был с каналом ${formatFollowDuration(from, to)} (подписка: ${formatDate(from)})`,
+      tone: 'error',
+    });
+  } else if (isFollower === false) {
+    items.push({ icon: 'i-lucide-heart-off', label: 'Фолловинг', value: 'Не фолловит', hint: '', tone: 'muted' });
+  }
   // Статус неизвестен: причина (бот выключен и т. п.) в подсказке
   else {
     items.push({
@@ -155,7 +167,15 @@ const tab = computed({
             <UIcon
               :name="fact.icon"
               class="size-5 shrink-0"
-              :class="fact.tone === 'success' ? 'text-success' : fact.tone === 'muted' ? 'text-muted' : 'text-primary'"
+              :class="
+                fact.tone === 'success'
+                  ? 'text-success'
+                  : fact.tone === 'error'
+                    ? 'text-error'
+                    : fact.tone === 'muted'
+                      ? 'text-muted'
+                      : 'text-primary'
+              "
             />
             <UTooltip :text="fact.hint" :disabled="!fact.hint">
               <div class="min-w-0" :class="fact.hint && 'cursor-help'">

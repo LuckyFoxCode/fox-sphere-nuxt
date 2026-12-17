@@ -59,20 +59,32 @@ describe('запрос таймера', () => {
     expect(parseTimerRequest({ action: 'adjust', minutes: 5 })).toBeNull();
   });
 
-  it('start: пустое название превращается в Timer, длинное обрезается', () => {
-    expect(parseTimerRequest({ action: 'start', minutes: 5 })).toEqual({ action: 'start', minutes: 5, title: 'Timer' });
-    expect(parseTimerRequest({ action: 'start', minutes: 5, title: '   ' })).toMatchObject({ title: 'Timer' });
-    expect(parseTimerRequest({ action: 'start', minutes: 5, title: '  BRB  ' })).toMatchObject({ title: 'BRB' });
+  it('start: пустое название превращается в Timer, длинное обрезается, цвет по умолчанию blue', () => {
+    expect(parseTimerRequest({ action: 'start', minutes: 5 })).toEqual({
+      action: 'start',
+      minutes: 5,
+      title: 'Timer',
+      color: 'blue',
+    });
+    expect(parseTimerRequest({ action: 'start', minutes: 5, title: '   ' })).toMatchObject({ title: 'Timer', color: 'blue' });
+    expect(parseTimerRequest({ action: 'start', minutes: 5, title: '  BRB  ', color: 'rose' })).toEqual({
+      action: 'start',
+      minutes: 5,
+      title: 'BRB',
+      color: 'rose',
+    });
     const long = parseTimerRequest({ action: 'start', minutes: 5, title: 'x'.repeat(TIMER_TITLE_MAX + 20) });
     expect(long && 'title' in long ? long.title : '').toHaveLength(TIMER_TITLE_MAX);
   });
 
-  it('start отвергает неверные минуты и название не строкой', () => {
+  it('start отвергает неверные минуты, цвет и название не строкой', () => {
     expect(parseTimerRequest({ action: 'start', minutes: 0 })).toBeNull();
     expect(parseTimerRequest({ action: 'start', minutes: TIMER_CONFIG.MAX_MINUTES + 1 })).toBeNull();
     expect(parseTimerRequest({ action: 'start', minutes: TIMER_CONFIG.MAX_MINUTES })).not.toBeNull();
     expect(parseTimerRequest({ action: 'start', minutes: 1.5 })).toBeNull();
     expect(parseTimerRequest({ action: 'start', minutes: 5, title: 7 })).toBeNull();
+    expect(parseTimerRequest({ action: 'start', minutes: 5, color: 'green' })).toBeNull();
+    expect(parseTimerRequest({ action: 'start', minutes: 5, color: 123 })).toBeNull();
     expect(parseTimerRequest({ action: 'boom' })).toBeNull();
     expect(parseTimerRequest(undefined)).toBeNull();
   });

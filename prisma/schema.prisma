@@ -147,6 +147,7 @@ model SystemState {
   adminPalette      String? // id набора цветов админки (shared/adminPalette.ts); null — первый набор, Янтарь
   seasons           String? // JSON {id: {mode, intensity}} — сезонные темы оверлея; null — все выключены, см. shared/seasons.ts
   socials           String? // JSON [{kind, url, label}] — ссылки подвала сайта (shared/socials.ts); null — ссылки по умолчанию
+  followersSyncedAt DateTime? // когда бот последний раз успешно сверял фолловеров с Twitch
   updatedAt         DateTime  @updatedAt
 }
 
@@ -180,17 +181,41 @@ model TextCommand {
 // Журнал ошибок бота и сайта: что упало, где и когда. Пишут бот (bot/src/core/errorLog.ts) и сайт
 // (server/plugins/error-log.ts), читает админка (/admin/logs). Строки старше 30 дней и сверх 1000 удаляются сами.
 model ErrorLog {
-  id          Int      @id @default(autoincrement())
-  createdAt   DateTime @default(now())
+  id          Int       @id @default(autoincrement())
+  createdAt   DateTime  @default(now())
   source      String // bot | web
   level       String // error | fatal (fatal — после него процесс перезапускается)
   place       String // где случилось: команда, событие, обработчик
   message     String
   stack       String?
   fingerprint String // отпечаток ошибки: одинаковые подряд не плодят строки, а увеличивают count
-  count       Int      @default(1)
-  lastAt      DateTime @default(now())
+  version     String? // версия проекта (package.json), на которой случилась ошибка
+  resolvedAt  DateTime? // когда запись отправлена в архив; null — открыта
+  count       Int       @default(1)
+  lastAt      DateTime  @default(now())
 
   @@index([createdAt])
   @@index([fingerprint])
+  @@index([resolvedAt])
+}
+
+// Снимок фолловеров канала: бот сверяет список с Twitch раз в 30 минут и фиксирует отписки.
+// Ключ — twitchId, поэтому смена ника обновляет запись, а не плодит дубли.
+model ChannelFollower {
+  twitchId     String    @id
+  username     String
+  followedAt   DateTime
+  unfollowedAt DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@index([unfollowedAt])
+}
+
+// Дневные снимки числа фолловеров для графика «было → стало» в админке.
+model FollowerSnapshot {
+  day       String   @id // YYYY-MM-DD (UTC)
+  total     Int
+  gained    Int      @default(0)
+  lost      Int      @default(0)
+  updatedAt DateTime @updatedAt
 }

@@ -1,6 +1,6 @@
 import type { startEventSub } from '../twitch/eventsub';
 import type { createAnnouncer } from '../twitch/announcements';
-import type { createFollowerChecker } from '../twitch/followers';
+import { recordFollowEvent, type createFollowerChecker } from '../twitch/followers';
 import { coinExchangeOf, specialRewardOf } from '../twitch/rewards';
 import { buildProfilePayload } from '../commands/profile';
 import { config } from '../core/config';
@@ -119,6 +119,7 @@ export const createAlertHandlers = ({
     onFollow: async (follow) => {
       console.log(`[follow] ${follow.username}`);
       emitEvent('twitch:follow', follow);
+      void recordFollowEvent(follow.userId, follow.username);
       // В dev только лог: на тот же follow уже отвечает боевой бот
       if (!config.isProduction) {
         console.log('[follow] dev: благодарность в чат не отправляется');

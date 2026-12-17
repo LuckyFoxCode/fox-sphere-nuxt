@@ -14,7 +14,7 @@ import { cancelRaidBoss, isRaidBossActive, startRaidBoss } from '../games/raidBo
 import { getRaidBossTimerStatus, refreshRaidBossTimer } from '../stream/raidBossTimer';
 import { getRaidBossSettings, saveRaidBossSettings } from '../games/raidBossSettings';
 import { emitEvent } from '../core/socket';
-import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer, DEFAULT_TIMER_COLOR } from '../stream/streamTimer';
+import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer } from '../stream/streamTimer';
 import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../economy/xpBoost';
 
 // То, что есть только у включённого бота (BOT_ENABLED=true): чат Twitch, розыгрыш и API Twitch
@@ -24,6 +24,8 @@ export type LiveBot = {
   lottery: LotteryRunner;
   // null — нет токена стримера
   followers: () => Promise<BotFollowers['followers'] | null>;
+  // Ручная сверка фолловеров с Twitch в базу; null — нет токена стримера
+  syncFollowers: () => Promise<{ skipped: true; reason: string } | { skipped: false } | null>;
   // Награда за баллы, которой зритель вызывает рейд-босса
   raidBossReward: { create: () => Promise<string>; remove: () => Promise<void> };
 };
@@ -97,6 +99,20 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
       return { followers };
     },
 
+    syncFollowers: async () => {
+      const bot = live();
+      if (!bot) throw new AdminError(409, 'бот выключен (BOT_ENABLED)');
+      const result = await bot.syncFollowers().catch((error: unknown) => {
+        console.error('[admin] не удалось сверить фолловеров:', error);
+        const msg = error instanceof Error ? error.message : 'Twitch не отдал список фолловеров, подробности в логе бота';
+        throw new AdminError(502, msg);
+      });
+      if (!result) throw new AdminError(409, 'нет входа стримера: откройте /auth/twitch/broadcaster/login');
+      if (result.skipped) {
+        throw new AdminError(502, 'Twitch вернул подозрительный список фолловеров, база не изменена');
+      }
+    },
+
     setBoost: async (request) => {
       if (request.action === 'stop') {
         if (!(await getActiveXpBoost())) throw new AdminError(409, 'буст сейчас не идёт');
@@ -112,8 +128,8 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
 
     setTimer: async (request) => {
       if (request.action === 'start') {
-        await startTimer({ minutes: request.minutes, color: DEFAULT_TIMER_COLOR, title: request.title });
-        console.log(`[admin] таймер "${request.title}" запущен на ${request.minutes} мин`);
+        await startTimer({ minutes: request.minutes, color: request.color, title: request.title });
+        console.log(`[admin] таймер "${request.title}" (${request.color}) запущен на ${request.minutes} мин`);
         return;
       }
       if (request.action === 'stop') {

@@ -8,6 +8,8 @@ export const resetDb = async (): Promise<void> => {
   await prisma.duelLog.deleteMany();
   await prisma.viewerHero.deleteMany();
   await prisma.viewer.deleteMany();
+  await prisma.channelFollower.deleteMany();
+  await prisma.followerSnapshot.deleteMany();
   await prisma.systemState.deleteMany();
 };
 

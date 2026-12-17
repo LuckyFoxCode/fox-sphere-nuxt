@@ -5,6 +5,8 @@ import {
   createWriteBudget,
   describeError,
   fingerprintOf,
+  isOutdatedErrorVersion,
+  parseErrorLogArchiveRequest,
 } from '../../shared/errorLog';
 
 describe('describeError', () => {
@@ -38,6 +40,32 @@ describe('fingerprintOf / buildEntry', () => {
     expect(entry.message.length).toBe(500);
     expect(entry.stack?.length).toBe(4000);
     expect(entry.source).toBe('bot');
+    expect(entry.version).toBeNull();
+  });
+  it('сохраняет и нормализует версию приложения', () => {
+    expect(buildEntry('web', 'error', 'GET /', 'err', ' 0.18.1 ').version).toBe('0.18.1');
+    expect(buildEntry('web', 'error', 'GET /', 'err', '   ').version).toBeNull();
+    expect(buildEntry('web', 'error', 'GET /', 'err', 'v'.repeat(50)).version?.length).toBe(32);
+  });
+});
+
+describe('isOutdatedErrorVersion', () => {
+  it('отличает прошлую версию от текущей', () => {
+    expect(isOutdatedErrorVersion('0.18.0', '0.18.1')).toBe(true);
+    expect(isOutdatedErrorVersion('0.18.1', '0.18.1')).toBe(false);
+    expect(isOutdatedErrorVersion(null, '0.18.1')).toBe(false);
+    expect(isOutdatedErrorVersion('  ', '0.18.1')).toBe(false);
+    expect(isOutdatedErrorVersion('0.18.0', '')).toBe(false);
+  });
+});
+
+describe('parseErrorLogArchiveRequest', () => {
+  it('принимает булево поле archived и отклоняет остальное', () => {
+    expect(parseErrorLogArchiveRequest({ archived: true })).toEqual({ archived: true });
+    expect(parseErrorLogArchiveRequest({ archived: false })).toEqual({ archived: false });
+    expect(parseErrorLogArchiveRequest({ archived: 'yes' })).toBeNull();
+    expect(parseErrorLogArchiveRequest({})).toBeNull();
+    expect(parseErrorLogArchiveRequest(null)).toBeNull();
   });
 });
 
