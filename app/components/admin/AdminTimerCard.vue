@@ -3,7 +3,7 @@
 // который прислал бот, а на паузе берётся замороженный `pausedLeftMs`. В чат бот из пульта не пишет.
 import type { AdminStreamState } from '#shared/admin';
 import { TIMER_CONFIG } from '#shared/economy';
-import { TIMER_TITLE_MAX } from '#shared/events';
+import { TIMER_TITLE_MAX, type TimerColor } from '#shared/events';
 
 const props = defineProps<{ state: AdminStreamState | null }>();
 const emit = defineEmits<{ changed: [] }>();
@@ -11,8 +11,26 @@ const emit = defineEmits<{ changed: [] }>();
 const { act } = useAdminApi();
 const minutes = ref<number>(5);
 const title = ref('');
+const color = ref<TimerColor>('blue');
 const presets = [1, 5, 10, 15];
 const busy = ref(false);
+
+const colorDot: Record<TimerColor, string> = {
+  blue: 'bg-paper-blue',
+  amber: 'bg-paper-amber',
+  cyan: 'bg-paper-cyan',
+  purple: 'bg-paper-purple',
+  red: 'bg-paper-red',
+  rose: 'bg-paper-rose',
+};
+const colorItems: { value: TimerColor; label: string }[] = [
+  { value: 'blue', label: 'Синий' },
+  { value: 'amber', label: 'Янтарный' },
+  { value: 'cyan', label: 'Голубой' },
+  { value: 'purple', label: 'Фиолетовый' },
+  { value: 'red', label: 'Красный' },
+  { value: 'rose', label: 'Розовый' },
+];
 
 const now = ref(Date.now());
 let ticker: ReturnType<typeof setInterval> | undefined;
@@ -75,22 +93,41 @@ const send = async (body: Record<string, unknown>, done: string) => {
           aria-label="Минуты таймера"
         />
       </div>
-      <UFormField label="Название">
-        <UInput
-          v-model="title"
-          :maxlength="TIMER_TITLE_MAX"
-          placeholder="Timer"
-          size="lg"
-          class="w-full max-w-sm"
-        />
-      </UFormField>
+      <div class="flex flex-wrap gap-3">
+        <UFormField label="Название" class="min-w-48 flex-1">
+          <UInput
+            v-model="title"
+            :maxlength="TIMER_TITLE_MAX"
+            placeholder="Timer"
+            size="lg"
+            class="w-full"
+          />
+        </UFormField>
+        <UFormField label="Цвет" class="w-full sm:w-44">
+          <USelect
+            v-model="color"
+            :items="colorItems"
+            :ui="{ item: 'items-center' }"
+            size="lg"
+            class="w-full"
+            aria-label="Цвет таймера"
+          >
+            <template #leading>
+              <span class="size-2.5 shrink-0 rounded-full" :class="colorDot[color]" />
+            </template>
+            <template #item-leading="{ item }">
+              <span class="size-2.5 shrink-0 self-center rounded-full" :class="colorDot[item.value]" />
+            </template>
+          </USelect>
+        </UFormField>
+      </div>
       <div class="flex flex-wrap gap-2">
         <UButton
           size="xl"
           icon="i-lucide-timer"
           :disabled="!state || !valid"
           :loading="busy"
-          @click="send({ action: 'start', minutes, title }, `Таймер запущен на ${minutes} мин`)"
+          @click="send({ action: 'start', minutes, title, color }, `Таймер запущен на ${minutes} мин`)"
         >
           {{ active ? `Заменить на ${minutes} мин` : `Старт на ${minutes} мин` }}
         </UButton>
