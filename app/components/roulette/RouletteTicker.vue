@@ -54,14 +54,12 @@ watch(
 </script>
 
 <template>
-  <StickerFrame role="status" aria-label="Take the roulette bank — command !spin" class="gap-x-2.5 py-1 pr-2 pl-2.5">
-    <IconLotteryWheel aria-hidden="true" class="wheel size-7 shrink-0 text-sticker-rose" />
+  <StickerFrame role="status" aria-label="Take the roulette bank — command !spin" class="h-14 gap-x-2.5 py-1 pr-2.5 pl-2.5">
+    <IconLotteryWheel aria-hidden="true" class="wheel size-6.5 shrink-0 text-sticker-rose" />
 
-    <!-- Высота ряда равна кольцу ранга в соседней XP-наклейке: обе стоят вровень -->
-    <div class="relative flex h-11.5 flex-col justify-center leading-none">
-      <span class="text-[10px] font-bold tracking-[0.17em] text-sticker-muted uppercase">take bank</span>
-      <span v-if="bank.total === null" aria-hidden="true" class="mt-1 block h-4 w-14 animate-pulse rounded bg-sticker-track" />
-      <span v-show="bank.total !== null" ref="figure" class="mt-1 block w-max origin-left">
+    <div class="relative flex items-center leading-none">
+      <span v-if="bank.total === null" aria-hidden="true" class="block h-4 w-14 animate-pulse rounded bg-sticker-track" />
+      <span v-show="bank.total !== null" ref="figure" class="block w-max origin-left">
         <Transition name="reel" mode="out-in">
           <span v-if="bank.total !== null" :key="bank.total" class="block text-lg leading-none font-bold tabular-nums">
             {{ bank.total.toLocaleString('en-US') }}
@@ -70,7 +68,7 @@ watch(
       </span>
     </div>
 
-    <span class="ml-0.5 rounded-lg bg-sticker-edge px-2 py-0.5 text-sm font-bold tracking-wide text-sticker-body">
+    <span class="rounded-lg border border-sticker-edge/30 bg-sticker-track px-2 py-0.5 text-xs font-bold tracking-wide text-sticker-edge">
       !spin
     </span>
 

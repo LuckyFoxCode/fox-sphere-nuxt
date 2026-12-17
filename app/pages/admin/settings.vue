@@ -2,13 +2,14 @@
 // Настройки по вкладкам: сцена (виджеты), бот (язык, подключения), панель и данные (цвета, копия базы). Состояние бота и входы обновляются раз в 5 с.
 import type { AdminStreamState } from '#shared/admin';
 import type { AdminSettings } from '#shared/settings';
-import type { WidgetStates } from '#shared/widgets';
+import type { HeaderMode, WidgetStates } from '#shared/widgets';
 
 definePageMeta({ layout: 'admin', middleware: 'admin' });
 
 const { leaveIfSignedOut } = useAdminApi();
 const settings = ref<AdminSettings | null>(null);
 const widgets = ref<WidgetStates | null>(null);
+const headerMode = ref<HeaderMode | null>(null);
 const problem = ref('');
 const state = ref<AdminStreamState | null>(null);
 const botProblem = ref('');
@@ -27,10 +28,14 @@ const tab = computed({
 
 const loadSettings = async () => {
   try {
-    [settings.value, widgets.value] = await Promise.all([
+    const [adminSettings, widgetStates, header] = await Promise.all([
       $fetch<AdminSettings>('/api/admin/settings'),
       $fetch<WidgetStates>('/api/widgets'),
+      $fetch<{ mode: HeaderMode }>('/api/header-mode'),
     ]);
+    settings.value = adminSettings;
+    widgets.value = widgetStates;
+    headerMode.value = header.mode;
     problem.value = '';
   } catch (error) {
     if (!(await leaveIfSignedOut(error))) problem.value = adminErrorText(error);
@@ -77,6 +82,7 @@ onBeforeUnmount(() => {
 
     <div v-if="tab === 'scene'" class="grid items-start gap-4 lg:grid-cols-2">
       <AdminWidgetsCard :states="widgets" @changed="loadSettings" />
+      <AdminHeaderModeCard :current="headerMode" @changed="loadSettings" />
     </div>
     <div v-else-if="tab === 'bot'" class="grid items-start gap-4 lg:grid-cols-2">
       <AdminLanguageCard :current="settings?.botLang ?? null" @changed="loadSettings" />

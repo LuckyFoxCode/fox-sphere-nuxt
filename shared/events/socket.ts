@@ -28,12 +28,7 @@ import type {
   RouletteSpinResultPayload,
   JackpotPayload,
 } from './games';
-import type {
-  StreamStatePayload,
-  XpBoostPayload,
-  TimerPayload,
-  MusicNowPlayingPayload,
-} from './stream';
+import type { StreamStatePayload, XpBoostPayload, TimerPayload } from './stream';
 
 // Контракты событий Socket.io: один файл для бота (сервер) и Nuxt (клиент).
 // Сервер живёт в bot/ (bot/src/core/socket.ts), оверлей подключается к нему как клиент.
@@ -44,7 +39,6 @@ export type ServerToClientEvents = {
   'lottery:draw': (payload: LotteryDrawPayload) => void;
   'lottery:participants': (payload: LotteryParticipantsPayload) => void;
   'lottery:ticket': (payload: LotteryTicketPayload) => void;
-  'music:now-playing': (payload: MusicNowPlayingPayload | null) => void;
   'roulette:spin-result': (payload: RouletteSpinResultPayload) => void;
   'stream:jackpot-updated': (payload: JackpotPayload) => void;
   'chat:message': (payload: ChatMessagePayload) => void;
@@ -92,8 +86,6 @@ export type ClientToServerEvents = {
   'stream:get-xp-boost': (ack: (state: XpBoostPayload | null) => void) => void;
   'raid-boss:get-countdown': (ack: (state: RaidBossCountdownPayload) => void) => void;
   'twitch:get-timer': (ack: (state: TimerPayload | null) => void) => void;
-  'music:get-current': (ack: (state: MusicNowPlayingPayload | null) => void) => void;
-  'dev:music': (payload: unknown, ack?: DevAck) => void;
   'dev:lottery-draw': (payload: unknown, ack?: DevAck) => void;
   'dev:lottery-participants': (payload: unknown, ack?: DevAck) => void;
   'dev:lottery-ticket': (payload: unknown, ack?: DevAck) => void;

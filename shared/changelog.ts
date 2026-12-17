@@ -19,6 +19,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.18.0',
+    date: '2026-12-17',
+    title: {
+      ru: 'Обновлённая шапка стрима и минимальный режим',
+      en: 'Refreshed stream header & minimal mode',
+      uk: 'Оновлена шапка стріму та мінімальний режим',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Компактный режим шапки оверлея: уровень, XP, банк рулетки, буст, таймер и отсчёт до рейд-босса собраны в одну тонкую плашку сверху.',
+          en: 'Added a compact overlay header mode combining stream level, XP, roulette bank, XP boost, timer, and raid boss countdown into a single slim bar.',
+          uk: 'Додано компактний режим шапки оверлею: рівень, XP, банк рулетки, буст, таймер і відлік до рейд-боса зібрані в одну тонку плашку зверху.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Обычный вид шапки стал аккуратнее: все карточки выровнены в одну линию, полоса XP стала компактнее и чётче.',
+          en: 'Cleaned up the standard overlay header: all cards now sit on one even row with a sharper, more compact XP bar.',
+          uk: 'Звичайний вигляд шапки став охайнішим: усі картки вирівняні в одну лінію, а шкала XP стала компактнішою та чіткішою.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.17.2',
     date: '2026-12-06',
     title: {

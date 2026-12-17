@@ -30,21 +30,4 @@ export type TimerPayload = {
   pausedLeftMs?: number;
 };
 
-// «Сейчас играет» (/overlay/music). Бот читает системную медиасессию Windows и шлёт состояние.
-// `positionMs` уже посчитана читателем (Brave обновляет позицию в системе только на старте трека
-// и при перемотке), `sentAt` — Date.now() на момент отправки: по нему оверлей добирает дорогу
-// и отбрасывает устаревшее состояние. `artwork` — data URL, и приходит только при смене трека:
-// у повторных состояний того же трека он `null`, бот возвращает прежнюю картинку (`mergeNowPlaying`).
-// `durationMs = 0` — поток без таймлайна (радио): полоски нет. `null` в событии = скрыть виджет.
-export type MusicNowPlayingPayload = {
-  title: string;
-  artist: string;
-  album: string | null;
-  artwork: string | null;
-  durationMs: number;
-  positionMs: number;
-  isPlaying: boolean;
-  sentAt: number;
-};
-
 export const TIMER_TITLE_MAX = 60;

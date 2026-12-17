@@ -1,7 +1,7 @@
 {
   "name": "fox-sphere-nuxt",
   "private": true,
-  "version": "0.17.2",
+  "version": "0.18.0",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "scripts": {
@@ -26,30 +26,30 @@
     "postinstall": "nuxt prepare && prisma generate"
   },
   "dependencies": {
-    "@fontsource-variable/quicksand": "^5.3.0",
-    "@fontsource-variable/rubik": "^5.3.0",
-    "@iconify-json/lucide": "^1.2.161",
-    "@nuxt/ui": "^4.13.1",
+    "@fontsource-variable/quicksand": "^5.3.1",
+    "@fontsource-variable/rubik": "^5.3.1",
+    "@iconify-json/lucide": "^1.2.165",
+    "@nuxt/ui": "^4.13.2",
     "@pinia/nuxt": "^1.0.3",
     "@prisma/adapter-libsql": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "nuxt": "^4.7.0",
-    "phaser": "^4.2.1",
+    "nuxt": "^4.7.1",
+    "phaser": "^4.3.0",
     "pinia": "^4.1.0",
     "socket.io-client": "^4.8.4",
-    "vue": "^3.5.46",
-    "vue-router": "^5.5.3"
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@vitest/coverage-v8": "^5.1.2",
-    "concurrently": "^10.0.7",
+    "concurrently": "^10.1.0",
     "dotenv-cli": "^11.1.0",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.4.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

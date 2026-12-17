@@ -13,7 +13,6 @@ import { createRaidBossReward } from './twitch/raidBossReward';
 import { getRaidBossCountdown, startRaidBossTimer } from './stream/raidBossTimer';
 import { createFollowerChecker, createFollowerList } from './twitch/followers';
 import { startLanguageSync } from './core/language';
-import { getNowPlaying, startMusicReader } from './stream/music/index';
 import { prisma } from './core/db';
 import { installCrashGuards, pruneErrorLog } from './core/errorLog';
 import { emitEvent, startSocketServer, stopSocketServer } from './core/socket';
@@ -49,7 +48,6 @@ await startSocketServer({
   getXpBoost: getActiveXpBoost,
   getTimer: getActiveTimer,
   getRaidBossCountdown,
-  getMusic: getNowPlaying,
   playDevSpin: (result) => {
     // Эмулятор базу не трогает: банк в конце — тот, что пришёл в событии
     void playSpin(
@@ -66,14 +64,10 @@ await startSocketServer({
   admin: createAdminActions(() => liveBot),
 });
 
-// Виджет «сейчас играет» не зависит от Twitch: читатель работает и при BOT_ENABLED=false
-const musicReader = startMusicReader({ onState: (state) => emitEvent('music:now-playing', state) });
-
 if (!config.enabled) {
   console.log('[bot] BOT_ENABLED != true — бот выключен (так задумано для dev).');
   // Процесс жив за счёт Socket.io-сервера (эмулятор событий работает и без Twitch)
   const shutdownIdle = async () => {
-    musicReader.stop();
     await stopSocketServer();
     process.exit(0);
   };
@@ -203,7 +197,6 @@ if (!config.enabled) {
     eventSub.stop();
     raidBossTimer?.stop();
     chat.quit();
-    musicReader.stop();
     await stopSocketServer();
     await prisma.$disconnect();
     process.exit(0);
