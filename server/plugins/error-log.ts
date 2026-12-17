@@ -15,14 +15,19 @@ export default defineNitroPlugin((nitroApp) => {
     if (!budget()) return;
     try {
       const path = event ? (event.path.split('?')[0] ?? '') : 'вне запроса';
-      const entry = buildEntry('web', 'error', `${event?.method ?? ''} ${path}`.trim(), error);
+      const version = useRuntimeConfig().public.appVersion || null;
+      const entry = buildEntry('web', 'error', `${event?.method ?? ''} ${path}`.trim(), error, version);
+      // Ищем только среди открытых: повтор архивной ошибки должен всплыть новой записью
       const same = await prisma.errorLog.findFirst({
-        where: { fingerprint: entry.fingerprint, source: 'web', lastAt: { gte: new Date(Date.now() - DEDUPE_WINDOW_MS) } },
+        where: { fingerprint: entry.fingerprint, source: 'web', resolvedAt: null, lastAt: { gte: new Date(Date.now() - DEDUPE_WINDOW_MS) } },
         orderBy: { id: 'desc' },
         select: { id: true },
       });
       if (same) {
-        await prisma.errorLog.update({ where: { id: same.id }, data: { count: { increment: 1 }, lastAt: new Date() } });
+        await prisma.errorLog.update({
+          where: { id: same.id },
+          data: { count: { increment: 1 }, lastAt: new Date(), version: entry.version },
+        });
         return;
       }
       await prisma.errorLog.create({ data: entry });

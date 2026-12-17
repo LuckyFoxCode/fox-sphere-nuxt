@@ -14,7 +14,7 @@ import { cancelRaidBoss, isRaidBossActive, startRaidBoss } from '../games/raidBo
 import { getRaidBossTimerStatus, refreshRaidBossTimer } from '../stream/raidBossTimer';
 import { getRaidBossSettings, saveRaidBossSettings } from '../games/raidBossSettings';
 import { emitEvent } from '../core/socket';
-import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer, DEFAULT_TIMER_COLOR } from '../stream/streamTimer';
+import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer } from '../stream/streamTimer';
 import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../economy/xpBoost';
 
 // То, что есть только у включённого бота (BOT_ENABLED=true): чат Twitch, розыгрыш и API Twitch
@@ -112,8 +112,8 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
 
     setTimer: async (request) => {
       if (request.action === 'start') {
-        await startTimer({ minutes: request.minutes, color: DEFAULT_TIMER_COLOR, title: request.title });
-        console.log(`[admin] таймер "${request.title}" запущен на ${request.minutes} мин`);
+        await startTimer({ minutes: request.minutes, color: request.color, title: request.title });
+        console.log(`[admin] таймер "${request.title}" (${request.color}) запущен на ${request.minutes} мин`);
         return;
       }
       if (request.action === 'stop') {

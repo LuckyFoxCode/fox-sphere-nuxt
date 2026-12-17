@@ -2,7 +2,7 @@
 // и что показывает пульт эфира. Вызывает этот API только сервер Nuxt, уже проверив сессию стримера.
 import { BOOST_CONFIG, TIMER_CONFIG } from './economy';
 import { RAID_BOSS_CONFIG, type RaidBossTimerStatus } from './raidBoss';
-import { TIMER_TITLE_MAX, type TimerPayload, type XpBoostPayload } from './events';
+import { TIMER_COLORS, TIMER_TITLE_MAX, type TimerColor, type TimerPayload, type XpBoostPayload } from './events';
 
 export const INTERNAL_PREFIX = '/internal';
 
@@ -87,20 +87,29 @@ export const parseBoostRequest = (value: unknown): BoostRequest | null => {
 };
 
 export type TimerRequest =
-  | { action: 'start'; minutes: number; title: string }
+  | { action: 'start'; minutes: number; title: string; color: TimerColor }
   | { action: 'pause' | 'resume' | 'stop' }
   | { action: 'adjust'; minutes: 1 | -1 };
 
+const isTimerColor = (value: unknown): value is TimerColor =>
+  typeof value === 'string' && (TIMER_COLORS as readonly string[]).includes(value);
+
 export const parseTimerRequest = (value: unknown): TimerRequest | null => {
   if (typeof value !== 'object' || value === null) return null;
-  const { action, minutes, title } = value as Record<string, unknown>;
+  const { action, minutes, title, color } = value as Record<string, unknown>;
   if (action === 'pause' || action === 'resume' || action === 'stop') return { action };
   if (action === 'adjust') return minutes === 1 || minutes === -1 ? { action, minutes } : null;
   if (action !== 'start' || typeof minutes !== 'number' || !Number.isInteger(minutes)) return null;
   if (minutes < 1 || minutes > TIMER_CONFIG.MAX_MINUTES) return null;
   if (title !== undefined && typeof title !== 'string') return null;
-  // Как у !timer: пустое название — «Timer», длинное обрезается
-  return { action, minutes, title: (title ?? '').trim().slice(0, TIMER_TITLE_MAX) || 'Timer' };
+  if (color !== undefined && !isTimerColor(color)) return null;
+  // Как у !timer: пустое название — «Timer», длинное обрезается, цвет по умолчанию синий
+  return {
+    action,
+    minutes,
+    title: (title ?? '').trim().slice(0, TIMER_TITLE_MAX) || 'Timer',
+    color: color ?? 'blue',
+  };
 };
 
 // Розыгрыш сбрасывает победителей, билеты и недельный XP, поэтому запрос без явного подтверждения не принимается
