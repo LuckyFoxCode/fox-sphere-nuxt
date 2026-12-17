@@ -11,7 +11,7 @@ import { config } from './core/config';
 import { startEventSub } from './twitch/eventsub';
 import { createRaidBossReward } from './twitch/raidBossReward';
 import { getRaidBossCountdown, startRaidBossTimer } from './stream/raidBossTimer';
-import { createFollowerChecker, createFollowerList } from './twitch/followers';
+import { createFollowerChecker, createFollowerList, startFollowerSync } from './twitch/followers';
 import { startLanguageSync } from './core/language';
 import { prisma } from './core/db';
 import { installCrashGuards, pruneErrorLog } from './core/errorLog';
@@ -139,11 +139,13 @@ if (!config.enabled) {
     twitchVip: config.lotteryTwitchVip,
   });
   const raidBossReward = createRaidBossReward(api, ensureBroadcaster);
+  const followerSync = startFollowerSync(api, ensureBroadcaster);
   liveBot = {
     isChatConnected: () => chat.isConnected,
     say,
     lottery,
     followers: createFollowerList(api, ensureBroadcaster),
+    syncFollowers: followerSync.syncNow,
     raidBossReward,
   };
 
@@ -195,6 +197,7 @@ if (!config.enabled) {
 
   const shutdown = async () => {
     eventSub.stop();
+    followerSync.stop();
     raidBossTimer?.stop();
     chat.quit();
     await stopSocketServer();

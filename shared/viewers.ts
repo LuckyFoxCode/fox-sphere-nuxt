@@ -35,6 +35,8 @@ export type AdminViewerDetails = {
   // Аватарка Twitch (https, *.jtvnw.net) или пусто — тогда рисуется буква
   avatar: string;
   followersProblem: string;
+  // Если зритель ранее фолловил, но отписался (по ChannelFollower); null — не отписывался или сейчас фолловит
+  unfollowed: { followedAt: string; unfollowedAt: string } | null;
   spinsCount: number;
   totalWin: number;
   totalLoss: number;

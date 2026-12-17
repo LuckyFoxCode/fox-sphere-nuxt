@@ -24,6 +24,8 @@ export type LiveBot = {
   lottery: LotteryRunner;
   // null — нет токена стримера
   followers: () => Promise<BotFollowers['followers'] | null>;
+  // Ручная сверка фолловеров с Twitch в базу; null — нет токена стримера
+  syncFollowers: () => Promise<{ skipped: true; reason: string } | { skipped: false } | null>;
   // Награда за баллы, которой зритель вызывает рейд-босса
   raidBossReward: { create: () => Promise<string>; remove: () => Promise<void> };
 };
@@ -95,6 +97,20 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
       });
       if (!followers) throw new AdminError(409, 'нет входа стримера: откройте /auth/twitch/broadcaster/login');
       return { followers };
+    },
+
+    syncFollowers: async () => {
+      const bot = live();
+      if (!bot) throw new AdminError(409, 'бот выключен (BOT_ENABLED)');
+      const result = await bot.syncFollowers().catch((error: unknown) => {
+        console.error('[admin] не удалось сверить фолловеров:', error);
+        const msg = error instanceof Error ? error.message : 'Twitch не отдал список фолловеров, подробности в логе бота';
+        throw new AdminError(502, msg);
+      });
+      if (!result) throw new AdminError(409, 'нет входа стримера: откройте /auth/twitch/broadcaster/login');
+      if (result.skipped) {
+        throw new AdminError(502, 'Twitch вернул подозрительный список фолловеров, база не изменена');
+      }
     },
 
     setBoost: async (request) => {
