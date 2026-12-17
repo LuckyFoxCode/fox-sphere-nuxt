@@ -10,13 +10,14 @@ import { periodStart } from '#shared/viewers';
 
 const PAGE_SIZE = 25;
 
-const { leaveIfSignedOut } = useAdminApi();
+const { act, leaveIfSignedOut } = useAdminApi();
 const data = useState<AdminUnfollowedResponse | null>('admin-unfollowed', () => null);
 const period = useState<FollowerPeriod>('admin-unfollowed-period', () => '30');
 const query = useState('admin-unfollowed-query', () => '');
 const page = useState('admin-unfollowed-page', () => 1);
 const problem = ref('');
 const loading = ref(false);
+const syncing = ref(false);
 
 watch([period, query], () => {
   page.value = 1;
@@ -33,6 +34,14 @@ const load = async () => {
   loading.value = false;
 };
 onMounted(load);
+
+const syncNow = async () => {
+  syncing.value = true;
+  if (await act('/api/admin/viewers/sync-followers', undefined, 'Фолловеры сверены с Twitch')) {
+    await load();
+  }
+  syncing.value = false;
+};
 
 const selectedDays = computed(() => FOLLOWER_PERIODS.find((p) => p.id === period.value)?.days ?? null);
 
@@ -87,10 +96,11 @@ const columns = [
         description="Бот сохранит стартовый список при запуске с включённым BOT_ENABLED=true и будет сверять его с Twitch раз в 30 минут."
       />
 
-      <dl class="grid grid-cols-3 gap-2 sm:gap-3 *:h-full">
+      <dl class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 *:h-full">
         <AdminStatTile label="За период" :value="inSelectedPeriod.length" />
         <AdminStatTile label="Всего отписались" :value="data.items.length" />
         <AdminStatTile
+          class="col-span-2 sm:col-span-1"
           label="Сейчас фолловеров"
           :value="data.activeFollowersCount"
           :hint="data.lastSyncedAt ? `Сверка: ${formatShortDate(data.lastSyncedAt)}` : undefined"
@@ -120,17 +130,28 @@ const columns = [
           class="w-full sm:max-w-xs"
         />
 
-        <UButton
-          size="lg"
-          color="neutral"
-          variant="subtle"
-          icon="i-lucide-refresh-cw"
-          class="ml-auto"
-          :loading="loading"
-          @click="load"
-        >
-          Обновить
-        </UButton>
+        <div class="ml-auto flex flex-wrap gap-2">
+          <UButton
+            size="lg"
+            color="neutral"
+            variant="subtle"
+            icon="i-lucide-cloud-download"
+            :loading="syncing"
+            @click="syncNow"
+          >
+            Сверить с Twitch
+          </UButton>
+          <UButton
+            size="lg"
+            color="neutral"
+            variant="subtle"
+            icon="i-lucide-refresh-cw"
+            :loading="loading"
+            @click="load"
+          >
+            Обновить
+          </UButton>
+        </div>
       </div>
 
       <UTable

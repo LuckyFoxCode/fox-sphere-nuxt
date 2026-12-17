@@ -1,7 +1,8 @@
 // Внутренний HTTP API админки на том же порту, что Socket.io. Вызывает его только сервер Nuxt, уже
 // проверив сессию стримера; браузер сюда не ходит. Каждый запрос — с `Authorization: Bearer INTERNAL_SECRET`.
 //   GET  /internal/state    состояние пульта
-//   GET  /internal/followers  фолловеры канала для раздела «Зрители»
+//   GET  /internal/followers       фолловеры канала для раздела «Зрители»
+//   POST /internal/followers/sync  ручная сверка фолловеров с Twitch в базу
 //   POST /internal/boost    включить или выключить буст XP
 //   POST /internal/timer    старт, пауза, продолжение, стоп и ±1 минута таймера
 //   POST /internal/raid-boss  вызвать, остановить и проверить рейд-босса, его настройки и награда за баллы
@@ -37,6 +38,7 @@ export class AdminError extends Error {
 export type AdminActions = {
   getState: () => Promise<AdminStreamState>;
   getFollowers: () => Promise<BotFollowers>;
+  syncFollowers: () => Promise<void>;
   setBoost: (request: BoostRequest) => Promise<void>;
   setTimer: (request: TimerRequest) => Promise<void>;
   setRaidBoss: (request: RaidBossRequest) => Promise<void>;
@@ -71,7 +73,9 @@ export const createInternalHandler = (secret: string | undefined, actions: () =>
     if (req.method === 'GET' && path === '/followers') return actions().getFollowers();
     if (req.method !== 'POST') throw new AdminError(404, 'нет такого адреса');
 
-    if (path === '/boost') {
+    if (path === '/followers/sync') {
+      await actions().syncFollowers();
+    } else if (path === '/boost') {
       const request = parseBoostRequest(await readJson(req));
       if (!request) throw new AdminError(400, 'неверное время буста');
       await actions().setBoost(request);

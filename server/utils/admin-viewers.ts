@@ -10,13 +10,25 @@ export type Followers = {
   problem: string;
 };
 
-// Фолловеры живут в Twitch, а не в базе: их отдаёт бот. Без него раздел работает, статус неизвестен
+// Фолловеры: сначала спрашиваем свежий список у бота, а если бот выключен или не ответил —
+// подстраховываемся последним снимком из ChannelFollower.
 export const loadFollowers = async (): Promise<Followers> => {
   try {
     const { followers } = await callBot<BotFollowers>('/followers');
     return { since: new Map(followers.map((item) => [item.userId, item.followedAt])), problem: '' };
   } catch (error) {
     const problem = (error as { data?: { error?: string } }).data?.error ?? 'Бот не принял запрос.';
+    const state = await prisma.systemState.findUnique({ where: { id: 1 }, select: { followersSyncedAt: true } });
+    if (state?.followersSyncedAt) {
+      const rows = await prisma.channelFollower.findMany({
+        where: { unfollowedAt: null },
+        select: { twitchId: true, followedAt: true },
+      });
+      return {
+        since: new Map(rows.map((row) => [row.twitchId, row.followedAt.toISOString()])),
+        problem: `${problem} Показаны данные последнего снимка из базы.`,
+      };
+    }
     return { since: null, problem };
   }
 };

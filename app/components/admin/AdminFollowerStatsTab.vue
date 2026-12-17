@@ -9,11 +9,12 @@ import {
   type FollowerPeriod,
 } from '#shared/followers';
 
-const { leaveIfSignedOut } = useAdminApi();
+const { act, leaveIfSignedOut } = useAdminApi();
 const period = useState<FollowerPeriod>('admin-followers-stats-period', () => '30');
 const data = useState<AdminFollowerStats | null>('admin-followers-stats', () => null);
 const problem = ref('');
 const loading = ref(false);
+const syncing = ref(false);
 let latest = 0;
 
 const selectedIndex = ref<number | null>(null);
@@ -48,6 +49,14 @@ const load = async () => {
 };
 onMounted(load);
 watch(period, load);
+
+const syncNow = async () => {
+  syncing.value = true;
+  if (await act('/api/admin/viewers/sync-followers', undefined, 'Фолловеры сверены с Twitch')) {
+    await load();
+  }
+  syncing.value = false;
+};
 
 const selectedBucket = computed(() =>
   selectedIndex.value !== null && data.value ? (data.value.buckets[selectedIndex.value] ?? null) : null,
@@ -123,16 +132,28 @@ const selectedRangeLabel = computed(() => {
           {{ item.label }}
         </UButton>
       </div>
-      <UButton
-        size="lg"
-        color="neutral"
-        variant="subtle"
-        icon="i-lucide-refresh-cw"
-        :loading="loading"
-        @click="load"
-      >
-        Обновить
-      </UButton>
+      <div class="flex flex-wrap gap-2">
+        <UButton
+          size="lg"
+          color="neutral"
+          variant="subtle"
+          icon="i-lucide-cloud-download"
+          :loading="syncing"
+          @click="syncNow"
+        >
+          Сверить с Twitch
+        </UButton>
+        <UButton
+          size="lg"
+          color="neutral"
+          variant="subtle"
+          icon="i-lucide-refresh-cw"
+          :loading="loading"
+          @click="load"
+        >
+          Обновить
+        </UButton>
+      </div>
     </div>
 
     <UAlert
@@ -246,7 +267,7 @@ const selectedRangeLabel = computed(() => {
               Подписались ({{ formatNumber(events.followed.length) }})
             </h4>
             <p v-if="!events.followed.length" class="text-sm text-muted">Никто не подписался.</p>
-            <ul v-else class="flex flex-col gap-1.5">
+            <ul v-else class="flex max-h-72 flex-col gap-1.5 overflow-y-auto pr-1">
               <li
                 v-for="person in events.followed"
                 :key="`f-${person.username}-${person.followedAt}`"
@@ -277,7 +298,7 @@ const selectedRangeLabel = computed(() => {
               Отписались ({{ formatNumber(events.unfollowed.length) }})
             </h4>
             <p v-if="!events.unfollowed.length" class="text-sm text-muted">Никто не отписался.</p>
-            <ul v-else class="flex flex-col gap-1.5">
+            <ul v-else class="flex max-h-72 flex-col gap-1.5 overflow-y-auto pr-1">
               <li
                 v-for="person in events.unfollowed"
                 :key="`u-${person.username}-${person.unfollowedAt}`"

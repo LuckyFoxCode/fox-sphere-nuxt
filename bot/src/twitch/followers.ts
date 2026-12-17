@@ -148,28 +148,35 @@ export const recordFollowEvent = async (twitchId: string, username: string, foll
   }
 };
 
-// Периодическая сверка фолловеров (раз в 30 минут + при старте бота).
+// Периодическая сверка фолловеров (раз в 30 минут + при старте бота) + ручной запуск из админки.
 export const startFollowerSync = (api: ApiClient, ensureBroadcaster: () => Promise<boolean>) => {
   let running = false;
 
-  const run = async () => {
-    if (running) return;
+  const syncNow = async () => {
+    if (running) throw new Error('сверка фолловеров уже идёт');
     running = true;
     try {
-      if (!(await ensureBroadcaster())) return;
+      if (!(await ensureBroadcaster())) return null;
       const incoming = await fetchAllFollowers(api);
-      await syncFollowersToDb(incoming);
-    } catch (error) {
-      console.error('[follow-sync] не удалось сверить фолловеров:', error);
+      return await syncFollowersToDb(incoming);
     } finally {
       running = false;
     }
   };
 
-  void run();
-  const timer = setInterval(() => void run(), SYNC_INTERVAL_MS);
+  const runBackground = async () => {
+    if (running) return;
+    try {
+      await syncNow();
+    } catch (error) {
+      console.error('[follow-sync] не удалось сверить фолловеров:', error);
+    }
+  };
+
+  void runBackground();
+  const timer = setInterval(() => void runBackground(), SYNC_INTERVAL_MS);
   timer.unref();
-  return { stop: () => clearInterval(timer) };
+  return { stop: () => clearInterval(timer), syncNow };
 };
 
 // Один канал: ключ кэша — twitchId зрителя (карта живёт в процессе и денег не хранит).

@@ -27,11 +27,25 @@ export default defineAdminHandler(async (event): Promise<AdminViewerDetails> => 
     ).length;
   };
 
-  const followers = await loadFollowers();
+  const [followers, avatar, followerRecord] = await Promise.all([
+    loadFollowers(),
+    avatarFor(viewer.twitchId),
+    prisma.channelFollower.findUnique({
+      where: { twitchId: viewer.twitchId },
+      select: { followedAt: true, unfollowedAt: true },
+    }),
+  ]);
+  const adminViewer = toAdminViewer(viewer, followers);
+  const unfollowed =
+    !adminViewer.isFollower && followerRecord?.unfollowedAt
+      ? { followedAt: followerRecord.followedAt.toISOString(), unfollowedAt: followerRecord.unfollowedAt.toISOString() }
+      : null;
+
   return {
-    viewer: toAdminViewer(viewer, followers),
-    avatar: await avatarFor(viewer.twitchId),
+    viewer: adminViewer,
+    avatar,
     followersProblem: followers.problem,
+    unfollowed,
     spinsCount: viewer.spinsCount,
     totalWin: viewer.totalWin,
     totalLoss: viewer.totalLoss,

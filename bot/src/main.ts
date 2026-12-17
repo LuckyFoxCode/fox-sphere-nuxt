@@ -139,11 +139,13 @@ if (!config.enabled) {
     twitchVip: config.lotteryTwitchVip,
   });
   const raidBossReward = createRaidBossReward(api, ensureBroadcaster);
+  const followerSync = startFollowerSync(api, ensureBroadcaster);
   liveBot = {
     isChatConnected: () => chat.isConnected,
     say,
     lottery,
     followers: createFollowerList(api, ensureBroadcaster),
+    syncFollowers: followerSync.syncNow,
     raidBossReward,
   };
 
@@ -190,8 +192,6 @@ if (!config.enabled) {
   // Босс «раз за стрим»: только на боевом канале, в dev на тот же эфир уже смотрит боевой бот.
   // Исключение - проверка без Twitch: RAID_BOSS_TIMER_TEST_MINUTES
   const raidBossTimer = config.isProduction || config.raidBossTimerTestMinutes > 0 ? startRaidBossTimer(api) : null;
-
-  const followerSync = startFollowerSync(api, ensureBroadcaster);
 
   await chat.connect();
 
