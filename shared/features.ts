@@ -33,6 +33,7 @@ export const FEATURES = {
   'season-dates': { stage: 'beta', since: '0.15.0' },
   'site-changelog': { stage: 'beta', since: '0.17.0' },
   'overlay-header-mode': { stage: 'beta', since: '0.18.0' },
+  'unfollowed-viewers': { stage: 'beta', since: '0.19.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;

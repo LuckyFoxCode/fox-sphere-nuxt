@@ -147,6 +147,7 @@ model SystemState {
   adminPalette      String? // id набора цветов админки (shared/adminPalette.ts); null — первый набор, Янтарь
   seasons           String? // JSON {id: {mode, intensity}} — сезонные темы оверлея; null — все выключены, см. shared/seasons.ts
   socials           String? // JSON [{kind, url, label}] — ссылки подвала сайта (shared/socials.ts); null — ссылки по умолчанию
+  followersSyncedAt DateTime? // когда бот последний раз успешно сверял фолловеров с Twitch
   updatedAt         DateTime  @updatedAt
 }
 
@@ -196,4 +197,25 @@ model ErrorLog {
   @@index([createdAt])
   @@index([fingerprint])
   @@index([resolvedAt])
+}
+
+// Снимок фолловеров канала: бот сверяет список с Twitch раз в 30 минут и фиксирует отписки.
+// Ключ — twitchId, поэтому смена ника обновляет запись, а не плодит дубли.
+model ChannelFollower {
+  twitchId     String    @id
+  username     String
+  followedAt   DateTime
+  unfollowedAt DateTime?
+  updatedAt    DateTime  @updatedAt
+
+  @@index([unfollowedAt])
+}
+
+// Дневные снимки числа фолловеров для графика «было → стало» в админке.
+model FollowerSnapshot {
+  day       String   @id // YYYY-MM-DD (UTC)
+  total     Int
+  gained    Int      @default(0)
+  lost      Int      @default(0)
+  updatedAt DateTime @updatedAt
 }

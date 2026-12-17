@@ -11,7 +11,7 @@ import { config } from './core/config';
 import { startEventSub } from './twitch/eventsub';
 import { createRaidBossReward } from './twitch/raidBossReward';
 import { getRaidBossCountdown, startRaidBossTimer } from './stream/raidBossTimer';
-import { createFollowerChecker, createFollowerList } from './twitch/followers';
+import { createFollowerChecker, createFollowerList, startFollowerSync } from './twitch/followers';
 import { startLanguageSync } from './core/language';
 import { prisma } from './core/db';
 import { installCrashGuards, pruneErrorLog } from './core/errorLog';
@@ -191,10 +191,13 @@ if (!config.enabled) {
   // Исключение - проверка без Twitch: RAID_BOSS_TIMER_TEST_MINUTES
   const raidBossTimer = config.isProduction || config.raidBossTimerTestMinutes > 0 ? startRaidBossTimer(api) : null;
 
+  const followerSync = startFollowerSync(api, ensureBroadcaster);
+
   await chat.connect();
 
   const shutdown = async () => {
     eventSub.stop();
+    followerSync.stop();
     raidBossTimer?.stop();
     chat.quit();
     await stopSocketServer();
