@@ -22,8 +22,9 @@ const formatTime = (seconds: number) => {
         <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-paper-purple">
           <IconLightning class="size-4 text-sticker-body" />
         </span>
-        <span class="text-sm font-bold text-sticker-ink tabular-nums">×{{ boost.boost.multiplier }}</span>
-        <span class="text-xs font-semibold text-sticker-muted tabular-nums">
+        <span class="text-base font-bold text-sticker-ink tabular-nums">×{{ boost.boost.multiplier }}</span>
+        <!-- Фиксированная ширина, чтобы смена цифр (1 ↔ 8) не двигала соседние виджеты слева -->
+        <span class="inline-block w-12 text-right text-base font-bold text-sticker-muted tabular-nums">
           {{ formatTime(boost.secondsLeft) }}
         </span>
       </StickerFrame>

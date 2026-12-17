@@ -33,7 +33,8 @@ const text = computed(() => (countdown.secondsLeft > 0 ? formatLeft(countdown.se
           <IconSword class="size-4 text-sticker-body" />
         </span>
         <span class="text-sm font-bold text-sticker-ink">Босс</span>
-        <span class="text-xs font-semibold text-sticker-muted tabular-nums">· {{ text }}</span>
+        <!-- Фиксированная ширина, чтобы тик секунд не дёргал соседние карточки -->
+        <span class="inline-block w-16 text-right text-sm font-bold text-sticker-muted tabular-nums">{{ text }}</span>
       </StickerFrame>
     </div>
   </Transition>

@@ -149,7 +149,12 @@ watch(
             <rect x="9.5" y="2.5" width="3.5" height="11" rx="1" />
           </svg>
           <span class="max-w-32 truncate text-xs font-semibold text-sticker-muted">{{ timer.timer.title }}</span>
-          <span class="text-sm font-bold tabular-nums">{{ timerText }}</span>
+          <span
+            class="inline-block text-right text-sm font-bold tabular-nums"
+            :class="timerText.length > 5 ? 'w-16' : 'w-11'"
+          >
+            {{ timerText }}
+          </span>
         </div>
 
         <span v-if="hasTimer && (hasBoss || hasBoost || showHeader)" class="h-4 w-px bg-sticker-edge/20" />
@@ -161,8 +166,10 @@ watch(
           :aria-label="`Босс через ${formatCountdown(countdown.secondsLeft)}`"
           class="flex items-center gap-x-1.5"
         >
-          <IconSword aria-hidden="true" class="size-3.5 shrink-0 text-paper-red" />
-          <span class="text-xs font-bold tabular-nums">{{ formatCountdown(countdown.secondsLeft) }}</span>
+          <IconSword aria-hidden="true" class="size-4 shrink-0 text-paper-red" />
+          <span class="inline-block w-14 text-right text-sm font-bold tabular-nums">
+            {{ formatCountdown(countdown.secondsLeft) }}
+          </span>
         </div>
 
         <span v-if="hasBoss && (hasBoost || showHeader)" class="h-4 w-px bg-sticker-edge/20" />
@@ -174,9 +181,11 @@ watch(
           :aria-label="`Опыт ×${boost.boost.multiplier}, осталось ${formatBoost(boost.secondsLeft)}`"
           class="flex items-center gap-x-1.5"
         >
-          <IconLightning aria-hidden="true" class="size-3.5 shrink-0 text-paper-purple" />
-          <span class="text-xs font-bold tabular-nums">×{{ boost.boost.multiplier }}</span>
-          <span class="text-xs font-semibold text-sticker-muted tabular-nums">{{ formatBoost(boost.secondsLeft) }}</span>
+          <IconLightning aria-hidden="true" class="size-4 shrink-0 text-paper-purple" />
+          <span class="text-sm font-bold tabular-nums">×{{ boost.boost.multiplier }}</span>
+          <span class="inline-block w-11 text-right text-sm font-semibold text-sticker-muted tabular-nums">
+            {{ formatBoost(boost.secondsLeft) }}
+          </span>
         </div>
 
         <span v-if="hasBoost && showHeader" class="h-4 w-px bg-sticker-edge/20" />
