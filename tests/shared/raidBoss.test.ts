@@ -276,7 +276,17 @@ describe('raidBossGains', () => {
 });
 
 describe('raidBossTimerStatus', () => {
-  const base = { enabled: true, available: true, streamStartedAt: '2026-12-01T10:00:00.000Z', timerFor: null, afterMs: 7_200_000 };
+  const base = {
+    enabled: true,
+    available: true,
+    streamStartedAt: '2026-12-01T10:00:00.000Z',
+    timerFor: null,
+    afterMs: RAID_BOSS_CONFIG.TIMER_AFTER_MS,
+  };
+
+  it('таймер по умолчанию срабатывает через 1 час эфира', () => {
+    expect(RAID_BOSS_CONFIG.TIMER_AFTER_MS).toBe(3_600_000);
+  });
 
   it('тумблер выключен - off, что бы ни было с эфиром', () => {
     expect(raidBossTimerStatus({ ...base, enabled: false })).toEqual({ state: 'off' });
@@ -292,7 +302,7 @@ describe('raidBossTimerStatus', () => {
   });
 
   it('эфир идёт - ждёт, босс выйдет через afterMs после старта', () => {
-    expect(raidBossTimerStatus(base)).toEqual({ state: 'waiting', fireAt: Date.parse(base.streamStartedAt) + 7_200_000 });
+    expect(raidBossTimerStatus(base)).toEqual({ state: 'waiting', fireAt: Date.parse(base.streamStartedAt) + 3_600_000 });
   });
 
   it('за этот стрим босс уже был - fired, а за новый стрим снова ждёт', () => {
