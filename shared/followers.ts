@@ -134,6 +134,30 @@ export type AdminFollowerStats = FollowerSeries & {
   lastSyncedAt: string | null;
 };
 
+export type FollowerEventPerson = {
+  username: string;
+  viewerId: number | null;
+  followedAt: string;
+  unfollowedAt: string | null;
+};
+
+export type AdminFollowerEvents = {
+  from: string;
+  to: string;
+  followed: FollowerEventPerson[];
+  unfollowed: FollowerEventPerson[];
+};
+
+const UTC_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Проверка параметра даты YYYY-MM-DD (UTC) для запроса событий за отрезок графика
+export const parseUtcDay = (value: unknown): string | null => {
+  if (typeof value !== 'string' || !UTC_DAY_RE.test(value)) return null;
+  const ms = Date.parse(`${value}T00:00:00.000Z`);
+  if (!Number.isFinite(ms)) return null;
+  return toUtcDay(ms) === value ? value : null;
+};
+
 const pluralYears = (years: number): string => {
   const mod100 = years % 100;
   const mod10 = years % 10;

@@ -4,6 +4,7 @@ import {
   diffFollowers,
   formatFollowDuration,
   parseFollowerPeriod,
+  parseUtcDay,
   toUtcDay,
   type StoredFollowerRecord,
   type TwitchFollowerRecord,
@@ -164,5 +165,15 @@ describe('buildFollowerSeries', () => {
     expect(res.endTotal).toBe(2);
     expect(res.gained).toBe(2);
     expect(toUtcDay(nowMs)).toBe('2026-03-10');
+  });
+});
+
+describe('parseUtcDay', () => {
+  it('accepts valid YYYY-MM-DD dates and rejects invalid ones', () => {
+    expect(parseUtcDay('2026-03-10')).toBe('2026-03-10');
+    expect(parseUtcDay('2026-02-30')).toBeNull();
+    expect(parseUtcDay('2026-3-1')).toBeNull();
+    expect(parseUtcDay('not-a-date')).toBeNull();
+    expect(parseUtcDay(123)).toBeNull();
   });
 });

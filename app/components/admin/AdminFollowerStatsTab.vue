@@ -1,6 +1,13 @@
 <script setup lang="ts">
 // Вкладка «Динамика» в разделе «Зрители»: сколько фолловеров было и стало, приходы и отписки за период.
-import { FOLLOWER_PERIODS, type AdminFollowerStats, type FollowerPeriod } from '#shared/followers';
+// Клик по столбику на графике раскрывает под графиком список тех, кто подписался и отписался за этот отрезок.
+import {
+  FOLLOWER_PERIODS,
+  formatFollowDuration,
+  type AdminFollowerEvents,
+  type AdminFollowerStats,
+  type FollowerPeriod,
+} from '#shared/followers';
 
 const { leaveIfSignedOut } = useAdminApi();
 const period = useState<FollowerPeriod>('admin-followers-stats-period', () => '30');
@@ -9,9 +16,24 @@ const problem = ref('');
 const loading = ref(false);
 let latest = 0;
 
+const selectedIndex = ref<number | null>(null);
+const events = ref<AdminFollowerEvents | null>(null);
+const eventsLoading = ref(false);
+const eventsProblem = ref('');
+let latestEvents = 0;
+
+const clearSelection = () => {
+  selectedIndex.value = null;
+  events.value = null;
+  eventsProblem.value = '';
+  eventsLoading.value = false;
+  latestEvents += 1;
+};
+
 const load = async () => {
   const request = ++latest;
   loading.value = true;
+  clearSelection();
   try {
     const next = await $fetch<AdminFollowerStats>('/api/admin/viewers/followers-stats', {
       query: { period: period.value },
@@ -27,6 +49,43 @@ const load = async () => {
 onMounted(load);
 watch(period, load);
 
+const selectedBucket = computed(() =>
+  selectedIndex.value !== null && data.value ? (data.value.buckets[selectedIndex.value] ?? null) : null,
+);
+
+const loadEvents = async (from: string, to: string) => {
+  const request = ++latestEvents;
+  eventsLoading.value = true;
+  eventsProblem.value = '';
+  try {
+    const res = await $fetch<AdminFollowerEvents>('/api/admin/viewers/followers-events', {
+      query: { from, to },
+    });
+    if (request !== latestEvents) return;
+    events.value = res;
+  } catch (error) {
+    if (request === latestEvents && !(await leaveIfSignedOut(error))) eventsProblem.value = adminErrorText(error);
+  }
+  if (request === latestEvents) eventsLoading.value = false;
+};
+
+const onSelectBucket = (index: number) => {
+  if (selectedIndex.value === index) {
+    clearSelection();
+    return;
+  }
+  const bucket = data.value?.buckets[index];
+  if (!bucket) return;
+  selectedIndex.value = index;
+  events.value = null;
+  void loadEvents(bucket.startDay, bucket.endDay);
+};
+
+const retryEvents = () => {
+  if (!selectedBucket.value) return;
+  void loadEvents(selectedBucket.value.startDay, selectedBucket.value.endDay);
+};
+
 const netDelta = computed(() => (data.value ? data.value.endTotal - data.value.startTotal : 0));
 const netLabel = computed(() => {
   const d = netDelta.value;
@@ -39,9 +98,15 @@ const netTone = computed<'success' | 'error' | undefined>(() =>
 );
 
 const DAY_FULL = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeZone: 'UTC' });
+const formatUtcFull = (day: string): string => DAY_FULL.format(new Date(`${day}T00:00:00.000Z`));
 const firstSnapshotLabel = computed(() =>
-  data.value?.firstSnapshotDay ? DAY_FULL.format(new Date(`${data.value.firstSnapshotDay}T00:00:00.000Z`)) : null,
+  data.value?.firstSnapshotDay ? formatUtcFull(data.value.firstSnapshotDay) : null,
 );
+const selectedRangeLabel = computed(() => {
+  if (!selectedBucket.value) return '';
+  const { startDay, endDay } = selectedBucket.value;
+  return startDay === endDay ? formatUtcFull(startDay) : `${formatUtcFull(startDay)} — ${formatUtcFull(endDay)}`;
+});
 </script>
 
 <template>
@@ -125,7 +190,121 @@ const firstSnapshotLabel = computed(() =>
         <template #header>
           <h2 class="text-base font-semibold text-highlighted">Фолловеры за период</h2>
         </template>
-        <AdminFollowerChart :buckets="data.buckets" :start-total="data.startTotal" :bucket-days="data.bucketDays" />
+        <AdminFollowerChart
+          :buckets="data.buckets"
+          :start-total="data.startTotal"
+          :bucket-days="data.bucketDays"
+          :selected-index="selectedIndex"
+          @select="onSelectBucket"
+        />
+      </UCard>
+
+      <UCard v-if="selectedBucket">
+        <template #header>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-semibold text-highlighted">{{ selectedRangeLabel }}</h3>
+              <p class="text-xs text-muted tabular-nums">
+                Всего: <span class="font-medium text-primary">{{ formatNumber(selectedBucket.total) }}</span>
+                · Пришло:
+                <span class="font-medium" :class="selectedBucket.gained > 0 ? 'text-success' : 'text-muted'">
+                  {{ selectedBucket.gained > 0 ? `+${formatNumber(selectedBucket.gained)}` : '0' }}
+                </span>
+                · Ушло:
+                <span class="font-medium" :class="selectedBucket.lost > 0 ? 'text-error' : 'text-muted'">
+                  {{ selectedBucket.lost > 0 ? `−${formatNumber(selectedBucket.lost)}` : '0' }}
+                </span>
+              </p>
+            </div>
+            <UButton
+              color="neutral"
+              variant="subtle"
+              icon="i-lucide-x"
+              aria-label="Закрыть подробности"
+              @click="clearSelection"
+            />
+          </div>
+        </template>
+
+        <UAlert
+          v-if="eventsProblem"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-unplug"
+          title="Не удалось загрузить подробности"
+          :description="eventsProblem"
+          :actions="[{ label: 'Повторить', icon: 'i-lucide-refresh-cw', color: 'neutral', variant: 'subtle', onClick: retryEvents }]"
+        />
+
+        <div v-else-if="eventsLoading || !events" class="grid grid-cols-1 gap-4 sm:grid-cols-2" aria-busy="true">
+          <USkeleton v-for="n in 2" :key="n" class="h-28 rounded-lg" />
+        </div>
+
+        <div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="flex flex-col gap-2">
+            <h4 class="text-sm font-semibold text-success tabular-nums">
+              Подписались ({{ formatNumber(events.followed.length) }})
+            </h4>
+            <p v-if="!events.followed.length" class="text-sm text-muted">Никто не подписался.</p>
+            <ul v-else class="flex flex-col gap-1.5">
+              <li
+                v-for="person in events.followed"
+                :key="`f-${person.username}-${person.followedAt}`"
+                class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-default px-3 py-2 text-sm"
+              >
+                <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <UButton
+                    v-if="person.viewerId !== null"
+                    :to="`/admin/viewers/${person.viewerId}`"
+                    color="neutral"
+                    variant="link"
+                    class="p-0 font-semibold text-highlighted hover:underline"
+                  >
+                    {{ person.username }}
+                  </UButton>
+                  <template v-else>
+                    <span class="font-semibold text-highlighted">{{ person.username }}</span>
+                    <span class="text-xs text-muted">не писал в чат</span>
+                  </template>
+                </div>
+                <span class="text-xs text-muted tabular-nums">{{ formatShortDate(person.followedAt) }}</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <h4 class="text-sm font-semibold text-error tabular-nums">
+              Отписались ({{ formatNumber(events.unfollowed.length) }})
+            </h4>
+            <p v-if="!events.unfollowed.length" class="text-sm text-muted">Никто не отписался.</p>
+            <ul v-else class="flex flex-col gap-1.5">
+              <li
+                v-for="person in events.unfollowed"
+                :key="`u-${person.username}-${person.unfollowedAt}`"
+                class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-default px-3 py-2 text-sm"
+              >
+                <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <UButton
+                    v-if="person.viewerId !== null"
+                    :to="`/admin/viewers/${person.viewerId}`"
+                    color="neutral"
+                    variant="link"
+                    class="p-0 font-semibold text-highlighted hover:underline"
+                  >
+                    {{ person.username }}
+                  </UButton>
+                  <template v-else>
+                    <span class="font-semibold text-highlighted">{{ person.username }}</span>
+                    <span class="text-xs text-muted">не писал в чат</span>
+                  </template>
+                </div>
+                <span v-if="person.unfollowedAt" class="text-xs text-muted tabular-nums">
+                  был {{ formatFollowDuration(person.followedAt, person.unfollowedAt) }}
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
       </UCard>
 
       <p class="text-xs text-muted">

@@ -3,11 +3,17 @@
 // Чистый SVG без библиотек, ширина подстраивается под контейнер.
 import type { FollowerChartBucket } from '#shared/followers';
 
-const props = defineProps<{
-  buckets: readonly FollowerChartBucket[];
-  startTotal: number;
-  bucketDays: number;
-}>();
+const props = withDefaults(
+  defineProps<{
+    buckets: readonly FollowerChartBucket[];
+    startTotal: number;
+    bucketDays: number;
+    selectedIndex?: number | null;
+  }>(),
+  { selectedIndex: null },
+);
+
+const emit = defineEmits<{ select: [index: number] }>();
 
 const LINE_H = 190;
 const BAR_H = 90;
@@ -96,12 +102,25 @@ const axisLabels = computed(() => {
 });
 
 const hovered = ref<number | null>(null);
-const onMove = (event: PointerEvent) => {
-  if (!props.buckets.length) return;
+const indexFromEvent = (event: MouseEvent): number | null => {
+  if (!props.buckets.length) return null;
   const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
   const index = Math.floor((event.clientX - rect.left - PAD_L) / slot.value);
-  hovered.value = Math.min(props.buckets.length - 1, Math.max(0, index));
+  return Math.min(props.buckets.length - 1, Math.max(0, index));
 };
+const onMove = (event: PointerEvent) => {
+  hovered.value = indexFromEvent(event);
+};
+const onClick = (event: MouseEvent) => {
+  const index = indexFromEvent(event);
+  if (index !== null) emit('select', index);
+};
+
+const selectedBucket = computed(() =>
+  props.selectedIndex !== null && props.selectedIndex >= 0 && props.selectedIndex < props.buckets.length
+    ? { index: props.selectedIndex, bucket: props.buckets[props.selectedIndex]!, left: cx(props.selectedIndex) }
+    : null,
+);
 
 const tip = computed(() => {
   if (hovered.value === null) return null;
@@ -131,11 +150,12 @@ const summary = computed(() => {
         :width="width"
         :height="totalH"
         :viewBox="`0 0 ${width} ${totalH}`"
-        class="block max-w-full touch-none select-none"
+        class="block max-w-full cursor-pointer touch-none select-none"
         role="img"
         :aria-label="summary"
         @pointermove="onMove"
         @pointerleave="hovered = null"
+        @click="onClick"
       >
         <defs>
           <linearGradient id="follower-area" x1="0" y1="0" x2="0" y2="1">
@@ -190,6 +210,25 @@ const summary = computed(() => {
           {{ label.text }}
         </text>
 
+        <g v-if="selectedBucket">
+          <rect
+            :x="selectedBucket.left - slot / 2"
+            y="0"
+            :width="slot"
+            :height="LINE_H + 8 + BAR_H"
+            fill="var(--ui-primary)"
+            opacity="0.14"
+          />
+          <circle
+            :cx="selectedBucket.left"
+            :cy="y(selectedBucket.bucket.total)"
+            r="5"
+            fill="var(--ui-primary)"
+            stroke="var(--ui-bg)"
+            stroke-width="2"
+          />
+        </g>
+
         <g v-if="tip">
           <rect :x="tip.left - slot / 2" y="0" :width="slot" :height="LINE_H + 8 + BAR_H" fill="var(--ui-text-muted)" opacity="0.1" />
           <circle :cx="tip.left" :cy="y(tip.bucket.total)" r="4" fill="var(--ui-primary)" stroke="var(--ui-bg)" stroke-width="2" />
@@ -204,15 +243,19 @@ const summary = computed(() => {
         <div class="font-medium text-highlighted">{{ rangeLabel(tip.bucket) }}</div>
         <div class="mt-1 flex justify-between tabular-nums">
           <span class="text-muted">Всего</span>
-          <span class="font-semibold text-highlighted">{{ formatNumber(tip.bucket.total) }}</span>
+          <span class="font-semibold text-primary">{{ formatNumber(tip.bucket.total) }}</span>
         </div>
         <div class="flex justify-between tabular-nums">
           <span class="text-muted">Пришло</span>
-          <span class="text-success">+{{ formatNumber(tip.bucket.gained) }}</span>
+          <span :class="tip.bucket.gained > 0 ? 'text-success' : 'text-muted'">
+            {{ tip.bucket.gained > 0 ? `+${formatNumber(tip.bucket.gained)}` : '0' }}
+          </span>
         </div>
         <div class="flex justify-between tabular-nums">
           <span class="text-muted">Ушло</span>
-          <span class="text-error">−{{ formatNumber(tip.bucket.lost) }}</span>
+          <span :class="tip.bucket.lost > 0 ? 'text-error' : 'text-muted'">
+            {{ tip.bucket.lost > 0 ? `−${formatNumber(tip.bucket.lost)}` : '0' }}
+          </span>
         </div>
       </div>
     </div>
@@ -230,7 +273,10 @@ const summary = computed(() => {
         <span class="inline-block size-2.5 rounded-xs bg-error/85" />
         Отписки
       </span>
-      <span v-if="bucketDays > 1" class="ml-auto">Шаг: {{ bucketDays }} дн.</span>
+      <span class="ml-auto">
+        <template v-if="bucketDays > 1">Шаг: {{ bucketDays }} дн. · </template>
+        Нажмите на столбик, чтобы увидеть ники
+      </span>
     </div>
   </div>
 </template>
