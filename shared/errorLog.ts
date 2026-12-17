@@ -2,6 +2,8 @@
 export const ERROR_SOURCES = ['bot', 'web'] as const;
 export type ErrorSource = (typeof ERROR_SOURCES)[number];
 export type ErrorLevel = 'error' | 'fatal';
+export const ERROR_LOG_VIEWS = ['open', 'archived', 'all'] as const;
+export type ErrorLogView = (typeof ERROR_LOG_VIEWS)[number];
 
 /** Одинаковая ошибка в течение этого окна увеличивает счётчик, а не добавляет строку */
 export const DEDUPE_WINDOW_MS = 10 * 60_000;
@@ -16,6 +18,7 @@ export const RESTART_AFTER_REJECTIONS = 10;
 const MAX_MESSAGE = 500;
 const MAX_STACK = 4000;
 const MAX_WHERE = 120;
+const MAX_VERSION = 32;
 
 export type ErrorLogEntry = {
   source: ErrorSource;
@@ -24,6 +27,7 @@ export type ErrorLogEntry = {
   message: string;
   stack: string | null;
   fingerprint: string;
+  version: string | null;
 };
 
 const cut = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
@@ -48,9 +52,11 @@ export const buildEntry = (
   level: ErrorLevel,
   where: string,
   error: unknown,
+  version: string | null = null,
 ): ErrorLogEntry => {
   const { message, stack } = describeError(error);
   const cleanWhere = cut(where, MAX_WHERE);
+  const cleanVersion = version?.trim() ? cut(version.trim(), MAX_VERSION) : null;
   return {
     source,
     level,
@@ -58,7 +64,21 @@ export const buildEntry = (
     message: cut(message, MAX_MESSAGE),
     stack: stack ? cut(stack, MAX_STACK) : null,
     fingerprint: fingerprintOf(cleanWhere, message),
+    version: cleanVersion,
   };
+};
+
+/** Запись относится к прошлой версии приложения: после обновления могла уже исчезнуть */
+export const isOutdatedErrorVersion = (errorVersion: string | null, currentVersion: string): boolean => {
+  const recorded = errorVersion?.trim() ?? '';
+  const current = currentVersion.trim();
+  return recorded !== '' && current !== '' && recorded !== current;
+};
+
+export const parseErrorLogArchiveRequest = (value: unknown): { archived: boolean } | null => {
+  if (typeof value !== 'object' || value === null) return null;
+  const { archived } = value as Record<string, unknown>;
+  return typeof archived === 'boolean' ? { archived } : null;
 };
 
 /** Скользящее окно: можно ли писать ещё одну запись. Время подаётся снаружи */
@@ -94,7 +114,16 @@ export type AdminErrorLogRow = {
   place: string;
   message: string;
   stack: string | null;
+  version: string | null;
+  resolvedAt: string | null;
   count: number;
 };
 
-export type AdminErrorLog = { rows: AdminErrorLogRow[]; total: number; last24h: number };
+export type AdminErrorLog = {
+  rows: AdminErrorLogRow[];
+  total: number;
+  openTotal: number;
+  archivedTotal: number;
+  last24h: number;
+  currentVersion: string;
+};
