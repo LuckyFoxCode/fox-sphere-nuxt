@@ -13,7 +13,6 @@ import {
   isLotteryDrawPayload,
   isLotteryParticipantsPayload,
   isLotteryTicketPayload,
-  isMusicPayloadOrNull,
   isLeaderboardShowPayload,
   isProfileShowPayload,
   isShopShowPayload,
@@ -34,7 +33,6 @@ import {
   type JackpotPayload,
   type LotteryDrawPayload,
   type LotteryParticipantsPayload,
-  type MusicNowPlayingPayload,
   type RouletteSpinResultPayload,
   type ServerToClientEvents,
   type StreamStatePayload,
@@ -101,7 +99,6 @@ type SocketSources = {
   getXpBoost: () => Promise<XpBoostPayload | null>;
   getTimer: () => Promise<TimerPayload | null>;
   getRaidBossCountdown: () => Promise<RaidBossCountdownPayload>;
-  getMusic: () => MusicNowPlayingPayload | null;
   playDevSpin: (result: RouletteSpinResultPayload) => void;
   // Рейд-босс из эмулятора: false, если босс уже на арене
   playDevRaidBoss: (fighters: number) => boolean;
@@ -218,19 +215,6 @@ io.on('connection', (socket) => {
   socket.on('dev:leaderboard', relayDev(isLeaderboardShowPayload, (payload) => emitEvent('leaderboard:show', payload)));
   socket.on('dev:shop', relayDev(isShopShowPayload, (payload) => emitEvent('shop:show', payload)));
   socket.on('dev:golden-beer', relayDev(isGoldenBeerPayload, (payload) => emitEvent('twitch:golden-beer', payload)));
-
-  // Музыка. Состояние лежит в памяти бота, поэтому ответ мгновенный; оверлей сам отбросит устаревшее
-  socket.on('music:get-current', (ack) => {
-    if (typeof ack !== 'function') return;
-    ack(sources.getMusic());
-  });
-  // null - «скрыть виджет»; в память бота эмулятор ничего не пишет
-  socket.on('dev:music', (payload, ack) => {
-    if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
-    if (!isMusicPayloadOrNull(payload)) return ack?.({ ok: false, reason: 'неверный payload' });
-    emitEvent('music:now-playing', payload);
-    ack?.({ ok: true });
-  });
 
   // Лотерея: сцена и список встают в очередь сцены бота (после рулетки), билет идёт алертом сразу
   socket.on('dev:lottery-draw', relayDev(isLotteryDrawPayload, (payload) => sources.playDevLottery(payload)));

@@ -25,9 +25,18 @@ watch(
       v-if="timer.timer && compact"
       role="timer"
       :aria-label="`${timer.timer.title} — ${digits.join('')}`"
-      class="gap-x-3 px-3 py-1.5"
-      :class="{ 'opacity-60': timer.paused }"
+      class="h-14 gap-x-2.5 px-3 py-1"
+      :class="{ 'opacity-65': timer.paused }"
     >
+      <svg
+        v-if="timer.paused"
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        class="size-3.5 shrink-0 fill-current text-sticker-muted"
+      >
+        <rect x="3" y="2.5" width="3.5" height="11" rx="1" />
+        <rect x="9.5" y="2.5" width="3.5" height="11" rx="1" />
+      </svg>
       <h4 class="max-w-44 truncate text-sm leading-none font-bold text-sticker-ink">{{ timer.timer.title }}</h4>
       <div class="flex items-center gap-x-1">
         <template v-for="(char, index) in digits" :key="index">

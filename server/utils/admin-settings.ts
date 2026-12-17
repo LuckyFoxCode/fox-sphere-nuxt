@@ -5,7 +5,13 @@ import { DEFAULT_SOCIALS, parseSocials, type SocialLink } from '../../shared/soc
 import type { AdminAccount } from '../../shared/settings';
 import { isSameAccount } from '../../shared/twitch';
 import { parseSeasonsJson, type SeasonStates, type SeasonUpdate } from '../../shared/seasons';
-import { parseWidgetsJson, type WidgetId, type WidgetStates } from '../../shared/widgets';
+import {
+  parseWidgetsJson,
+  toHeaderMode,
+  type HeaderMode,
+  type WidgetId,
+  type WidgetStates,
+} from '../../shared/widgets';
 
 const STATE_ID = 1;
 
@@ -48,6 +54,19 @@ export const setWidget = async (id: WidgetId, enabled: boolean): Promise<WidgetS
     await tx.systemState.upsert({ where: { id: STATE_ID }, create: { id: STATE_ID, widgets }, update: { widgets } });
     return next;
   });
+
+export const getHeaderMode = async (): Promise<HeaderMode> => {
+  const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { headerMode: true } });
+  return toHeaderMode(row?.headerMode);
+};
+
+export const setHeaderMode = async (headerMode: HeaderMode): Promise<void> => {
+  await prisma.systemState.upsert({
+    where: { id: STATE_ID },
+    create: { id: STATE_ID, headerMode },
+    update: { headerMode },
+  });
+};
 
 export const getSeasons = async (): Promise<SeasonStates> => {
   const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { seasons: true } });

@@ -39,9 +39,6 @@ export default defineNuxtPlugin(() => {
   const bank = useBankStore();
   socket.on('connect', () => bank.sync(socket));
   socket.on('stream:jackpot-updated', bank.onUpdate);
-  const music = useMusicStore();
-  socket.on('connect', () => music.sync(socket));
-  socket.on('music:now-playing', music.onUpdate);
   socket.on('roulette:spin-result', useRouletteStore().onSpin);
   socket.on('profile:show', useProfileStore().onShow);
   socket.on('leaderboard:show', useLeaderboardStore().onShow);
