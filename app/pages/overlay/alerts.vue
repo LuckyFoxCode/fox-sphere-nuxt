@@ -7,9 +7,9 @@ onBeforeUnmount(() => $socket.disconnect());
 </script>
 
 <template>
-  <div class="relative h-screen w-screen overflow-hidden bg-transparent">
+  <OverlayStage>
     <div class="absolute bottom-48 left-1/2 -translate-x-1/2">
       <AlertWidget />
     </div>
-  </div>
+  </OverlayStage>
 </template>

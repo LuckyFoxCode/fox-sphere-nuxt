@@ -19,6 +19,25 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.20.0',
+    date: '2026-12-18',
+    title: {
+      ru: 'Поддержка 2K-оверлея (2560×1440)',
+      en: '2K overlay support (2560×1440)',
+      uk: 'Підтримка 2K-оверлею (2560×1440)',
+    },
+    items: [
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Оверлей автоматически подстраивается под FullHD (1920×1080) и 2K (2560×1440) с чёткими шрифтами, иконками и героями без размытия.',
+          en: 'The stream overlay now adapts automatically to both FullHD (1920×1080) and 2K (2560×1440) with crisp text, icons, and heroes.',
+          uk: 'Оверлей автоматично підлаштовується під FullHD (1920×1080) і 2K (2560×1440) із чіткими шрифтами, іконками та героями без розмиття.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.18.0',
     date: '2026-12-17',
     title: {

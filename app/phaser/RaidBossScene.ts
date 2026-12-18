@@ -3,6 +3,7 @@ import { animDurationMs, combatSheet, COMBAT_ANIMS, type CombatAnim } from '#sha
 import { getBossById } from '#shared/bosses';
 import { getHeroById } from '#shared/heroes';
 import { RAID_BOSS_CONFIG } from '#shared/raidBoss';
+import { computeCanvasBackingSize } from '~/utils/overlayScale';
 
 // Арена рейд-босса: босс справа, герои зрителей слева в два ряда. Бой считает бот; сцена только рисует
 // выход героев, их удары, числа урона и конец боя. Героев по отдельности не больше SHOWN_HEROES.
@@ -51,13 +52,39 @@ export class RaidBossScene extends Phaser.Scene {
   // Листы грузятся по одному: два load.start() подряд делили бы одно событие COMPLETE
   private loading: Promise<void> = Promise.resolve();
   private generation = 0;
+  private renderScale: number;
 
-  constructor(private readonly onReady: (scene: RaidBossScene) => void) {
+  constructor(
+    private readonly onReady: (scene: RaidBossScene) => void,
+    renderScale = 1,
+  ) {
     super({ key: 'RaidBossScene' });
+    this.renderScale = renderScale;
   }
 
   create(): void {
+    this.applyCamera();
     this.onReady(this);
+  }
+
+  setRenderScale(overlayScale: number): void {
+    const { width, height, renderScale } = computeCanvasBackingSize(
+      RAID_ARENA_WIDTH,
+      RAID_ARENA_HEIGHT,
+      overlayScale,
+      window.devicePixelRatio || 1,
+    );
+    if (renderScale === this.renderScale && this.scale.width === width && this.scale.height === height) return;
+    this.renderScale = renderScale;
+    this.scale.resize(width, height);
+    this.applyCamera();
+  }
+
+  private applyCamera(): void {
+    const cam = this.cameras?.main;
+    if (!cam) return;
+    cam.setZoom(this.renderScale);
+    cam.centerOn(RAID_ARENA_WIDTH / 2, RAID_ARENA_HEIGHT / 2);
   }
 
   private ensure(folder: 'heroes' | 'bosses', id: string, frameWidth: number, frameHeight: number): Promise<void> {
@@ -161,6 +188,7 @@ export class RaidBossScene extends Phaser.Scene {
         color: '#f2ecf6',
         stroke: '#1b1b1f',
         strokeThickness: 5,
+        resolution: this.renderScale,
       })
       .setOrigin(0.5, 1)
       .setDepth(5)
@@ -190,6 +218,7 @@ export class RaidBossScene extends Phaser.Scene {
         color: '#2b2630',
         backgroundColor: '#f2ecf6',
         padding: { x: 7, y: 3 },
+        resolution: this.renderScale,
       })
       .setOrigin(0.5, 1)
       .setDepth(6)
@@ -265,6 +294,7 @@ export class RaidBossScene extends Phaser.Scene {
         color: style.color,
         stroke: '#1b1b1f',
         strokeThickness: kind === 'crit' ? 6 : 4,
+        resolution: this.renderScale,
       })
       .setOrigin(0.5, 1)
       .setDepth(10)

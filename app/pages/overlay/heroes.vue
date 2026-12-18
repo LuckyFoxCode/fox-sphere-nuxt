@@ -8,7 +8,7 @@ onBeforeUnmount(() => $socket.disconnect());
 </script>
 
 <template>
-  <div class="relative h-screen w-screen overflow-hidden bg-transparent">
+  <OverlayStage>
     <HeroLane />
-  </div>
+  </OverlayStage>
 </template>

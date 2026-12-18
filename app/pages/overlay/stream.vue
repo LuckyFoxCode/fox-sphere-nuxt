@@ -7,7 +7,7 @@ onBeforeUnmount(() => $socket.disconnect());
 </script>
 
 <template>
-  <div class="relative h-screen w-screen overflow-hidden bg-transparent">
+  <OverlayStage>
     <header class="flex w-full justify-end">
       <div class="flex items-center gap-x-2 pt-2 pr-3">
         <!-- Банк слева от XP. Ряд прижат вправо, поэтому XP не сдвигается -->
@@ -16,5 +16,5 @@ onBeforeUnmount(() => $socket.disconnect());
       </div>
     </header>
     <StreamXpBoost />
-  </div>
+  </OverlayStage>
 </template>

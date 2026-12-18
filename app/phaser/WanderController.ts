@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { OVERLAY_BASE_HEIGHT, OVERLAY_BASE_WIDTH } from '~/utils/overlayScale';
 import {
   WANDER_IDLE_PAUSE,
   WANDER_INITIAL_DELAY,
@@ -55,8 +56,7 @@ export class WanderController {
     this.timer = null;
     this.tween = null;
 
-    const width = this.scene.scale.width;
-    if (width > 0) this.xPercent = (this.sprite.x / width) * 100;
+    this.xPercent = (this.sprite.x / OVERLAY_BASE_WIDTH) * 100;
 
     this.start();
   }
@@ -71,8 +71,8 @@ export class WanderController {
 
   private placeAtStart(): void {
     this.sprite.setPosition(
-      toPixels(this.scene.scale.width, this.xPercent),
-      this.scene.scale.height + HERO_Y_OFFSET,
+      toPixels(OVERLAY_BASE_WIDTH, this.xPercent),
+      OVERLAY_BASE_HEIGHT + HERO_Y_OFFSET,
     );
   }
 
@@ -98,7 +98,7 @@ export class WanderController {
 
     this.tween = this.scene.tweens.add({
       targets: this.sprite,
-      x: toPixels(this.scene.scale.width, step.newX),
+      x: toPixels(OVERLAY_BASE_WIDTH, step.newX),
       duration: step.moveDuration * 1000,
       ease: 'Linear',
       onComplete: () => {

@@ -35,14 +35,14 @@ onBeforeUnmount(() => clearTimeout(resetTimer));
     <main class="mx-auto max-w-3xl px-4 py-10">
       <h1 class="text-2xl font-bold">fox-sphere</h1>
       <p class="mt-2 text-text-second">
-        Оверлеи для OBS. Добавьте источник «Браузер», вставьте адрес и задайте указанный размер.
+        Оверлеи для OBS. Добавьте источник «Браузер», вставьте адрес и задайте размер 1920×1080 (FullHD) или 2560×1440 (2K) — масштаб подстраивается сам.
       </p>
 
       <ul class="mt-8 space-y-4">
         <li v-for="overlay in OVERLAYS" :key="overlay.path" class="rounded-lg border border-line bg-card p-4">
           <div class="flex flex-wrap items-baseline justify-between gap-2">
             <h2 class="text-lg font-semibold">{{ overlay.title }}</h2>
-            <span class="text-sm text-text-second">{{ overlay.width }}×{{ overlay.height }}</span>
+            <span class="text-sm text-text-second">{{ overlay.width }}×{{ overlay.height }} / 2560×1440</span>
           </div>
           <p class="mt-1 text-sm text-text-second">{{ overlay.description }}</p>
           <div class="mt-3 flex flex-wrap items-center gap-2">

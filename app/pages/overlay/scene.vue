@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Вся сцена одной страницей: герои, чат, единая верхняя шапка (таймер, отсчёт босса, буст XP,
 // банк и XP стрима), рулетка, лотерея, карточка профиля, лидерборд, магазин и алерты.
-// OBS Browser Source: 1920×1080, прозрачный фон.
+// OBS Browser Source: 1920×1080 или 2560×1440 (2K), прозрачный фон. Масштаб подстраивается сам.
 useTransparentPage();
 const { $socket } = useNuxtApp();
 const chat = useChatStore();
@@ -17,7 +17,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative h-screen w-screen overflow-hidden bg-transparent">
+  <OverlayStage>
     <!-- Сезонные украшения (Рождество и др.) самым нижним слоем: всё остальное рисуется поверх них -->
     <SeasonLayer />
 
@@ -47,5 +47,5 @@ onBeforeUnmount(() => {
     <div v-if="widgets.on('alerts')" class="absolute bottom-48 left-1/2 -translate-x-1/2">
       <AlertWidget />
     </div>
-  </div>
+  </OverlayStage>
 </template>
