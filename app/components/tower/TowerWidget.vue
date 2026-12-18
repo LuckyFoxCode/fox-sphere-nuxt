@@ -9,10 +9,15 @@ import { isBossFloor } from '#shared/tower';
 // Бой считает бот, здесь он только проигрывается. Появляется на время боя, потом прячется.
 // Phaser грузится динамически: он трогает window и canvas, и на сервере его импорт упал бы.
 const tower = useTowerStore();
+const overlayScale = useOverlayScale();
 const host = ref<HTMLElement | null>(null);
 let game: Phaser.Game | null = null;
 let scene: TowerScene | null = null;
 let disposed = false;
+
+watch(overlayScale, (value) => {
+  scene?.setRenderScale(value);
+});
 
 const heroHp = ref(0);
 const enemyHp = ref(0);
@@ -46,7 +51,7 @@ const ensureScene = async (): Promise<TowerScene | null> => {
   if (!el) return null;
   const { createTowerGame } = await import('~/phaser/createTowerGame');
   if (disposed) return null;
-  const created = await createTowerGame(el);
+  const created = await createTowerGame(el, overlayScale.value);
   game = created.game;
   scene = created.scene;
   return scene;
@@ -105,7 +110,7 @@ onBeforeUnmount(() => {
       >
         <div
           ref="host"
-          class="absolute inset-0"
+          class="phaser-host absolute inset-0"
         />
         <div class="absolute top-2 left-4">
           <TowerHpBar
@@ -157,6 +162,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.phaser-host :deep(canvas) {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
 .arena-fade-enter-active,
 .arena-fade-leave-active {
   transition: opacity 300ms;

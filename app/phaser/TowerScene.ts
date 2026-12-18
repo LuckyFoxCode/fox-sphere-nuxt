@@ -4,6 +4,7 @@ import type { TowerFightPayload } from '#shared/events';
 import { getHeroById } from '#shared/heroes';
 import { getBossById } from '#shared/bosses';
 import { fightDurationMs, INTRO_MS, TOWER_CONFIG, TURN_MS } from '#shared/tower';
+import { computeCanvasBackingSize } from '~/utils/overlayScale';
 
 export const ARENA_WIDTH = 520;
 export const ARENA_HEIGHT = 182;
@@ -39,13 +40,39 @@ export class TowerScene extends Phaser.Scene {
   private sides: Side[] = [];
   private timers: Phaser.Time.TimerEvent[] = [];
   private floaters: Phaser.GameObjects.Text[] = [];
+  private renderScale: number;
 
-  constructor(private readonly onReady: (scene: TowerScene) => void) {
+  constructor(
+    private readonly onReady: (scene: TowerScene) => void,
+    renderScale = 1,
+  ) {
     super({ key: 'TowerScene' });
+    this.renderScale = renderScale;
   }
 
   create(): void {
+    this.applyCamera();
     this.onReady(this);
+  }
+
+  setRenderScale(overlayScale: number): void {
+    const { width, height, renderScale } = computeCanvasBackingSize(
+      ARENA_WIDTH,
+      ARENA_HEIGHT,
+      overlayScale,
+      window.devicePixelRatio || 1,
+    );
+    if (renderScale === this.renderScale && this.scale.width === width && this.scale.height === height) return;
+    this.renderScale = renderScale;
+    this.scale.resize(width, height);
+    this.applyCamera();
+  }
+
+  private applyCamera(): void {
+    const cam = this.cameras?.main;
+    if (!cam) return;
+    cam.setZoom(this.renderScale);
+    cam.centerOn(ARENA_WIDTH / 2, ARENA_HEIGHT / 2);
   }
 
   // Листы грузятся при первом бою и остаются в кэше: в OBS они одни и те же, по сети идут один раз
@@ -108,6 +135,7 @@ export class TowerScene extends Phaser.Scene {
         color: byHero ? '#ffd166' : '#ff6b6b',
         stroke: '#1b1b1f',
         strokeThickness: 4,
+        resolution: this.renderScale,
       })
       .setOrigin(0.5, 1)
       .setDepth(10)
