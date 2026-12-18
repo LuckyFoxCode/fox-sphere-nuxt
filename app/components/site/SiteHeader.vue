@@ -8,6 +8,8 @@ const { t, fill } = useSiteI18n();
 const christmas = useSiteChristmas();
 const route = useRoute();
 const path = computed(() => route.path);
+// На десктопе логотип уже ведёт на главную: убираем дубль и иконки, чтобы шапка не была перегружена
+const desktopNav = SITE_NAV.filter((item) => item.to !== '/');
 
 // На телефоне разделы уезжают в панель справа; при переходе на другую страницу она закрывается
 const drawer = ref(false);
@@ -30,34 +32,33 @@ const menu = computed(() => {
 
       <nav class="hidden items-center gap-1 lg:flex" :aria-label="t.header.sections">
         <UButton
-          v-for="item in SITE_NAV"
+          v-for="item in desktopNav"
           :key="item.to"
           :to="item.to"
-          :icon="item.icon"
           color="neutral"
           :variant="isNavActive(item.to, path) ? 'subtle' : 'ghost'"
           :aria-current="isNavActive(item.to, path) ? 'page' : undefined"
-          :class="isNavActive(item.to, path) && choiceProps(true).class"
+          :class="isNavActive(item.to, path) ? choiceProps(true).class : 'transition-colors hover:text-primary'"
         >
           {{ t.nav[item.id] }}
         </UButton>
       </nav>
 
       <div class="ms-auto flex items-center gap-2">
-        <UButton
-          to="https://www.twitch.tv/luckyfoxcode"
-          target="_blank"
-          rel="noopener"
-          icon="i-lucide-twitch"
-          color="neutral"
-          variant="soft"
-          :aria-label="t.header.watchOnTwitch"
-          class="hidden whitespace-nowrap sm:inline-flex"
-        >
-          <span class="hidden xl:inline">Twitch</span>
-        </UButton>
+        <UTooltip :text="t.header.watchOnTwitch">
+          <UButton
+            to="https://www.twitch.tv/luckyfoxcode"
+            target="_blank"
+            rel="noopener"
+            icon="i-lucide-twitch"
+            color="neutral"
+            variant="ghost"
+            :aria-label="t.header.watchOnTwitch"
+            class="hidden transition-colors hover:bg-primary/10 hover:text-primary sm:inline-flex"
+          />
+        </UTooltip>
         <SiteLocaleSwitch />
-        <!-- Пока не знаем, кто это, не мигаем кнопкой входа -->
+        <!-- Пока не знаем, кто это, держим заглушку, чтобы правая часть шапки не прыгала -->
         <template v-if="loaded">
           <UDropdownMenu v-if="user" :items="[...menu, [{ label: t.header.logout, icon: 'i-lucide-log-out', onSelect: logout }]]">
             <UButton color="neutral" variant="ghost" class="gap-2" :aria-label="fill(t.header.menuOf, { name: user.displayName })">
@@ -69,6 +70,7 @@ const menu = computed(() => {
             {{ t.header.login }}
           </UButton>
         </template>
+        <USkeleton v-else class="h-9 w-20 rounded-md" aria-hidden="true" />
 
         <UButton
           color="neutral"
@@ -76,13 +78,20 @@ const menu = computed(() => {
           icon="i-lucide-menu"
           size="lg"
           :aria-label="t.header.openMenu"
-          class="lg:hidden"
+          class="min-w-11 justify-center lg:hidden"
           @click="drawer = true"
         />
       </div>
     </div>
 
-    <USlideover v-model:open="drawer" side="right" :title="t.header.sections" :description="t.header.sectionsDescription" class="lg:hidden">
+    <USlideover
+      v-model:open="drawer"
+      side="right"
+      :title="t.header.sections"
+      :description="t.header.sectionsDescription"
+      :close="{ class: 'min-w-11 justify-center' }"
+      class="lg:hidden"
+    >
       <template #body>
         <nav class="flex flex-col gap-1" :aria-label="t.header.sections">
           <UButton

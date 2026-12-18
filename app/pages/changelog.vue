@@ -20,25 +20,25 @@ const formatReleaseDate = (date: string): string =>
 <template>
   <div class="mx-auto flex max-w-3xl flex-col gap-6">
     <div>
-      <h1 class="text-xl font-semibold text-highlighted">{{ t.changelog.title }}</h1>
+      <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">{{ t.changelog.title }}</h1>
       <p class="mt-1 text-sm text-muted">{{ t.changelog.lead }}</p>
     </div>
 
     <div class="flex flex-col gap-4">
       <UCard v-for="(entry, index) in CHANGELOG" :key="entry.version">
         <template #header>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <UBadge :color="index === 0 ? 'primary' : 'neutral'" variant="subtle" class="tabular-nums">v{{ entry.version }}</UBadge>
+          <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+            <div class="flex items-center gap-2.5">
+              <UBadge :color="index === 0 ? 'primary' : 'neutral'" variant="subtle" class="shrink-0 tabular-nums">v{{ entry.version }}</UBadge>
               <h2 class="text-base font-semibold text-highlighted">{{ entry.title[locale] }}</h2>
             </div>
-            <time :datetime="entry.date" class="text-xs text-muted">{{ formatReleaseDate(entry.date) }}</time>
+            <time :datetime="entry.date" class="shrink-0 text-xs text-muted">{{ formatReleaseDate(entry.date) }}</time>
           </div>
         </template>
 
         <ul class="flex flex-col gap-3 text-sm text-default">
-          <li v-for="(item, itemIndex) in entry.items" :key="itemIndex" class="flex items-start gap-3">
-            <UBadge :color="KIND_COLORS[item.kind]" variant="soft" size="md" class="mt-0.5 w-28 shrink-0 justify-center">
+          <li v-for="(item, itemIndex) in entry.items" :key="itemIndex" class="flex flex-col items-start gap-1.5 sm:flex-row sm:gap-3">
+            <UBadge :color="KIND_COLORS[item.kind]" variant="soft" size="md" class="shrink-0 justify-center sm:mt-0.5 sm:w-28">
               {{ t.changelog.kinds[item.kind] }}
             </UBadge>
             <span class="min-w-0 leading-relaxed">{{ item.text[locale] }}</span>

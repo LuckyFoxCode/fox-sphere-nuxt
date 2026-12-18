@@ -81,23 +81,24 @@ const rules = computed(() => {
     :links="links"
     :locale="locale"
   >
-    <div class="flex items-start gap-3 rounded-md bg-elevated/50 p-3">
-      <TowerBonusIcon :id="today.id" class="size-8 shrink-0 text-primary" />
-      <div>
-        <div class="flex flex-wrap items-center gap-2 text-sm text-muted">
+    <div class="flex items-start gap-3 rounded-md bg-elevated/50 p-3 sm:p-4">
+      <TowerBonusIcon :id="today.id" class="mt-0.5 size-8 shrink-0 text-primary" />
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
           {{ t.today }}
           <AdminFeatureBadges id="tower-bonus" />
         </div>
-        <div class="font-semibold text-highlighted">{{ bonusText(today).title }}: {{ bonusText(today).description }}</div>
-        <div class="text-sm text-muted">
-          {{
-            fill(t.changes, {
-              when: changesIn,
-              date: formatDay(upcoming.from),
-              title: bonusText(upcoming).title,
-              description: bonusText(upcoming).description,
-            })
-          }}
+        <div class="text-base font-semibold text-highlighted">
+          {{ bonusText(today).title }}: <span class="font-normal text-default">{{ bonusText(today).description }}</span>
+        </div>
+        <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted">
+          <span>{{ fill(t.changesWhen, { when: changesIn, date: formatDay(upcoming.from) }) }}</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {{ t.nextLabel }}:
+            <span class="font-medium text-default">{{ bonusText(upcoming).title }}</span>
+            ({{ bonusText(upcoming).description }})
+          </span>
         </div>
       </div>
     </div>

@@ -19,6 +19,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.20.1',
+    date: '2026-12-18',
+    title: {
+      ru: 'Улучшения шапки, мобильной версии и локализации сайта',
+      en: 'Header, mobile layout & localization polish',
+      uk: 'Покращення шапки, мобільної версії та локалізації сайту',
+    },
+    items: [
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Облегчена шапка сайта на десктопе, выровнены карточки на главной и добавлены быстрые переходы к командам и играм.',
+          en: 'Streamlined the desktop header, aligned the home page hero cards, and added quick links to commands and games.',
+          uk: 'Полегшено шапку сайту на десктопі, вирівняно картки на головній та додано швидкі переходи до команд і ігор.',
+        },
+      },
+      {
+        kind: 'fixed',
+        text: {
+          ru: 'Исправлены подписи операций дуэлей и рейд-босса в экономике, перевод легенды графика и отображение таблиц, вкладок и плиток на телефонах.',
+          en: 'Fixed duel and raid boss labels in the economy report, translated the chart legend, and improved tables, tabs, and stat tiles on mobile.',
+          uk: 'Виправлено підписи операцій дуелей і рейд-боса в економіці, переклад легенди графіка та відображення таблиць, вкладок і плиток на телефонах.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.20.0',
     date: '2026-12-18',
     title: {

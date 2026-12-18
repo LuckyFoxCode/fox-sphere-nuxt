@@ -61,8 +61,8 @@ const reasons = computed(() => {
       <p v-if="!data.summary.count" class="py-8 text-center text-sm text-muted">{{ t.report.noOperations }}</p>
       <AdminEconomyChart v-else :buckets="data.summary.buckets" :size="data.summary.size" :locale="locale" />
       <div v-if="data.summary.count" class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-        <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-success" /> приход</span>
-        <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-error" /> расход</span>
+        <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-success" /> {{ t.report.income }}</span>
+        <span class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-error" /> {{ t.report.expense }}</span>
         <span class="sm:ml-auto">{{ fill(t.report.segment, { value: segment }) }}</span>
       </div>
     </UCard>
@@ -72,7 +72,7 @@ const reasons = computed(() => {
         <template #header>
           <h2 class="text-lg font-semibold text-highlighted">{{ t.report.flowTitle }}</h2>
         </template>
-        <p v-if="!reasons.length" class="text-sm text-muted">{{ t.report.noOperationsShort }}</p>
+        <p v-if="!reasons.length" class="py-8 text-center text-sm text-muted">{{ t.report.noOperationsShort }}</p>
         <ul v-else class="flex flex-col gap-3">
           <li v-for="item in reasons" :key="item.reason">
             <div class="flex items-baseline justify-between gap-2 text-sm">
@@ -99,9 +99,9 @@ const reasons = computed(() => {
           <p v-if="!block.list.length" class="text-sm text-muted">{{ t.report.nobody }}</p>
           <ol v-else class="flex flex-col divide-y divide-default">
             <li v-for="(item, index) in block.list" :key="`${index}-${item.username}`" class="flex items-center justify-between gap-3 py-2">
-              <component :is="item.to ? NuxtLink : 'div'" :to="item.to" class="flex min-w-0 items-center gap-3" :class="item.to && 'hover:underline'">
+              <component :is="item.to ? NuxtLink : 'div'" :to="item.to" class="group flex min-w-0 items-center gap-3" :class="item.to && 'hover:underline'">
                 <span class="w-5 text-sm text-muted tabular-nums">{{ index + 1 }}</span>
-                <span class="truncate font-medium text-highlighted">{{ item.username }}</span>
+                <span class="truncate font-medium text-highlighted" :class="item.to && 'transition-colors group-hover:text-primary'">{{ item.username }}</span>
               </component>
               <span class="font-semibold tabular-nums" :class="block.tone">{{ block.sign }}{{ formatNumber(item.amount) }}</span>
             </li>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Аватарка зрителя: картинка Twitch, а если её нет или она не загрузилась, плитка с первой буквой ника.
-const props = defineProps<{ src?: string; name: string }>();
+const props = defineProps<{ src?: string; name: string; alt?: string }>();
 const failed = ref(false);
 watch(() => props.src, () => (failed.value = false));
 const letter = computed(() => (props.name.trim()[0] ?? '?').toUpperCase());
@@ -10,7 +10,7 @@ const letter = computed(() => (props.name.trim()[0] ?? '?').toUpperCase());
   <img
     v-if="src && !failed"
     :src="src"
-    :alt="`Аватарка ${name}`"
+    :alt="alt || `Аватарка ${name}`"
     class="size-[4.5rem] shrink-0 rounded-2xl object-cover ring-1 ring-primary/30"
     width="72"
     height="72"

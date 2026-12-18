@@ -66,6 +66,11 @@ export const COIN_REASONS: Record<string, string> = {
   FISH: 'Рыбалка',
   HERO_PURCHASE: 'Покупка героя',
   FRUIT_PURCHASE: 'Фрукт роста',
+  RAID_BOSS: 'Рейд-босс',
+  DUEL_STAKE: 'Ставка в дуэли',
+  DUEL_WIN: 'Победа в дуэли',
+  DUEL_BOT_STAKE: 'Дуэль с ботом',
+  DUEL_BOT_REFUND: 'Возврат за дуэль с ботом',
 };
 
 // Сколько монет пришло и ушло по истории операций (положительные и отрицательные суммы раздельно).

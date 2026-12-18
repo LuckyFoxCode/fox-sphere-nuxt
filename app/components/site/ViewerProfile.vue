@@ -9,7 +9,10 @@ import { formatDateIn } from '~/utils/siteFormat';
 
 // history — операции с монетами: есть только на «Моём профиле», у чужих её нет, и вкладка «Монеты» не показывается.
 // Слот `settings` (тоже только «Мой профиль») добавляет последнюю вкладку «Настройки».
-const props = defineProps<{ profile: PublicViewerProfile; history?: readonly AdminCoinRecord[] }>();
+const props = withDefaults(
+  defineProps<{ profile: PublicViewerProfile; history?: readonly AdminCoinRecord[]; headingTag?: 'h1' | 'h2' }>(),
+  { headingTag: 'h1' },
+);
 const slots = useSlots();
 const { t, locale, fill, plural, num } = useSiteI18n();
 
@@ -56,9 +59,9 @@ const tab = computed({
     <UCard>
       <div class="flex flex-col gap-5 lg:flex-row lg:items-center">
         <div class="flex min-w-0 items-center gap-4">
-          <ViewerAvatar :src="profile.avatar" :name="profile.viewer.username" />
+          <ViewerAvatar :src="profile.avatar" :name="profile.viewer.username" :alt="fill(t.profile.avatarAlt, { name: profile.viewer.username })" />
           <div class="min-w-0">
-            <h1 class="truncate text-3xl font-semibold text-highlighted">{{ profile.viewer.username }}</h1>
+            <component :is="headingTag" class="truncate text-3xl font-semibold text-highlighted">{{ profile.viewer.username }}</component>
             <AdminViewerBadges class="mt-1" :viewer="profile.viewer" />
           </div>
         </div>
@@ -102,7 +105,7 @@ const tab = computed({
       :ui="{
         root: 'w-full max-w-full items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         list: 'w-fit',
-        trigger: 'grow-0 shrink-0 px-4',
+        trigger: 'grow-0 shrink-0 px-2.5 sm:px-4',
       }"
     />
 
