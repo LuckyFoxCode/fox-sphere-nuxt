@@ -18,10 +18,10 @@ const heroes = HEROES.map((hero) => ({
   last: getHeroStats(hero.id, hero.maxLevel),
 }));
 const stats = [
-  { key: 'health', icon: 'i-lucide-heart' },
-  { key: 'attack', icon: 'i-lucide-sword' },
-  { key: 'defense', icon: 'i-lucide-shield' },
-  { key: 'speed', icon: 'i-lucide-zap' },
+  { key: 'health', icon: 'i-lucide-heart', color: 'text-error' },
+  { key: 'attack', icon: 'i-lucide-sword', color: 'text-warning' },
+  { key: 'defense', icon: 'i-lucide-shield', color: 'text-info' },
+  { key: 'speed', icon: 'i-lucide-zap', color: 'text-success' },
 ] as const;
 </script>
 
@@ -59,14 +59,21 @@ const stats = [
             </div>
             <div class="min-w-0">
               <h3 class="truncate text-lg font-semibold text-highlighted">{{ hero.name }}</h3>
-              <UBadge color="neutral" variant="subtle">{{ hero.price ? fill(t.heroes.coins, { n: hero.price }) : t.heroes.free }}</UBadge>
+              <UBadge
+                :color="hero.price ? 'primary' : 'success'"
+                variant="soft"
+                :icon="hero.price ? 'i-lucide-coins' : undefined"
+                class="mt-1"
+              >
+                {{ hero.price ? fill(t.heroes.coins, { n: hero.price }) : t.heroes.free }}
+              </UBadge>
               <div class="mt-1 text-xs text-muted">{{ fill(t.heroes.levels, { n: hero.maxLevel }) }}</div>
             </div>
           </div>
           <dl class="grid gap-y-1 text-sm">
             <div v-for="stat in stats" :key="stat.key" class="flex items-center justify-between gap-2">
               <dt class="flex items-center gap-1.5 text-muted">
-                <UIcon :name="stat.icon" class="size-4" />{{ t.heroes.stats[stat.key] }}
+                <UIcon :name="stat.icon" class="size-4" :class="stat.color" />{{ t.heroes.stats[stat.key] }}
               </dt>
               <dd class="whitespace-nowrap tabular-nums">
                 {{ hero.first[stat.key] }}<template v-if="stat.key !== 'speed'"> → {{ hero.last[stat.key] }}</template>

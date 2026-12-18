@@ -24,7 +24,15 @@ onMounted(load);
           {{ t.footer.inUkraine }}
           <a class="underline underline-offset-2 transition-colors hover:text-primary" href="https://www.twitch.tv/luckyfoxcode" target="_blank" rel="noopener">LuckyFoxCode</a>
         </p>
-        <p class="text-xs text-muted">© {{ year }} Foxsphere · {{ t.footer.notAffiliated }} · v{{ version }}</p>
+        <p class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted">
+          <span>© {{ year }} Foxsphere · {{ t.footer.notAffiliated }} ·</span>
+          <NuxtLink
+            to="/changelog"
+            class="inline-block rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-medium text-primary tabular-nums transition-colors hover:bg-primary/20"
+          >
+            v{{ version }}
+          </NuxtLink>
+        </p>
       </div>
 
       <nav class="flex flex-wrap items-center gap-1" :aria-label="t.footer.links">
