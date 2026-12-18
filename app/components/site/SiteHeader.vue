@@ -8,7 +8,7 @@ const { t, fill } = useSiteI18n();
 const christmas = useSiteChristmas();
 const route = useRoute();
 const path = computed(() => route.path);
-// На десктопе логотип уже ведёт на главную: убираем дубль и иконки, чтобы шапка не была перегружена
+// На десктопе логотип уже ведёт на главную: убираем дубль
 const desktopNav = SITE_NAV.filter((item) => item.to !== '/');
 
 // На телефоне разделы уезжают в панель справа; при переходе на другую страницу она закрывается
@@ -25,7 +25,7 @@ const menu = computed(() => {
 <template>
   <header class="sticky top-0 z-20 border-b border-default bg-default/80 backdrop-blur">
     <SiteGarland v-if="christmas" />
-    <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
       <NuxtLink to="/" class="shrink-0" :aria-label="t.header.homeAria">
         <SiteLogo />
       </NuxtLink>
@@ -35,16 +35,18 @@ const menu = computed(() => {
           v-for="item in desktopNav"
           :key="item.to"
           :to="item.to"
+          :icon="item.icon"
           color="neutral"
           :variant="isNavActive(item.to, path) ? 'subtle' : 'ghost'"
           :aria-current="isNavActive(item.to, path) ? 'page' : undefined"
+          :ui="{ leadingIcon: 'size-4' }"
           :class="isNavActive(item.to, path) ? choiceProps(true).class : 'transition-colors hover:text-primary'"
         >
           {{ t.nav[item.id] }}
         </UButton>
       </nav>
 
-      <div class="ms-auto flex items-center gap-2">
+      <div class="flex items-center gap-2">
         <UTooltip :text="t.header.watchOnTwitch">
           <UButton
             to="https://www.twitch.tv/luckyfoxcode"

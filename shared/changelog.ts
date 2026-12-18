@@ -19,6 +19,25 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.20.2',
+    date: '2026-12-19',
+    title: {
+      ru: 'Иконки и выравнивание шапки на десктопе',
+      en: 'Desktop header icons and alignment',
+      uk: 'Іконки та вирівнювання шапки на десктопі',
+    },
+    items: [
+      {
+        kind: 'improved',
+        text: {
+          ru: 'В шапку на широких экранах вернулись иконки разделов, а сама навигация выровнена по центру.',
+          en: 'Brought back section icons in the desktop header and centered the navigation bar.',
+          uk: 'У шапку на широких екранах повернулися іконки розділів, а саму навігацію вирівняно по центру.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.20.1',
     date: '2026-12-18',
     title: {
