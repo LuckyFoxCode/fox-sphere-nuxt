@@ -80,11 +80,18 @@ const filters = computed(() => [
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex flex-col gap-1">
-      <h1 class="text-xl font-semibold text-highlighted">{{ t.commands.title }}</h1>
+      <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">{{ t.commands.title }}</h1>
       <p class="text-sm text-muted">{{ t.commands.subtitle }}</p>
     </div>
 
-    <UAlert v-if="problem" color="error" variant="subtle" icon="i-lucide-unplug" :description="t.common.loadError" />
+    <UAlert
+      v-if="problem"
+      color="error"
+      variant="subtle"
+      icon="i-lucide-unplug"
+      :description="t.common.loadError"
+      :actions="[{ label: t.common.retry, icon: 'i-lucide-refresh-cw', color: 'neutral', variant: 'subtle', onClick: load }]"
+    />
 
     <template v-if="info">
       <UInput

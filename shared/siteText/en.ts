@@ -62,8 +62,16 @@ export const en: SiteText = {
     loginLink: 'Log in with Twitch',
     openProfile: 'Open my profile',
   },
-  common: { loadError: 'Could not load the data. Please refresh the page a bit later.' },
-  games: { title: 'Games', subtitle: 'Everything works in chat through commands. Press “Details” to see the rules and numbers.', commands: 'Commands' },
+  common: {
+    loadError: 'Could not load the data. Please refresh the page a bit later.',
+    retry: 'Retry',
+  },
+  games: {
+    title: 'Games',
+    subtitle: 'Everything works in chat through commands. Press “Details” to see the rules and numbers.',
+    commands: 'Commands',
+    allHeroes: 'All heroes',
+  },
   dates: {
     valentine: {
       title: 'Happy Valentine’s Day!',
@@ -151,6 +159,11 @@ export const en: SiteText = {
       FISH: 'Fishing',
       HERO_PURCHASE: 'Hero purchase',
       FRUIT_PURCHASE: 'Growth fruit',
+      RAID_BOSS: 'Raid boss',
+      DUEL_STAKE: 'Duel stake',
+      DUEL_WIN: 'Duel win',
+      DUEL_BOT_STAKE: 'Bot duel stake',
+      DUEL_BOT_REFUND: 'Bot duel refund',
     },
   },
   viewers: {
@@ -177,6 +190,7 @@ export const en: SiteText = {
     hidden: ['{n} more viewer hid their profile and is not shown in the list.', '{n} more viewers hid their profile and are not shown in the list.'],
   },
   profile: {
+    avatarAlt: '{name} avatar',
     level: 'Level {n} · {rank}',
     toNext: '{done} / {size} XP to the next level',
     inBase: 'In the database since {date}',
@@ -233,7 +247,7 @@ export const en: SiteText = {
     allDone: '{value} {unit}, all levels earned',
     next: 'Next: {label}',
     progress: '{value} of {next} {unit}',
-    squadTier: 'heroes: {heroes}, floor {floor}',
+    squadTier: 'heroes {heroes}, floor {floor}',
   },
   heroCards: {
     title: 'Heroes',

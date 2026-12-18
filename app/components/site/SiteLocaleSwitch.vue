@@ -16,7 +16,7 @@ const items = computed(() => [
 
 <template>
   <UDropdownMenu :items="items">
-    <UButton color="neutral" variant="ghost" icon="i-lucide-languages" class="whitespace-nowrap" :aria-label="t.header.language">
+    <UButton color="neutral" variant="ghost" icon="i-lucide-languages" class="min-w-11 justify-center whitespace-nowrap sm:min-w-0" :aria-label="t.header.language">
       <span class="hidden sm:inline">{{ LOCALE_NAMES[locale].short }}</span>
     </UButton>
   </UDropdownMenu>

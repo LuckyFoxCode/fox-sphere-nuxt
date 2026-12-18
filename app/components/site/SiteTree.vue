@@ -58,7 +58,7 @@ const STAR = starPoints(11, 4.6);
 </script>
 
 <template>
-  <svg class="tree pointer-events-none absolute right-6 bottom-full translate-y-1" width="66" height="88" viewBox="0 0 120 160" aria-hidden="true">
+  <svg class="tree pointer-events-none absolute right-6 bottom-full hidden translate-y-1 sm:block" width="66" height="88" viewBox="0 0 120 160" aria-hidden="true">
     <defs>
       <linearGradient id="tree-needles" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#4fa88c" />

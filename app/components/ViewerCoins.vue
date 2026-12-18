@@ -126,7 +126,7 @@ const columns = computed(() => [
                 {{ item.label }}: {{ item.count }}
               </UButton>
             </div>
-            <UTable :data="rows" :columns="columns" :empty="t.empty" class="shrink-0 rounded-md border border-default">
+            <UTable :data="rows" :columns="columns" :empty="t.empty" class="hidden shrink-0 rounded-md border border-default sm:block">
               <template #createdAt-cell="{ row }">{{ formatShortDateIn(locale, row.original.createdAt, t) }}</template>
               <template #reason-cell="{ row }">{{ reasonName(row.original.reason) }}</template>
               <template #amount-cell="{ row }">
@@ -138,6 +138,25 @@ const columns = computed(() => [
                 <span class="tabular-nums">{{ formatNumber(row.original.balanceAfter) }}</span>
               </template>
             </UTable>
+            <ul class="flex flex-col gap-2 sm:hidden">
+              <li v-if="!rows.length" class="py-6 text-center text-sm text-muted">{{ t.empty }}</li>
+              <li
+                v-for="record in rows"
+                :key="record.id"
+                class="flex items-center justify-between gap-3 rounded-lg border border-default bg-elevated/30 px-3 py-2.5"
+              >
+                <div class="min-w-0">
+                  <div class="truncate text-sm font-medium text-highlighted">{{ reasonName(record.reason) }}</div>
+                  <div class="text-xs text-muted">{{ formatShortDateIn(locale, record.createdAt, t) }}</div>
+                </div>
+                <div class="shrink-0 text-right tabular-nums">
+                  <div class="text-sm font-semibold" :class="record.amount < 0 ? 'text-error' : 'text-success'">
+                    {{ record.amount > 0 ? '+' : '' }}{{ formatNumber(record.amount) }}
+                  </div>
+                  <div class="text-xs text-muted">{{ formatNumber(record.balanceAfter) }}</div>
+                </div>
+              </li>
+            </ul>
             <UPagination
               v-if="shownRecords.length > PAGE_SIZE"
               v-model:page="page"

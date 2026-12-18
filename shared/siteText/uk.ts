@@ -62,8 +62,16 @@ export const uk: SiteText = {
     loginLink: 'Увійти через Twitch',
     openProfile: 'Відкрити мій профіль',
   },
-  common: { loadError: 'Не вдалося завантажити дані. Оновіть сторінку трохи пізніше.' },
-  games: { title: 'Ігри', subtitle: 'Усе працює в чаті за командами. Натисніть «Докладніше», щоб побачити правила й числа.', commands: 'Команди' },
+  common: {
+    loadError: 'Не вдалося завантажити дані. Оновіть сторінку трохи пізніше.',
+    retry: 'Повторити',
+  },
+  games: {
+    title: 'Ігри',
+    subtitle: 'Усе працює в чаті за командами. Натисніть «Докладніше», щоб побачити правила й числа.',
+    commands: 'Команди',
+    allHeroes: 'Усі герої',
+  },
   dates: {
     valentine: {
       title: 'З Днем святого Валентина!',
@@ -151,6 +159,11 @@ export const uk: SiteText = {
       FISH: 'Рибалка',
       HERO_PURCHASE: 'Купівля героя',
       FRUIT_PURCHASE: 'Фрукт росту',
+      RAID_BOSS: 'Рейд-бос',
+      DUEL_STAKE: 'Ставка в дуелі',
+      DUEL_WIN: 'Перемога в дуелі',
+      DUEL_BOT_STAKE: 'Дуель із ботом',
+      DUEL_BOT_REFUND: 'Повернення за дуель із ботом',
     },
   },
   viewers: {
@@ -177,6 +190,7 @@ export const uk: SiteText = {
     hidden: ['Ще {n} глядач сховав профіль і в списку не показаний.', 'Ще {n} глядачі сховали профіль і в списку не показані.', 'Ще {n} глядачів сховали профіль і в списку не показані.'],
   },
   profile: {
+    avatarAlt: 'Аватарка {name}',
     level: 'Рівень {n} · {rank}',
     toNext: '{done} / {size} XP до наступного',
     inBase: 'У базі з {date}',
@@ -233,7 +247,7 @@ export const uk: SiteText = {
     allDone: '{value} {unit}, усі рівні здобуто',
     next: 'Далі: {label}',
     progress: '{value} з {next} {unit}',
-    squadTier: 'героїв: {heroes}, поверх {floor}',
+    squadTier: 'герої {heroes}, поверх {floor}',
   },
   heroCards: {
     title: 'Герої',

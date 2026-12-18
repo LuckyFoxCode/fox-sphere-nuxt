@@ -28,7 +28,7 @@ const stats = [
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex flex-col gap-1">
-      <h1 class="text-xl font-semibold text-highlighted">{{ t.heroes.title }}</h1>
+      <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">{{ t.heroes.title }}</h1>
       <p class="text-sm text-muted">{{ t.heroes.intro }}</p>
     </div>
 

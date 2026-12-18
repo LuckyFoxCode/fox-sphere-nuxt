@@ -7,7 +7,7 @@ useHead({ title: () => t.value.privacy.title });
 
 <template>
   <article class="mx-auto flex max-w-2xl flex-col gap-4 text-sm text-default">
-    <h1 class="text-xl font-semibold text-highlighted">{{ t.privacy.title }}</h1>
+    <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">{{ t.privacy.title }}</h1>
     <p class="text-muted">{{ t.privacy.lead }}</p>
 
     <h2 class="mt-2 text-lg font-semibold text-highlighted">{{ t.privacy.storedTitle }}</h2>

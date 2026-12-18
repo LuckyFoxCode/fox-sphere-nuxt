@@ -62,8 +62,16 @@ export const ru = {
     loginLink: 'Войти через Twitch',
     openProfile: 'Открыть мой профиль',
   },
-  common: { loadError: 'Не удалось загрузить данные. Обновите страницу чуть позже.' },
-  games: { title: 'Игры', subtitle: 'Всё работает в чате по командам. Нажмите «Подробнее», чтобы увидеть правила и числа.', commands: 'Команды' },
+  common: {
+    loadError: 'Не удалось загрузить данные. Обновите страницу чуть позже.',
+    retry: 'Повторить',
+  },
+  games: {
+    title: 'Игры',
+    subtitle: 'Всё работает в чате по командам. Нажмите «Подробнее», чтобы увидеть правила и числа.',
+    commands: 'Команды',
+    allHeroes: 'Все герои',
+  },
   dates: {
     valentine: {
       title: 'День святого Валентина',
@@ -151,6 +159,11 @@ export const ru = {
       FISH: 'Рыбалка',
       HERO_PURCHASE: 'Покупка героя',
       FRUIT_PURCHASE: 'Фрукт роста',
+      RAID_BOSS: 'Рейд-босс',
+      DUEL_STAKE: 'Ставка в дуэли',
+      DUEL_WIN: 'Победа в дуэли',
+      DUEL_BOT_STAKE: 'Дуэль с ботом',
+      DUEL_BOT_REFUND: 'Возврат за дуэль с ботом',
     },
   },
   viewers: {
@@ -177,6 +190,7 @@ export const ru = {
     hidden: ['Ещё {n} зритель скрыл профиль и в списке не показан.', 'Ещё {n} зрителя скрыли профиль и в списке не показаны.', 'Ещё {n} зрителей скрыли профиль и в списке не показаны.'],
   },
   profile: {
+    avatarAlt: 'Аватарка {name}',
     level: 'Уровень {n} · {rank}',
     toNext: '{done} / {size} XP до следующего',
     inBase: 'В базе с {date}',
@@ -233,7 +247,7 @@ export const ru = {
     allDone: '{value} {unit}, все уровни взяты',
     next: 'Дальше: {label}',
     progress: '{value} из {next} {unit}',
-    squadTier: 'героев: {heroes}, этаж {floor}',
+    squadTier: 'герои {heroes}, этаж {floor}',
   },
   heroCards: {
     title: 'Герои',

@@ -41,8 +41,8 @@ const error = computed(() => (t.value.me.errors as Record<string, string>)[Strin
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-5xl flex-col gap-6">
-    <h1 class="text-xl font-semibold text-highlighted">{{ t.me.title }}</h1>
+  <div class="flex flex-col gap-6">
+    <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">{{ t.me.title }}</h1>
 
     <UAlert v-if="error" color="error" variant="subtle" icon="i-lucide-triangle-alert" :description="error" />
 
@@ -80,7 +80,7 @@ const error = computed(() => (t.value.me.errors as Record<string, string>)[Strin
           :description="t.me.notInBaseText"
         />
         <template v-if="me?.profile">
-          <ViewerProfile :profile="me.profile" :history="me.history">
+          <ViewerProfile :profile="me.profile" :history="me.history" heading-tag="h2">
             <template #settings>
               <MeSettings v-model:hide="hide" :username="me.profile.viewer.username" :saving="saving" :save-error="saveError" @save="saveHide" />
             </template>

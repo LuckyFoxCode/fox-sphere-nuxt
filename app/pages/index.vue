@@ -13,14 +13,28 @@ const dates = useSiteDates();
 const hasSide = computed(() => Boolean(christmas.value) || dates.value.length > 0);
 
 const viewers = ref<PublicViewers | null>(null);
+const viewersError = ref(false);
 const economy = ref<PublicEconomy | null>(null);
-onMounted(async () => {
-  const [v, e] = await Promise.allSettled([
-    $fetch<PublicViewers>('/api/public/viewers'),
-    $fetch<PublicEconomy>('/api/public/economy', { query: { period: '30' } }),
-  ]);
-  if (v.status === 'fulfilled') viewers.value = v.value;
-  if (e.status === 'fulfilled') economy.value = e.value;
+const economyError = ref(false);
+
+const loadViewers = async () => {
+  viewersError.value = false;
+  try {
+    viewers.value = await $fetch<PublicViewers>('/api/public/viewers');
+  } catch {
+    viewersError.value = true;
+  }
+};
+const loadEconomy = async () => {
+  economyError.value = false;
+  try {
+    economy.value = await $fetch<PublicEconomy>('/api/public/economy', { query: { period: '30' } });
+  } catch {
+    economyError.value = true;
+  }
+};
+onMounted(() => {
+  void Promise.allSettled([loadViewers(), loadEconomy()]);
 });
 
 const top = computed(() => [...(viewers.value?.viewers ?? [])].sort((a, b) => b.coins - a.coins).slice(0, 5));
@@ -31,13 +45,20 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
 
 <template>
   <div class="flex flex-col gap-10">
-    <section class="flex flex-col items-start gap-6 py-4 sm:py-10">
-      <SiteLogo large plain />
+    <section class="flex flex-col items-start gap-6 py-4 sm:py-8">
+      <h1 class="m-0">
+        <SiteLogo large plain />
+      </h1>
       <p class="max-w-2xl text-base text-muted sm:text-lg">{{ t.home.tagline }}</p>
 
+      <div class="flex flex-wrap items-center gap-2">
+        <UButton to="/commands" icon="i-lucide-terminal" size="lg">{{ t.nav.commands }}</UButton>
+        <UButton to="/games" icon="i-lucide-gamepad-2" color="neutral" variant="subtle" size="lg">{{ t.nav.games }}</UButton>
+      </div>
+
       <!-- Статус эфира слева, праздничные плашки (Новый год, Валентин, личные даты) справа -->
-      <div class="grid w-full gap-4" :class="hasSide ? 'max-w-4xl md:grid-cols-2' : 'max-w-2xl'">
-        <UCard class="h-full" aria-live="polite">
+      <div class="grid w-full gap-4 *:h-full" :class="hasSide && 'lg:grid-cols-2'">
+        <UCard aria-live="polite">
           <div v-if="!stream" class="flex flex-col gap-2">
             <USkeleton class="h-5 w-40" />
             <USkeleton class="h-4 w-64" />
@@ -90,6 +111,14 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
           </li>
         </ol>
         <p v-else-if="viewers" class="text-sm text-muted">{{ t.home.nobody }}</p>
+        <UAlert
+          v-else-if="viewersError"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-unplug"
+          :description="t.common.loadError"
+          :actions="[{ label: t.common.retry, icon: 'i-lucide-refresh-cw', color: 'neutral', variant: 'subtle', onClick: loadViewers }]"
+        />
         <USkeleton v-else class="h-32 w-full" />
       </UCard>
 
@@ -101,9 +130,17 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
           </div>
         </template>
         <dl v-if="economy" class="grid grid-cols-2 gap-3">
-          <AdminStatTile :label="t.home.circulation" :value="economy.circulation" :hint="fill(plural(economy.holders, t.home.holders), { n: num(economy.holders) })" />
-          <AdminStatTile :label="t.home.earned30" :value="economy.summary.earned" tone="success" />
+          <AdminStatTile :label="t.home.circulation" :value="num(economy.circulation)" :hint="fill(plural(economy.holders, t.home.holders), { n: num(economy.holders) })" />
+          <AdminStatTile :label="t.home.earned30" :value="num(economy.summary.earned)" tone="success" />
         </dl>
+        <UAlert
+          v-else-if="economyError"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-unplug"
+          :description="t.common.loadError"
+          :actions="[{ label: t.common.retry, icon: 'i-lucide-refresh-cw', color: 'neutral', variant: 'subtle', onClick: loadEconomy }]"
+        />
         <USkeleton v-else class="h-32 w-full" />
       </UCard>
     </div>
