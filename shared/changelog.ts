@@ -19,7 +19,7 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
-    version: '0.19.0',
+    version: '0.20.0',
     date: '2026-12-18',
     title: {
       ru: 'Поддержка 2K-оверлея (2560×1440)',
