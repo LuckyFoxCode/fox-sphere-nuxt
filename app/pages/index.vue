@@ -47,7 +47,7 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
   <div class="flex flex-col gap-10">
     <section class="flex flex-col items-start gap-6 py-4 sm:py-8">
       <h1 class="m-0">
-        <SiteLogo large plain />
+        <SiteLogo large plain label="LuckyFoxCode" />
       </h1>
       <p class="max-w-2xl text-base text-muted sm:text-lg">{{ t.home.tagline }}</p>
 
@@ -104,7 +104,7 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
         <ol v-if="top.length" class="flex flex-col divide-y divide-default">
           <li v-for="(viewer, index) in top" :key="viewer.username" class="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
             <span class="w-5 text-sm text-muted tabular-nums">{{ index + 1 }}</span>
-            <NuxtLink :to="`/u/${encodeURIComponent(viewer.username)}`" class="min-w-0 flex-1 truncate font-semibold text-highlighted hover:underline">
+            <NuxtLink :to="`/u/${encodeURIComponent(viewer.username)}`" class="min-w-0 flex-1 truncate font-semibold text-highlighted transition-colors hover:text-primary hover:underline">
               {{ viewer.username }}
             </NuxtLink>
             <span class="font-semibold tabular-nums">{{ num(viewer.coins) }}</span>

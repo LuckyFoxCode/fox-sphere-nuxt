@@ -38,7 +38,7 @@ const menu = computed(() => {
           color="neutral"
           :variant="isNavActive(item.to, path) ? 'subtle' : 'ghost'"
           :aria-current="isNavActive(item.to, path) ? 'page' : undefined"
-          :class="isNavActive(item.to, path) && choiceProps(true).class"
+          :class="isNavActive(item.to, path) ? choiceProps(true).class : 'transition-colors hover:text-primary'"
         >
           {{ t.nav[item.id] }}
         </UButton>
@@ -54,7 +54,7 @@ const menu = computed(() => {
             color="neutral"
             variant="ghost"
             :aria-label="t.header.watchOnTwitch"
-            class="hidden sm:inline-flex"
+            class="hidden transition-colors hover:bg-primary/10 hover:text-primary sm:inline-flex"
           />
         </UTooltip>
         <SiteLocaleSwitch />

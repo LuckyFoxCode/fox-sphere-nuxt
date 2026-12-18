@@ -20,7 +20,8 @@ export type TowerText = {
   title: string;
   summary: string;
   today: string;
-  changes: string;
+  changesWhen: string;
+  nextLabel: string;
   tomorrow: string;
   inDays: string;
   floors: string;
@@ -48,7 +49,8 @@ export const TOWER_TEXT: Record<SiteLocale, TowerText> = {
     title: 'Башня героев',
     summary: 'Герои зрителей бьются этаж за этажом: так они растут в уровне и приносят монеты.',
     today: 'Бонус сегодня',
-    changes: 'Сменится {when}, {date}. Дальше «{title}»: {description}.',
+    changesWhen: 'Сменится {when} ({date})',
+    nextLabel: 'Дальше',
     tomorrow: 'завтра',
     inDays: 'через {n} дн.',
     floors: 'Этажей',
@@ -78,7 +80,8 @@ export const TOWER_TEXT: Record<SiteLocale, TowerText> = {
     title: 'Hero tower',
     summary: 'Viewers’ heroes fight floor by floor: this is how they level up and bring coins.',
     today: 'Bonus today',
-    changes: 'Changes {when}, {date}. Next is “{title}”: {description}.',
+    changesWhen: 'Changes {when} ({date})',
+    nextLabel: 'Next',
     tomorrow: 'tomorrow',
     inDays: 'in {n} d',
     floors: 'Floors',
@@ -115,7 +118,8 @@ export const TOWER_TEXT: Record<SiteLocale, TowerText> = {
     title: 'Вежа героїв',
     summary: 'Герої глядачів б’ються поверх за поверхом: так вони ростуть у рівні й приносять монети.',
     today: 'Бонус сьогодні',
-    changes: 'Зміниться {when}, {date}. Далі «{title}»: {description}.',
+    changesWhen: 'Зміниться {when} ({date})',
+    nextLabel: 'Далі',
     tomorrow: 'завтра',
     inDays: 'через {n} дн.',
     floors: 'Поверхів',

@@ -3,7 +3,7 @@
 // синяя и жёлтая (цвета постоянные, от палитры не зависят). Полоски висят под словом и не занимают места,
 // поэтому иконка и текст стоят по центру на одной линии. `plain` — без полосок (крупный заголовок главной:
 // флаг один раз, в шапке). Неровный край и «щетину» даёт фильтр: турбулентность сдвигает контур.
-defineProps<{ large?: boolean; plain?: boolean }>();
+defineProps<{ large?: boolean; plain?: boolean; label?: string }>();
 const christmas = useSiteChristmas();
 </script>
 
@@ -28,7 +28,12 @@ const christmas = useSiteChristmas();
       </svg>
     </span>
     <span class="relative inline-block leading-none whitespace-nowrap">
-      <span class="font-bold text-highlighted" :class="large ? 'text-5xl sm:text-6xl' : 'text-lg'">Fox Sphere</span>
+      <span
+        class="font-bold text-highlighted"
+        :class="large ? (label ? 'text-4xl sm:text-6xl' : 'text-5xl sm:text-6xl') : 'text-lg'"
+      >
+        {{ label ?? 'Fox Sphere' }}
+      </span>
       <svg
         v-if="!plain"
         class="pointer-events-none absolute inset-x-0 top-full w-full"

@@ -99,9 +99,9 @@ const reasons = computed(() => {
           <p v-if="!block.list.length" class="text-sm text-muted">{{ t.report.nobody }}</p>
           <ol v-else class="flex flex-col divide-y divide-default">
             <li v-for="(item, index) in block.list" :key="`${index}-${item.username}`" class="flex items-center justify-between gap-3 py-2">
-              <component :is="item.to ? NuxtLink : 'div'" :to="item.to" class="flex min-w-0 items-center gap-3" :class="item.to && 'hover:underline'">
+              <component :is="item.to ? NuxtLink : 'div'" :to="item.to" class="group flex min-w-0 items-center gap-3" :class="item.to && 'hover:underline'">
                 <span class="w-5 text-sm text-muted tabular-nums">{{ index + 1 }}</span>
-                <span class="truncate font-medium text-highlighted">{{ item.username }}</span>
+                <span class="truncate font-medium text-highlighted" :class="item.to && 'transition-colors group-hover:text-primary'">{{ item.username }}</span>
               </component>
               <span class="font-semibold tabular-nums" :class="block.tone">{{ block.sign }}{{ formatNumber(item.amount) }}</span>
             </li>

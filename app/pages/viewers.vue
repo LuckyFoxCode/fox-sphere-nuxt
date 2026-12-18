@@ -104,7 +104,7 @@ const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(v
       >
         <template #username-cell="{ row }">
           <div class="flex flex-wrap items-center gap-2">
-            <UButton :to="profileLink(row.original)" color="neutral" variant="link" class="p-0 font-semibold text-highlighted hover:underline">
+            <UButton :to="profileLink(row.original)" color="neutral" variant="link" class="p-0 font-semibold text-highlighted transition-colors hover:text-primary hover:underline">
               {{ row.original.username }}
             </UButton>
             <AdminViewerBadges :viewer="row.original" />
@@ -128,7 +128,7 @@ const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(v
         <li v-for="viewer in rows" :key="viewer.username">
           <NuxtLink
             :to="profileLink(viewer)"
-            class="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-default bg-elevated/30 px-4 py-3"
+            class="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-default bg-elevated/30 px-4 py-3 transition-colors hover:border-primary/50"
           >
             <span class="flex min-w-0 flex-col gap-1">
               <span class="truncate font-semibold text-highlighted">{{ viewer.username }}</span>

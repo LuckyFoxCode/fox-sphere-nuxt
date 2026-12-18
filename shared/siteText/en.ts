@@ -34,7 +34,7 @@ export const en: SiteText = {
     new: 'New',
   },
   home: {
-    tagline: 'The site of the luckyfoxcode Twitch channel: bot commands, games, heroes and the chat economy. No login needed to browse.',
+    tagline: 'Bot commands, games, heroes and the Twitch chat economy. No login needed to browse.',
     live: 'Live now',
     offline: 'Offline right now',
     unknown: 'Stream status unknown',
