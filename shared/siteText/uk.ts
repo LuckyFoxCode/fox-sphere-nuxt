@@ -34,6 +34,9 @@ export const uk: SiteText = {
     new: 'Новий',
   },
   home: {
+    heroTitle: 'Чат, у якому можна грати',
+    heroesShowcase: 'Герої каналу',
+    allHeroes: 'Усі герої',
     tagline: 'Команди бота, ігри, герої та економіка чату Twitch. Дивитися можна без входу.',
     live: 'Зараз в ефірі',
     offline: 'Зараз офлайн',

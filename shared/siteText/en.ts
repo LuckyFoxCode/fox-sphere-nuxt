@@ -34,6 +34,9 @@ export const en: SiteText = {
     new: 'New',
   },
   home: {
+    heroTitle: 'A Twitch chat you can play',
+    heroesShowcase: 'Channel heroes',
+    allHeroes: 'All heroes',
     tagline: 'Bot commands, games, heroes and the Twitch chat economy. No login needed to browse.',
     live: 'Live now',
     offline: 'Offline right now',

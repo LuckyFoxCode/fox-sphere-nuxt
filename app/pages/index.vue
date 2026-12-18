@@ -1,6 +1,8 @@
 <script setup lang="ts">
-// Главная: кто мы, идёт ли эфир, топ зрителей, экономика в цифрах и как всё устроено. Разделы сайта в шапке, здесь их не повторяем.
+// Главная: статус эфира, витрина героев, топ зрителей, экономика в цифрах и как всё устроено.
+import { HEROES } from '#shared/heroes';
 import type { PublicEconomy, PublicViewers } from '#shared/viewerSite';
+import { buildPortraitStyle } from '~/utils/heroPortrait';
 
 definePageMeta({ layout: 'site' });
 const { t, fill, plural, num } = useSiteI18n();
@@ -10,7 +12,9 @@ const { stream } = usePublicStream();
 const { user } = useSiteUser();
 const christmas = useSiteChristmas();
 const dates = useSiteDates();
+const showcaseHeroes = HEROES.slice(0, 3);
 const hasSide = computed(() => Boolean(christmas.value) || dates.value.length > 0);
+const sideCount = computed(() => (christmas.value ? 1 : 0) + dates.value.length);
 
 const viewers = ref<PublicViewers | null>(null);
 const viewersError = ref(false);
@@ -45,53 +49,110 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
 
 <template>
   <div class="flex flex-col gap-10">
-    <section class="flex flex-col items-start gap-6 py-4 sm:py-8">
-      <h1 class="m-0">
-        <SiteLogo large plain label="LuckyFoxCode" />
-      </h1>
-      <p class="max-w-2xl text-base text-muted sm:text-lg">{{ t.home.tagline }}</p>
+    <section class="grid items-center gap-8 py-4 sm:py-8 lg:grid-cols-12">
+      <div class="flex flex-col items-start gap-5 lg:col-span-7">
+        <div aria-live="polite" class="flex flex-col items-start gap-1.5">
+          <USkeleton v-if="!stream" class="h-8 w-52 rounded-full" />
+          <a
+            v-else
+            href="https://www.twitch.tv/luckyfoxcode"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-2 rounded-full border border-default bg-elevated/60 px-3 py-1 text-xs font-medium text-highlighted transition-colors hover:border-primary/50 hover:text-primary"
+          >
+            <span
+              class="size-2 shrink-0 rounded-full"
+              :class="stream.live ? 'animate-pulse bg-error' : 'bg-accented'"
+              aria-hidden="true"
+            />
+            <template v-if="stream.live">
+              <span>{{ t.home.live }}</span>
+              <span class="text-muted">·</span>
+              <span class="text-muted tabular-nums">{{ fill(t.home.watching, { n: num(stream.viewers) }) }}</span>
+            </template>
+            <template v-else>
+              <span>LuckyFoxCode</span>
+              <span class="text-muted">·</span>
+              <span class="text-muted">{{ stream.live === false ? t.home.offline : t.home.unknown }}</span>
+            </template>
+            <UIcon name="i-lucide-arrow-up-right" class="size-3.5 text-muted" />
+          </a>
+          <p v-if="stream?.live" class="max-w-xl truncate text-xs text-muted">
+            {{ stream.title || t.home.noTitle }} · {{ stream.game || t.home.noGame }}
+          </p>
+        </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <UButton to="/commands" icon="i-lucide-terminal" size="lg">{{ t.nav.commands }}</UButton>
-        <UButton to="/games" icon="i-lucide-gamepad-2" color="neutral" variant="subtle" size="lg">{{ t.nav.games }}</UButton>
+        <h1 class="text-3xl font-bold tracking-tight text-highlighted sm:text-5xl">
+          {{ t.home.heroTitle }}
+        </h1>
+        <p class="max-w-xl text-base text-muted sm:text-lg">{{ t.home.tagline }}</p>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <UButton
+            v-if="stream?.live"
+            to="https://www.twitch.tv/luckyfoxcode"
+            target="_blank"
+            rel="noopener"
+            icon="i-lucide-twitch"
+            size="lg"
+          >
+            {{ t.home.watch }}
+          </UButton>
+          <UButton
+            to="/commands"
+            icon="i-lucide-terminal"
+            size="lg"
+            :color="stream?.live ? 'neutral' : 'primary'"
+            :variant="stream?.live ? 'subtle' : 'solid'"
+          >
+            {{ t.nav.commands }}
+          </UButton>
+          <UButton to="/games" icon="i-lucide-gamepad-2" color="neutral" variant="subtle" size="lg">
+            {{ t.nav.games }}
+          </UButton>
+        </div>
       </div>
 
-      <!-- Статус эфира слева, праздничные плашки (Новый год, Валентин, личные даты) справа -->
-      <div class="grid w-full gap-4 *:h-full" :class="hasSide && 'lg:grid-cols-2'">
-        <UCard aria-live="polite">
-          <div v-if="!stream" class="flex flex-col gap-2">
-            <USkeleton class="h-5 w-40" />
-            <USkeleton class="h-4 w-64" />
-          </div>
-          <div v-else-if="stream.live" class="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <span class="flex items-center gap-2 font-semibold text-highlighted">
-                <span class="size-2.5 rounded-full bg-error" aria-hidden="true" />
-                {{ t.home.live }}
-              </span>
-              <span class="truncate text-sm text-default">{{ stream.title || t.home.noTitle }}</span>
-              <span class="text-sm text-muted">
-                {{ stream.game || t.home.noGame }} · {{ fill(t.home.watching, { n: num(stream.viewers) }) }}
-              </span>
-            </div>
-            <UButton to="https://www.twitch.tv/luckyfoxcode" target="_blank" rel="noopener" icon="i-lucide-twitch">{{ t.home.watch }}</UButton>
-          </div>
-          <div v-else class="flex flex-col gap-1">
-            <span class="flex items-center gap-2 font-semibold text-highlighted">
-              <span class="size-2.5 rounded-full bg-accented" aria-hidden="true" />
-              {{ stream?.live === false ? t.home.offline : t.home.unknown }}
+      <div class="relative overflow-hidden rounded-2xl border border-default bg-elevated/40 p-4 sm:p-5 lg:col-span-5">
+        <div class="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full bg-primary/15 blur-3xl" aria-hidden="true" />
+        <div class="relative flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+              <UIcon name="i-lucide-swords" class="size-4 text-primary" />
+              {{ t.home.heroesShowcase }}
             </span>
-            <span class="text-sm text-muted">
-              {{ stream?.live === false ? t.home.offlineText : t.home.unknownText }}
-            </span>
+            <UButton to="/heroes" color="neutral" variant="link" size="sm" trailing-icon="i-lucide-arrow-right" class="transition-colors hover:text-primary">
+              {{ t.home.allHeroes }}
+            </UButton>
           </div>
-        </UCard>
-        <div v-if="hasSide" class="flex flex-col gap-4 *:flex-1">
-          <SiteNewYearBanner v-if="christmas" />
-          <SiteDateBanner />
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <NuxtLink
+              v-for="hero in showcaseHeroes"
+              :key="hero.id"
+              to="/heroes"
+              class="group flex flex-col items-center gap-2 rounded-xl border border-default bg-default/70 p-2.5 text-center transition-colors hover:border-primary/50 sm:p-3"
+            >
+              <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-elevated/60 sm:size-20">
+                <div class="size-full scale-175 transition-transform duration-200 group-hover:scale-190" :style="buildPortraitStyle(hero)" role="img" :aria-label="hero.name" />
+              </div>
+              <span class="max-w-full truncate text-xs font-semibold text-highlighted transition-colors group-hover:text-primary sm:text-sm">
+                {{ hero.name }}
+              </span>
+              <UBadge :color="hero.price ? 'primary' : 'success'" variant="soft" size="sm" class="tabular-nums">
+                {{ hero.price ? num(hero.price) : t.heroes.free }}
+              </UBadge>
+            </NuxtLink>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- Праздничные плашки (Новый год, Валентин, личные даты) -->
+    <div v-if="hasSide" class="grid w-full gap-4 *:h-full" :class="sideCount > 1 && 'md:grid-cols-2'">
+      <SiteNewYearBanner v-if="christmas" />
+      <SiteDateBanner />
+    </div>
 
     <div class="grid items-start gap-4 lg:grid-cols-2 *:h-full">
       <UCard>
