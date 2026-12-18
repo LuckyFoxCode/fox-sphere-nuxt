@@ -65,18 +65,25 @@ const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(v
 <template>
   <div class="flex flex-col gap-4">
     <div class="flex flex-col gap-1">
-      <h1 class="text-xl font-semibold text-highlighted">{{ t.viewers.title }}</h1>
+      <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">{{ t.viewers.title }}</h1>
       <p class="text-sm text-muted">{{ t.viewers.subtitle }}</p>
     </div>
 
-    <UAlert v-if="problem" color="error" variant="subtle" icon="i-lucide-unplug" :description="t.common.loadError" />
+    <UAlert
+      v-if="problem"
+      color="error"
+      variant="subtle"
+      icon="i-lucide-unplug"
+      :description="t.common.loadError"
+      :actions="[{ label: t.common.retry, icon: 'i-lucide-refresh-cw', color: 'neutral', variant: 'subtle', onClick: load }]"
+    />
 
     <template v-if="data">
-      <dl class="grid grid-cols-3 gap-2 sm:gap-3">
+      <dl class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
         <AdminStatTile v-for="[label, value] in totals" :key="label" :label="label" :value="num(value)" />
       </dl>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
         <UInput
           v-model="query"
           type="search"
@@ -84,9 +91,9 @@ const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(v
           size="lg"
           :placeholder="t.viewers.searchPlaceholder"
           :aria-label="t.viewers.searchAria"
-          class="w-full max-w-md"
+          class="w-full sm:flex-1"
         />
-        <USelect v-model="sort" :items="sortItems" size="lg" class="w-56" :aria-label="t.viewers.sortAria" />
+        <USelect v-model="sort" :items="sortItems" size="lg" class="w-full sm:w-56" :aria-label="t.viewers.sortAria" />
       </div>
 
       <UTable
@@ -97,7 +104,7 @@ const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(v
       >
         <template #username-cell="{ row }">
           <div class="flex flex-wrap items-center gap-2">
-            <UButton :to="profileLink(row.original)" color="neutral" variant="link" class="p-0 font-semibold text-highlighted hover:underline">
+            <UButton :to="profileLink(row.original)" color="neutral" variant="link" class="p-0 font-semibold text-highlighted transition-colors hover:text-primary hover:underline">
               {{ row.original.username }}
             </UButton>
             <AdminViewerBadges :viewer="row.original" />
@@ -121,7 +128,7 @@ const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(v
         <li v-for="viewer in rows" :key="viewer.username">
           <NuxtLink
             :to="profileLink(viewer)"
-            class="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-default bg-elevated/30 px-4 py-3"
+            class="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-default bg-elevated/30 px-4 py-3 transition-colors hover:border-primary/50"
           >
             <span class="flex min-w-0 flex-col gap-1">
               <span class="truncate font-semibold text-highlighted">{{ viewer.username }}</span>
@@ -136,7 +143,7 @@ const profileLink = (viewer: PublicViewer): string => `/u/${encodeURIComponent(v
         </li>
       </ul>
 
-      <div class="flex flex-wrap items-center justify-between gap-2">
+      <div v-if="viewers.length" class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-sm text-muted">{{ fill(t.viewers.found, { n: found.length }) }}</span>
         <UPagination v-if="found.length > PAGE_SIZE" v-model:page="page" :total="found.length" :items-per-page="PAGE_SIZE" />
       </div>

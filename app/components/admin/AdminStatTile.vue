@@ -6,7 +6,7 @@ defineProps<{ label: string; value: number | string; hint?: string; tone?: 'succ
 </script>
 
 <template>
-  <div class="rounded-lg bg-default p-3 ring ring-default sm:p-6">
+  <div class="flex flex-col justify-between rounded-lg bg-default p-3 ring ring-default sm:p-6">
     <dt class="text-sm text-muted">{{ label }}</dt>
     <dd
       class="mt-1 text-2xl font-semibold sm:text-3xl tabular-nums"

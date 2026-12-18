@@ -45,7 +45,7 @@ const report = computed<EconomyReportData | null>(() => {
 <template>
   <div class="flex flex-col gap-6">
     <div class="flex flex-col gap-1">
-      <h1 class="text-xl font-semibold text-highlighted">{{ t.economy.title }}</h1>
+      <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">{{ t.economy.title }}</h1>
       <p class="text-sm text-muted">{{ t.economy.subtitle }}</p>
     </div>
 
