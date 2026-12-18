@@ -19,10 +19,15 @@ import {
 // герои встают в ряд, бьют сами, над боссом летят числа, полоса падает, в конце сундук.
 // Phaser грузится динамически: он трогает window и canvas, и на сервере его импорт упал бы.
 const store = useRaidBossStore();
+const overlayScale = useOverlayScale();
 const host = ref<HTMLElement | null>(null);
 let game: Phaser.Game | null = null;
 let scenePromise: Promise<RaidBossScene | null> | null = null;
 let disposed = false;
+
+watch(overlayScale, (value) => {
+  void scenePromise?.then((scene) => scene?.setRenderScale(value));
+});
 let timers: ReturnType<typeof setTimeout>[] = [];
 
 const hp = ref(0);
@@ -97,7 +102,7 @@ const ensureScene = (): Promise<RaidBossScene | null> => {
     if (!el) return null;
     const { createRaidBossGame } = await import('~/phaser/createRaidBossGame');
     if (disposed) return null;
-    const created = await createRaidBossGame(el);
+    const created = await createRaidBossGame(el, overlayScale.value);
     game = created.game;
     return created.scene;
   })();
@@ -290,7 +295,7 @@ onBeforeUnmount(() => {
       >
         <div
           ref="host"
-          class="absolute inset-0"
+          class="phaser-host absolute inset-0"
         />
         <!-- Таймер по центру: кольцо убывает, цифры тикают; зоны тревоги за 20 и 10 секунд до конца -->
         <div
@@ -508,6 +513,11 @@ onBeforeUnmount(() => {
   50% {
     opacity: 0.45;
   }
+}
+.phaser-host :deep(canvas) {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
 }
 .arena-fade-enter-active,
 .arena-fade-leave-active {

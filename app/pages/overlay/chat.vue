@@ -9,9 +9,9 @@ onBeforeUnmount(() => $socket.disconnect());
 </script>
 
 <template>
-  <div class="relative h-screen w-screen overflow-hidden bg-transparent">
+  <OverlayStage>
     <div class="absolute bottom-36 left-0 w-100">
       <ChatWidget :messages="chat.messages" />
     </div>
-  </div>
+  </OverlayStage>
 </template>

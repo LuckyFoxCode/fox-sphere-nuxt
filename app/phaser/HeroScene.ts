@@ -1,14 +1,17 @@
 import Phaser from 'phaser';
 import { HEROES } from '#shared/heroes';
+import { OVERLAY_BASE_HEIGHT, OVERLAY_BASE_WIDTH, computeCanvasBackingSize } from '~/utils/overlayScale';
 import { getRandomInt, WANDER_START_X } from '~/utils/wander';
 import { setHeroLaneHost } from '~/utils/heroLane';
 import { HeroAgent, heroIdleKey, heroWalkKey } from './HeroAgent';
 
 export class HeroScene extends Phaser.Scene {
   private readonly agents = new Map<string, HeroAgent>();
+  private renderScale: number;
 
-  constructor() {
+  constructor(renderScale = 1) {
     super({ key: 'HeroScene' });
+    this.renderScale = renderScale;
   }
 
   // Все спрайтшиты каталога грузятся сразу: герой на сцене может смениться в любой момент (!use)
@@ -36,6 +39,8 @@ export class HeroScene extends Phaser.Scene {
       });
     }
 
+    this.applyCamera();
+
     setHeroLaneHost({
       addHero: (userId, heroId) => this.addHero(userId, heroId),
       attachLabel: (userId, label) => this.agents.get(userId)?.setLabel(label),
@@ -45,7 +50,28 @@ export class HeroScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.UPDATE, this.handleUpdate, this);
     this.events.on(Phaser.Scenes.Events.SHUTDOWN, this.handleTeardown, this);
     this.events.on(Phaser.Scenes.Events.DESTROY, this.handleTeardown, this);
-    this.scale.on(Phaser.Scale.Events.RESIZE, this.handleResize, this);
+  }
+
+  // При смене размера окна OBS перестраивает буфер canvas под нативные пиксели, логика остаётся в 1920×1080
+  setRenderScale(overlayScale: number): void {
+    const { width, height, renderScale } = computeCanvasBackingSize(
+      OVERLAY_BASE_WIDTH,
+      OVERLAY_BASE_HEIGHT,
+      overlayScale,
+      window.devicePixelRatio || 1,
+    );
+    if (renderScale === this.renderScale && this.scale.width === width && this.scale.height === height) return;
+    this.renderScale = renderScale;
+    this.scale.resize(width, height);
+    this.applyCamera();
+    for (const agent of this.agents.values()) agent.syncLabel(true);
+  }
+
+  private applyCamera(): void {
+    const cam = this.cameras?.main;
+    if (!cam) return;
+    cam.setZoom(this.renderScale);
+    cam.centerOn(OVERLAY_BASE_WIDTH / 2, OVERLAY_BASE_HEIGHT / 2);
   }
 
   private addHero(userId: string, heroId: string): void {
@@ -65,16 +91,11 @@ export class HeroScene extends Phaser.Scene {
     for (const agent of this.agents.values()) agent.syncLabel();
   }
 
-  private handleResize(): void {
-    for (const agent of this.agents.values()) agent.reposition();
-  }
-
   // `Game.destroy()` шлёт только DESTROY и сразу обнуляет `scene.add`, а мост, привязанный к
   // мёртвой сцене, упал бы на следующем спавне. Поэтому снимаем и на SHUTDOWN, и на DESTROY;
   // повторный вызов безвреден.
   private handleTeardown(): void {
     setHeroLaneHost(null);
-    this.scale.off(Phaser.Scale.Events.RESIZE, this.handleResize, this);
     for (const userId of [...this.agents.keys()]) this.removeHero(userId);
   }
 }
