@@ -29,6 +29,13 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # Привязано к Node 22 в CI и на сервере
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Обновляем вручную одновременно в корне и /bot после проверки Nuxt и vue-tsc
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Настройки зрителя: цвета сайта (в этом браузере) и приватность. Вкладка «Настройки» в «Моём профиле»; пока зрителя
 // нет в базе, те же карточки показываются прямо на странице.
-import { ADMIN_PALETTES } from '~/utils/adminPalettes';
+import { ADMIN_PALETTES, type AdminPaletteId } from '~/utils/adminPalettes';
 
 defineProps<{
   // Ник в базе; null — зрителя там ещё нет
@@ -11,8 +11,11 @@ defineProps<{
 }>();
 const hide = defineModel<boolean>('hide', { required: true });
 const emit = defineEmits<{ save: [value: boolean] }>();
-const { current, chooseLocal } = useAdminPalette();
+const { current, choose, chooseLocal } = useAdminPalette();
+const { user } = useSiteUser();
 const { t } = useSiteI18n();
+// Для стримера выбор синхронизируется с админкой (через базу), для обычного зрителя — только в этом браузере
+const pickPalette = (id: AdminPaletteId) => (user.value?.isAdmin ? choose(id) : chooseLocal(id));
 </script>
 
 <template>
@@ -31,7 +34,7 @@ const { t } = useSiteI18n();
             :variant="current === palette.id ? 'outline' : 'subtle'"
             :class="current === palette.id && 'ring-2 ring-primary'"
             :aria-pressed="current === palette.id"
-            @click="chooseLocal(palette.id)"
+            @click="pickPalette(palette.id)"
           >
             <span class="flex size-6 items-center justify-center rounded-md ring-1 ring-default" :style="{ background: palette.surface }">
               <span class="size-3 rounded-full" :style="{ background: palette.swatch }" />
