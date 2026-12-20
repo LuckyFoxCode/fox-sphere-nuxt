@@ -1,21 +1,33 @@
 <script setup lang="ts">
 import type { ActiveHero } from '~/stores/heroes';
-import { CHAT_ROLE_STYLES, resolveChatRole } from '~/utils/chat/chatRoles';
+import { type ChatRole, resolveChatRole } from '~/utils/chat/chatRoles';
 import { parseTwitchEmotes } from '~/utils/chat/parseTwitchEmotes';
 import { getRankConfigByLevel } from '~/utils/chat/rankTitles';
 import { attachHeroLabel, removeHero, spawnHero } from '~/utils/heroLane';
 
-// Подпись над героем в стиле старого fox-sphere: ник, титул градиентом ранга, полоска цвета роли и облачко с хвостиком. Сам спрайт рисует
-// Phaser, а эта подпись absolute: сцена двигает её за спрайтом через transform (см. HeroAgent).
+// Подпись над героем в теме Fox Glass: компактная табличка с тонкой рамкой цвета роли,
+// спокойным титулом ранга под ником и диалоговым пузырём с хвостиком.
+// Сам спрайт рисует Phaser, а эта подпись absolute (HeroAgent).
 const props = defineProps<{ hero: ActiveHero }>();
+
+const ROLE_BORDER: Record<ChatRole, string> = {
+  broadcaster: 'rgba(251, 113, 133, 0.55)',
+  bot: 'rgba(163, 230, 53, 0.5)',
+  mod: 'rgba(74, 222, 128, 0.5)',
+  vip: 'rgba(244, 114, 182, 0.5)',
+  sub: 'rgba(192, 132, 252, 0.5)',
+  follower: 'rgba(34, 211, 238, 0.42)',
+  viewer: 'rgba(235, 204, 148, 0.28)',
+};
 
 const label = ref<HTMLElement | null>(null);
 const generation = ref<number | null>(null);
 
 const rank = computed(() => getRankConfigByLevel(props.hero.lvl, props.hero.isBroadcaster, props.hero.isBot));
-
-// Обводка плашки берётся из тех же стилей ролей, что и рамка сообщения в чате, чтобы цвета совпадали
-const roleFrame = computed(() => CHAT_ROLE_STYLES[resolveChatRole({ ...props.hero, isPermanentVip: false })].frame);
+const role = computed(() => resolveChatRole({ ...props.hero, isPermanentVip: false }));
+const plateStyle = computed(() => ({
+  borderColor: ROLE_BORDER[role.value],
+}));
 
 // Пузырь короткий: длинное сообщение закрыло бы героя и соседей
 const MAX_MESSAGE_CHARS = 48;
@@ -47,12 +59,13 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="label"
-    class="font-quicksand absolute top-0 left-0 flex flex-col items-center will-change-transform"
+    class="font-rubik absolute top-0 left-0 flex flex-col items-center will-change-transform"
   >
     <Transition name="bubble-fade">
-      <div
+      <GlassFrame
         v-if="bubbleTokens.length"
-        class="absolute bottom-full left-1/2 z-10 mb-2 w-max max-w-57.5 min-w-14 -translate-x-1/2 rounded-xl border-2 border-[#dccbb2] bg-[#f2dfba] px-2 py-1 text-center text-sm leading-snug font-semibold wrap-break-word text-[#2b2630] shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
+        surface="strong"
+        class="hero-bubble absolute bottom-full left-1/2 z-10 mb-2.5 w-max max-w-60 min-w-12 -translate-x-1/2 rounded-xl px-2.5 py-1.5 text-center text-[13px] leading-snug font-medium wrap-break-word text-zinc-50"
       >
         <template
           v-for="(token, index) in bubbleTokens"
@@ -61,35 +74,51 @@ onBeforeUnmount(() => {
           <span v-if="token.type === 'text'">{{ token.content }}</span>
           <span
             v-else-if="token.type === 'link'"
-            class="text-link"
-            >{{ token.content }}</span
-          >
+            class="text-sky-300 underline decoration-sky-300/40"
+          >{{ token.content }}</span>
           <TwitchEmote
             v-else
             :url="token.url"
             :name="token.name"
-            :size="36"
+            :size="24"
           />
         </template>
-        <div class="absolute top-full left-1/2 -translate-x-1/2 border-x-[6px] border-t-[7px] border-x-transparent border-t-[#dccbb2]" />
-      </div>
+        <span aria-hidden="true" class="hero-bubble-tail" />
+      </GlassFrame>
     </Transition>
     <div
-      class="flex items-center gap-x-2 rounded-lg border-2 bg-[#2b2630]/95 px-2.5 py-0.5 shadow-[0_6px_14px_rgba(0,0,0,0.5)]"
-      :class="roleFrame"
+      class="hero-plate mb-1 flex flex-col items-center rounded-lg border px-2.5 py-1 leading-none"
+      :style="plateStyle"
     >
-      <div class="flex h-full flex-col items-center justify-around leading-none">
-        <span
-          class="text-[16px] font-bold tracking-wide whitespace-nowrap [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]"
-          :style="{ color: hero.color }"
-          >{{ hero.displayName }}</span
-        >
-        <span
-          class="bg-clip-text text-[14px] font-semibold tracking-wide text-transparent uppercase"
-          :style="{ backgroundImage: rank.gradient }"
-          >{{ rank.rankTitle }}</span
-        >
-      </div>
+      <span
+        class="fox-text-shadow text-[13px] leading-tight font-bold whitespace-nowrap"
+        :style="{ color: hero.color }"
+      >{{ hero.displayName }}</span>
+      <span
+        class="mt-0.5 bg-clip-text text-[9.5px] font-bold tracking-[0.12em] whitespace-nowrap text-transparent uppercase"
+        :style="{ backgroundImage: rank.gradient }"
+      >
+        {{ rank.rankTitle }}
+      </span>
     </div>
   </div>
 </template>
+
+<style scoped>
+.hero-plate {
+  background: rgba(14, 16, 23, 0.92);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+.hero-bubble-tail {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  background: rgba(14, 16, 23, 0.88);
+  border-right: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--glass-border);
+  transform: translateX(-50%) rotate(45deg);
+}
+</style>
