@@ -54,24 +54,6 @@ const bank = useBankStore();
 const roulette = useRouletteStore();
 const lottery = useLotteryStore();
 
-// Что показывать в превью справа: слои снизу вверх. «Сцена» — все оверлеи друг на друге, как в OBS,
-// но одной страницей: каждая страница в dev держит долгое соединение, а у Chrome лимит 6 на адрес
-const previews = [
-  { label: 'Сцена', paths: ['/overlay/scene'] },
-  { label: 'Шапка', paths: ['/overlay/stream'] },
-  { label: 'Рулетка', paths: ['/overlay/roulette'] },
-  { label: 'Босс', paths: ['/overlay/raidboss'] },
-  { label: 'Лотерея', paths: ['/overlay/lottery'] },
-  { label: 'Герои', paths: ['/overlay/heroes'] },
-  { label: 'Профиль', paths: ['/overlay/profile'] },
-  { label: 'Лидерборд', paths: ['/overlay/leaderboard'] },
-  { label: 'Магазин', paths: ['/overlay/shop'] },
-  { label: 'Чат', paths: ['/overlay/chat'] },
-  { label: 'Алерты', paths: ['/overlay/alerts'] },
-  { label: 'Таймер', paths: ['/overlay/timer'] },
-] as const;
-const preview = shallowRef<(typeof previews)[number]>(previews[0]);
-
 const username = ref('TestViewer');
 const status = ref('');
 
@@ -730,8 +712,7 @@ const profileRolesBurst = () => {
 };
 
 // --- Лотерея ---------------------------------------------------------------------------
-// !ticket, !tickets, !runlottery: сцена розыгрыша — в «Лотерее» и «Сцене», билет — алертом в «Алертах», фразы
-// бота — в «Чате». Сцена всегда идёт 15 секунд, сколько бы ни было участников: кнопки ниже гонят
+// !ticket, !tickets, !runlottery: сцена розыгрыша, алерт билета и фразы бота видны в «Сцене». Сцена всегда идёт 15 секунд, сколько бы ни было участников: кнопки ниже гонят
 // разные числа, а справа от них виден замер. База и Twitch не меняются, сцена встаёт в очередь бота
 // после рулетки, как настоящая.
 const lotteryLang = ref<Lang>(BOT_LANG);
@@ -847,6 +828,7 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
     <h1 class="text-2xl font-bold">Эмулятор событий</h1>
     <p class="mt-1 text-sm text-sticker-muted">
       Сокет: {{ connectionLabel[app.connection] }}. Бот должен быть запущен (<code>pnpm dev</code>).
+      Превью музыки без бота: <NuxtLink class="underline text-sticker-ink" to="/dev/music">/dev/music</NuxtLink>.
     </p>
 
     <div class="mt-5 flex flex-col gap-6 xl:flex-row xl:items-start">
@@ -974,7 +956,7 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
       </section>
 
       <section v-show="tab === 'alerts'" class="flex flex-col gap-y-3">
-        <p class="text-sm text-sticker-muted">Ник берётся из поля «Ник». Откройте превью «Алерты» или «Сцена».</p>
+        <p class="text-sm text-sticker-muted">Ник берётся из поля «Ник». Алерт показывается в сцене справа.</p>
         <button class="rounded-lg bg-[#ffd066] px-3 py-2 font-bold text-sticker-body" @click="chest()">
           Сундук из рыбалки (+{{ CHEST_COINS }} в банк)
         </button>
@@ -1055,7 +1037,7 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
 
       <section v-show="tab === 'roulette'" class="flex flex-col gap-y-3">
         <p class="text-sm text-sticker-muted">
-          Ник берётся из поля «Ник». Откройте превью «Рулетка».
+          Ник берётся из поля «Ник». Вращение показывается в сцене справа.
           <NuxtLink class="underline" to="/dev/roulette">Все карточки</NuxtLink>
         </p>
         <label class="flex flex-col gap-y-1 text-xs font-bold tracking-widest text-sticker-muted uppercase">
@@ -1085,7 +1067,7 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
 
       <section v-show="tab === 'raidboss'" class="flex flex-col gap-y-3">
         <p class="text-sm text-sticker-muted">
-          Весь бой считает бот: бойцы входят за 30 секунд, потом бой до 90 секунд. Ни монет, ни чата. Откройте превью «Босс».
+          Весь бой считает бот: бойцы входят за 30 секунд, потом бой до 90 секунд. Ни монет, ни чата. Бой показывается в сцене справа.
         </p>
         <button class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body" @click="startRaidBoss(5)">5 бойцов</button>
         <button class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body" @click="startRaidBoss(12)">12 бойцов</button>
@@ -1097,8 +1079,8 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
 
       <section v-show="tab === 'fishing'" class="flex flex-col gap-y-3">
         <p class="text-sm text-sticker-muted">
-          Ник берётся из поля «Ник», поклёвка через 3 с. Ответы бота видны в превью «Чат», банк и XP стрима — в «Шапке»,
-          алерт сундука — в «Алертах», всё вместе — в «Сцене». База не меняется.
+          Ник берётся из поля «Ник», поклёвка через 3 с. Ответы бота, банк, XP стрима и алерт сундука видны в сцене справа.
+          База не меняется.
           <NuxtLink class="underline" to="/dev/messages">Все фразы на трёх языках</NuxtLink>
         </p>
         <label class="flex flex-col gap-y-1 text-xs font-bold tracking-widest text-sticker-muted uppercase">
@@ -1121,8 +1103,8 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
 
       <section v-show="tab === 'pivo'" class="flex flex-col gap-y-3">
         <p class="text-sm text-sticker-muted">
-          Ник берётся из поля «Ник». Шанс золота {{ pivoGoldenChance }}%, кулдаун 60 с. Фраза — в «Чате», золотое
-          пиво — в «Алертах» (7 с, без звука). База не меняется.
+          Ник берётся из поля «Ник». Шанс золота {{ pivoGoldenChance }}%, кулдаун 60 с. Фраза и золотое
+          пиво (7 с, без звука) видны в сцене справа. База не меняется.
           <NuxtLink class="underline" to="/dev/messages">Все фразы на трёх языках</NuxtLink>
         </p>
         <label class="flex flex-col gap-y-1 text-xs font-bold tracking-widest text-sticker-muted uppercase">
@@ -1157,7 +1139,7 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
 
       <section v-show="tab === 'profile'" class="flex flex-col gap-y-3">
         <p class="text-sm text-sticker-muted">
-          Карточка по <code>!profile</code>: откройте превью «Профиль» или «Сцена». Ник и цвет — из полей «Ник» и
+          Карточка по <code>!profile</code> показывается в сцене справа. Ник и цвет — из полей «Ник» и
           «Цвет» во вкладке «Чат».
           <NuxtLink class="underline" to="/dev/achievements">Все значки ачивок</NuxtLink>
         </p>
@@ -1202,7 +1184,7 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
 
       <section v-show="tab === 'leaderboard'" class="flex flex-col gap-y-3">
         <p class="text-sm text-sticker-muted">
-          Награда «Flex Leaderboard»: откройте превью «Лидерборд» или «Сцена». Карточка висит 9 секунд.
+          Награда «Flex Leaderboard»: карточка показывается в сцене справа и висит 9 секунд.
         </p>
         <button class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body" @click="leaderboardShow(false)">Активировавший вне топа</button>
         <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="leaderboardShow(true)">Активировавший в топе</button>
@@ -1210,7 +1192,7 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
 
       <section v-show="tab === 'shop'" class="flex flex-col gap-y-3">
         <p class="text-sm text-sticker-muted">
-          Окно по <code>{{ vipPrefix }}shop</code>: откройте превью «Магазин» или «Сцена». Ник — из поля «Ник». Окно
+          Окно по <code>{{ vipPrefix }}shop</code> показывается в сцене справа. Ник — из поля «Ник». Окно
           показывает баланс, у каждого героя — статы, цену и состояние: куплен, надет, не хватает монет. База не меняется.
         </p>
         <div class="flex flex-wrap items-end gap-x-3 gap-y-2">
@@ -1277,7 +1259,7 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
           {{ LOTTERY_LIST_MIN }} — списком на оверлее), <code>{{ vipPrefix }}runlottery</code> (<code>{{ vipPrefix }}lottery</code>,
           <code>{{ vipPrefix }}лотерея</code>) — розыгрыш {{ LOTTERY_CONFIG.WINNERS_COUNT }} VIP, только стример. Билет
           даёт {{ LOTTERY_CONFIG.TICKET_XP_THRESHOLD }} недельного XP. Сцена всегда идёт
-          {{ lotteryDuration(LOTTERY_SCENE_MS) }}. Превью «Лотерея» или «Сцена». База и Twitch не меняются.
+          {{ lotteryDuration(LOTTERY_SCENE_MS) }}. Показывается в сцене справа. База и Twitch не меняются.
           <NuxtLink class="underline" to="/dev/messages">Все фразы на трёх языках</NuxtLink>
         </p>
         <label class="flex flex-col gap-y-1 text-xs font-bold tracking-widest text-sticker-muted uppercase">
@@ -1346,22 +1328,9 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
       </div>
 
       <section class="min-w-0 flex-1 xl:sticky xl:top-6">
-        <div class="mb-2 flex gap-x-2">
-          <button
-            v-for="item in previews"
-            :key="item.label"
-            class="rounded-lg px-3 py-1 text-sm font-bold"
-            :class="preview.label === item.label ? 'bg-sticker-edge text-sticker-body' : 'bg-sticker-track'"
-            @click="preview = item"
-          >
-            {{ item.label }}
-          </button>
-        </div>
         <div ref="box" class="relative w-full overflow-hidden rounded-xl border-2 border-sticker-edge checker" :style="{ aspectRatio: '16 / 9' }">
           <iframe
-            v-for="path in preview.paths"
-            :key="path"
-            :src="path"
+            src="/overlay/scene"
             class="absolute top-0 left-0 origin-top-left border-0"
             :style="{ width: '1920px', height: '1080px', transform: `scale(${scale})` }"
           />

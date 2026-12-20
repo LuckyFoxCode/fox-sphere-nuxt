@@ -67,7 +67,7 @@ const hasAny = computed(() => hasRibbon.value || hasXp.value);
 
 const timerText = computed(() => timerDigits(timer.secondsLeft).join(''));
 
-// В общей сцене TimerWidget не монтируется в обоих режимах шапки — звук окончания таймера играем здесь
+// Звук окончания таймера играем здесь, в обоих режимах шапки
 watch(
   () => timer.finished,
   () => {
