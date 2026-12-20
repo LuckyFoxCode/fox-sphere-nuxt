@@ -11,13 +11,13 @@ import { attachHeroLabel, removeHero, spawnHero } from '~/utils/heroLane';
 const props = defineProps<{ hero: ActiveHero }>();
 
 const ROLE_BORDER: Record<ChatRole, string> = {
-  broadcaster: 'rgba(251, 113, 133, 0.55)',
-  bot: 'rgba(163, 230, 53, 0.5)',
-  mod: 'rgba(74, 222, 128, 0.5)',
-  vip: 'rgba(244, 114, 182, 0.5)',
-  sub: 'rgba(192, 132, 252, 0.5)',
-  follower: 'rgba(34, 211, 238, 0.42)',
-  viewer: 'rgba(235, 204, 148, 0.28)',
+  broadcaster: 'rgba(251, 113, 133, 0.78)',
+  bot: 'rgba(163, 230, 53, 0.72)',
+  mod: 'rgba(74, 222, 128, 0.72)',
+  vip: 'rgba(244, 114, 182, 0.72)',
+  sub: 'rgba(192, 132, 252, 0.72)',
+  follower: 'rgba(34, 211, 238, 0.64)',
+  viewer: 'rgba(235, 204, 148, 0.44)',
 };
 
 const label = ref<HTMLElement | null>(null);
@@ -62,10 +62,9 @@ onBeforeUnmount(() => {
     class="font-rubik absolute top-0 left-0 flex flex-col items-center will-change-transform"
   >
     <Transition name="bubble-fade">
-      <GlassFrame
+      <div
         v-if="bubbleTokens.length"
-        surface="strong"
-        class="hero-bubble absolute bottom-full left-1/2 z-10 mb-2.5 w-max max-w-60 min-w-12 -translate-x-1/2 rounded-xl px-2.5 py-1.5 text-center text-[13px] leading-snug font-medium wrap-break-word text-zinc-50"
+        class="hero-bubble absolute bottom-full left-1/2 z-10 mb-2.5 w-max max-w-60 min-w-12 -translate-x-1/2 rounded-xl px-2.5 py-1.5 text-center text-[14px] leading-snug font-medium wrap-break-word"
       >
         <template
           v-for="(token, index) in bubbleTokens"
@@ -74,28 +73,28 @@ onBeforeUnmount(() => {
           <span v-if="token.type === 'text'">{{ token.content }}</span>
           <span
             v-else-if="token.type === 'link'"
-            class="text-sky-300 underline decoration-sky-300/40"
+            class="text-sky-700 underline decoration-sky-700/40"
           >{{ token.content }}</span>
           <TwitchEmote
             v-else
             :url="token.url"
             :name="token.name"
-            :size="24"
+            :size="36"
           />
         </template>
         <span aria-hidden="true" class="hero-bubble-tail" />
-      </GlassFrame>
+      </div>
     </Transition>
     <div
-      class="hero-plate mb-1 flex flex-col items-center rounded-lg border px-2.5 py-1 leading-none"
+      class="hero-plate mb-1 flex flex-col items-center rounded-lg border-2 px-2.5 py-1 leading-none"
       :style="plateStyle"
     >
       <span
-        class="fox-text-shadow text-[13px] leading-tight font-bold whitespace-nowrap"
+        class="text-[16px] leading-tight font-semibold whitespace-nowrap"
         :style="{ color: hero.color }"
       >{{ hero.displayName }}</span>
       <span
-        class="mt-0.5 bg-clip-text text-[9.5px] font-bold tracking-[0.12em] whitespace-nowrap text-transparent uppercase"
+        class="bg-clip-text text-[14px] leading-tight font-medium tracking-[0.04em] whitespace-nowrap text-transparent uppercase"
         :style="{ backgroundImage: rank.gradient }"
       >
         {{ rank.rankTitle }}
@@ -106,8 +105,17 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hero-plate {
-  background: rgba(14, 16, 23, 0.92);
+  background: rgba(14, 16, 23, 0.94);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+.hero-bubble {
+  background: #f2e7d2;
+  color: #181a22;
+  border: 1px solid rgba(20, 23, 32, 0.24);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .hero-bubble-tail {
@@ -116,9 +124,9 @@ onBeforeUnmount(() => {
   left: 50%;
   width: 9px;
   height: 9px;
-  background: rgba(14, 16, 23, 0.88);
-  border-right: 1px solid var(--glass-border);
-  border-bottom: 1px solid var(--glass-border);
+  background: #f2e7d2;
+  border-right: 1px solid rgba(20, 23, 32, 0.24);
+  border-bottom: 1px solid rgba(20, 23, 32, 0.24);
   transform: translateX(-50%) rotate(45deg);
 }
 </style>

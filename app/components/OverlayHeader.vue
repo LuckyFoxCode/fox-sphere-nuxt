@@ -210,7 +210,7 @@ watch(
                 <span class="font-medium text-zinc-300/90 tabular-nums">
                   {{ formatXp(stream.state.newXp) }} / {{ formatXp(stream.state.maxXp) }}
                 </span>
-                <span class="fox-mono font-bold text-glass-brass-soft">{{ Math.floor(xpPercent) }}%</span>
+                <span class="fox-mono inline-block w-8 text-right font-bold text-glass-brass-soft">{{ Math.floor(xpPercent) }}%</span>
               </div>
               <div
                 class="h-1.5 w-full overflow-hidden rounded-full bg-white/12"
@@ -305,15 +305,16 @@ watch(
         <span v-if="showHeader && hasXp" class="fox-divider h-4 w-px shrink-0" />
 
         <!-- Уровень и прогресс XP стрима -->
-        <div v-if="hasXp && stream.state" class="flex items-center gap-x-2">
-          <LevelBadge :level="stream.state.lvl" :size="24" />
+        <div v-if="hasXp && stream.state" class="flex items-center gap-x-1.5">
+          <!-- У SVG кольца ~28% прозрачных полей, поэтому size=36 даёт видимый круг ~26px и не раздувает полоску h-9.5 -->
+          <LevelBadge :level="stream.state.lvl" :size="36" class="-my-1" />
           <div class="relative h-1.5 w-20 overflow-hidden rounded-full bg-white/12">
             <div
               class="fox-xp-bar h-full rounded-full transition-[width] duration-700 ease-out"
               :style="{ width: `${xpPercent}%` }"
             />
           </div>
-          <span class="fox-mono text-xs font-bold text-glass-brass-soft">{{ Math.floor(xpPercent) }}%</span>
+          <span class="fox-mono inline-block w-9 text-right text-xs font-bold text-glass-brass-soft">{{ Math.floor(xpPercent) }}%</span>
         </div>
       </GlassFrame>
     </Transition>
