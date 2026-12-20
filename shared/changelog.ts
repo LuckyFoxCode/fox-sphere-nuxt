@@ -19,6 +19,41 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.21.1',
+    date: '2026-12-20',
+    title: {
+      ru: 'Главная страница: статус эфира, праздники и мобильная вёрстка',
+      en: 'Home page: live status card, holiday banner & mobile layout',
+      uk: 'Головна сторінка: статус ефіру, свята та мобільна верстка',
+    },
+    items: [
+      {
+        kind: 'fixed',
+        text: {
+          ru: 'Исправлено вылезание блока героев и названия стрима за край экрана на телефонах, а также тесная шапка на узких экранах.',
+          en: 'Fixed the Channel heroes card and stream title overflowing on phones, and tightened the header on narrow screens.',
+          uk: 'Виправлено вихід блока героїв та назви стріму за край екрана на телефонах, а також тісну шапку на вузьких екранах.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Статус эфира вынесен в читаемую карточку вровень с праздничной плашкой (на телефоне — выше героев); поправлены контраст и размер календарика до Нового года, снег убран за контент, у цен героев добавлены иконки монет и прямые ссылки.',
+          en: 'Stream status is now a legible card paired with the seasonal banner (above heroes on mobile); improved contrast and sizing on the New Year calendar, moved snow behind content, and added coin icons and anchor links for heroes.',
+          uk: 'Статус ефіру винесено в читабельну картку врівень зі святковою плашкою (на телефоні — вище героїв); покращено контраст і розмір календарика до Нового року, сніг прибрано за контент, біля цін героїв додано іконки монет і прямі посилання.',
+        },
+      },
+      {
+        kind: 'fixed',
+        text: {
+          ru: 'Новогодняя тема теперь автоматически идёт до 9 января включительно, чтобы не пересекаться с годовщиной партнёрки (с 10 января).',
+          en: 'The New Year theme now runs through January 9 so it no longer overlaps with the affiliate anniversary starting January 10.',
+          uk: 'Новорічна тема тепер автоматично триває до 9 січня включно, щоб не перетинатися з річницею партнерства (з 10 січня).',
+        },
+      },
+    ],
+  },
+  {
     version: '0.21.0',
     date: '2026-12-20',
     title: {

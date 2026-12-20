@@ -33,7 +33,7 @@ onMounted(() => {
   <UApp :locale="uiLocale">
     <div class="flex min-h-screen flex-col bg-default text-default">
       <SiteHeader />
-      <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main class="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <slot />
       </main>
       <SiteFooter />

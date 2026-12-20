@@ -8,7 +8,7 @@ const christmas = useSiteChristmas();
 </script>
 
 <template>
-  <span class="inline-flex items-center" :class="large ? 'gap-4' : 'gap-2.5'">
+  <span class="inline-flex items-center" :class="large ? 'gap-4' : 'gap-2 sm:gap-2.5'">
     <span
       class="relative flex shrink-0 items-center justify-center bg-primary/15 text-primary ring-1 ring-primary/30"
       :class="large ? 'size-16 rounded-2xl sm:size-20' : 'size-8 rounded-lg'"
@@ -30,7 +30,7 @@ const christmas = useSiteChristmas();
     <span class="relative inline-block leading-none whitespace-nowrap">
       <span
         class="font-bold text-highlighted"
-        :class="large ? (label ? 'text-4xl sm:text-6xl' : 'text-5xl sm:text-6xl') : 'text-lg'"
+        :class="large ? (label ? 'text-4xl sm:text-6xl' : 'text-5xl sm:text-6xl') : 'text-base min-[380px]:text-lg'"
       >
         {{ label ?? 'Fox Sphere' }}
       </span>

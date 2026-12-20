@@ -45,6 +45,7 @@ export const ru = {
     noGame: 'Игра не указана',
     watching: '{n} смотрят',
     watch: 'Смотреть',
+    openTwitch: 'Открыть Twitch',
     offlineText: 'Эфира нет. Загляните позже или напишите в чат на Twitch.',
     unknownText: 'Откройте Twitch, чтобы проверить самим.',
     topTitle: 'Топ-5 по монетам',
