@@ -254,26 +254,31 @@ onBeforeUnmount(() => {
 
 <template>
   <Transition name="arena-fade">
-    <div
+    <GlassFrame
       v-show="visible"
-      class="font-quicksand pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 rounded-2xl border-2 border-sticker-edge bg-sticker-body/95 text-sticker-ink shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+      surface="strong"
+      class="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 overflow-hidden rounded-2xl"
       :style="{ width: RAID_ARENA_WIDTH + 'px' }"
     >
-      <div class="flex items-center justify-between gap-3 border-b-2 border-sticker-edge/60 px-4 py-2.5">
-        <div class="text-base font-extrabold tracking-wide uppercase">Босс · {{ bossName }}</div>
-        <div class="truncate text-base font-bold text-sticker-ink/85">{{ source }}</div>
+      <div
+        class="flex items-center justify-between gap-3 border-b px-4 py-2.5"
+        style="border-color: var(--glass-divider)"
+      >
+        <div class="text-base font-bold tracking-wide text-rose-200 uppercase">Босс · {{ bossName }}</div>
+        <div class="truncate text-base font-semibold text-zinc-300/90">{{ source }}</div>
       </div>
 
       <div
         v-if="store.phase === 'joining' || store.maxHp > 0"
-        class="border-b-2 border-sticker-edge/60 px-4 py-2.5"
+        class="border-b px-4 py-2.5"
+        style="border-color: var(--glass-divider)"
       >
         <div
           v-if="store.phase === 'joining'"
           class="flex flex-col gap-y-1.5"
         >
-          <div class="flex items-center justify-between text-lg font-extrabold">
-            <span class="text-2xl" :class="zone === 'hot' ? 'prompt-hurry' : ''">Пиши <span class="rounded-md bg-sticker-track px-2.5 py-0.5 text-sticker-mint">!boss</span> и вступай в бой</span>
+          <div class="flex items-center justify-between text-lg font-bold text-white">
+            <span class="text-2xl" :class="zone === 'hot' ? 'prompt-hurry' : ''">Пиши <span class="fox-mono rounded-md border border-amber-200/30 bg-amber-200/14 px-2.5 py-0.5 text-glass-brass-text">!boss</span> и вступай в бой</span>
           </div>
         </div>
         <div
@@ -304,14 +309,14 @@ onBeforeUnmount(() => {
         >
           <div aria-hidden="true" class="invisible w-16" />
           <div
-            class="timer-orb relative flex size-[124px] items-center justify-center rounded-full border-2 border-sticker-edge bg-sticker-body/95 shadow-[0_8px_18px_rgba(0,0,0,0.5)]"
+            class="timer-orb relative flex size-[124px] items-center justify-center rounded-full border-2 border-amber-200/45 bg-glass-obsidian/92 shadow-[0_8px_22px_rgba(0,0,0,0.58)]"
             :class="[`zone-${zone}`]"
           >
             <svg
               class="absolute inset-0 -rotate-90"
               viewBox="0 0 124 124"
             >
-              <circle cx="62" cy="62" :r="RING_RADIUS" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="8" />
+              <circle cx="62" cy="62" :r="RING_RADIUS" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="8" />
               <circle
                 cx="62"
                 cy="62"
@@ -325,28 +330,28 @@ onBeforeUnmount(() => {
               />
             </svg>
             <div class="relative flex flex-col items-center">
-              <span class="text-[10px] font-bold tracking-wider uppercase text-sticker-ink/70">{{ timerLabel }}</span>
+              <span class="text-[10px] font-bold tracking-wider text-zinc-400 uppercase">{{ timerLabel }}</span>
               <span
                 :key="timerText"
-                class="timer-digits text-4xl leading-none font-extrabold tabular-nums"
+                class="timer-digits fox-mono text-4xl leading-none font-bold text-white"
                 :class="zone === 'hot' ? 'text-sticker-rose' : zone === 'warn' ? 'text-[#e6b450]' : ''"
               >{{ timerText }}</span>
             </div>
           </div>
-          <div class="w-16 rounded-xl border-2 border-sticker-edge bg-sticker-track px-3 py-1.5 text-center text-xl font-extrabold tabular-nums shadow-[0_6px_14px_rgba(0,0,0,0.4)]">
+          <div class="fox-mono w-16 rounded-xl border-2 border-amber-200/30 bg-glass-obsidian/90 px-2.5 py-1.5 text-center text-lg font-bold text-glass-brass-text shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
             ⚔ {{ store.count }}
           </div>
         </div>
 
-        <!-- Облачко босса: одно за раз, над головой справа -->
+        <!-- Облачко босса: одно за раз, над головой справа (тёплая кремовая бумага, как у героев) -->
         <Transition name="arena-fade">
           <div
             v-if="bossSays"
             :key="bossSays"
-            class="absolute top-3 right-5 max-w-[250px] rounded-2xl border-2 border-sticker-edge bg-[#f2ecf6] px-4 py-2 text-base font-extrabold text-[#2b2630] shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
+            class="absolute top-3 right-5 max-w-[250px] rounded-2xl border border-[#141720]/25 bg-[#f2e7d2] px-4 py-2 text-base font-bold text-[#181a22] shadow-[0_8px_20px_rgba(0,0,0,0.48)]"
           >
             {{ bossSays }}
-            <span class="absolute -bottom-2.5 right-12 size-4 rotate-45 border-r-2 border-b-2 border-sticker-edge bg-[#f2ecf6]" />
+            <span class="absolute right-12 -bottom-2.5 size-4 rotate-45 border-r border-b border-[#141720]/25 bg-[#f2e7d2]" />
           </div>
         </Transition>
 
@@ -363,7 +368,7 @@ onBeforeUnmount(() => {
         >
           <span
             :key="finalCount"
-            class="final-count text-[150px] leading-none font-black text-sticker-rose"
+            class="final-count fox-mono text-[150px] leading-none font-black text-sticker-rose"
           >{{ finalCount }}</span>
         </div>
 
@@ -371,7 +376,7 @@ onBeforeUnmount(() => {
         <div class="absolute top-2 left-3 flex flex-col items-start gap-1.5">
           <ol
             v-if="store.phase === 'fighting' && liveTop.length > 0"
-            class="min-w-44 rounded-lg border-2 border-sticker-edge bg-sticker-body/80 px-2.5 py-1.5 text-sm font-bold"
+            class="fox-glass-pill min-w-44 rounded-xl px-2.5 py-1.5 text-sm font-semibold text-zinc-100"
           >
             <li
               v-for="(entry, index) in liveTop"
@@ -379,12 +384,12 @@ onBeforeUnmount(() => {
               class="flex items-center justify-between gap-3"
             >
               <span class="truncate">{{ index + 1 }}. {{ entry.name }}</span>
-              <span class="tabular-nums text-sticker-mint">{{ entry.damage }}</span>
+              <span class="fox-mono text-glass-brass-soft">{{ entry.damage }}</span>
             </li>
           </ol>
           <div
             v-if="crowdCount > 0"
-            class="rounded-md bg-sticker-track px-2 py-1 text-sm font-bold"
+            class="fox-glass-pill rounded-lg px-2 py-1 text-sm font-semibold text-zinc-200"
           >
             +{{ crowdCount }} бойцов
           </div>
@@ -395,7 +400,7 @@ onBeforeUnmount(() => {
             v-if="banner"
             class="absolute inset-x-0 top-24 flex justify-center"
           >
-            <div class="rounded-xl border-2 border-sticker-edge bg-sticker-rose px-6 py-1.5 text-2xl font-extrabold tracking-wider text-[#2e1620] uppercase shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
+            <div class="rounded-xl border-2 border-rose-400/75 bg-rose-950/92 px-6 py-1.5 text-2xl font-extrabold tracking-wider text-rose-100 uppercase shadow-[0_8px_20px_rgba(0,0,0,0.55)]">
               {{ banner }}
             </div>
           </div>
@@ -407,7 +412,7 @@ onBeforeUnmount(() => {
           :boss-name="bossName"
         />
       </div>
-    </div>
+    </GlassFrame>
   </Transition>
 </template>
 

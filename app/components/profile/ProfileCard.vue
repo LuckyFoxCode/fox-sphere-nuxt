@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Карточка из !profile, перенесена из старого fox-sphere. Это бумага, а не графит: карточка — контент про
-// одного зрителя, поэтому она берёт анатомию сообщения чата — тёмная полоса роли над светлым телом.
+// Карточка из !profile в теме Fox Glass: тёмная RPG-карточка с цветным акцентом роли в шапке и рамке,
+// медальон ранга, портрет героя, полосы XP и сетка статов/достижений.
 // Цвета роли и титул считаются теми же функциями, что в чате, чтобы карточка не называла роль,
 // которой нет у сообщения.
 import {
@@ -42,20 +42,51 @@ const role = computed<ChatRole>(() =>
     isFollower: props.profile.isFollower,
   }),
 );
-const roleStyle = computed(() => CHAT_ROLE_STYLES[role.value]);
+
+const ROLE_ACCENT: Record<ChatRole, { border: string; headerBg: string }> = {
+  broadcaster: {
+    border: 'rgba(251, 113, 133, 0.72)',
+    headerBg: 'linear-gradient(90deg, rgba(159, 18, 57, 0.85) 0%, rgba(136, 19, 55, 0.55) 60%, rgba(14, 16, 23, 0.9) 100%)',
+  },
+  bot: {
+    border: 'rgba(163, 230, 53, 0.68)',
+    headerBg: 'linear-gradient(90deg, rgba(63, 98, 18, 0.85) 0%, rgba(54, 83, 20, 0.55) 60%, rgba(14, 16, 23, 0.9) 100%)',
+  },
+  mod: {
+    border: 'rgba(74, 222, 128, 0.68)',
+    headerBg: 'linear-gradient(90deg, rgba(22, 101, 52, 0.85) 0%, rgba(20, 83, 45, 0.55) 60%, rgba(14, 16, 23, 0.9) 100%)',
+  },
+  vip: {
+    border: 'rgba(244, 114, 182, 0.68)',
+    headerBg: 'linear-gradient(90deg, rgba(157, 23, 77, 0.85) 0%, rgba(131, 24, 67, 0.55) 60%, rgba(14, 16, 23, 0.9) 100%)',
+  },
+  sub: {
+    border: 'rgba(192, 132, 252, 0.68)',
+    headerBg: 'linear-gradient(90deg, rgba(107, 33, 168, 0.85) 0%, rgba(88, 28, 135, 0.55) 60%, rgba(14, 16, 23, 0.9) 100%)',
+  },
+  follower: {
+    border: 'rgba(34, 211, 238, 0.6)',
+    headerBg: 'linear-gradient(90deg, rgba(21, 94, 117, 0.82) 0%, rgba(22, 78, 99, 0.52) 60%, rgba(14, 16, 23, 0.9) 100%)',
+  },
+  viewer: {
+    border: 'rgba(235, 204, 148, 0.44)',
+    headerBg: 'linear-gradient(90deg, rgba(39, 39, 46, 0.9) 0%, rgba(20, 23, 32, 0.9) 100%)',
+  },
+};
+const roleAccent = computed(() => ROLE_ACCENT[role.value]);
 
 const hero = computed(() => (props.profile.heroId ? getHeroById(props.profile.heroId) : null));
 const portraitStyle = computed(() => (props.profile.heroId ? buildHeroPortraitStyle(props.profile.heroId) : {}));
 
 /**
- * Четыре стата героя: знак стата и число. Цвет — у знака, число остаётся графитовым. Шейд 700 держит
- * контраст 4.4:1 на любой из семи бумаг ролей. Размер оптический: щит нарисован на сетке 24, остальные на 512.
+ * Четыре стата героя: знак стата и число. На тёмной карточке иконки светлые (шейд 300), как в LevelUpCard.
+ * Размер оптический: щит нарисован на сетке 24, остальные на 512.
  */
 const HERO_STAT_LABELS = [
-  { key: 'health', label: 'hp', icon: IconHeartPlus, iconClass: 'size-4.5 text-rose-700' },
-  { key: 'attack', label: 'atk', icon: IconSword, iconClass: 'size-4.5 text-orange-700' },
-  { key: 'defense', label: 'def', icon: IconShield, iconClass: 'size-5 text-sky-700' },
-  { key: 'speed', label: 'spd', icon: IconBoot, iconClass: 'size-4.5 text-emerald-700' },
+  { key: 'health', label: 'hp', icon: IconHeartPlus, iconClass: 'size-4.5 text-rose-300' },
+  { key: 'attack', label: 'atk', icon: IconSword, iconClass: 'size-4.5 text-orange-300' },
+  { key: 'defense', label: 'def', icon: IconShield, iconClass: 'size-5 text-sky-300' },
+  { key: 'speed', label: 'spd', icon: IconBoot, iconClass: 'size-4.5 text-emerald-300' },
 ] as const satisfies readonly { key: keyof HeroStats; label: string; icon: Component | string; iconClass: string }[];
 
 /** Статы на том уровне, что у зрителя, а не базовые из магазина; дробные округляются. */
@@ -75,22 +106,6 @@ const xpProgress = computed(() => {
   return Math.min(Math.max(percentage, 0), 100);
 });
 
-const XP_CELL_COUNT = 40;
-/** Плоские ячейки, не пилюля: последняя заполненная мятная, остальные розовые. */
-const XP_CELL_CLASSES = {
-  lead: 'bg-sticker-mint',
-  filled: 'bg-sticker-rose',
-  empty: 'bg-text-inverse/15',
-} as const;
-const xpCells = computed(() => {
-  const filled = Math.floor((xpProgress.value / 100) * XP_CELL_COUNT);
-  return Array.from({ length: XP_CELL_COUNT }, (_, index) => {
-    if (index >= filled) return XP_CELL_CLASSES.empty;
-    if (index === filled - 1) return XP_CELL_CLASSES.lead;
-    return XP_CELL_CLASSES.filled;
-  });
-});
-
 const formatNumber = (value: number): string => value.toLocaleString('en-US');
 
 /** Опыт героя до следующего уровня; на потолке уровня полоса полная и подписана max. */
@@ -102,19 +117,12 @@ const heroXp = computed(() => {
   const have = Math.min(props.profile.heroXp ?? 0, need);
   return { figures: `${formatNumber(have)} / ${formatNumber(need)}`, progress: (have / need) * 100 };
 });
-const HERO_XP_CELLS = 20;
-const heroXpCells = computed(() => {
-  const filled = Math.floor(((heroXp.value?.progress ?? 0) / 100) * HERO_XP_CELLS);
-  return Array.from({ length: HERO_XP_CELLS }, (_, index) =>
-    index >= filled ? XP_CELL_CLASSES.empty : index === filled - 1 ? XP_CELL_CLASSES.lead : XP_CELL_CLASSES.filled,
-  );
-});
 const xpFigures = computed(() => `${formatNumber(props.profile.xp)} / ${formatNumber(props.profile.maxXp)}`);
 
 const numbers = computed(() => [
-  { key: 'coins', label: 'coins', value: formatNumber(props.profile.coins) },
-  { key: 'best-streak', label: 'best streak', value: `${props.profile.bestStreak ?? '—'}` },
-  { key: 'golden', label: 'golden', value: `${props.profile.goldenBeers}` },
+  { key: 'coins', label: 'coins', value: formatNumber(props.profile.coins), valueClass: 'text-glass-brass-text' },
+  { key: 'best-streak', label: 'best streak', value: `${props.profile.bestStreak ?? '—'}`, valueClass: 'text-white' },
+  { key: 'golden', label: 'golden', value: `${props.profile.goldenBeers}`, valueClass: 'text-glass-brass-soft' },
 ]);
 
 /**
@@ -149,26 +157,24 @@ const achievementSlots = computed(() =>
 </script>
 
 <template>
-  <PaperFrame
-    class="w-96 bg-linear-to-b text-text-inverse"
-    :class="roleStyle.body"
+  <GlassFrame
+    surface="strong"
+    class="w-96 overflow-hidden rounded-2xl"
+    :style="{ borderColor: roleAccent.border }"
   >
     <div
-      class="flex items-center gap-x-2 border-b-2 border-slate-800 bg-linear-to-r px-3 py-2"
-      :class="roleStyle.header"
+      class="flex items-center gap-x-2.5 border-b px-3 py-2"
+      :style="{ background: roleAccent.headerBg, borderColor: 'var(--glass-divider)' }"
     >
       <component
         :is="rankBadge"
-        class="size-12 shrink-0"
+        class="size-12 shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]"
       />
 
       <span class="min-w-0 flex-1">
-        <!-- Мягкая полупрозрачная плашка: градиент титула не сливается с цветом шапки роли, но и не бросается в глаза -->
-        <span
-          class="inline-block max-w-full truncate rounded-md bg-slate-900/55 px-2 py-1 align-middle"
-        >
+        <span class="inline-block max-w-full truncate rounded-lg border border-white/10 bg-zinc-950/60 px-2.5 py-1 align-middle">
           <span
-            class="bg-clip-text text-base leading-none font-extrabold tracking-widest text-transparent uppercase"
+            class="bg-clip-text text-[15px] leading-none font-extrabold tracking-widest text-transparent uppercase"
             :style="{ backgroundImage: rank.gradient }"
           >
             {{ rank.rankTitle }}
@@ -176,19 +182,20 @@ const achievementSlots = computed(() =>
         </span>
       </span>
 
-      <LevelBadge
-        :level="profile.lvl"
-        :is-broadcaster="profile.isBroadcaster"
-        :size="48"
-        class="shrink-0"
-      />
+      <div class="fox-medallion-ring flex size-13 shrink-0 items-center justify-center rounded-full">
+        <LevelBadge
+          :level="profile.lvl"
+          :is-broadcaster="profile.isBroadcaster"
+          :size="46"
+        />
+      </div>
     </div>
 
-    <div class="flex flex-col gap-y-3 px-3 pt-3 pb-3.5">
-      <div class="flex gap-x-6">
+    <div class="flex flex-col gap-y-3 px-3.5 pt-3.5 pb-4">
+      <div class="flex gap-x-4">
         <div
-          class="size-40 shrink-0 overflow-hidden rounded-full border-2 bg-white/55"
-          :class="roleStyle.frame"
+          class="size-36 shrink-0 overflow-hidden rounded-full border-2 bg-zinc-950/65 shadow-[0_8px_22px_rgba(0,0,0,0.55)]"
+          :style="{ borderColor: roleAccent.border }"
         >
           <div
             v-if="profile.heroId"
@@ -199,16 +206,16 @@ const achievementSlots = computed(() =>
           />
           <div
             v-else
-            class="flex size-full flex-col items-center justify-center"
+            class="flex size-full flex-col items-center justify-center text-zinc-400"
           >
-            <span class="text-[9px] font-bold tracking-[0.2em] uppercase opacity-45">hero</span>
-            <span class="text-xs font-bold opacity-70">none</span>
+            <span class="text-[9px] font-bold tracking-[0.2em] uppercase opacity-70">hero</span>
+            <span class="text-xs font-bold">none</span>
           </div>
         </div>
 
-        <div class="flex min-w-0 flex-1 flex-col gap-y-1 pt-2">
+        <div class="flex min-w-0 flex-1 flex-col gap-y-1.5 pt-1">
           <span
-            class="truncate text-lg leading-none font-extrabold"
+            class="fox-text-shadow truncate text-lg leading-tight font-bold"
             :style="{ color: profile.color }"
           >
             {{ profile.displayName }}
@@ -216,7 +223,7 @@ const achievementSlots = computed(() =>
 
           <div
             v-if="profile.duel && (profile.duel.title || profile.duel.wins > 0)"
-            class="truncate text-[13px] leading-none font-bold tracking-[0.06em] uppercase opacity-80"
+            class="truncate text-[12px] leading-none font-semibold tracking-[0.06em] text-glass-brass-soft uppercase"
           >
             ⚔ {{ profile.duel.title ?? 'Duels' }} · {{ profile.duel.wins }} wins
           </div>
@@ -228,70 +235,66 @@ const achievementSlots = computed(() =>
             <span
               v-for="flag in roleFlags"
               :key="flag.key"
-              class="rounded-md border-2 px-1.5 pt-0.5 pb-px text-[10px] leading-none font-bold tracking-[0.08em] uppercase"
+              class="rounded-md border px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-[0.08em] uppercase"
               :class="flag.classes"
             >
               {{ flag.label }}
             </span>
           </div>
 
-          <div class="mt-auto flex flex-col gap-y-1.5 rounded-lg border-2 border-white/70 bg-white/55 px-2.5 py-1.5">
+          <div class="mt-auto flex flex-col gap-y-1.5 rounded-xl border border-amber-200/18 bg-white/6 px-2.5 py-2">
             <div class="flex items-baseline justify-between gap-x-2">
-              <span class="truncate text-xl leading-none font-extrabold">{{ hero?.name ?? 'No hero yet' }}</span>
+              <span class="truncate text-lg leading-none font-bold text-white">{{ hero?.name ?? 'No hero yet' }}</span>
               <span
                 v-if="hero"
-                class="shrink-0 text-sm leading-none font-bold tracking-[0.08em] uppercase opacity-75"
+                class="fox-mono shrink-0 text-xs leading-none font-semibold tracking-[0.06em] text-glass-brass-soft uppercase"
               >
                 lvl {{ profile.heroLevel ?? 1 }}
               </span>
             </div>
             <template v-if="heroXp">
               <div
-                class="flex h-2 w-full items-center gap-px"
+                class="h-1.5 w-full overflow-hidden rounded-full bg-white/12"
                 role="progressbar"
                 :aria-valuenow="Math.round(heroXp.progress)"
                 aria-valuemin="0"
                 aria-valuemax="100"
                 :aria-label="`${hero?.name} xp`"
               >
-                <span
-                  v-for="(cell, index) in heroXpCells"
-                  :key="index"
-                  class="h-full flex-1 rounded-xs"
-                  :class="cell"
+                <div
+                  class="fox-xp-bar h-full rounded-full"
+                  :style="{ width: `${heroXp.progress}%` }"
                 />
               </div>
-              <span class="text-[13px] leading-none font-bold tabular-nums opacity-75">hero xp {{ heroXp.figures }}</span>
+              <span class="fox-mono text-[11px] leading-none font-medium text-zinc-300/85">hero xp {{ heroXp.figures }}</span>
             </template>
           </div>
         </div>
       </div>
 
-      <div class="flex flex-col gap-y-1">
+      <div class="flex flex-col gap-y-1.5">
         <div class="flex items-baseline justify-between">
-          <span class="flex items-center gap-x-1 text-[9.5px] font-bold tracking-[0.17em] uppercase opacity-55">
+          <span class="flex items-center gap-x-1 text-[10px] font-bold tracking-[0.17em] text-zinc-400 uppercase">
             <IconLightning
               aria-hidden="true"
-              class="size-3"
+              class="size-3 text-glass-brass"
             />
             xp
           </span>
-          <span class="text-[11px] leading-none font-bold tabular-nums">{{ xpFigures }}</span>
+          <span class="fox-mono text-[11px] leading-none font-semibold text-glass-brass-soft">{{ xpFigures }}</span>
         </div>
 
         <div
-          class="flex h-2 w-full items-center gap-0.5"
+          class="h-2 w-full overflow-hidden rounded-full bg-white/12"
           role="progressbar"
           :aria-valuenow="Math.round(xpProgress)"
           aria-valuemin="0"
           aria-valuemax="100"
           :aria-label="`${profile.displayName} xp`"
         >
-          <span
-            v-for="(cell, index) in xpCells"
-            :key="index"
-            class="h-full flex-1 rounded-xs"
-            :class="cell"
+          <div
+            class="fox-xp-bar h-full rounded-full"
+            :style="{ width: `${xpProgress}%` }"
           />
         </div>
       </div>
@@ -301,7 +304,7 @@ const achievementSlots = computed(() =>
           v-for="stat in heroStats"
           :key="stat.key"
           :data-stat="stat.key"
-          class="flex items-center justify-between gap-x-1.5 rounded-lg border-2 border-white/70 bg-white/55 px-2.5 py-1.5"
+          class="flex items-center justify-between gap-x-1 rounded-xl border border-white/10 bg-white/6 px-2 py-2"
         >
           <component
             :is="stat.icon"
@@ -309,9 +312,9 @@ const achievementSlots = computed(() =>
             class="shrink-0"
             :class="stat.iconClass"
           />
-          <div class="flex flex-col gap-y-0.5">
-            <span class="text-[9px] leading-none font-bold tracking-[0.17em] uppercase opacity-50">{{ stat.label }}</span>
-            <span class="text-sm leading-none font-bold tabular-nums">{{ stat.value }}</span>
+          <div class="flex flex-col items-end gap-y-0.5">
+            <span class="text-[9px] leading-none font-bold tracking-[0.16em] text-zinc-400 uppercase">{{ stat.label }}</span>
+            <span class="fox-mono text-sm leading-none font-bold text-white">{{ stat.value }}</span>
           </div>
         </div>
       </div>
@@ -320,17 +323,17 @@ const achievementSlots = computed(() =>
         <div
           v-for="stat in numbers"
           :key="stat.key"
-          class="flex flex-col items-center gap-y-0.5 rounded-lg border-2 border-white/70 bg-white/55 py-1"
+          class="flex flex-col items-center gap-y-1 rounded-xl border border-white/10 bg-white/6 py-1.5"
         >
-          <span class="text-[9px] font-bold tracking-[0.17em] uppercase opacity-50">{{ stat.label }}</span>
-          <span class="text-sm leading-none font-bold tabular-nums">{{ stat.value }}</span>
+          <span class="text-[9px] leading-none font-bold tracking-[0.16em] text-zinc-400 uppercase">{{ stat.label }}</span>
+          <span class="fox-mono text-sm leading-none font-bold" :class="stat.valueClass">{{ stat.value }}</span>
         </div>
       </div>
 
       <div class="flex flex-col gap-y-1.5">
         <span class="flex items-center justify-between">
-          <span class="text-[10px] font-bold tracking-[0.17em] uppercase opacity-65">achievements</span>
-          <span class="rounded-md border-2 border-white/70 bg-white/55 px-1.5 py-0.5 text-[11px] leading-none font-bold tabular-nums">
+          <span class="text-[10px] font-bold tracking-[0.17em] text-zinc-400 uppercase">achievements</span>
+          <span class="fox-mono rounded-md border border-amber-200/20 bg-white/6 px-1.5 py-0.5 text-[11px] leading-none font-bold text-glass-brass-text">
             {{ profile.earned }} / {{ ACHIEVEMENT_TOTAL }}
           </span>
         </span>
@@ -339,8 +342,8 @@ const achievementSlots = computed(() =>
           <div
             v-for="(slot, index) in achievementSlots"
             :key="slot ? slot.category : `empty-${index}`"
-            class="flex aspect-square items-center justify-center rounded-lg border-2"
-            :class="slot ? 'border-transparent bg-white/35' : 'border-dashed border-text-inverse/20'"
+            class="flex aspect-square items-center justify-center rounded-xl border"
+            :class="slot ? 'border-amber-200/20 bg-white/6 p-1' : 'border-dashed border-white/15 bg-white/[0.02]'"
           >
             <template v-if="slot">
               <img
@@ -361,5 +364,5 @@ const achievementSlots = computed(() =>
         </div>
       </div>
     </div>
-  </PaperFrame>
+  </GlassFrame>
 </template>

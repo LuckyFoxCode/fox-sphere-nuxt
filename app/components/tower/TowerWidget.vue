@@ -94,14 +94,18 @@ onBeforeUnmount(() => {
 
 <template>
   <Transition name="arena-fade">
-    <div
+    <GlassFrame
       v-show="visible"
-      class="font-quicksand pointer-events-none absolute right-3 bottom-64 rounded-2xl border-2 border-sticker-edge bg-sticker-body/95 text-sticker-ink shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+      surface="strong"
+      class="pointer-events-none absolute right-3 bottom-64 overflow-hidden rounded-2xl"
       :style="{ width: ARENA_WIDTH + 'px' }"
     >
-      <div class="flex items-center justify-between gap-3 border-b-2 border-sticker-edge/60 px-4 py-2.5">
-        <div class="text-base font-extrabold tracking-wide uppercase">{{ title }}</div>
-        <div class="truncate text-base font-bold text-sticker-ink/85">{{ fight?.displayName }}</div>
+      <div
+        class="flex items-center justify-between gap-3 border-b px-4 py-2.5"
+        style="border-color: var(--glass-divider)"
+      >
+        <div class="text-base font-bold tracking-wide text-glass-brass-text uppercase">{{ title }}</div>
+        <div class="truncate text-base font-semibold text-zinc-300/90">{{ fight?.displayName }}</div>
       </div>
 
       <div
@@ -135,8 +139,8 @@ onBeforeUnmount(() => {
             class="absolute inset-x-0 top-1/3 flex justify-center"
           >
             <div
-              class="rounded-xl border-2 border-sticker-edge px-6 py-1.5 text-2xl font-extrabold tracking-wider uppercase shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
-              :class="result === 'win' ? 'bg-sticker-mint text-[#1b2b26]' : 'bg-sticker-rose text-[#2e1620]'"
+              class="rounded-xl border-2 px-6 py-1.5 text-2xl font-extrabold tracking-wider uppercase shadow-[0_8px_20px_rgba(0,0,0,0.5)]"
+              :class="result === 'win' ? 'border-teal-300/70 bg-teal-950/92 text-teal-200' : 'border-rose-400/70 bg-rose-950/92 text-rose-200'"
             >
               {{ result === 'win' ? 'Победа' : 'Поражение' }}
             </div>
@@ -146,18 +150,20 @@ onBeforeUnmount(() => {
 
       <div
         v-if="fight && !fight.mode"
-        class="border-t-2 border-sticker-edge/60 px-4 py-1.5"
+        class="border-t px-4 py-1.5"
+        style="border-color: var(--glass-divider)"
       >
         <TowerBonusChip :id="fight.bonus" />
       </div>
 
       <div
         v-if="fight?.queued.length"
-        class="truncate border-t-2 border-sticker-edge/60 px-4 py-1.5 text-[13px] font-semibold text-sticker-muted"
+        class="truncate border-t px-4 py-1.5 text-[13px] font-medium text-zinc-400"
+        style="border-color: var(--glass-divider)"
       >
         Дальше: {{ fight.queued.join(', ') }}
       </div>
-    </div>
+    </GlassFrame>
   </Transition>
 </template>
 

@@ -53,22 +53,22 @@ const command = computed(() =>
 
 <template>
   <div
-    class="bg-sticker-well flex w-60 flex-col items-center gap-y-3 rounded-2xl border-2 px-4 pt-4 pb-4"
+    class="bg-glass-obsidian/85 flex w-60 flex-col items-center gap-y-3 rounded-2xl border-2 px-4 pt-4 pb-4"
     :class="[
-      state === 'equipped' ? 'border-sticker-mint' : 'border-sticker-edge/30',
+      state === 'equipped' ? 'border-teal-300/65' : 'border-amber-200/18',
       dimmed ? 'opacity-80' : '',
     ]"
     :data-hero="hero.id"
     :data-state="state"
   >
     <div
-      class="bg-sticker-track border-sticker-edge size-36 shrink-0 overflow-hidden rounded-full border-2"
+      class="size-36 shrink-0 overflow-hidden rounded-full border-2 border-amber-200/40 bg-zinc-950/65 shadow-[0_8px_20px_rgba(0,0,0,0.45)]"
       :style="portraitStyle"
       role="img"
       :aria-label="hero.name"
     />
 
-    <span class="text-3xl leading-none font-extrabold">{{ hero.name }}</span>
+    <span class="text-3xl leading-none font-bold text-white">{{ hero.name }}</span>
 
     <div class="flex w-full flex-col gap-y-2">
       <div
@@ -83,8 +83,8 @@ const command = computed(() =>
           class="shrink-0"
           :class="row.iconClass"
         />
-        <span class="text-sticker-muted w-11 shrink-0 text-base font-bold tracking-wider">{{ row.label }}</span>
-        <span class="w-10 shrink-0 text-right text-xl leading-none font-extrabold tabular-nums">{{ row.value }}</span>
+        <span class="w-11 shrink-0 text-base font-bold tracking-wider text-zinc-400">{{ row.label }}</span>
+        <span class="fox-mono w-10 shrink-0 text-right text-xl leading-none font-bold text-white">{{ row.value }}</span>
         <span
           class="flex h-2.5 min-w-0 flex-1 items-center gap-0.5"
           aria-hidden="true"
@@ -93,7 +93,7 @@ const command = computed(() =>
             v-for="cell in BAR_CELLS"
             :key="cell"
             class="h-full flex-1 rounded-xs"
-            :class="cell <= row.filled ? row.bar : 'bg-sticker-track'"
+            :class="cell <= row.filled ? row.bar : 'bg-white/12'"
           />
         </span>
       </div>
@@ -102,44 +102,44 @@ const command = computed(() =>
     <div class="mt-1 flex w-full flex-col items-center gap-y-1.5">
       <div
         v-if="state === 'equipped'"
-        class="bg-sticker-mint text-sticker-body w-full rounded-xl py-2 text-center text-xl font-extrabold tracking-wide uppercase"
+        class="w-full rounded-xl border-2 border-teal-300/60 bg-teal-400/20 py-1.5 text-center text-xl font-bold tracking-wide text-teal-200 uppercase"
       >
         Equipped
       </div>
       <div
         v-else-if="state === 'owned'"
-        class="border-sticker-mint text-sticker-mint w-full rounded-xl border-2 py-1.5 text-center text-xl font-extrabold tracking-wide uppercase"
+        class="w-full rounded-xl border-2 border-teal-300/45 py-1.5 text-center text-xl font-bold tracking-wide text-teal-200/90 uppercase"
       >
         Owned
       </div>
       <div
         v-else-if="state === 'free'"
-        class="bg-sticker-edge text-sticker-body w-full rounded-xl py-2 text-center text-xl font-extrabold tracking-wide uppercase"
+        class="w-full rounded-xl border-2 border-amber-200/45 bg-amber-200/16 py-1.5 text-center text-xl font-bold tracking-wide text-glass-brass-text uppercase"
       >
         Free
       </div>
       <div
         v-else
         class="flex w-full items-center justify-center gap-x-2 rounded-xl py-1.5"
-        :class="state === 'affordable' ? 'bg-amber-300 text-stone-900' : 'border-sticker-rose text-sticker-rose border-2'"
+        :class="state === 'affordable' ? 'bg-glass-brass text-zinc-950' : 'border-2 border-rose-400/55 text-rose-300'"
       >
         <IconCoin
           aria-hidden="true"
           class="size-8"
-          :class="state === 'affordable' ? 'text-stone-900/80' : 'text-sticker-rose'"
+          :class="state === 'affordable' ? 'text-zinc-950/80' : 'text-rose-300'"
         />
-        <span class="text-3xl leading-none font-extrabold tabular-nums">{{ price }}</span>
+        <span class="fox-mono text-3xl leading-none font-bold">{{ price }}</span>
       </div>
 
       <span
         v-if="state === 'locked'"
-        class="text-sticker-rose text-base leading-none font-bold"
+        class="text-base leading-none font-bold text-rose-300"
       >
         need {{ shortfall.toLocaleString('en-US') }} more
       </span>
       <span
         v-else-if="state !== 'equipped' && state !== 'free'"
-        class="text-sticker-muted text-base leading-none font-semibold"
+        class="fox-mono text-sm leading-none font-medium text-zinc-400"
       >
         {{ command }}
       </span>

@@ -70,8 +70,8 @@
 
 1. **[ГОТОВО] Этап 1 — Фундамент:** токены `Fox Glass` и `@layer components` в `app/assets/css/main.css`, `@fontsource-variable/jetbrains-mono`, оболочка `app/components/GlassFrame.vue`, раздел `0.1 Fox Glass` в `docs/DESIGN.md`.
 2. **[ГОТОВО] Этап 2 — Основная сцена (`/overlay/scene`):** `OverlayHeader.vue` (`full` + `minimal` с вынесенным медальоном и звуком таймера в обоих режимах), `MusicWidget.vue` (`full` + `minimal` с полосой `2px`), `ChatWidget.vue` + `ChatMessageList.vue` + `ChatMessageItem.vue` (разнесённые ник и титул|роль, полоска роли `2px`, уникальные градиенты рангов), `EventSticker.vue`, `LevelUpCard.vue`, `HeroLevelUpCard.vue`, `AchievementCard.vue` (`ChestAlert.vue` не трогали), `ActiveHero.vue` (плотная табличка с рамкой роли и градиентом титула + диалоговый пузырь с хвостиком), `app/pages/overlay/scene.vue`.
-3. **[ДАЛЬШЕ] Этап 3 — Окна:** `ProfileCard.vue`, `ShopWindow.vue` + `ShopHeroCard.vue`, `LotteryScene.vue`, `LeaderboardWidget.vue`, `TowerWidget.vue`, `RaidBossWidget.vue`, две обёртки `RouletteWidget.vue`.
-4. **Этап 4 — Проверка и уборка:**
+3. **[ГОТОВО] Этап 3 — Окна:** `ProfileCard.vue`, `ShopWindow.vue` + `ShopHeroCard.vue`, `LotteryScene.vue` (+ `LotteryReel.vue`, `LotteryParticipants.vue`), `LeaderboardCard.vue`, `TowerWidget.vue` (+ `TowerHpBar.vue`, `TowerBonusChip.vue`), `RaidBossWidget.vue` (+ `RaidBossHpBar.vue`, `RaidBossResult.vue`), две обёртки `RouletteWidget.vue`.
+4. **[ДАЛЬШЕ] Этап 4 — Проверка и уборка:**
    - `pnpm typecheck`, `pnpm --filter bot typecheck`, `pnpm test`, `pnpm build`.
    - Визуальный осмотр `/overlay/scene` и всех окон на 1080p/1440p, на тёмном и ярком фонах (и проверка без `backdrop-filter`).
    - Поднять `package.json` до **`0.23.0`**, добавить запись `0.23.0` в `shared/changelog.ts` (`ru`, `en`, `uk`) и при необходимости в `shared/features.ts`.
