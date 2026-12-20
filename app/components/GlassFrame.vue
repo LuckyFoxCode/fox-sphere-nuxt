@@ -25,7 +25,7 @@ const SURFACE_CLASSES: Record<GlassSurface, string> = {
 };
 
 const frameClasses = computed(() => [
-  'relative font-rubik text-zinc-100',
+  'font-rubik text-zinc-100',
   highlight ? 'fox-glass-strong ring-1 ring-amber-200/45' : SURFACE_CLASSES[surface],
 ]);
 </script>

@@ -101,8 +101,9 @@
 }
 
 @layer components {
-  /* Базовые поверхности Fox Glass: вынесены в @layer components, чтобы утилиты Tailwind (rounded-*, p-*, flex-*) всегда их перекрывали */
+  /* Базовые поверхности Fox Glass: вынесены в @layer components, чтобы утилиты Tailwind (rounded-*, p-*, flex-*, absolute) всегда их перекрывали */
   .fox-glass {
+    position: relative;
     background: var(--glass-bg);
     border: 2px solid var(--glass-border);
     box-shadow:
@@ -110,6 +111,7 @@
       var(--glass-shadow);
   }
   .fox-glass-strong {
+    position: relative;
     background: var(--glass-bg-strong);
     border: 2px solid var(--glass-border);
     box-shadow:
@@ -117,11 +119,13 @@
       var(--glass-shadow);
   }
   .fox-glass-row {
+    position: relative;
     background: var(--glass-row-bg);
     border: 2px solid var(--glass-row-border);
     box-shadow: var(--glass-row-shadow);
   }
   .fox-glass-pill {
+    position: relative;
     background: var(--glass-pill-bg);
     border: 2px solid var(--glass-pill-border);
     box-shadow: var(--glass-row-shadow);
