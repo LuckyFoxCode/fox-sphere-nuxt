@@ -8,7 +8,9 @@ import { parseSeasonsJson, type SeasonStates, type SeasonUpdate } from '../../sh
 import {
   parseWidgetsJson,
   toHeaderMode,
+  toMusicMode,
   type HeaderMode,
+  type MusicMode,
   type WidgetId,
   type WidgetStates,
 } from '../../shared/widgets';
@@ -65,6 +67,19 @@ export const setHeaderMode = async (headerMode: HeaderMode): Promise<void> => {
     where: { id: STATE_ID },
     create: { id: STATE_ID, headerMode },
     update: { headerMode },
+  });
+};
+
+export const getMusicMode = async (): Promise<MusicMode> => {
+  const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { musicMode: true } });
+  return toMusicMode(row?.musicMode);
+};
+
+export const setMusicMode = async (musicMode: MusicMode): Promise<void> => {
+  await prisma.systemState.upsert({
+    where: { id: STATE_ID },
+    create: { id: STATE_ID, musicMode },
+    update: { musicMode },
   });
 };
 

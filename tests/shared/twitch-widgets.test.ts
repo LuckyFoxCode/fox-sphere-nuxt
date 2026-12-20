@@ -2,16 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { BOT_SCOPES, BROADCASTER_SCOPES, isSameAccount, scopesFor } from '../../shared/twitch';
 import {
   DEFAULT_HEADER_MODE,
+  DEFAULT_MUSIC_MODE,
   HEADER_MODES,
+  MUSIC_MODES,
   WIDGETS,
   WIDGET_GROUPS,
   defaultWidgets,
   isHeaderMode,
+  isMusicMode,
   isWidgetId,
   parseHeaderModeUpdate,
+  parseMusicModeUpdate,
   parseWidgetUpdate,
   parseWidgetsJson,
   toHeaderMode,
+  toMusicMode,
   toWidgets,
   widgetsOfGroup,
 } from '../../shared/widgets';
@@ -118,5 +123,27 @@ describe('режим шапки', () => {
     expect(parseHeaderModeUpdate({ mode: 'other' })).toBeNull();
     expect(parseHeaderModeUpdate({})).toBeNull();
     expect(parseHeaderModeUpdate(null)).toBeNull();
+  });
+});
+
+describe('режим плеера музыки', () => {
+  it('знает full и minimal, остальное приводит к умолчанию', () => {
+    expect(MUSIC_MODES).toEqual(['full', 'minimal']);
+    expect(DEFAULT_MUSIC_MODE).toBe('full');
+    expect(isMusicMode('full')).toBe(true);
+    expect(isMusicMode('minimal')).toBe(true);
+    expect(isMusicMode('compact')).toBe(false);
+    expect(isMusicMode(null)).toBe(false);
+    expect(toMusicMode('minimal')).toBe('minimal');
+    expect(toMusicMode('unknown')).toBe('full');
+    expect(toMusicMode(undefined)).toBe('full');
+  });
+
+  it('parseMusicModeUpdate принимает только известный режим', () => {
+    expect(parseMusicModeUpdate({ mode: 'minimal' })).toBe('minimal');
+    expect(parseMusicModeUpdate({ mode: 'full' })).toBe('full');
+    expect(parseMusicModeUpdate({ mode: 'other' })).toBeNull();
+    expect(parseMusicModeUpdate({})).toBeNull();
+    expect(parseMusicModeUpdate(null)).toBeNull();
   });
 });

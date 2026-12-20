@@ -341,30 +341,29 @@ onBeforeUnmount(() => {
 
           <div class="space-y-4">
             <!-- Текущий трек -->
-            <div v-if="current" class="flex items-start gap-3">
+            <div v-if="current" class="flex items-center gap-3.5">
               <img
                 :src="current.thumbnail"
                 :alt="current.title"
-                class="size-16 shrink-0 rounded-lg object-cover border border-default"
+                class="size-16 shrink-0 rounded-lg border border-default object-cover"
               />
               <div class="min-w-0 flex-1 space-y-1">
-                <div class="truncate text-sm font-semibold">{{ current.title }}</div>
-                <div class="truncate text-xs text-muted">{{ current.channelTitle }}</div>
-                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                <div class="truncate text-base font-semibold text-highlighted">{{ current.title }}</div>
+                <div class="truncate text-sm text-muted">{{ current.channelTitle }}</div>
+                <div class="pt-0.5">
                   <UBadge
-                    :color="current.source === 'request' ? 'info' : 'neutral'"
-                    variant="subtle"
-                    size="xs"
+                    v-if="current.source === 'request'"
+                    color="info"
+                    variant="soft"
+                    size="md"
+                    icon="i-lucide-user"
                   >
-                    {{
-                      current.source === 'request'
-                        ? `Заказ @${current.requestedBy}`
-                        : current.playlistTitle || 'Плейлист'
-                    }}
+                    {{ current.requestedBy ? `Заказ от @${current.requestedBy}` : 'Заказ зрителя' }}
                   </UBadge>
-                  <span class="text-xs text-muted tabular-nums">
-                    {{ formatTrackTime(progress.elapsedSec) }} / {{ formatTrackTime(progress.durationSec) }}
-                  </span>
+                  <div v-else class="flex min-w-0 items-center gap-1.5 text-xs text-muted">
+                    <UIcon name="i-lucide-list-music" class="size-3.5 shrink-0" />
+                    <span class="truncate">{{ current.playlistTitle ? `Плейлист: ${current.playlistTitle}` : 'Плейлист' }}</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -372,12 +371,19 @@ onBeforeUnmount(() => {
               Ничего не играет. Импортируйте плейлист или добавьте трек ниже и нажмите «Играть».
             </div>
 
-            <!-- Прогресс -->
-            <div v-if="current" class="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
-              <div
-                class="h-full bg-primary transition-[width] duration-300"
-                :style="{ width: `${Math.round(progress.ratio * 100)}%` }"
-              />
+            <!-- Прогресс и время -->
+            <div v-if="current" class="space-y-1.5">
+              <div class="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
+                <div
+                  class="h-full rounded-full bg-primary transition-[width] duration-300"
+                  :class="progress.ratio > 0 ? 'min-w-1.5' : ''"
+                  :style="{ width: `${Math.min(100, progress.ratio * 100)}%` }"
+                />
+              </div>
+              <div class="flex items-center justify-between text-xs text-muted tabular-nums">
+                <span>{{ formatTrackTime(progress.elapsedSec) }}</span>
+                <span>{{ progress.durationSec > 0 ? formatTrackTime(progress.durationSec) : 'Эфир' }}</span>
+              </div>
             </div>
 
             <!-- Кнопки управления (одна акцентная кнопка) -->
