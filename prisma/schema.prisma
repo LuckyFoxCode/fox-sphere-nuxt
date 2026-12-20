@@ -141,6 +141,7 @@ model SystemState {
   widgets           String? // JSON {id: boolean} — включённые виджеты сцены; null — значения по умолчанию из shared/widgets.ts
   headerMode        String? // full | minimal — вид шапки общей сцены; null — full (shared/widgets.ts)
   musicMode         String? // full | minimal — вид плеера музыки; null — full (shared/widgets.ts)
+  followGoalMode    String? // full | minimal — вид виджета Follow Goal; null — full (shared/widgets.ts)
   raidBossAuto      Boolean   @default(false) // вызывать босса, когда на канал пришёл рейд
   raidBossTimer     Boolean   @default(false) // раз за стрим, через несколько часов эфира
   raidBossRewardId  String? // id награды за баллы, созданной ботом (Twitch не даёт управлять чужими)

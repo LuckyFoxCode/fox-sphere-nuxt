@@ -14,6 +14,7 @@ import { createMusicReward } from './twitch/musicReward';
 import { getRaidBossCountdown, startRaidBossTimer } from './stream/raidBossTimer';
 import { configureMusicHooks, getMusicOverlayState, initMusicOnBoot } from './stream/music';
 import { createFollowerChecker, createFollowerList, startFollowerSync } from './twitch/followers';
+import { createFollowGoalSync } from './twitch/followGoal';
 import { startLanguageSync } from './core/language';
 import { prisma } from './core/db';
 import { installCrashGuards, pruneErrorLog } from './core/errorLog';
@@ -41,6 +42,7 @@ const playSpin = createSpinStage();
 
 // Заполняется ниже, когда бот включён: пульту админки для розыгрыша и фраз в чат нужен Twitch
 let liveBot: LiveBot | null = null;
+let getFollowGoal = (): ReturnType<ReturnType<typeof createFollowGoalSync>['getCurrent']> => null;
 
 await startLanguageSync();
 await initMusicOnBoot();
@@ -51,6 +53,7 @@ await startSocketServer({
   getXpBoost: getActiveXpBoost,
   getTimer: getActiveTimer,
   getRaidBossCountdown,
+  getFollowGoal: () => getFollowGoal(),
   getMusicState: getMusicOverlayState,
   playDevSpin: (result) => {
     // Эмулятор базу не трогает: банк в конце — тот, что пришёл в событии
@@ -146,6 +149,9 @@ if (!config.enabled) {
   const musicReward = createMusicReward(api, ensureBroadcaster);
   configureMusicHooks({ settle: musicReward.settle });
   const followerSync = startFollowerSync(api, ensureBroadcaster);
+  const followGoal = createFollowGoalSync(api, ensureBroadcaster);
+  getFollowGoal = followGoal.getCurrent;
+  followGoal.start();
   liveBot = {
     isChatConnected: () => chat.isConnected,
     say,
@@ -194,6 +200,9 @@ if (!config.enabled) {
     streamerId: config.streamerId,
     ensureBroadcaster,
     ...createAlertHandlers({ chat, channel, showBotMessage, isFollower, announcer, lastColor, raidBossReward, musicReward }),
+    onGoalBegin: followGoal.handleGoalUpdate,
+    onGoalProgress: followGoal.handleGoalUpdate,
+    onGoalEnd: followGoal.handleGoalEnd,
   });
 
   // Босс «раз за стрим»: только на боевом канале, в dev на тот же эфир уже смотрит боевой бот.
@@ -205,6 +214,7 @@ if (!config.enabled) {
   const shutdown = async () => {
     eventSub.stop();
     followerSync.stop();
+    followGoal.stop();
     raidBossTimer?.stop();
     chat.quit();
     await stopSocketServer();

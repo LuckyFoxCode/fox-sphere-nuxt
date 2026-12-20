@@ -6,6 +6,7 @@ import {
   isAddVipPayload,
   isChatMessagePayload,
   isFishingChestPayload,
+  isFollowGoalOrNull,
   isFollowPayload,
   isGoldenBeerPayload,
   isHeroChangedPayload,
@@ -35,6 +36,7 @@ import {
   type LotteryParticipantsPayload,
   type RouletteSpinResultPayload,
   type ServerToClientEvents,
+  type FollowGoalPayload,
   type StreamStatePayload,
   type TimerPayload,
   type RaidBossCountdownPayload,
@@ -100,6 +102,7 @@ type SocketSources = {
   getXpBoost: () => Promise<XpBoostPayload | null>;
   getTimer: () => Promise<TimerPayload | null>;
   getRaidBossCountdown: () => Promise<RaidBossCountdownPayload>;
+  getFollowGoal: () => FollowGoalPayload;
   getMusicState: () => MusicStatePayload;
   playDevSpin: (result: RouletteSpinResultPayload) => void;
   // Рейд-босс из эмулятора: false, если босс уже на арене
@@ -185,6 +188,16 @@ io.on('connection', (socket) => {
   socket.on('twitch:get-timer', async (ack) => {
     if (typeof ack !== 'function') return;
     ack(await loadTimer());
+  });
+  socket.on('twitch:get-follow-goal', (ack) => {
+    if (typeof ack !== 'function') return;
+    ack(sources.getFollowGoal());
+  });
+  socket.on('dev:follow-goal', relayDev(isFollowGoalOrNull, (payload) => emitEvent('twitch:follow-goal', payload)));
+  socket.on('dev:follow-goal-reset', (ack) => {
+    if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
+    emitEvent('twitch:follow-goal', sources.getFollowGoal());
+    ack?.({ ok: true });
   });
   socket.on('music:get-state', (ack) => {
     if (typeof ack !== 'function') return;

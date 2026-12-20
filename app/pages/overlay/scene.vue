@@ -32,6 +32,16 @@ onBeforeUnmount(() => {
       :show-raid-boss="widgets.on('raidboss')"
     />
 
+    <!-- Цель фолловеров из Twitch справа сверху под шапкой; режим full / minimal переключается в админке -->
+    <FollowGoalWidget
+      v-if="widgets.on('followgoal')"
+      :mode="widgets.followGoalMode.value"
+      :header-mode="widgets.headerMode.value"
+      :show-header="widgets.on('header')"
+      :show-timer="widgets.on('timer')"
+      :show-raid-boss="widgets.on('raidboss')"
+    />
+
     <!-- Плеер музыки слева сверху; режим full / minimal переключается в админке отдельно от шапки -->
     <div v-if="widgets.on('music')" class="absolute top-4 left-5 z-10">
       <MusicWidget :mode="widgets.musicMode.value" />

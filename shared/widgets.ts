@@ -24,6 +24,13 @@ export const WIDGETS = [
   { id: 'timer', group: 'base', title: 'Таймер', description: 'Таймер !timer в верхней шапке.', enabled: true },
   { id: 'header', group: 'base', title: 'Шапка стрима', description: 'Банк рулетки, уровень, XP стрима и буст XP справа сверху.', enabled: true },
   { id: 'music', group: 'base', title: 'Музыка', description: 'Плеер «Fox Radio» слева сверху: текущий трек из плейлиста или заказа за баллы.', enabled: true },
+  {
+    id: 'followgoal',
+    group: 'base',
+    title: 'Цель фолловеров',
+    description: 'Follow Goal из Twitch справа сверху под шапкой (нужно право channel:read:goals).',
+    enabled: false,
+  },
   { id: 'heroes', group: 'games', title: 'Герои', description: 'Герои зрителей ходят по нижнему краю.', enabled: true },
   { id: 'alerts', group: 'events', title: 'Алерты', description: 'Follow, рейды, награды и подписки снизу по центру.', enabled: true },
   { id: 'roulette', group: 'games', title: 'Рулетка', description: 'Лента призов и экран джекпота по команде !spin.', enabled: true },
@@ -73,6 +80,22 @@ export const toMusicMode = (value: unknown): MusicMode =>
 export const parseMusicModeUpdate = (body: unknown): MusicMode | null => {
   const mode = (body as { mode?: unknown } | null)?.mode;
   return isMusicMode(mode) ? mode : null;
+};
+
+// Вид виджета Follow Goal (`full` | `minimal`) — переключается в админке отдельно от шапки и плеера
+export const FOLLOW_GOAL_MODES = ['full', 'minimal'] as const;
+export type FollowGoalMode = (typeof FOLLOW_GOAL_MODES)[number];
+export const DEFAULT_FOLLOW_GOAL_MODE: FollowGoalMode = 'full';
+
+export const isFollowGoalMode = (value: unknown): value is FollowGoalMode =>
+  value === 'full' || value === 'minimal';
+
+export const toFollowGoalMode = (value: unknown): FollowGoalMode =>
+  isFollowGoalMode(value) ? value : DEFAULT_FOLLOW_GOAL_MODE;
+
+export const parseFollowGoalModeUpdate = (body: unknown): FollowGoalMode | null => {
+  const mode = (body as { mode?: unknown } | null)?.mode;
+  return isFollowGoalMode(mode) ? mode : null;
 };
 
 export const defaultWidgets = (): WidgetStates =>

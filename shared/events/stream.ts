@@ -1,3 +1,5 @@
+import type { FollowGoalState } from '../followers';
+
 // Состояние стрима для шапки. Поля те же, что у `stream:xp-updated` в старом fox-sphere:
 // `newXp` — весь накопленный XP стрима, `startXp` и `maxXp` — границы уровня `lvl`.
 export type StreamStatePayload = {
@@ -31,3 +33,6 @@ export type TimerPayload = {
 };
 
 export const TIMER_TITLE_MAX = 60;
+
+// Активная цель фолловеров из Twitch Creator Goals; `null` — цели нет или не удалось прочитать.
+export type FollowGoalPayload = FollowGoalState | null;
