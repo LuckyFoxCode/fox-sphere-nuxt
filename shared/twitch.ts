@@ -28,6 +28,7 @@ export const BROADCASTER_SCOPES = [
   'channel:manage:moderators', // управление модераторами
   'channel:read:vips', // список VIP
   'channel:manage:vips', // выдача и снятие VIP
+  'channel:read:goals', // цель фолловеров канала (Creator Goals)
 ];
 
 // Одна строка TwitchToken на аккаунт. Если бот и стример — один аккаунт (TWITCH_BOT_ID пуст

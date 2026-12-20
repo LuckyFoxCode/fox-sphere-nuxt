@@ -36,6 +36,9 @@ export default defineNuxtPlugin(() => {
   socket.on('connect', () => timer.sync(socket));
   socket.on('twitch:timer', timer.onStart);
   socket.on('twitch:timer-stop', timer.onStop);
+  const followGoal = useFollowGoalStore();
+  socket.on('connect', () => followGoal.sync(socket));
+  socket.on('twitch:follow-goal', followGoal.onUpdate);
   const music = useMusicStore();
   socket.on('connect', () => music.sync(socket));
   socket.on('music:state', music.onUpdate);

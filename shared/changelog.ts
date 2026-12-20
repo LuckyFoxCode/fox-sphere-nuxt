@@ -19,6 +19,25 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.24.0',
+    date: '2026-12-21',
+    title: {
+      ru: 'Виджет цели фолловеров на стриме',
+      en: 'Follow Goal overlay widget',
+      uk: 'Віджет цілі фоловерів на стрімі',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'На сцену стрима добавлен виджет Follow Goal в стиле Fox Glass с двумя режимами отображения (обычный и минимальный) и синхронизацией с целью фолловеров Twitch.',
+          en: 'Added a Fox Glass Follow Goal widget to the stream overlay with full and minimal modes synced with Twitch Creator Goals.',
+          uk: 'На сцену стріму додано віджет Follow Goal у стилі Fox Glass із двома режимами (повний і мінімальний) та синхронізацією з ціллю фоловерів Twitch.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.23.0',
     date: '2026-12-20',
     title: {

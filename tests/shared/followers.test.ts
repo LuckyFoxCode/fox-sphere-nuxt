@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FOLLOW_GOAL_DESCRIPTION_MAX,
   buildFollowerSeries,
+  computeFollowGoalPercent,
   diffFollowers,
   formatFollowDuration,
   parseFollowerPeriod,
   parseUtcDay,
+  pickFollowGoal,
+  toFollowGoalState,
   toUtcDay,
   type StoredFollowerRecord,
   type TwitchFollowerRecord,
@@ -175,5 +179,82 @@ describe('parseUtcDay', () => {
     expect(parseUtcDay('2026-3-1')).toBeNull();
     expect(parseUtcDay('not-a-date')).toBeNull();
     expect(parseUtcDay(123)).toBeNull();
+  });
+});
+
+describe('follow goal helpers', () => {
+  it('toFollowGoalState maps valid follower goal and ignores others', () => {
+    expect(
+      toFollowGoalState({
+        id: 'g1',
+        type: 'follower',
+        description: '  Road to 1k  ',
+        currentAmount: 420.9,
+        targetAmount: 1000,
+      }),
+    ).toEqual({
+      id: 'g1',
+      description: 'Road to 1k',
+      currentAmount: 420,
+      targetAmount: 1000,
+      achieved: false,
+    });
+
+    expect(
+      toFollowGoalState({
+        id: 'g2',
+        type: 'follower',
+        description: 'x'.repeat(FOLLOW_GOAL_DESCRIPTION_MAX + 20),
+        currentAmount: 1200,
+        targetAmount: 1000,
+      }),
+    ).toEqual({
+      id: 'g2',
+      description: 'x'.repeat(FOLLOW_GOAL_DESCRIPTION_MAX),
+      currentAmount: 1200,
+      targetAmount: 1000,
+      achieved: true,
+    });
+
+    expect(
+      toFollowGoalState({ id: 'g3', type: 'subscription', description: 'Subs', currentAmount: 5, targetAmount: 10 }),
+    ).toBeNull();
+    expect(
+      toFollowGoalState({ id: 'g4', type: 'follower', description: 'Bad', currentAmount: 0, targetAmount: 0 }),
+    ).toBeNull();
+    expect(
+      toFollowGoalState({ id: 'g5', type: 'follower', description: 'Bad', currentAmount: -3, targetAmount: 10 }),
+    ).toEqual({
+      id: 'g5',
+      description: 'Bad',
+      currentAmount: 0,
+      targetAmount: 10,
+      achieved: false,
+    });
+  });
+
+  it('pickFollowGoal selects the first valid follower goal', () => {
+    expect(pickFollowGoal([])).toBeNull();
+    expect(
+      pickFollowGoal([
+        { id: 's1', type: 'subscription', description: 'Subs', currentAmount: 2, targetAmount: 5 },
+        { id: 'f0', type: 'follower', description: 'Zero', currentAmount: 0, targetAmount: 0 },
+        { id: 'f1', type: 'follower', description: 'Next goal', currentAmount: 50, targetAmount: 100 },
+      ]),
+    ).toEqual({
+      id: 'f1',
+      description: 'Next goal',
+      currentAmount: 50,
+      targetAmount: 100,
+      achieved: false,
+    });
+  });
+
+  it('computeFollowGoalPercent clamps values between 0 and 100', () => {
+    expect(computeFollowGoalPercent({ currentAmount: 0, targetAmount: 0 })).toBe(0);
+    expect(computeFollowGoalPercent({ currentAmount: -5, targetAmount: 100 })).toBe(0);
+    expect(computeFollowGoalPercent({ currentAmount: 25, targetAmount: 100 })).toBe(25);
+    expect(computeFollowGoalPercent({ currentAmount: 99, targetAmount: 100 })).toBe(99);
+    expect(computeFollowGoalPercent({ currentAmount: 150, targetAmount: 100 })).toBe(100);
   });
 });
