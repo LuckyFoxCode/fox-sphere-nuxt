@@ -39,6 +39,7 @@ import {
   type TimerPayload,
   type RaidBossCountdownPayload,
   type XpBoostPayload,
+  type MusicStatePayload,
 } from '../../../shared/events';
 
 // Socket.io на встроенном HTTP-сервере Node (без Express). Оверлей в OBS подключается сюда.
@@ -99,6 +100,7 @@ type SocketSources = {
   getXpBoost: () => Promise<XpBoostPayload | null>;
   getTimer: () => Promise<TimerPayload | null>;
   getRaidBossCountdown: () => Promise<RaidBossCountdownPayload>;
+  getMusicState: () => MusicStatePayload;
   playDevSpin: (result: RouletteSpinResultPayload) => void;
   // Рейд-босс из эмулятора: false, если босс уже на арене
   playDevRaidBoss: (fighters: number) => boolean;
@@ -183,6 +185,10 @@ io.on('connection', (socket) => {
   socket.on('twitch:get-timer', async (ack) => {
     if (typeof ack !== 'function') return;
     ack(await loadTimer());
+  });
+  socket.on('music:get-state', (ack) => {
+    if (typeof ack !== 'function') return;
+    ack(sources.getMusicState());
   });
   socket.on('dev:timer', relayDev(isTimerPayload, (payload) => emitEvent('twitch:timer', payload)));
   socket.on('dev:timer-stop', (ack) => {

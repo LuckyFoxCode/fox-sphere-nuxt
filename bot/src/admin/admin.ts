@@ -14,6 +14,28 @@ import { cancelRaidBoss, isRaidBossActive, startRaidBoss } from '../games/raidBo
 import { getRaidBossTimerStatus, refreshRaidBossTimer } from '../stream/raidBossTimer';
 import { getRaidBossSettings, saveRaidBossSettings } from '../games/raidBossSettings';
 import { emitEvent } from '../core/socket';
+import {
+  addTrackToPlaylist,
+  approveMusicRequest,
+  clearMusicQueue,
+  deleteMusicPlaylist,
+  getMusicAdminSnapshot,
+  getMusicSettings,
+  handleTrackEnded,
+  importYouTubePlaylist,
+  pauseMusic,
+  playMusic,
+  playSpecificPlaylistTrack,
+  rejectMusicRequest,
+  removeBlacklistEntry,
+  removeTrackFromPlaylist,
+  saveMusicSettings,
+  seekMusic,
+  skipMusic,
+  submitMusicRequest,
+  syncYouTubePlaylist,
+} from '../stream/music';
+import { YouTubeError } from '../stream/youtube';
 import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer } from '../stream/streamTimer';
 import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../economy/xpBoost';
 
@@ -28,6 +50,12 @@ export type LiveBot = {
   syncFollowers: () => Promise<{ skipped: true; reason: string } | { skipped: false } | null>;
   // Награда за баллы, которой зритель вызывает рейд-босса
   raidBossReward: { create: () => Promise<string>; remove: () => Promise<void> };
+  // Награда за баллы для заказа треков (Song Request)
+  musicReward: {
+    create: (title: string, cost: number) => Promise<string>;
+    remove: (rewardId: string) => Promise<void>;
+    setPaused: (rewardId: string, paused: boolean) => Promise<void>;
+  };
 };
 
 export const createAdminActions = (live: () => LiveBot | null): AdminActions => {
@@ -207,6 +235,123 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
     sendTest: (kind, username) => {
       emitTestEvent(emitEvent, kind, { username, lang: language(), prefix: config.prefix });
       console.log(`[admin] тестовый показ на оверлее: ${kind} (${username})`);
+    },
+
+    getMusic: () => getMusicAdminSnapshot(),
+
+    musicAction: async (body) => {
+      const action = typeof body.action === 'string' ? body.action : '';
+      try {
+        switch (action) {
+          case 'play':
+            await playMusic();
+            return { ok: true };
+          case 'pause':
+            await pauseMusic();
+            return { ok: true };
+          case 'skip':
+            return { ok: true, ...(await skipMusic()) };
+          case 'ended':
+            if (typeof body.playId === 'string') await handleTrackEnded(body.playId);
+            return { ok: true };
+          case 'seek':
+            if (typeof body.sec !== 'number' || !Number.isFinite(body.sec)) throw new AdminError(400, 'неверная позиция');
+            await seekMusic(body.sec);
+            return { ok: true };
+          case 'settings':
+            if (!body.patch || typeof body.patch !== 'object') throw new AdminError(400, 'нет настроек');
+            await saveMusicSettings(body.patch as Record<string, unknown>);
+            return { ok: true };
+          case 'approve':
+            if (typeof body.id !== 'number') throw new AdminError(400, 'неверный id заказа');
+            await approveMusicRequest(body.id);
+            return { ok: true };
+          case 'reject': {
+            if (typeof body.id !== 'number') throw new AdminError(400, 'неверный id заказа');
+            const bl = body.blacklist === 'video' || body.blacklist === 'channel' ? body.blacklist : undefined;
+            await rejectMusicRequest(body.id, bl);
+            return { ok: true };
+          }
+          case 'clearQueue':
+            return { ok: true, cleared: await clearMusicQueue(body.refund !== false) };
+          case 'submit': {
+            if (typeof body.input !== 'string') throw new AdminError(400, 'укажите ссылку или название трека');
+            const name = await streamerName();
+            const res = await submitMusicRequest({
+              input: body.input,
+              username: typeof body.username === 'string' && body.username.trim() ? body.username.trim() : name,
+              bypassModeration: body.bypassModeration !== false,
+            });
+            if (!res.ok) throw new AdminError(400, res.message);
+            return res;
+          }
+          case 'importPlaylist':
+            if (typeof body.input !== 'string') throw new AdminError(400, 'укажите ссылку на плейлист');
+            return { ok: true, ...(await importYouTubePlaylist(body.input)) };
+          case 'syncPlaylist':
+            if (typeof body.playlistId !== 'number') throw new AdminError(400, 'неверный id плейлиста');
+            return { ok: true, ...(await syncYouTubePlaylist(body.playlistId)) };
+          case 'deletePlaylist':
+            if (typeof body.playlistId !== 'number') throw new AdminError(400, 'неверный id плейлиста');
+            await deleteMusicPlaylist(body.playlistId);
+            return { ok: true };
+          case 'addTrack':
+            if (typeof body.playlistId !== 'number' || typeof body.input !== 'string') {
+              throw new AdminError(400, 'укажите плейлист и трек');
+            }
+            await addTrackToPlaylist(body.playlistId, body.input);
+            return { ok: true };
+          case 'removeTrack':
+            if (typeof body.trackId !== 'number') throw new AdminError(400, 'неверный id трека');
+            await removeTrackFromPlaylist(body.trackId);
+            return { ok: true };
+          case 'playTrack':
+            if (typeof body.playlistId !== 'number' || typeof body.trackId !== 'number') {
+              throw new AdminError(400, 'неверный трек');
+            }
+            await playSpecificPlaylistTrack(body.playlistId, body.trackId);
+            return { ok: true };
+          case 'removeBlacklist':
+            if (typeof body.id !== 'number') throw new AdminError(400, 'неверный id записи ЧС');
+            await removeBlacklistEntry(body.id);
+            return { ok: true };
+          case 'reward': {
+            const bot = live();
+            if (!bot) throw new AdminError(409, 'бот выключен (BOT_ENABLED): управлять наградой Twitch нельзя');
+            const settings = await getMusicSettings();
+            if (body.op === 'create') {
+              if (settings.rewardId) throw new AdminError(409, 'награда уже создана');
+              const title =
+                typeof body.title === 'string' && body.title.trim() ? body.title.trim().slice(0, 45) : settings.rewardTitle;
+              const cost = typeof body.cost === 'number' && body.cost >= 1 ? Math.round(body.cost) : settings.rewardCost;
+              const id = await bot.musicReward.create(title, cost);
+              await saveMusicSettings({ rewardId: id, rewardTitle: title, rewardCost: cost, rewardPaused: false });
+              return { ok: true, rewardId: id };
+            }
+            if (body.op === 'remove') {
+              if (!settings.rewardId) throw new AdminError(409, 'награды нет');
+              await bot.musicReward.remove(settings.rewardId);
+              await saveMusicSettings({ rewardId: null, rewardPaused: false });
+              return { ok: true };
+            }
+            if (body.op === 'pause' || body.op === 'resume') {
+              if (!settings.rewardId) throw new AdminError(409, 'сначала создайте награду');
+              const paused = body.op === 'pause';
+              await bot.musicReward.setPaused(settings.rewardId, paused);
+              await saveMusicSettings({ rewardPaused: paused });
+              return { ok: true };
+            }
+            throw new AdminError(400, 'неверная операция с наградой');
+          }
+          default:
+            throw new AdminError(400, 'неизвестное действие плеера');
+        }
+      } catch (error) {
+        if (error instanceof AdminError) throw error;
+        if (error instanceof YouTubeError) throw new AdminError(error.status, error.message);
+        console.error('[admin] ошибка плеера:', error);
+        throw new AdminError(502, error instanceof Error ? error.message : 'ошибка выполнения действия');
+      }
     },
   };
 };

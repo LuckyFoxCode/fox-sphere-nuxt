@@ -32,6 +32,11 @@ onBeforeUnmount(() => {
       :show-raid-boss="widgets.on('raidboss')"
     />
 
+    <!-- Плеер «Fox Radio» слева сверху -->
+    <div v-if="widgets.on('music')" class="absolute top-3 left-3 z-10">
+      <MusicWidget />
+    </div>
+
     <div v-if="widgets.on('chat')" class="absolute bottom-36 left-3 w-100">
       <ChatWidget :messages="chat.messages" />
     </div>

@@ -61,6 +61,7 @@ export const startEventSub = (options: EventSubOptions) => {
         rewardTitle: event.rewardTitle,
         rewardId: event.rewardId,
         redemptionId: event.id,
+        userInput: event.input || undefined,
       });
     });
 

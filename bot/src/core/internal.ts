@@ -24,6 +24,7 @@ import {
   type TimerRequest,
 } from '../../../shared/admin';
 import { isTestEventKind, parseTestName, type TestEventKind } from '../../../shared/testEvents';
+import type { MusicAdminSnapshot } from '../../../shared/music';
 
 // Отказ с понятной причиной: текст доходит до пульта
 export class AdminError extends Error {
@@ -44,6 +45,8 @@ export type AdminActions = {
   setRaidBoss: (request: RaidBossRequest) => Promise<void>;
   runLottery: () => void;
   sendTest: (kind: TestEventKind, username: string) => void;
+  getMusic: () => Promise<MusicAdminSnapshot>;
+  musicAction: (body: Record<string, unknown>) => Promise<unknown>;
 };
 
 const MAX_BODY_BYTES = 4096;
@@ -71,6 +74,7 @@ export const createInternalHandler = (secret: string | undefined, actions: () =>
 
     if (req.method === 'GET' && path === '/state') return actions().getState();
     if (req.method === 'GET' && path === '/followers') return actions().getFollowers();
+    if (req.method === 'GET' && path === '/music') return actions().getMusic();
     if (req.method !== 'POST') throw new AdminError(404, 'нет такого адреса');
 
     if (path === '/followers/sync') {
@@ -95,6 +99,10 @@ export const createInternalHandler = (secret: string | undefined, actions: () =>
       const username = parseTestName(body?.username);
       if (!isTestEventKind(body?.kind) || !username) throw new AdminError(400, 'неверный тестовый алерт или ник');
       actions().sendTest(body.kind, username);
+    } else if (path === '/music') {
+      const body = await readJson(req);
+      if (!body || typeof body !== 'object' || Array.isArray(body)) throw new AdminError(400, 'неверный запрос плеера');
+      return actions().musicAction(body as Record<string, unknown>);
     } else {
       throw new AdminError(404, 'нет такого адреса');
     }

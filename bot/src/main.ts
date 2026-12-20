@@ -10,7 +10,9 @@ import { createLotteryRunner, playLotteryScene, playParticipants } from './comma
 import { config } from './core/config';
 import { startEventSub } from './twitch/eventsub';
 import { createRaidBossReward } from './twitch/raidBossReward';
+import { createMusicReward } from './twitch/musicReward';
 import { getRaidBossCountdown, startRaidBossTimer } from './stream/raidBossTimer';
+import { configureMusicHooks, getMusicOverlayState, initMusicOnBoot } from './stream/music';
 import { createFollowerChecker, createFollowerList, startFollowerSync } from './twitch/followers';
 import { startLanguageSync } from './core/language';
 import { prisma } from './core/db';
@@ -41,6 +43,7 @@ const playSpin = createSpinStage();
 let liveBot: LiveBot | null = null;
 
 await startLanguageSync();
+await initMusicOnBoot();
 
 await startSocketServer({
   getStreamState,
@@ -48,6 +51,7 @@ await startSocketServer({
   getXpBoost: getActiveXpBoost,
   getTimer: getActiveTimer,
   getRaidBossCountdown,
+  getMusicState: getMusicOverlayState,
   playDevSpin: (result) => {
     // Эмулятор базу не трогает: банк в конце — тот, что пришёл в событии
     void playSpin(
@@ -139,6 +143,8 @@ if (!config.enabled) {
     twitchVip: config.lotteryTwitchVip,
   });
   const raidBossReward = createRaidBossReward(api, ensureBroadcaster);
+  const musicReward = createMusicReward(api, ensureBroadcaster);
+  configureMusicHooks({ settle: musicReward.settle });
   const followerSync = startFollowerSync(api, ensureBroadcaster);
   liveBot = {
     isChatConnected: () => chat.isConnected,
@@ -147,6 +153,7 @@ if (!config.enabled) {
     followers: createFollowerList(api, ensureBroadcaster),
     syncFollowers: followerSync.syncNow,
     raidBossReward,
+    musicReward,
   };
 
   configureRaidBoss({ say });
@@ -186,7 +193,7 @@ if (!config.enabled) {
     api,
     streamerId: config.streamerId,
     ensureBroadcaster,
-    ...createAlertHandlers({ chat, channel, showBotMessage, isFollower, announcer, lastColor, raidBossReward }),
+    ...createAlertHandlers({ chat, channel, showBotMessage, isFollower, announcer, lastColor, raidBossReward, musicReward }),
   });
 
   // Босс «раз за стрим»: только на боевом канале, в dev на тот же эфир уже смотрит боевой бот.

@@ -36,6 +36,9 @@ export default defineNuxtPlugin(() => {
   socket.on('connect', () => timer.sync(socket));
   socket.on('twitch:timer', timer.onStart);
   socket.on('twitch:timer-stop', timer.onStop);
+  const music = useMusicStore();
+  socket.on('connect', () => music.sync(socket));
+  socket.on('music:state', music.onUpdate);
   const bank = useBankStore();
   socket.on('connect', () => bank.sync(socket));
   socket.on('stream:jackpot-updated', bank.onUpdate);

@@ -29,6 +29,7 @@ const en: CommandText = {
     founder: { title: 'Founder', description: 'Founder status with an XP bonus.' },
     boost: { title: 'XP boost', description: 'Temporarily multiplies XP for messages.' },
     timer: { title: 'Timer', description: 'A timer on the overlay.' },
+    music: { title: 'Music', description: 'Now playing track and Song Request queue.' },
     other: { title: 'Other text commands', description: 'Commands from the database that are not in the templates.' },
   },
   code: {
@@ -58,6 +59,8 @@ const en: CommandText = {
     xpboost: 'Turn on the XP boost: xpboost <minutes>; off turns it off.',
     timer: 'Start a timer: timer <minutes> <color> <title>.',
     stoptimer: 'Stop the timer.',
+    song: 'Show the currently playing track and who requested it.',
+    skip: 'Skip the current track in the player.',
   },
   text: {
     gh: 'Link to GitHub.',
@@ -89,6 +92,7 @@ const uk: CommandText = {
     founder: { title: 'Founder', description: 'Статус засновника з бонусом XP.' },
     boost: { title: 'Буст XP', description: 'Тимчасове примноження XP за повідомлення.' },
     timer: { title: 'Таймер', description: 'Таймер на оверлеї.' },
+    music: { title: 'Музика', description: 'Поточний трек і черга Song Request.' },
     other: { title: 'Інші текстові команди', description: 'Команди з бази, яких немає в шаблонах.' },
   },
   code: {
@@ -118,6 +122,8 @@ const uk: CommandText = {
     xpboost: 'Увімкнути буст XP: xpboost <хвилини>; off вимикає.',
     timer: 'Запустити таймер: timer <хвилини> <колір> <назва>.',
     stoptimer: 'Зупинити таймер.',
+    song: 'Показати в чаті поточний трек і хто його замовив.',
+    skip: 'Пропустити поточний трек у плеєрі.',
   },
   text: {
     gh: 'Посилання на GitHub.',

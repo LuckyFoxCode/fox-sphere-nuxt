@@ -6,7 +6,7 @@ import { resolveSocketPort } from '../../shared/events';
 const botError = (statusCode: number, error: string) =>
   createError({ statusCode, statusMessage: 'Bot request failed', data: { error } });
 
-type BotPath = '/state' | '/followers' | '/followers/sync' | '/boost' | '/timer' | '/lottery' | '/test' | '/raid-boss';
+type BotPath = '/state' | '/followers' | '/followers/sync' | '/boost' | '/timer' | '/lottery' | '/test' | '/raid-boss' | '/music';
 
 export const callBot = async <T>(path: BotPath, body?: object): Promise<T> => {
   const secret = process.env.INTERNAL_SECRET;
@@ -22,7 +22,7 @@ export const callBot = async <T>(path: BotPath, body?: object): Promise<T> => {
       body,
       headers: { authorization: `Bearer ${secret}` },
       retry: 0,
-      timeout: 10_000,
+      timeout: path === '/music' ? 30_000 : 10_000,
     });
   } catch (error) {
     const { response, data } = error as { response?: { status: number }; data?: { error?: string } };

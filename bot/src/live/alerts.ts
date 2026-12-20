@@ -11,6 +11,8 @@ import { RAID_BOSS_CONFIG } from '../../../shared/raidBoss';
 import { startRaidBoss } from '../games/raidBoss';
 import { getRaidBossSettings } from '../games/raidBossSettings';
 import type { RaidBossReward } from '../twitch/raidBossReward';
+import type { MusicReward } from '../twitch/musicReward';
+import { getMusicSettings, submitMusicRequest } from '../stream/music';
 import { exchangePointsForCoins } from '../economy/exchange';
 import { buildLeaderboard, rankOf } from '../economy/leaderboard';
 import { ensureViewer } from '../economy/viewers';
@@ -23,6 +25,7 @@ type AlertHandlersDeps = LiveBase & {
   announcer: ReturnType<typeof createAnnouncer>;
   lastColor: Map<string, string>;
   raidBossReward: Pick<RaidBossReward, 'settle'>;
+  musicReward: Pick<MusicReward, 'settle'>;
 };
 
 type EventSubHandlers = Pick<
@@ -39,6 +42,7 @@ export const createAlertHandlers = ({
   announcer,
   lastColor,
   raidBossReward,
+  musicReward,
 }: AlertHandlersDeps): EventSubHandlers => {
   // Награда «Raid Boss»: баллы списаны, и теперь либо бой состоится (активация подтверждается), либо баллы вернутся
   const summonRaidBoss = async (reward: RewardRedeemPayload, rewardId: string) => {
@@ -149,6 +153,35 @@ export const createAlertHandlers = ({
       const { rewardId } = await getRaidBossSettings();
       if (rewardId && reward.rewardId === rewardId) {
         await summonRaidBoss(reward, rewardId);
+        return;
+      }
+      // Награда «Song Request»: проверяем трек и отправляем на премодерацию; при отказе возвращаем баллы
+      const music = await getMusicSettings();
+      if (music.rewardId && reward.rewardId === music.rewardId) {
+        const result = await submitMusicRequest({
+          input: reward.userInput ?? '',
+          username: reward.username,
+          userId: reward.userId,
+          redemptionId: reward.redemptionId,
+          rewardId: music.rewardId,
+          bypassModeration: false,
+        });
+        if (!result.ok) {
+          await musicReward.settle(music.rewardId, reward.redemptionId, 'CANCELED').catch((error: unknown) => {
+            console.error(`[music] не удалось вернуть баллы ${reward.redemptionId}:`, error);
+          });
+          if (config.isProduction) {
+            const text = `@${reward.username}, заказ отклонён (${result.message}) — баллы возвращены.`;
+            await chat.say(channel, text);
+            await showBotMessage(text);
+          }
+          return;
+        }
+        if (config.isProduction) {
+          const text = `@${reward.username} отправил трек на проверку: ${result.item.title}`;
+          await chat.say(channel, text);
+          await showBotMessage(text);
+        }
         return;
       }
       // Особая награда заменяет общий алерт и общий ответ своей карточкой на оверлее
