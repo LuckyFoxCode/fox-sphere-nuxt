@@ -114,7 +114,7 @@ const ariaLabel = computed(
           <span class="fox-mono text-[11px] leading-none font-semibold text-glass-brass-soft">{{ xpFigures }}</span>
         </div>
         <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/12" role="progressbar" :aria-valuenow="Math.round(xpProgress)" aria-valuemin="0" aria-valuemax="100">
-          <div class="fox-xp-bar h-full rounded-full" :style="{ width: `${xpProgress}%` }" />
+          <div class="fox-xp-bar fox-xp-fill h-full rounded-full" :style="{ width: `${xpProgress}%` }" />
         </div>
       </div>
 

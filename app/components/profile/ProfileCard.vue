@@ -265,7 +265,7 @@ const achievementSlots = computed(() =>
                 :aria-label="`${hero?.name} xp`"
               >
                 <div
-                  class="fox-xp-bar h-full rounded-full"
+                  class="fox-xp-bar fox-xp-fill h-full rounded-full"
                   :style="{ width: `${heroXp.progress}%` }"
                 />
               </div>
@@ -275,7 +275,7 @@ const achievementSlots = computed(() =>
         </div>
       </div>
 
-      <div class="flex flex-col gap-y-1.5">
+      <div class="fox-row-rise flex flex-col gap-y-1.5" style="animation-delay: 80ms">
         <div class="flex items-baseline justify-between">
           <span class="flex items-center gap-x-1 text-[10px] font-bold tracking-[0.17em] text-zinc-400 uppercase">
             <IconLightning
@@ -296,13 +296,13 @@ const achievementSlots = computed(() =>
           :aria-label="`${profile.displayName} xp`"
         >
           <div
-            class="fox-xp-bar h-full rounded-full"
+            class="fox-xp-bar fox-xp-fill h-full rounded-full"
             :style="{ width: `${xpProgress}%` }"
           />
         </div>
       </div>
 
-      <div class="grid grid-cols-4 gap-1.5">
+      <div class="fox-row-rise grid grid-cols-4 gap-1.5" style="animation-delay: 130ms">
         <div
           v-for="stat in heroStats"
           :key="stat.key"
@@ -322,7 +322,7 @@ const achievementSlots = computed(() =>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-1.5">
+      <div class="fox-row-rise grid grid-cols-3 gap-1.5" style="animation-delay: 175ms">
         <div
           v-for="stat in numbers"
           :key="stat.key"
@@ -333,7 +333,7 @@ const achievementSlots = computed(() =>
         </div>
       </div>
 
-      <div class="flex flex-col gap-y-1.5">
+      <div class="fox-row-rise flex flex-col gap-y-1.5" style="animation-delay: 220ms">
         <span class="flex items-center justify-between">
           <span class="text-[10.5px] font-bold tracking-[0.16em] text-zinc-400 uppercase">achievements</span>
           <span class="fox-mono rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[11px] leading-none font-bold text-glass-brass-text">

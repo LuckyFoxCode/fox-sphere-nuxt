@@ -19,10 +19,17 @@ const ariaLabel = computed(
 </script>
 
 <template>
-  <GlassFrame surface="strong" role="status" :aria-label="ariaLabel" class="flex w-105 items-center gap-x-4 rounded-2xl py-3 pr-4 pl-3">
-    <div class="flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-amber-200/30 bg-amber-300/12">
-      <img v-if="art" :src="art" :alt="title" class="size-24 object-contain" draggable="false" />
-      <AchievementIcon v-else :category="payload.category" :rarity="payload.rarity" class="size-24" />
+  <GlassFrame
+    surface="strong"
+    role="status"
+    :aria-label="ariaLabel"
+    :class="payload.rarity >= 3 && 'fox-sheen'"
+    class="flex w-105 items-center gap-x-4 overflow-hidden rounded-2xl py-3 pr-4 pl-3"
+    style="--sheen-delay: 280ms"
+  >
+    <div class="plate plate-media flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-amber-200/30 bg-amber-300/12">
+      <img v-if="art" :src="art" :alt="title" class="plate-icon size-24 object-contain" draggable="false" />
+      <AchievementIcon v-else :category="payload.category" :rarity="payload.rarity" class="plate-icon size-24" />
     </div>
 
     <div class="flex min-w-0 flex-1 flex-col gap-y-2">

@@ -58,10 +58,13 @@ const ariaLabel = computed(() =>
   >
     <div
       class="plate relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-amber-200/30"
-      :class="[media ? 'size-28 p-1.5' : 'size-12', icon && motion ? `plate-${motion}` : '']"
+      :class="[
+        media ? 'plate-media fox-sheen size-28 p-1.5' : 'size-12',
+        icon && motion ? `plate-${motion}` : '',
+      ]"
       :style="emblemStyle"
     >
-      <img v-if="media" :src="media.src" :alt="media.alt" class="size-full object-contain" />
+      <img v-if="media" :src="media.src" :alt="media.alt" class="plate-icon size-full object-contain" />
       <component :is="icon" v-else-if="icon" aria-hidden="true" class="plate-icon size-6" />
     </div>
 

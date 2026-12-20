@@ -7,14 +7,18 @@ import IconShield from '~/components/icons/IconShield.vue';
 import IconSword from '~/components/icons/IconSword.vue';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
 
-const props = defineProps<{
-  hero: HeroDefinition;
-  stats: HeroStats;
-  maxStats: HeroStats;
-  state: 'equipped' | 'owned' | 'free' | 'affordable' | 'locked';
-  shortfall: number;
-  prefix: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    hero: HeroDefinition;
+    stats: HeroStats;
+    maxStats: HeroStats;
+    state: 'equipped' | 'owned' | 'free' | 'affordable' | 'locked';
+    shortfall: number;
+    prefix: string;
+    index?: number;
+  }>(),
+  { index: 0 },
+);
 
 // Иконки и подписи те же, что в профиле; цвета на два шейда светлее для тёмного фона
 const STAT_ROWS = [
@@ -45,6 +49,8 @@ const rows = computed(() =>
 
 const portraitStyle = computed(() => buildPortraitStyle(props.hero));
 const dimmed = computed(() => props.state === 'locked');
+const hasSheen = computed(() => props.state === 'equipped' || props.state === 'affordable');
+const cardBaseDelay = computed(() => props.index * 65);
 const price = computed(() => props.hero.price.toLocaleString('en-US'));
 const command = computed(() =>
   props.state === 'owned' ? `${props.prefix}use hero ${props.hero.id}` : `${props.prefix}buy hero ${props.hero.id}`,
@@ -53,20 +59,22 @@ const command = computed(() =>
 
 <template>
   <div
-    class="flex w-60 flex-col items-center gap-y-3 rounded-xl border px-4 pt-4 pb-4 transition"
+    class="flex w-60 flex-col items-center gap-y-3 rounded-xl border px-4 pt-4 pb-4"
     :class="[
       state === 'equipped'
         ? 'border-teal-300/45 bg-teal-400/[0.045]'
         : 'border-white/8 bg-white/[0.03]',
+      hasSheen ? 'fox-sheen' : '',
       dimmed ? 'opacity-78' : '',
     ]"
+    :style="hasSheen ? { '--sheen-delay': `${440 + cardBaseDelay}ms` } : undefined"
     :data-hero="hero.id"
     :data-state="state"
   >
     <div
-      class="size-36 shrink-0 overflow-hidden rounded-full border bg-zinc-950/65 shadow-[0_8px_22px_rgba(0,0,0,0.5)]"
+      class="shop-portrait size-36 shrink-0 overflow-hidden rounded-full border bg-zinc-950/65 shadow-[0_8px_22px_rgba(0,0,0,0.5)]"
       :class="state === 'equipped' ? 'border-teal-300/55' : 'border-amber-200/30'"
-      :style="portraitStyle"
+      :style="{ ...portraitStyle, animationDelay: `${110 + cardBaseDelay}ms` }"
       role="img"
       :aria-label="hero.name"
     />
@@ -75,7 +83,7 @@ const command = computed(() =>
 
     <div class="flex w-full flex-col gap-y-2">
       <div
-        v-for="row in rows"
+        v-for="(row, rowIndex) in rows"
         :key="row.key"
         :data-stat="row.key"
         class="flex items-center gap-x-2"
@@ -96,7 +104,12 @@ const command = computed(() =>
             v-for="cell in BAR_CELLS"
             :key="cell"
             class="h-full flex-1 rounded-xs"
-            :class="cell <= row.filled ? row.bar : 'bg-white/10'"
+            :class="cell <= row.filled ? [row.bar, 'shop-cell-fill'] : 'bg-white/10'"
+            :style="
+              cell <= row.filled
+                ? { animationDelay: `${190 + cardBaseDelay + rowIndex * 45 + (cell - 1) * 28}ms` }
+                : undefined
+            "
           />
         </span>
       </div>
@@ -153,3 +166,43 @@ const command = computed(() =>
     </div>
   </div>
 </template>
+
+<style scoped>
+.shop-portrait {
+  animation: shop-portrait-in 320ms var(--glass-ease-out) both;
+}
+
+.shop-cell-fill {
+  transform-origin: left center;
+  animation: shop-cell-in 210ms var(--glass-ease-out) both;
+}
+
+@keyframes shop-portrait-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shop-cell-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-portrait,
+  .shop-cell-fill {
+    animation: none !important;
+  }
+}
+</style>

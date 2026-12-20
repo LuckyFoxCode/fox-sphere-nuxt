@@ -39,10 +39,11 @@ const placeWord = (rank: number): string => PLACE_WORDS[rank] ?? `${rank}th`;
 
     <ol class="flex flex-col gap-y-1.5">
       <li
-        v-for="row in rows"
+        v-for="(row, index) in rows"
         :key="row.userId"
-        class="flex items-center gap-x-3 rounded-lg px-2.5 py-1.5"
-        :class="row.mine ? 'border border-teal-300/50 bg-teal-400/10' : 'bg-white/[0.04]'"
+        class="fox-row-rise flex items-center gap-x-3 rounded-lg px-2.5 py-1.5"
+        :class="row.mine ? 'fox-sheen border border-teal-300/50 bg-teal-400/10' : 'bg-white/[0.04]'"
+        :style="{ animationDelay: `${60 + index * 45}ms`, '--sheen-delay': '340ms' }"
       >
         <span
           class="flex size-9 shrink-0 items-center justify-center"
@@ -91,7 +92,8 @@ const placeWord = (rank: number): string => PLACE_WORDS[rank] ?? `${rank}th`;
         />
       </div>
       <div
-        class="flex items-center gap-x-3 rounded-lg border border-teal-300/50 bg-teal-400/10 px-2.5 py-1.5"
+        class="fox-row-rise fox-sheen flex items-center gap-x-3 rounded-lg border border-teal-300/50 bg-teal-400/10 px-2.5 py-1.5"
+        style="animation-delay: 300ms; --sheen-delay: 420ms"
       >
         <span
           class="fox-mono flex h-8 min-w-8 shrink-0 items-center justify-center rounded-md bg-teal-300 px-1.5 text-base font-bold text-zinc-950"
