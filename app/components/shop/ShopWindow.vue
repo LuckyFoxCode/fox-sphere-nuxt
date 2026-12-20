@@ -86,16 +86,22 @@ onBeforeUnmount(() => clearInterval(pager));
         :key="page"
         class="flex justify-center gap-x-4"
       >
-        <ShopHeroCard
-          v-for="card in visibleCards"
+        <div
+          v-for="(card, index) in visibleCards"
           :key="card.hero.id"
-          :hero="card.hero"
-          :stats="card.stats"
-          :max-stats="maxStats"
-          :state="card.state"
-          :shortfall="card.shortfall"
-          :prefix="shop.prefix"
-        />
+          class="fox-row-rise"
+          :style="{ animationDelay: `${60 + index * 65}ms` }"
+        >
+          <ShopHeroCard
+            :hero="card.hero"
+            :stats="card.stats"
+            :max-stats="maxStats"
+            :state="card.state"
+            :shortfall="card.shortfall"
+            :prefix="shop.prefix"
+            :index="index"
+          />
+        </div>
       </div>
     </Transition>
 
@@ -107,7 +113,7 @@ onBeforeUnmount(() => clearInterval(pager));
       <span
         v-for="index in pageCount"
         :key="index"
-        class="h-2.5 rounded-full transition-all duration-300"
+        class="h-2.5 rounded-full transition-[width,background-color] duration-300"
         :class="index - 1 === page ? 'bg-glass-brass-soft w-10' : 'bg-white/15 w-3'"
       />
       <span class="fox-mono ml-1 text-lg font-bold text-zinc-400">{{ page + 1 }} / {{ pageCount }}</span>

@@ -119,6 +119,11 @@ watch(
     }
   },
 );
+
+onBeforeUnmount(() => {
+  bankAnimations.forEach((animation) => animation.cancel());
+  bankAnimations = [];
+});
 </script>
 
 <template>
@@ -326,7 +331,7 @@ watch(
 .header-mode-leave-active {
   transition:
     opacity 180ms ease,
-    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform 180ms var(--glass-ease-out);
 }
 .header-mode-enter-from,
 .header-mode-leave-to {

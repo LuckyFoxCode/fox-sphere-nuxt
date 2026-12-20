@@ -64,6 +64,9 @@
   --glass-xp-via: #eac16f;
   --glass-xp-to: #fae4b4;
   --glass-obsidian: #141720;
+
+  --glass-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass-ease-in: cubic-bezier(0.4, 0, 1, 1);
 }
 
 @theme {
@@ -187,6 +190,36 @@
       var(--glass-xp-to)
     );
   }
+  .fox-xp-fill {
+    transform-origin: left center;
+    animation: fox-xp-fill 680ms var(--glass-ease-out) 160ms both;
+  }
+  .fox-live-dot {
+    animation: fox-live-breathe 2.4s ease-in-out infinite;
+  }
+  .fox-row-rise {
+    animation: fox-row-rise 320ms var(--glass-ease-out) both;
+  }
+  .fox-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .fox-sheen::after {
+    content: '';
+    position: absolute;
+    inset: -20% auto -20% 0;
+    width: 42%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 244, 214, 0.14) 48%,
+      rgba(255, 255, 255, 0.22) 52%,
+      transparent 100%
+    );
+    pointer-events: none;
+    transform: translateX(-160%) skewX(-18deg);
+    animation: fox-sheen 780ms var(--glass-ease-out) var(--sheen-delay, 260ms) both;
+  }
 }
 
 @layer base {
@@ -202,24 +235,60 @@
     color-scheme: normal;
   }
 
-  /* Вход и выход наклейки: 180 мс / 140 мс (DESIGN.md 2.4). Только Vue <Transition name="sticker-slap"> */
+  /* Вход и выход стеклянной карточки: единый характер Fox Glass (без хлопка бумажной наклейки) */
   .sticker-slap-enter-active {
     transition:
-      opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      opacity 260ms var(--glass-ease-out),
+      transform 300ms var(--glass-ease-out);
   }
   .sticker-slap-leave-active {
     transition:
-      opacity 140ms cubic-bezier(0.4, 0, 1, 1),
-      transform 140ms cubic-bezier(0.4, 0, 1, 1);
+      opacity 180ms var(--glass-ease-in),
+      transform 180ms var(--glass-ease-in);
   }
   .sticker-slap-enter-from {
     opacity: 0;
-    transform: scale(1.06) translateY(-2px);
+    transform: translate3d(0, 12px, 0) scale(0.985);
   }
   .sticker-slap-leave-to {
     opacity: 0;
-    transform: scale(0.985);
+    transform: translate3d(0, -8px, 0) scale(0.99);
+  }
+
+  /* Универсальные Fox Glass анимации */
+  @keyframes fox-sheen {
+    0% {
+      transform: translateX(-160%) skewX(-18deg);
+    }
+    100% {
+      transform: translateX(300%) skewX(-18deg);
+    }
+  }
+  @keyframes fox-xp-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes fox-live-breathe {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.42;
+    }
+  }
+  @keyframes fox-row-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
   }
 
   /* Flip: единственное «моторное» движение HUD, 260 мс; значение подменяется на середине */
@@ -238,27 +307,44 @@
     animation: flip 260ms ease-in-out;
   }
 
-  /* Карточка профиля выезжает справа, 0.4 с (DESIGN.md 2.4) */
-  .profile-slide-enter-active,
+  /* Карточка профиля: собранный короткий выезд справа */
+  .profile-slide-enter-active {
+    transition:
+      opacity 300ms var(--glass-ease-out),
+      transform 360ms var(--glass-ease-out);
+  }
   .profile-slide-leave-active {
     transition:
-      opacity 0.4s ease,
-      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 220ms var(--glass-ease-in),
+      transform 220ms var(--glass-ease-in);
   }
-  .profile-slide-enter-from,
+  .profile-slide-enter-from {
+    opacity: 0;
+    transform: translate3d(42px, 0, 0) scale(0.985);
+  }
   .profile-slide-leave-to {
     opacity: 0;
-    transform: translateX(120%);
+    transform: translate3d(28px, 0, 0) scale(0.99);
   }
 
-  /* Смена страницы витрины магазина: только прозрачность, окно целиком не прыгает */
-  .shop-page-enter-active,
-  .shop-page-leave-active {
-    transition: opacity 0.25s ease;
+  /* Смена страницы витрины магазина: тихое горизонтальное листание */
+  .shop-page-enter-active {
+    transition:
+      opacity 260ms var(--glass-ease-out),
+      transform 260ms var(--glass-ease-out);
   }
-  .shop-page-enter-from,
+  .shop-page-leave-active {
+    transition:
+      opacity 180ms var(--glass-ease-in),
+      transform 180ms var(--glass-ease-in);
+  }
+  .shop-page-enter-from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
   .shop-page-leave-to {
     opacity: 0;
+    transform: translate3d(-12px, 0, 0);
   }
 
   /* Значок на пластине алерта: одна «подпись» при входе (после sticker-slap, 180 мс), без повторов */
@@ -329,7 +415,8 @@
   .plate-bits .plate-icon { animation: icon-coin 900ms ease-in-out 120ms both; }
   .plate-sub .plate-icon,
   .plate-vip .plate-icon { animation: icon-pop 650ms cubic-bezier(0.34, 1.56, 0.64, 1) 120ms both; }
-  .plate-levelup .plate-icon { animation: icon-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
+  .plate-levelup .plate-icon,
+  .plate-media .plate-icon { animation: icon-rise 420ms var(--glass-ease-out) 120ms both; }
   .plate-reward .plate-icon,
   .plate-ticket .plate-icon { animation: icon-hop 700ms ease-in-out 120ms both; }
   .plate-bits::after,
@@ -347,23 +434,32 @@
   @media (prefers-reduced-motion: reduce) {
     .plate-icon,
     .heart-beat,
-    .plate::after {
+    .plate-bits::after,
+    .plate-sub::after,
+    .plate-vip::after,
+    .fox-sheen::after,
+    .fox-xp-fill,
+    .fox-live-dot,
+    .fox-row-rise {
       animation: none !important;
     }
+    .fox-sheen::after {
+      display: none;
+    }
     .profile-slide-enter-active,
-    .profile-slide-leave-active {
+    .profile-slide-leave-active,
+    .sticker-slap-enter-active,
+    .sticker-slap-leave-active,
+    .shop-page-enter-active,
+    .shop-page-leave-active {
       transition: opacity 1ms;
     }
     .profile-slide-enter-from,
-    .profile-slide-leave-to {
-      transform: none;
-    }
-    .sticker-slap-enter-active,
-    .sticker-slap-leave-active {
-      transition: opacity 1ms;
-    }
+    .profile-slide-leave-to,
     .sticker-slap-enter-from,
-    .sticker-slap-leave-to {
+    .sticker-slap-leave-to,
+    .shop-page-enter-from,
+    .shop-page-leave-to {
       transform: none;
     }
     .flip {
@@ -372,35 +468,81 @@
   }
 }
 
-/* Облачко над героем: появление и исчезновение (как у старого fox-sphere) */
-.bubble-fade-enter-active,
-.bubble-fade-leave-active {
-  transition: opacity 200ms ease;
+/* Облачко над героем: мягкое появление с лёгким подъёмом */
+.bubble-fade-enter-active {
+  transition:
+    opacity 220ms var(--glass-ease-out),
+    transform 240ms var(--glass-ease-out);
 }
-.bubble-fade-enter-from,
+.bubble-fade-leave-active {
+  transition:
+    opacity 180ms var(--glass-ease-in),
+    transform 180ms var(--glass-ease-in);
+}
+.bubble-fade-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 5px, 0) scale(0.94);
+}
 .bubble-fade-leave-to {
   opacity: 0;
+  transform: translate3d(0, -3px, 0) scale(0.97);
 }
 
 /* Появление и смена режима плеера музыки */
-.music-fade-enter-active,
+.music-fade-enter-active {
+  transition:
+    opacity 240ms var(--glass-ease-out),
+    transform 260ms var(--glass-ease-out);
+}
 .music-fade-leave-active {
   transition:
-    opacity 220ms ease,
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 180ms var(--glass-ease-in),
+    transform 180ms var(--glass-ease-in);
 }
-.music-fade-enter-from,
+.music-fade-enter-from {
+  opacity: 0;
+  transform: translate3d(0, -5px, 0) scale(0.985);
+}
 .music-fade-leave-to {
   opacity: 0;
-  transform: translateY(-4px);
+  transform: translate3d(0, -3px, 0) scale(0.99);
 }
+
+/* Смена трека внутри плеера музыки */
+.music-track-enter-active {
+  transition:
+    opacity 220ms var(--glass-ease-out),
+    transform 240ms var(--glass-ease-out);
+}
+.music-track-leave-active {
+  transition:
+    opacity 140ms var(--glass-ease-in),
+    transform 140ms var(--glass-ease-in);
+}
+.music-track-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 3px, 0);
+}
+.music-track-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -3px, 0);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .bubble-fade-enter-active,
+  .bubble-fade-leave-active,
   .music-fade-enter-active,
-  .music-fade-leave-active {
+  .music-fade-leave-active,
+  .music-track-enter-active,
+  .music-track-leave-active {
     transition: opacity 1ms;
   }
+  .bubble-fade-enter-from,
+  .bubble-fade-leave-to,
   .music-fade-enter-from,
-  .music-fade-leave-to {
+  .music-fade-leave-to,
+  .music-track-enter-from,
+  .music-track-leave-to {
     transform: none;
   }
 }
