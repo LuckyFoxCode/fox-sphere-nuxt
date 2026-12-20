@@ -45,6 +45,7 @@ export const uk: SiteText = {
     noGame: 'Гру не вказано',
     watching: 'Дивляться: {n}',
     watch: 'Дивитися',
+    openTwitch: 'Відкрити Twitch',
     offlineText: 'Ефіру немає. Загляньте пізніше або напишіть у чат на Twitch.',
     unknownText: 'Відкрийте Twitch, щоб перевірити самим.',
     topTitle: 'Топ-5 за монетами',

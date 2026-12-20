@@ -49,55 +49,16 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
 
 <template>
   <div class="flex flex-col gap-10">
-    <section class="grid items-center gap-8 py-4 sm:py-8 lg:grid-cols-12">
-      <div class="flex flex-col items-start gap-5 lg:col-span-7">
-        <div aria-live="polite" class="flex flex-col items-start gap-1.5">
-          <USkeleton v-if="!stream" class="h-8 w-52 rounded-full" />
-          <a
-            v-else
-            href="https://www.twitch.tv/luckyfoxcode"
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center gap-2 rounded-full border border-default bg-elevated/60 px-3 py-1 text-xs font-medium text-highlighted transition-colors hover:border-primary/50 hover:text-primary"
-          >
-            <span
-              class="size-2 shrink-0 rounded-full"
-              :class="stream.live ? 'animate-pulse bg-error' : 'bg-accented'"
-              aria-hidden="true"
-            />
-            <template v-if="stream.live">
-              <span>{{ t.home.live }}</span>
-              <span class="text-muted">·</span>
-              <span class="text-muted tabular-nums">{{ fill(t.home.watching, { n: num(stream.viewers) }) }}</span>
-            </template>
-            <template v-else>
-              <span>LuckyFoxCode</span>
-              <span class="text-muted">·</span>
-              <span class="text-muted">{{ stream.live === false ? t.home.offline : t.home.unknown }}</span>
-            </template>
-            <UIcon name="i-lucide-arrow-up-right" class="size-3.5 text-muted" />
-          </a>
-          <p v-if="stream?.live" class="max-w-xl truncate text-xs text-muted">
-            {{ stream.title || t.home.noTitle }} · {{ stream.game || t.home.noGame }}
-          </p>
-        </div>
-
+    <!-- Hero: на телефоне карточка статуса эфира идёт сразу под кнопками (выше витрины героев),
+         на десктопе статус и праздничные плашки выстраиваются в сбалансированный второй ряд одинаковой высоты. -->
+    <section class="grid grid-cols-1 gap-6 py-4 sm:py-8 lg:grid-cols-12 lg:gap-8">
+      <div class="order-1 flex min-w-0 flex-col items-start gap-5 lg:col-span-7 lg:self-center">
         <h1 class="text-3xl font-bold tracking-tight text-highlighted sm:text-5xl">
           {{ t.home.heroTitle }}
         </h1>
-        <p class="max-w-xl text-base text-muted sm:text-lg">{{ t.home.tagline }}</p>
+        <p class="max-w-xl text-base text-muted">{{ t.home.tagline }}</p>
 
         <div class="flex flex-wrap items-center gap-2">
-          <UButton
-            v-if="stream?.live"
-            to="https://www.twitch.tv/luckyfoxcode"
-            target="_blank"
-            rel="noopener"
-            icon="i-lucide-twitch"
-            size="lg"
-          >
-            {{ t.home.watch }}
-          </UButton>
           <UButton
             to="/commands"
             icon="i-lucide-terminal"
@@ -113,46 +74,67 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
         </div>
       </div>
 
-      <div class="relative overflow-hidden rounded-2xl border border-default bg-elevated/40 p-4 sm:p-5 lg:col-span-5">
+      <div class="order-2 min-w-0 lg:order-3 lg:self-stretch" :class="hasSide ? 'lg:col-span-6' : 'lg:col-span-12'">
+        <SiteStreamCard />
+      </div>
+
+      <div class="order-3 relative min-w-0 overflow-hidden rounded-2xl border border-default bg-elevated/40 p-4 sm:p-5 lg:order-2 lg:col-span-5 lg:self-center">
         <div class="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full bg-primary/15 blur-3xl" aria-hidden="true" />
         <div class="relative flex flex-col gap-4">
           <div class="flex items-center justify-between gap-2">
-            <span class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+            <h2 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
               <UIcon name="i-lucide-swords" class="size-4 text-primary" />
               {{ t.home.heroesShowcase }}
-            </span>
+            </h2>
             <UButton to="/heroes" color="neutral" variant="link" size="sm" trailing-icon="i-lucide-arrow-right" class="transition-colors hover:text-primary">
               {{ t.home.allHeroes }}
             </UButton>
           </div>
 
-          <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div class="grid grid-cols-3 gap-2 sm:gap-3">
             <NuxtLink
               v-for="hero in showcaseHeroes"
               :key="hero.id"
-              to="/heroes"
-              class="group flex flex-col items-center gap-2 rounded-xl border border-default bg-default/70 p-2.5 text-center transition-colors hover:border-primary/50 sm:p-3"
+              :to="{ path: '/heroes', hash: `#${hero.id}` }"
+              class="group flex min-w-0 flex-col items-center gap-2 rounded-xl border border-default bg-default/70 p-2 text-center transition-colors hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-3"
             >
-              <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-elevated/60 sm:size-20">
-                <div class="size-full scale-175 transition-transform duration-200 group-hover:scale-190" :style="buildPortraitStyle(hero)" role="img" :aria-label="hero.name" />
+              <div class="aspect-square w-full max-w-16 overflow-hidden rounded-lg bg-elevated/60 sm:max-w-20">
+                <div
+                  class="size-full scale-175 transition-transform duration-200 group-hover:scale-190 motion-reduce:transition-none motion-reduce:group-hover:scale-175"
+                  :style="buildPortraitStyle(hero)"
+                  aria-hidden="true"
+                />
               </div>
               <span class="max-w-full truncate text-xs font-semibold text-highlighted transition-colors group-hover:text-primary sm:text-sm">
                 {{ hero.name }}
               </span>
-              <UBadge :color="hero.price ? 'primary' : 'success'" variant="soft" size="sm" class="tabular-nums">
+              <UBadge
+                :color="hero.price ? 'neutral' : 'success'"
+                :variant="hero.price ? 'subtle' : 'soft'"
+                size="md"
+                :icon="hero.price ? 'i-lucide-coins' : undefined"
+                :ui="{ base: 'max-w-full text-xs', label: 'truncate', leadingIcon: hero.price ? 'size-3.5 text-warning' : 'size-3.5' }"
+                :aria-label="hero.price ? fill(t.heroes.coins, { n: num(hero.price) }) : t.heroes.free"
+                :title="hero.price ? fill(t.heroes.coins, { n: num(hero.price) }) : t.heroes.free"
+                class="tabular-nums"
+              >
                 {{ hero.price ? num(hero.price) : t.heroes.free }}
               </UBadge>
             </NuxtLink>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- Праздничные плашки (Новый год, Валентин, личные даты) -->
-    <div v-if="hasSide" class="grid w-full gap-4 *:h-full" :class="sideCount > 1 && 'md:grid-cols-2'">
-      <SiteNewYearBanner v-if="christmas" />
-      <SiteDateBanner />
-    </div>
+      <!-- Праздничные плашки (Новый год, Валентин, личные даты): справа от статуса эфира -->
+      <div
+        v-if="hasSide"
+        class="order-4 grid min-w-0 gap-4 lg:col-span-6 lg:self-stretch *:h-full"
+        :class="sideCount > 1 && 'sm:grid-cols-2 lg:grid-cols-1'"
+      >
+        <SiteNewYearBanner v-if="christmas" />
+        <SiteDateBanner />
+      </div>
+    </section>
 
     <div class="grid items-start gap-4 lg:grid-cols-2 *:h-full">
       <UCard>

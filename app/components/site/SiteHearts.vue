@@ -13,7 +13,7 @@ const HEARTS = Array.from({ length: 16 }, (_, index) => ({
 </script>
 
 <template>
-  <div class="hearts pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true">
+  <div class="hearts pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
     <svg
       v-for="(heart, index) in HEARTS"
       :key="index"
