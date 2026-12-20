@@ -15,7 +15,7 @@ const notches = RAID_BOSS_PHASE_AT.map((at) => at * 100);
 </script>
 
 <template>
-  <div class="relative h-7 w-full overflow-hidden rounded-full border-2 border-sticker-edge bg-sticker-well">
+  <div class="relative h-7 w-full overflow-hidden rounded-full border-2 border-amber-200/35 bg-glass-obsidian/90">
     <div
       class="hp-lag absolute inset-y-0 left-0 bg-white/60"
       :style="{ width: pct + '%' }"
@@ -27,10 +27,10 @@ const notches = RAID_BOSS_PHASE_AT.map((at) => at * 100);
     <div
       v-for="at in notches"
       :key="at"
-      class="absolute inset-y-0 w-0.5 bg-sticker-edge/70"
+      class="absolute inset-y-0 w-0.5 bg-amber-200/55"
       :style="{ left: at + '%' }"
     />
-    <div class="hp-text absolute inset-0 flex items-center justify-center text-sm leading-none font-extrabold text-white">
+    <div class="hp-text fox-mono absolute inset-0 flex items-center justify-center text-sm leading-none font-bold text-white">
       {{ Math.ceil(value) }} / {{ Math.round(max) }}
     </div>
   </div>

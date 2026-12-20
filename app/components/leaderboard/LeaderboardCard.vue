@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// Лидерборд за награду «Flex Leaderboard» в стиле «графитовых наклеек», как музыка и магазин: топ по XP,
-// строка активировавшего подсвечена, а если он вне топа — отдельной строкой снизу с настоящим местом.
-// Шрифты крупные: на стриме карточку читают с экрана телефона.
+// Лидерборд за награду «Flex Leaderboard» в теме Fox Glass: топ по XP, строка активировавшего подсвечена,
+// а если он вне топа — отдельной строкой снизу с настоящим местом. Шрифты крупные: на стриме карточку читают с телефона.
 import type { LeaderboardEntryPayload, LeaderboardShowPayload } from '#shared/events';
 
 const props = defineProps<{ board: LeaderboardShowPayload }>();
@@ -27,18 +26,23 @@ const placeWord = (rank: number): string => PLACE_WORDS[rank] ?? `${rank}th`;
 </script>
 
 <template>
-  <StickerFrame class="w-96 flex-col items-stretch gap-y-3 px-4 pt-3 pb-4">
-    <div class="flex items-baseline justify-between gap-x-3">
-      <span class="text-xl font-bold tracking-wide uppercase">leaderboard</span>
-      <span class="text-xs font-bold tracking-[0.17em] text-sticker-muted uppercase">top xp</span>
+  <GlassFrame corners surface="strong" class="flex w-96 flex-col items-stretch gap-y-3 rounded-2xl px-5 pt-4 pb-4">
+    <div class="flex items-center justify-between gap-x-3 border-b pb-2.5" style="border-color: var(--glass-divider)">
+      <span class="flex items-center gap-x-2.5 text-lg font-bold tracking-[0.06em] text-white uppercase">
+        <span class="flex size-7 items-center justify-center rounded-lg border border-amber-200/28 bg-amber-200/10 text-glass-brass-soft">
+          <IconFoxMark aria-hidden="true" class="size-4" />
+        </span>
+        Leaderboard
+      </span>
+      <span class="text-[11px] font-bold tracking-[0.16em] text-glass-brass-soft uppercase">top xp</span>
     </div>
 
     <ol class="flex flex-col gap-y-1.5">
       <li
         v-for="row in rows"
         :key="row.userId"
-        class="flex items-center gap-x-3 rounded-lg px-2 py-1.5"
-        :class="row.mine ? 'bg-sticker-track outline-2 -outline-offset-2 outline-sticker-mint' : 'bg-sticker-well'"
+        class="flex items-center gap-x-3 rounded-lg px-2.5 py-1.5"
+        :class="row.mine ? 'border border-teal-300/50 bg-teal-400/10' : 'bg-white/[0.04]'"
       >
         <span
           class="flex size-9 shrink-0 items-center justify-center"
@@ -56,20 +60,20 @@ const placeWord = (rank: number): string => PLACE_WORDS[rank] ?? `${rank}th`;
           </svg>
           <span
             v-else
-            class="flex size-8 items-center justify-center rounded-md bg-sticker-track text-base font-bold tabular-nums"
+            class="fox-mono flex size-8 items-center justify-center rounded-md bg-white/10 text-base font-bold text-zinc-200"
           >
             {{ row.rank }}
           </span>
         </span>
-        <span class="min-w-0 flex-1 truncate text-lg font-bold">{{ row.username }}</span>
+        <span class="min-w-0 flex-1 truncate text-lg font-bold text-white">{{ row.username }}</span>
         <span class="flex shrink-0 flex-col items-end leading-none">
-          <span class="text-base font-bold tabular-nums">lvl {{ row.lvl }}</span>
-          <span class="text-xs font-semibold text-sticker-muted tabular-nums">{{ formatNumber(row.xp) }} xp</span>
+          <span class="fox-mono text-base font-bold text-white">lvl {{ row.lvl }}</span>
+          <span class="fox-mono mt-0.5 text-xs font-medium text-glass-brass-soft">{{ formatNumber(row.xp) }} xp</span>
         </span>
       </li>
       <li
         v-if="rows.length === 0"
-        class="rounded-lg bg-sticker-well px-2 py-3 text-center text-base font-semibold text-sticker-muted"
+        class="rounded-xl border border-white/10 bg-glass-obsidian/80 px-2 py-3 text-center text-base font-semibold text-zinc-400"
       >
         nobody here yet
       </li>
@@ -83,23 +87,23 @@ const placeWord = (rank: number): string => PLACE_WORDS[rank] ?? `${rank}th`;
         <span
           v-for="dot in 3"
           :key="dot"
-          class="size-1 rounded-full bg-sticker-muted"
+          class="size-1 rounded-full bg-amber-200/35"
         />
       </div>
       <div
-        class="flex items-center gap-x-3 rounded-lg bg-sticker-track px-2 py-1.5 outline-2 -outline-offset-2 outline-sticker-mint"
+        class="flex items-center gap-x-3 rounded-lg border border-teal-300/50 bg-teal-400/10 px-2.5 py-1.5"
       >
         <span
-          class="flex h-8 min-w-8 shrink-0 items-center justify-center rounded-md bg-sticker-mint px-1.5 text-base font-bold text-sticker-body tabular-nums"
+          class="fox-mono flex h-8 min-w-8 shrink-0 items-center justify-center rounded-md bg-teal-300 px-1.5 text-base font-bold text-zinc-950"
         >
           {{ you.rank }}
         </span>
-        <span class="min-w-0 flex-1 truncate text-lg font-bold">{{ you.username }}</span>
+        <span class="min-w-0 flex-1 truncate text-lg font-bold text-white">{{ you.username }}</span>
         <span class="flex shrink-0 flex-col items-end leading-none">
-          <span class="text-base font-bold tabular-nums">lvl {{ you.lvl }}</span>
-          <span class="text-xs font-semibold text-sticker-muted tabular-nums">{{ formatNumber(you.xp) }} xp</span>
+          <span class="fox-mono text-base font-bold text-white">lvl {{ you.lvl }}</span>
+          <span class="fox-mono mt-0.5 text-xs font-medium text-glass-brass-soft">{{ formatNumber(you.xp) }} xp</span>
         </span>
       </div>
     </template>
-  </StickerFrame>
+  </GlassFrame>
 </template>

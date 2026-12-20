@@ -11,7 +11,7 @@ const formatLeft = (total: number) => {
   const seconds = String(total % 60).padStart(2, '0');
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${minutes}:${seconds}`;
 };
-const text = computed(() => (countdown.secondsLeft > 0 ? formatLeft(countdown.secondsLeft) : 'скоро'));
+const text = computed(() => (countdown.secondsLeft > 0 ? formatLeft(countdown.secondsLeft) : 'soon'));
 </script>
 
 <template>
@@ -26,13 +26,13 @@ const text = computed(() => (countdown.secondsLeft > 0 ? formatLeft(countdown.se
     >
       <StickerFrame
         role="status"
-        :aria-label="`Босс через ${text}`"
+        :aria-label="`Boss in ${text}`"
         :class="inline ? 'h-14 gap-x-2 py-1 pr-3 pl-2' : 'gap-x-2 py-1.5 pr-3 pl-1.5'"
       >
         <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-paper-red">
           <IconSword class="size-4 text-sticker-body" />
         </span>
-        <span class="text-sm font-bold text-sticker-ink">Босс</span>
+        <span class="text-sm font-bold text-sticker-ink">Boss</span>
         <!-- Фиксированная ширина, чтобы тик секунд не дёргал соседние карточки -->
         <span class="inline-block w-16 text-right text-sm font-bold text-sticker-muted tabular-nums">{{ text }}</span>
       </StickerFrame>

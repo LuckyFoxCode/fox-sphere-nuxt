@@ -33,11 +33,11 @@ onBeforeUnmount(() => {
     />
 
     <!-- Плеер музыки слева сверху; режим full / minimal переключается в админке отдельно от шапки -->
-    <div v-if="widgets.on('music')" class="absolute top-3 left-3 z-10">
+    <div v-if="widgets.on('music')" class="absolute top-4 left-5 z-10">
       <MusicWidget :mode="widgets.musicMode.value" />
     </div>
 
-    <div v-if="widgets.on('chat')" class="absolute bottom-36 left-3 w-100">
+    <div v-if="widgets.on('chat')" class="absolute bottom-44 left-5 w-[420px]">
       <ChatWidget :messages="chat.messages" />
     </div>
 

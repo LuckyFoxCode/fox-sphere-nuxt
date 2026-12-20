@@ -87,28 +87,29 @@ const DECO_ICONS = { ticket: IconTicket, star: IconStar, crown: IconCrown } as c
 </script>
 
 <template>
-  <StickerFrame
+  <GlassFrame
+    surface="strong"
     role="status"
     :aria-label="`${texts.label} — ${texts.title}: ${draw.winners.map((w) => w.username).join(', ')}`"
-    class="panel w-165 flex-col items-stretch gap-y-3 px-4 pt-4 pb-4"
+    class="panel flex w-165 flex-col items-stretch gap-y-3 rounded-2xl px-4 pt-4 pb-4"
     :class="{ 'is-finale': finale }"
   >
     <header class="flex items-center gap-x-3">
-      <div class="plate flex size-14 shrink-0 items-center justify-center rounded-xl bg-paper-cyan text-sticker-body">
+      <div class="plate flex size-14 shrink-0 items-center justify-center rounded-xl border border-teal-300/30 bg-teal-400/14 text-teal-200">
         <IconTicket aria-hidden="true" class="size-9" :class="{ shake: phase === 'intro' }" />
       </div>
       <div class="flex min-w-0 flex-1 flex-col gap-y-1.5">
-        <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-sticker-muted uppercase">
+        <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-teal-300 uppercase">
           {{ texts.label }}
         </span>
-        <span class="truncate text-3xl leading-none font-bold">{{ texts.title }}</span>
+        <span class="truncate text-3xl leading-none font-bold text-white">{{ texts.title }}</span>
         <Transition name="swap" mode="out-in">
-          <span :key="phase" class="truncate text-sm leading-none font-medium text-sticker-muted">{{ subtitle }}</span>
+          <span :key="phase" class="truncate text-sm leading-none font-medium text-zinc-300/85">{{ subtitle }}</span>
         </Transition>
       </div>
-      <div class="flex min-w-24 shrink-0 flex-col items-center gap-y-1 rounded-xl bg-sticker-track px-3 py-2">
-        <span class="text-3xl leading-none font-bold tabular-nums">{{ shown.toLocaleString('en-US') }}</span>
-        <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-sticker-muted uppercase">
+      <div class="flex min-w-24 shrink-0 flex-col items-center gap-y-1 rounded-xl border border-amber-200/18 bg-white/6 px-3 py-2">
+        <span class="fox-mono text-3xl leading-none font-bold text-glass-brass-text">{{ shown.toLocaleString('en-US') }}</span>
+        <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-zinc-400 uppercase">
           {{ texts.entries }}
         </span>
       </div>
@@ -117,19 +118,19 @@ const DECO_ICONS = { ticket: IconTicket, star: IconStar, crown: IconCrown } as c
     <!-- Поток имён: схлопывается к финалу, высота панели плавно уменьшается -->
     <div class="stream-wrap" :class="{ closed: finale }" aria-hidden="true">
       <div class="stream-inner">
-        <div ref="streamBox" class="stream rounded-xl border border-sticker-edge/25 bg-sticker-well">
+        <div ref="streamBox" class="stream rounded-xl border border-white/12 bg-glass-obsidian/85">
           <div ref="streamEl" class="flex w-max items-center gap-x-2 px-2 py-1.5">
             <template v-for="(item, index) in stream" :key="index">
               <span
                 v-if="item.kind === 'name'"
-                class="rounded-md bg-sticker-track px-2 py-1 text-sm leading-none font-bold whitespace-nowrap"
+                class="rounded-md bg-white/8 px-2 py-1 text-sm leading-none font-bold whitespace-nowrap text-zinc-100"
               >
                 {{ item.text }}
               </span>
               <component
                 :is="DECO_ICONS[item.icon]"
                 v-else-if="item.kind === 'deco'"
-                class="size-4 shrink-0 text-sticker-muted/70"
+                class="size-4 shrink-0 text-zinc-400/70"
               />
             </template>
           </div>
@@ -141,12 +142,12 @@ const DECO_ICONS = { ticket: IconTicket, star: IconStar, crown: IconCrown } as c
       <li
         v-for="row in rows"
         :key="`${draw.id}:${row.place}`"
-        class="row relative flex items-center gap-x-3 rounded-xl border bg-sticker-well py-1.5 pr-2 pl-2"
+        class="row relative flex items-center gap-x-3 rounded-xl border-2 bg-glass-obsidian/85 py-1.5 pr-2 pl-2"
         :class="{ locked: isLocked(row.place), 'is-first': row.place === 1 }"
         :style="{ '--accent': row.accent, '--i': row.place }"
       >
         <span
-          class="num flex size-12 shrink-0 items-center justify-center rounded-xl text-2xl leading-none font-bold text-sticker-body tabular-nums"
+          class="num fox-mono flex size-12 shrink-0 items-center justify-center rounded-xl text-2xl leading-none font-bold"
         >
           {{ row.place }}
         </span>
@@ -163,12 +164,12 @@ const DECO_ICONS = { ticket: IconTicket, star: IconStar, crown: IconCrown } as c
           <Transition name="chip">
             <span
               v-if="isLocked(row.place)"
-              class="chip flex items-center gap-x-1.5 rounded-lg px-2 py-1.5 text-[11px] leading-none font-bold tracking-[0.08em] whitespace-nowrap text-sticker-body uppercase"
+              class="chip flex items-center gap-x-1.5 rounded-lg px-2 py-1.5 text-[11px] leading-none font-bold tracking-[0.08em] whitespace-nowrap text-glass-obsidian uppercase"
             >
               <IconCrown aria-hidden="true" class="size-4" />
               {{ row.winner.returning ? texts.extended : texts.newVip }}
             </span>
-            <span v-else class="h-1.5 w-12 rounded-full bg-sticker-track" />
+            <span v-else class="h-1.5 w-12 rounded-full bg-white/12" />
           </Transition>
         </div>
 
@@ -180,31 +181,28 @@ const DECO_ICONS = { ticket: IconTicket, star: IconStar, crown: IconCrown } as c
     <footer class="flex h-6 items-center">
       <Transition name="swap" mode="out-in">
         <div v-if="!finale" key="cells" class="flex w-full items-center gap-x-3">
-          <div class="flex flex-1 gap-x-0.5">
+          <div class="flex flex-1 gap-x-1">
             <span
               v-for="cell in count"
               :key="cell"
-              class="h-2.5 flex-1 rounded-xs transition-colors duration-700"
-              :class="cell < locked ? 'bg-sticker-rose' : cell === locked ? 'bg-sticker-mint' : 'bg-sticker-track'"
+              class="h-2 flex-1 rounded-xs transition-colors duration-700"
+              :class="cell < locked ? 'bg-glass-brass' : cell === locked ? 'bg-teal-300' : 'bg-white/12'"
             />
           </div>
-          <span class="text-xs font-bold text-sticker-muted tabular-nums">{{ locked }}/{{ count }}</span>
+          <span class="fox-mono text-xs font-bold text-zinc-400">{{ locked }}/{{ count }}</span>
         </div>
         <div v-else key="until" class="flex w-full items-center justify-between">
-          <span class="rounded-md bg-sticker-edge px-2 py-1 text-[10px] leading-none font-bold tracking-[0.12em] text-sticker-body uppercase">
+          <span class="rounded-md border border-amber-200/35 bg-amber-200/16 px-2 py-1 text-[10px] leading-none font-bold tracking-[0.12em] text-glass-brass-text uppercase">
             {{ texts.until }}
           </span>
-          <span class="text-xs font-bold text-sticker-muted tabular-nums">{{ count }} / {{ draw.total.toLocaleString('en-US') }}</span>
+          <span class="fox-mono text-xs font-bold text-zinc-400">{{ count }} / {{ draw.total.toLocaleString('en-US') }}</span>
         </div>
       </Transition>
     </footer>
-  </StickerFrame>
+  </GlassFrame>
 </template>
 
 <style scoped>
-.panel {
-  font-family: 'Quicksand Variable', 'Rubik Variable', sans-serif;
-}
 .panel.is-finale {
   animation: beat 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -236,12 +234,12 @@ const DECO_ICONS = { ticket: IconTicket, star: IconStar, crown: IconCrown } as c
 }
 
 .row {
-  border-color: color-mix(in srgb, var(--sticker-edge) 25%, transparent);
+  border-color: rgba(235, 204, 148, 0.2);
   transition: border-color 300ms ease;
 }
 .row .num {
-  background: var(--sticker-track);
-  color: var(--sticker-muted);
+  background: rgba(255, 255, 255, 0.08);
+  color: #a1a1aa;
   transition:
     background-color 300ms ease,
     color 300ms ease;
@@ -252,7 +250,7 @@ const DECO_ICONS = { ticket: IconTicket, star: IconStar, crown: IconCrown } as c
 }
 .row.locked .num {
   background: var(--accent);
-  color: var(--sticker-body);
+  color: var(--glass-obsidian);
 }
 .chip {
   background: var(--accent);

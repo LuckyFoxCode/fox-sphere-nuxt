@@ -105,7 +105,7 @@ export function parseTwitchEmotes(
       type: 'emote',
       id: rep.id,
       name: emoteName,
-      url: `https://static-cdn.jtvnw.net/emoticons/v2/${rep.id}/default/dark/2.0`,
+      url: `https://static-cdn.jtvnw.net/emoticons/v2/${rep.id}/default/dark/3.0`,
     });
 
     currentIndex = rep.end + 1;

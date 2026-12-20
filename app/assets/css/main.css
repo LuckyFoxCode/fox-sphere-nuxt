@@ -8,6 +8,7 @@
 /* Шрифты локально (пакеты fontsource), чтобы OBS не зависел от сети */
 @import '@fontsource-variable/quicksand';
 @import '@fontsource-variable/rubik';
+@import '@fontsource-variable/jetbrains-mono';
 
 /* Токены «графитовых наклеек», docs/DESIGN.md, раздел 2 */
 :root {
@@ -37,6 +38,32 @@
   --paper-purple: #e8d9f2;
   --paper-red: #f7dcd7;
   --paper-rose: #f8dbe8;
+
+  /* Токены темы «Fox Glass» (docs/DESIGN.md): многослойный обсидиан, 1px латунь + тёмное внешнее кольцо под сжатие Twitch */
+  --glass-bg: linear-gradient(180deg, rgba(22, 25, 36, 0.93) 0%, rgba(12, 14, 21, 0.94) 100%);
+  --glass-bg-strong: linear-gradient(180deg, rgba(26, 29, 41, 0.96) 0%, rgba(12, 14, 20, 0.97) 100%);
+  --glass-row-bg: linear-gradient(180deg, rgba(21, 24, 34, 0.93) 0%, rgba(13, 15, 22, 0.94) 100%);
+  --glass-pill-bg: linear-gradient(180deg, rgba(24, 27, 38, 0.92) 0%, rgba(13, 15, 22, 0.93) 100%);
+  --glass-border: rgba(235, 204, 148, 0.34);
+  --glass-row-border: rgba(255, 255, 255, 0.14);
+  --glass-pill-border: rgba(235, 204, 148, 0.3);
+  --glass-divider: rgba(235, 204, 148, 0.18);
+  --glass-highlight: rgba(255, 246, 228, 0.16);
+  --glass-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.72),
+    0 14px 34px rgba(0, 0, 0, 0.54);
+  --glass-row-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.64),
+    0 8px 20px rgba(0, 0, 0, 0.44);
+  --glass-medallion-bg: radial-gradient(circle at 35% 25%, rgba(30, 33, 46, 0.98) 0%, rgba(12, 14, 20, 0.98) 100%);
+  --glass-medallion-border: rgba(226, 186, 114, 0.72);
+  --glass-brass: #e6b566;
+  --glass-brass-soft: #f0cb88;
+  --glass-brass-text: #f7e3bd;
+  --glass-xp-from: #b9873d;
+  --glass-xp-via: #eac16f;
+  --glass-xp-to: #fae4b4;
+  --glass-obsidian: #141720;
 }
 
 @theme {
@@ -66,6 +93,100 @@
 
   --font-rubik: 'Rubik Variable', sans-serif;
   --font-quicksand: 'Quicksand Variable', 'Rubik Variable', sans-serif;
+  --font-mono-hud: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --color-glass-brass: var(--glass-brass);
+  --color-glass-brass-soft: var(--glass-brass-soft);
+  --color-glass-brass-text: var(--glass-brass-text);
+  --color-glass-obsidian: var(--glass-obsidian);
+  --color-glass-xp-from: var(--glass-xp-from);
+  --color-glass-xp-via: var(--glass-xp-via);
+  --color-glass-xp-to: var(--glass-xp-to);
+}
+
+@layer components {
+  /* Базовые поверхности Fox Glass: вынесены в @layer components, чтобы утилиты Tailwind (rounded-*, p-*, flex-*, absolute) всегда их перекрывали */
+  .fox-glass {
+    position: relative;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      var(--glass-shadow);
+  }
+  .fox-glass-strong {
+    position: relative;
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      var(--glass-shadow);
+  }
+  .fox-glass-row {
+    position: relative;
+    background: var(--glass-row-bg);
+    border: 1px solid var(--glass-row-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      var(--glass-row-shadow);
+  }
+  .fox-glass-pill {
+    position: relative;
+    background: var(--glass-pill-bg);
+    border: 1px solid var(--glass-pill-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 246, 228, 0.12),
+      var(--glass-row-shadow);
+  }
+  .fox-medallion-ring {
+    background: var(--glass-medallion-bg);
+    border: 1.5px solid var(--glass-medallion-border);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 rgba(255, 246, 228, 0.2),
+      0 8px 22px rgba(0, 0, 0, 0.62);
+  }
+  .fox-corners {
+    position: absolute;
+    inset: 5px;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) top left / 10px 1.5px no-repeat,
+      linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) top left / 1.5px 10px no-repeat,
+      linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) top right / 10px 1.5px no-repeat,
+      linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) top right / 1.5px 10px no-repeat,
+      linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) bottom left / 10px 1.5px no-repeat,
+      linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) bottom left / 1.5px 10px no-repeat,
+      linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) bottom right / 10px 1.5px no-repeat,
+      linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) bottom right / 1.5px 10px no-repeat;
+    opacity: 0.42;
+  }
+  .fox-divider {
+    background: var(--glass-divider);
+  }
+  .fox-mono {
+    font-family: var(--font-rubik);
+    font-variant-numeric: tabular-nums;
+  }
+  .fox-emote-pop {
+    filter:
+      drop-shadow(0 0 1px rgba(255, 246, 232, 0.72))
+      drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+  }
+  .fox-text-shadow {
+    text-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.92),
+      0 2px 10px rgba(0, 0, 0, 0.65);
+  }
+  .fox-xp-bar {
+    background: linear-gradient(
+      to right,
+      var(--glass-xp-from),
+      var(--glass-xp-via),
+      var(--glass-xp-to)
+    );
+  }
 }
 
 @layer base {

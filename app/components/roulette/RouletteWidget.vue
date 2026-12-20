@@ -49,28 +49,28 @@ watch(
     <div class="absolute top-1/2 left-1/2 -translate-1/2">
       <Transition name="sticker-slap" mode="out-in">
         <div v-if="showTape && roulette.current && winner" :key="roulette.current.id" class="flex flex-col items-center">
-          <StickerFrame class="mb-10 gap-x-3 py-2 pr-5 pl-2.5">
-            <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-paper-purple text-sticker-body">
+          <GlassFrame surface="strong" class="mb-10 flex items-center gap-x-3 rounded-2xl py-2 pr-5 pl-2.5">
+            <div class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-purple-300/30 bg-purple-400/16 text-purple-200">
               <IconLotteryWheel aria-hidden="true" class="size-7" :class="{ whirl: !revealed }" />
             </div>
             <div class="flex flex-col gap-y-1.5">
-              <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-sticker-muted uppercase">
+              <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-glass-brass-soft uppercase">
                 spins the wheel
               </span>
-              <span class="max-w-80 truncate text-xl leading-none font-bold">{{ roulette.current.username }}</span>
+              <span class="max-w-80 truncate text-xl leading-none font-bold text-white">{{ roulette.current.username }}</span>
             </div>
-          </StickerFrame>
+          </GlassFrame>
 
           <RouletteReel :winner="winner" :revealed="revealed" />
 
           <!-- Место под итог занято всегда: лента не прыгает, когда он появляется -->
           <div class="mt-12 flex h-18 items-start">
             <Transition name="sticker-slap">
-              <StickerFrame v-if="revealed" role="status" class="px-7 py-3">
-                <span class="result text-4xl leading-none font-bold tabular-nums" :style="{ color: accent }">
+              <GlassFrame v-if="revealed" surface="strong" role="status" class="rounded-2xl px-7 py-3">
+                <span class="result fox-mono text-4xl leading-none font-bold" :style="{ color: accent }">
                   {{ resultText }}
                 </span>
-              </StickerFrame>
+              </GlassFrame>
             </Transition>
           </div>
         </div>

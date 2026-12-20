@@ -13,7 +13,7 @@ const ring = computed(
 );
 
 const ringStyle = computed(() => ({ width: `${props.size}px`, height: `${props.size}px` }));
-const levelStyle = computed(() => ({ fontSize: `${Math.round(props.size * 0.28)}px` }));
+const levelStyle = computed(() => ({ fontSize: `${Math.round(props.size * 0.3)}px` }));
 </script>
 
 <template>

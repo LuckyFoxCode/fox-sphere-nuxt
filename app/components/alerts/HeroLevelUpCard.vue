@@ -39,36 +39,36 @@ const ariaLabel = computed(
 </script>
 
 <template>
-  <StickerFrame role="status" :aria-label="ariaLabel" class="w-120 gap-x-4 py-3.5 pr-4 pl-3.5">
-    <div class="plate plate-levelup flex size-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-paper-cyan text-sticker-body">
-      <div role="img" :aria-label="hero.name" class="plate-icon size-28 rounded-full bg-sticker-body/15" :style="portraitStyle" />
+  <GlassFrame surface="strong" role="status" :aria-label="ariaLabel" class="flex w-120 items-center gap-x-4 rounded-2xl py-3.5 pr-4 pl-3.5">
+    <div class="plate plate-levelup flex size-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-teal-300/30 bg-teal-400/12">
+      <div role="img" :aria-label="hero.name" class="plate-icon size-28 rounded-full bg-zinc-950/45" :style="portraitStyle" />
     </div>
 
     <div class="flex min-w-0 flex-1 flex-col gap-y-2">
-      <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-sticker-muted uppercase">hero level up</span>
+      <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-teal-300 uppercase">hero level up</span>
 
       <div class="flex flex-col gap-y-1">
-        <span class="truncate text-2xl leading-tight font-bold">{{ hero.name }}</span>
-        <span class="truncate text-sm leading-tight font-medium text-sticker-muted">{{ payload.username }}</span>
+        <span class="truncate text-2xl leading-tight font-bold text-white">{{ hero.name }}</span>
+        <span class="truncate text-sm leading-tight font-medium text-zinc-300/80">{{ payload.username }}</span>
       </div>
 
       <div class="flex items-center gap-x-2.5">
-        <span class="text-lg leading-none font-bold text-sticker-muted tabular-nums">{{ payload.fromLevel }}</span>
-        <IconLevelUp aria-hidden="true" class="size-5 shrink-0 rotate-90 text-sticker-muted" />
-        <span class="text-3xl leading-none font-extrabold text-sticker-mint tabular-nums">{{ payload.newLevel }}</span>
-        <span class="text-xs font-bold tracking-[0.12em] text-sticker-muted uppercase">lvl</span>
+        <span class="fox-mono text-lg leading-none font-bold text-zinc-400">{{ payload.fromLevel }}</span>
+        <IconLevelUp aria-hidden="true" class="size-5 shrink-0 rotate-90 text-glass-brass" />
+        <span class="fox-mono text-3xl leading-none font-bold text-glass-brass-text">{{ payload.newLevel }}</span>
+        <span class="text-xs font-bold tracking-[0.12em] text-zinc-400 uppercase">lvl</span>
       </div>
 
       <div class="grid grid-cols-4 gap-1.5">
-        <div v-for="stat in stats" :key="stat.key" class="flex items-center justify-between gap-x-1 rounded-lg bg-sticker-track px-2 py-1.5">
+        <div v-for="stat in stats" :key="stat.key" class="flex items-center justify-between gap-x-1 rounded-lg bg-white/8 px-2 py-1.5">
           <component :is="stat.icon" aria-hidden="true" class="shrink-0" :class="stat.iconClass" />
           <div class="flex flex-col gap-y-0.5">
-            <span class="text-[9px] leading-none font-bold tracking-[0.17em] text-sticker-muted uppercase">{{ stat.label }}</span>
-            <span class="text-sm leading-none font-bold tabular-nums">{{ stat.value }}</span>
-            <span v-if="stat.gain" class="text-[9px] leading-none font-bold text-sticker-mint tabular-nums">{{ stat.gain }}</span>
+            <span class="text-[9px] leading-none font-bold tracking-[0.17em] text-zinc-400 uppercase">{{ stat.label }}</span>
+            <span class="fox-mono text-sm leading-none font-bold text-white">{{ stat.value }}</span>
+            <span v-if="stat.gain" class="fox-mono text-[9px] leading-none font-bold text-emerald-300">{{ stat.gain }}</span>
           </div>
         </div>
       </div>
     </div>
-  </StickerFrame>
+  </GlassFrame>
 </template>

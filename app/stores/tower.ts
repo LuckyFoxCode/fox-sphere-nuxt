@@ -1,30 +1,51 @@
 import { defineStore } from 'pinia';
+import type { StageRelease } from './stageQueue';
 import type { TowerFightPayload } from '#shared/events';
 
-// Бои башни по одному. Очередь по зрителям ведёт бот и присылает бой, когда приходит его черёд,
-// но запас здесь нужен: оверлей мог перезагрузиться или опоздать, и два боя не должны наложиться.
+// Бои башни по одному через общую очередь сцены (stageQueue): не накладываются на магазин,
+// профиль, лидерборд, рулетку, лотерею и рейд-босса.
 const QUEUE_MAX = 10;
 const GAP_MS = 500;
 
 export const useTowerStore = defineStore('tower', () => {
   const current = ref<TowerFightPayload | null>(null);
   const queue: TowerFightPayload[] = [];
+  let mounted = false;
+  let activeRelease: StageRelease | null = null;
 
-  const next = () => {
-    current.value = queue.shift() ?? null;
+  const stage = useStageQueueStore();
+
+  const releaseActive = (gapMs = GAP_MS) => {
+    current.value = null;
+    const release = activeRelease;
+    activeRelease = null;
+    release?.(gapMs);
+  };
+
+  const setMounted = (value: boolean) => {
+    mounted = value;
+    // Если виджет выключили или размонтировали посреди боя, отпускаем общую очередь сцены
+    if (!value && activeRelease) releaseActive(0);
   };
 
   const onFight = (payload: TowerFightPayload) => {
     if (queue.length >= QUEUE_MAX) return;
     queue.push(payload);
-    if (!current.value) next();
+    stage.request('tower', (release) => {
+      const next = queue.shift();
+      if (!next || !mounted) {
+        release(0);
+        return;
+      }
+      activeRelease = release;
+      current.value = next;
+    });
   };
 
-  // Арена доиграла бой и сама дёргает это: показать следующий или спрятаться
+  // Арена доиграла бой и сама дёргает это: освободить очередь сцены
   const finish = () => {
-    current.value = null;
-    if (queue.length) setTimeout(next, GAP_MS);
+    releaseActive(GAP_MS);
   };
 
-  return { current, onFight, finish };
+  return { current, setMounted, onFight, finish };
 });

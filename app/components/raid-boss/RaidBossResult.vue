@@ -29,43 +29,43 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="result absolute inset-0 flex flex-col items-center justify-center gap-y-3 rounded-2xl bg-sticker-well/80">
+  <div class="result absolute inset-0 flex flex-col items-center justify-center gap-y-3 bg-glass-obsidian/84">
     <template v-if="result.outcome === 'won'">
       <RouletteConfetti />
       <div class="relative text-4xl font-extrabold tracking-wider text-[#ffd066] uppercase [text-shadow:0_3px_0_rgba(0,0,0,0.45)]">
-        {{ bossName }} повержен!
+        {{ bossName }} defeated!
       </div>
       <RaidBossChest class="mt-4" />
-      <div class="relative text-5xl leading-none font-bold text-[#ffd066] tabular-nums [text-shadow:0_3px_0_rgba(0,0,0,0.4)]">
-        +{{ shown.toLocaleString('ru-RU') }}
-        <span class="text-2xl">монет на {{ result.count }}</span>
+      <div class="fox-mono relative text-5xl leading-none font-bold text-[#ffd066] [text-shadow:0_3px_0_rgba(0,0,0,0.4)]">
+        +{{ shown.toLocaleString('en-US') }}
+        <span class="font-rubik text-2xl">coins split among {{ result.count }}</span>
       </div>
       <div
         v-if="result.lastHit"
-        class="relative text-lg font-bold"
+        class="relative text-lg font-bold text-white"
       >
-        Последний удар: <span class="text-sticker-rose">{{ result.lastHit.displayName }}</span>
+        Last hit: <span class="text-rose-300">{{ result.lastHit.displayName }}</span>
       </div>
-      <ol class="relative flex gap-x-6 text-base font-semibold">
+      <ol class="relative flex gap-x-6 text-base font-semibold text-zinc-100">
         <li
           v-for="(entry, index) in result.top"
           :key="entry.userId"
           class="max-w-52 truncate"
         >
-          <span class="text-sticker-muted">{{ index + 1 }}.</span> {{ entry.displayName }}
-          <span class="text-sticker-muted">· {{ entry.damage }}</span>
+          <span class="text-zinc-400">{{ index + 1 }}.</span> {{ entry.displayName }}
+          <span class="fox-mono text-glass-brass-soft">· {{ entry.damage }}</span>
         </li>
       </ol>
     </template>
 
     <template v-else-if="result.outcome === 'lost'">
-      <div class="text-4xl font-extrabold tracking-wider text-sticker-rose uppercase">Босс устоял</div>
-      <div class="text-lg font-semibold">{{ bossName }} ушёл. За храбрость все получают по чуть-чуть монет</div>
+      <div class="text-4xl font-extrabold tracking-wider text-rose-300 uppercase">Boss stood strong</div>
+      <div class="text-lg font-medium text-zinc-300/90">{{ bossName }} escaped. Everyone earns a small bravery reward</div>
     </template>
 
     <template v-else>
-      <div class="text-3xl font-extrabold tracking-wider uppercase">Босс ушёл</div>
-      <div class="text-lg font-semibold text-sticker-muted">Никто не вступил: нужно хотя бы двое</div>
+      <div class="text-3xl font-extrabold tracking-wider text-white uppercase">Boss left</div>
+      <div class="text-lg font-medium text-zinc-400">Not enough fighters: at least 2 required</div>
     </template>
   </div>
 </template>
