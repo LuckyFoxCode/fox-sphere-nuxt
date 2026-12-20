@@ -20,4 +20,5 @@ export const OVERLAYS: readonly OverlayEntry[] = [
   { path: '/overlay/chat', title: 'Чат', description: 'Колонка 400 px слева внизу: до 5 сообщений, каждое живёт 18 с.', width: 1920, height: 1080 },
   { path: '/overlay/alerts', title: 'Алерты', description: 'Follow, рейд, награда за баллы, подписки и сундук из рыбалки по очереди снизу по центру, со звуком.', width: 1920, height: 1080 },
   { path: '/overlay/timer', title: 'Таймер', description: 'Колонка 400 px слева над чатом: название и цифры-перевороты на бумаге выбранного цвета. Запускает !timer, останавливает !stoptimer, в конце играет звук. Пока таймера нет, пусто.', width: 1920, height: 1080 },
+  { path: '/overlay/music', title: 'Музыка (Fox Radio)', description: 'Наклейка «Fox Radio» слева сверху: текущий трек из фонового плейлиста или заказа зрителя за баллы, обложка и живой прогресс. Звук играет в админке без рекламы.', width: 1920, height: 1080 },
 ];

@@ -23,6 +23,7 @@ export const WIDGETS = [
   { id: 'chat', group: 'base', title: 'Чат', description: 'Колонка слева внизу с последними сообщениями.', enabled: true },
   { id: 'timer', group: 'base', title: 'Таймер', description: 'Таймер !timer в верхней шапке.', enabled: true },
   { id: 'header', group: 'base', title: 'Шапка стрима', description: 'Банк рулетки, уровень, XP стрима и буст XP справа сверху.', enabled: true },
+  { id: 'music', group: 'base', title: 'Музыка', description: 'Плеер «Fox Radio» слева сверху: текущий трек из плейлиста или заказа за баллы.', enabled: true },
   { id: 'heroes', group: 'games', title: 'Герои', description: 'Герои зрителей ходят по нижнему краю.', enabled: true },
   { id: 'alerts', group: 'events', title: 'Алерты', description: 'Follow, рейды, награды и подписки снизу по центру.', enabled: true },
   { id: 'roulette', group: 'games', title: 'Рулетка', description: 'Лента призов и экран джекпота по команде !spin.', enabled: true },

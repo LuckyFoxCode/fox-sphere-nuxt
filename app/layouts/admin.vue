@@ -14,6 +14,7 @@ useHead({
 
 const sections = [
   { label: 'Пульт эфира', icon: 'i-lucide-radio', to: '/admin', exact: true },
+  { label: 'Музыка', icon: 'i-lucide-music', to: '/admin/music' },
   { label: 'Игры', icon: 'i-lucide-gamepad-2', to: '/admin/games' },
   { label: 'Команды', icon: 'i-lucide-terminal', to: '/admin/commands' },
   { label: 'Зрители', icon: 'i-lucide-users', to: '/admin/viewers' },

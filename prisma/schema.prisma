@@ -147,6 +147,7 @@ model SystemState {
   adminPalette      String? // id набора цветов админки (shared/adminPalette.ts); null — первый набор, Янтарь
   seasons           String? // JSON {id: {mode, intensity}} — сезонные темы оверлея; null — все выключены, см. shared/seasons.ts
   socials           String? // JSON [{kind, url, label}] — ссылки подвала сайта (shared/socials.ts); null — ссылки по умолчанию
+  musicSettings     String? // JSON настроек плеера Song Request (shared/music.ts); null — значения по умолчанию
   followersSyncedAt DateTime? // когда бот последний раз успешно сверял фолловеров с Twitch
   updatedAt         DateTime  @updatedAt
 }
@@ -218,4 +219,61 @@ model FollowerSnapshot {
   gained    Int      @default(0)
   lost      Int      @default(0)
   updatedAt DateTime @updatedAt
+}
+
+// Плейлисты фоновой музыки (Song Request): импортируются из YouTube / YouTube Music или собираются вручную.
+model MusicPlaylist {
+  id        Int                  @id @default(autoincrement())
+  title     String
+  youtubeId String?              @unique
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  tracks    MusicPlaylistTrack[]
+}
+
+model MusicPlaylistTrack {
+  id           Int           @id @default(autoincrement())
+  playlistId   Int
+  videoId      String
+  title        String
+  channelTitle String
+  channelId    String
+  thumbnail    String
+  durationSec  Int
+  position     Int           @default(0)
+  createdAt    DateTime      @default(now())
+  playlist     MusicPlaylist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+
+  @@unique([playlistId, videoId])
+  @@index([playlistId, position])
+}
+
+// Очередь заказов зрителей за баллы канала (pending — ждёт премодерации, approved — в очереди, playing — играет сейчас).
+model MusicQueueItem {
+  id            Int      @id @default(autoincrement())
+  status        String   @default("pending") // pending | approved | playing
+  videoId       String
+  title         String
+  channelTitle  String
+  channelId     String
+  thumbnail     String
+  durationSec   Int
+  requestedBy   String
+  requestedById String?
+  redemptionId  String?  @unique
+  rewardId      String?
+  createdAt     DateTime @default(now())
+
+  @@index([status, createdAt])
+}
+
+// Чёрный список Song Request: конкретные видео или целые YouTube-каналы.
+model MusicBlacklist {
+  id        Int      @id @default(autoincrement())
+  kind      String // video | channel
+  targetId  String
+  label     String
+  createdAt DateTime @default(now())
+
+  @@unique([kind, targetId])
 }

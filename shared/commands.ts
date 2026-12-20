@@ -32,6 +32,7 @@ export const COMMAND_CATEGORIES = [
   { id: 'founder', title: 'Founder', description: 'Статус основателя с бонусом XP.' },
   { id: 'boost', title: 'Буст XP', description: 'Временное умножение XP за сообщения.' },
   { id: 'timer', title: 'Таймер', description: 'Таймер на оверлее.' },
+  { id: 'music', title: 'Музыка', description: 'Текущий трек и управление очередью Song Request.' },
   { id: 'other', title: 'Прочие текстовые команды', description: 'Команды из базы, которых нет в шаблонах.' },
 ] as const;
 
@@ -126,6 +127,18 @@ export const CODE_COMMANDS = {
     role: 'moderator',
     category: 'timer',
     description: 'Остановить таймер.',
+  },
+  song: {
+    aliases: ['track', 'music', 'np', 'трек', 'музыка'],
+    role: 'viewer',
+    category: 'music',
+    description: 'Показать в чате, какой трек сейчас играет и кто его заказал.',
+  },
+  skip: {
+    aliases: ['next', 'скип'],
+    role: 'moderator',
+    category: 'music',
+    description: 'Пропустить текущий трек в плеере.',
   },
 } as const satisfies Record<string, CodeCommandMeta>;
 

@@ -19,6 +19,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.21.0',
+    date: '2026-12-20',
+    title: {
+      ru: 'Fox Radio: заказы треков за баллы и музыкальный виджет',
+      en: 'Fox Radio: Song Request for channel points & music widget',
+      uk: 'Fox Radio: замовлення треків за бали та музичний віджет',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Заказ музыки с YouTube и YouTube Music за баллы канала (по ссылке или названию трека) с автоматическим возвратом баллов при отказе.',
+          en: 'YouTube and YouTube Music song requests for channel points (by link or track title) with automatic point refunds if rejected.',
+          uk: 'Замовлення музики з YouTube та YouTube Music за бали каналу (за посиланням або назвою треку) з автоматичним поверненням балів у разі відхилення.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Виджет «Fox Radio» на стриме с текущим треком, обложкой и прогрессом, а также команда !song в чате.',
+          en: 'The Fox Radio widget on stream showing the current track, cover art and progress, plus the !song chat command.',
+          uk: 'Віджет «Fox Radio» на стрімі з поточним треком, обкладинкою та прогресом, а також команда !song у чаті.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.20.2',
     date: '2026-12-19',
     title: {

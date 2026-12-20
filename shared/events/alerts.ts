@@ -19,6 +19,8 @@ export type RewardRedeemPayload = {
   redemptionId: string;
   // id награды в Twitch: по нему опознаются особые награды (shared/economy.ts); в эмуляторе может не быть
   rewardId?: string;
+  // текст, который зритель ввёл в поле награды (например, ссылка или название трека для Song Request)
+  userInput?: string;
 };
 
 // Уровень подписки в обозначениях Twitch: 1000 — первый, 2000 — второй, 3000 — третий
