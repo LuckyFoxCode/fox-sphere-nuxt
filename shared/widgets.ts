@@ -59,6 +59,22 @@ export const parseHeaderModeUpdate = (body: unknown): HeaderMode | null => {
   return isHeaderMode(mode) ? mode : null;
 };
 
+// Вид плеера музыки (`full` | `minimal`) — переключается в админке отдельно от шапки
+export const MUSIC_MODES = ['full', 'minimal'] as const;
+export type MusicMode = (typeof MUSIC_MODES)[number];
+export const DEFAULT_MUSIC_MODE: MusicMode = 'full';
+
+export const isMusicMode = (value: unknown): value is MusicMode =>
+  value === 'full' || value === 'minimal';
+
+export const toMusicMode = (value: unknown): MusicMode =>
+  isMusicMode(value) ? value : DEFAULT_MUSIC_MODE;
+
+export const parseMusicModeUpdate = (body: unknown): MusicMode | null => {
+  const mode = (body as { mode?: unknown } | null)?.mode;
+  return isMusicMode(mode) ? mode : null;
+};
+
 export const defaultWidgets = (): WidgetStates =>
   Object.fromEntries(WIDGETS.map((widget) => [widget.id, widget.enabled])) as WidgetStates;
 

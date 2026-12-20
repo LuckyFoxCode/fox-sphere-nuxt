@@ -11,7 +11,7 @@ const FLAKES = Array.from({ length: 22 }, (_, index) => ({
 </script>
 
 <template>
-  <div class="snow pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true">
+  <div class="snow pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
     <span
       v-for="(flake, index) in FLAKES"
       :key="index"
@@ -27,7 +27,7 @@ const FLAKES = Array.from({ length: 22 }, (_, index) => ({
   top: -10px;
   border-radius: 9999px;
   background: #f2ecf6;
-  opacity: 0.75;
+  opacity: 0.5;
   animation: snow-fall linear infinite;
 }
 @keyframes snow-fall {

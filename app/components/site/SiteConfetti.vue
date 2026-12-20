@@ -16,7 +16,7 @@ const pieces = computed(() =>
 </script>
 
 <template>
-  <div class="confetti pointer-events-none fixed inset-0 z-10 overflow-hidden" aria-hidden="true">
+  <div class="confetti pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
     <span
       v-for="(piece, index) in pieces"
       :key="index"

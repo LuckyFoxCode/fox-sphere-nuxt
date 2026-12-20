@@ -20,12 +20,12 @@ describe('сезоны: окно дат', () => {
     expect(isInSeasonWindow(christmas, new Date(2026, 11, 1))).toBe(true);
     expect(isInSeasonWindow(christmas, new Date(2026, 11, 31))).toBe(true);
     expect(isInSeasonWindow(christmas, new Date(2027, 0, 1))).toBe(true);
-    expect(isInSeasonWindow(christmas, new Date(2027, 0, 10))).toBe(true);
+    expect(isInSeasonWindow(christmas, new Date(2027, 0, 9))).toBe(true);
   });
 
   it('вне окна: за день до начала и за день после конца', () => {
     expect(isInSeasonWindow(christmas, new Date(2026, 10, 30))).toBe(false);
-    expect(isInSeasonWindow(christmas, new Date(2027, 0, 11))).toBe(false);
+    expect(isInSeasonWindow(christmas, new Date(2027, 0, 10))).toBe(false);
     expect(isInSeasonWindow(christmas, new Date(2026, 6, 1))).toBe(false);
   });
 

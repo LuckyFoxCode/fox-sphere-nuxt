@@ -25,7 +25,7 @@ const menu = computed(() => {
 <template>
   <header class="sticky top-0 z-20 border-b border-default bg-default/80 backdrop-blur">
     <SiteGarland v-if="christmas" />
-    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4">
       <NuxtLink to="/" class="shrink-0" :aria-label="t.header.homeAria">
         <SiteLogo />
       </NuxtLink>
@@ -46,7 +46,7 @@ const menu = computed(() => {
         </UButton>
       </nav>
 
-      <div class="flex items-center gap-2">
+      <div class="flex shrink-0 items-center gap-1 sm:gap-2">
         <UTooltip :text="t.header.watchOnTwitch">
           <UButton
             to="https://www.twitch.tv/luckyfoxcode"
@@ -68,8 +68,17 @@ const menu = computed(() => {
               <span class="hidden max-w-40 truncate text-sm xl:inline">{{ user.displayName }}</span>
             </UButton>
           </UDropdownMenu>
-          <UButton v-else to="/auth/twitch/viewer/login" external icon="i-lucide-log-in" color="neutral" variant="subtle" class="whitespace-nowrap" :aria-label="t.header.loginAria">
-            {{ t.header.login }}
+          <UButton
+            v-else
+            to="/auth/twitch/viewer/login"
+            external
+            icon="i-lucide-log-in"
+            color="neutral"
+            variant="subtle"
+            class="min-w-11 justify-center whitespace-nowrap min-[380px]:min-w-0"
+            :aria-label="t.header.loginAria"
+          >
+            <span class="hidden min-[380px]:inline">{{ t.header.login }}</span>
           </UButton>
         </template>
         <USkeleton v-else class="h-9 w-20 rounded-md" aria-hidden="true" />

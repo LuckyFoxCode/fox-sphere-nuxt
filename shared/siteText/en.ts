@@ -45,6 +45,7 @@ export const en: SiteText = {
     noGame: 'No game set',
     watching: '{n} watching',
     watch: 'Watch',
+    openTwitch: 'Open Twitch',
     offlineText: 'No stream right now. Check back later or say hi in the Twitch chat.',
     unknownText: 'Open Twitch to check for yourself.',
     topTitle: 'Top 5 by coins',

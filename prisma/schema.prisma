@@ -140,6 +140,7 @@ model SystemState {
   botLang           String? // en | uk | ru, выбирается в админке; null — BOT_LANG из shared/i18n
   widgets           String? // JSON {id: boolean} — включённые виджеты сцены; null — значения по умолчанию из shared/widgets.ts
   headerMode        String? // full | minimal — вид шапки общей сцены; null — full (shared/widgets.ts)
+  musicMode         String? // full | minimal — вид плеера музыки; null — full (shared/widgets.ts)
   raidBossAuto      Boolean   @default(false) // вызывать босса, когда на канал пришёл рейд
   raidBossTimer     Boolean   @default(false) // раз за стрим, через несколько часов эфира
   raidBossRewardId  String? // id награды за баллы, созданной ботом (Twitch не даёт управлять чужими)

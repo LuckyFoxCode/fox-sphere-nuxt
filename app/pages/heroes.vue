@@ -50,7 +50,7 @@ const stats = [
     </UCard>
 
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 *:h-full">
-      <UCard v-for="hero in heroes" :key="hero.id">
+      <UCard v-for="hero in heroes" :id="hero.id" :key="hero.id" class="scroll-mt-24">
         <div class="flex flex-col gap-3">
           <div class="flex items-center gap-3">
             <!-- Увеличено: на листе героя вокруг фигуры много пустого поля -->
