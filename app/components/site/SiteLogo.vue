@@ -22,9 +22,10 @@ const christmas = useSiteChristmas();
         viewBox="0 0 30 24"
         aria-hidden="true"
       >
-        <path d="M3 17 C5 6 14 2 24 8 C20 8 17 11 16 17 Z" fill="#dc2626" />
-        <rect x="1.5" y="15.5" width="19" height="6" rx="3" fill="#f8fafc" />
-        <circle cx="25" cy="8" r="3.4" fill="#f8fafc" />
+        <path d="M3 17 C5 6 14 2 24 8 C20 8 17 11 16 17 Z" fill="#b84452" />
+        <path d="M3 17 C5 9 11 5.5 18 6.8 C14 7.8 11 11 10.5 17 Z" fill="#cf5f67" opacity="0.55" />
+        <rect x="1.5" y="15.5" width="19" height="6" rx="3" fill="#e6edf4" />
+        <circle cx="25" cy="8" r="3.4" fill="#e6edf4" />
       </svg>
     </span>
     <span class="relative inline-block leading-none whitespace-nowrap">
