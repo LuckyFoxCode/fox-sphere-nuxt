@@ -19,6 +19,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.22.0',
+    date: '2026-12-20',
+    title: {
+      ru: 'Музыкальный виджет: два вида и обновлённый дизайн',
+      en: 'Music widget: full & minimal modes and cleaner layout',
+      uk: 'Музичний віджет: два вигляди та оновлений дизайн',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'У плеера на стриме появился компактный минимальный режим в одну строку — переключается отдельно от верхней шапки.',
+          en: 'Added a compact single-line minimal mode for the stream music player, switched independently from the header.',
+          uk: 'У плеєра на стрімі зʼявився компактний мінімальний режим в один рядок — перемикається окремо від верхньої шапки.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Основная карточка плеера выровнена по ширине чата, убрана верхняя плашка с часами, добавлены бегущая строка для длинных названий, понятные статусы паузы, без звука и очереди.',
+          en: 'Aligned the full music card with the chat width, removed the top clock tab, added smooth marquee scrolling for long titles, and clearer pause, muted, and queue states.',
+          uk: 'Основну картку плеєра вирівняно за шириною чату, прибрано верхню плашку з годинником, додано біжучий рядок для довгих назв, зрозумілі статуси паузи, без звуку та черги.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.21.1',
     date: '2026-12-20',
     title: {

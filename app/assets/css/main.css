@@ -65,7 +65,7 @@
   --color-paper-rose: var(--paper-rose);
 
   --font-rubik: 'Rubik Variable', sans-serif;
-  --font-quicksand: 'Quicksand Variable', sans-serif;
+  --font-quicksand: 'Quicksand Variable', 'Rubik Variable', sans-serif;
 }
 
 @layer base {
@@ -259,4 +259,27 @@
 .bubble-fade-enter-from,
 .bubble-fade-leave-to {
   opacity: 0;
+}
+
+/* Появление и смена режима плеера музыки */
+.music-fade-enter-active,
+.music-fade-leave-active {
+  transition:
+    opacity 220ms ease,
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.music-fade-enter-from,
+.music-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-fade-enter-active,
+  .music-fade-leave-active {
+    transition: opacity 1ms;
+  }
+  .music-fade-enter-from,
+  .music-fade-leave-to {
+    transform: none;
+  }
 }

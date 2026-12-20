@@ -36,6 +36,7 @@ export const FEATURES = {
   'unfollowed-viewers': { stage: 'beta', since: '0.19.0' },
   music: { stage: 'beta', since: '0.21.0' },
   'widget:music': { stage: 'beta', since: '0.21.0' },
+  'overlay-music-mode': { stage: 'beta', since: '0.22.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;

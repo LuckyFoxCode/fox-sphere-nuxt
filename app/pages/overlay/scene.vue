@@ -32,9 +32,9 @@ onBeforeUnmount(() => {
       :show-raid-boss="widgets.on('raidboss')"
     />
 
-    <!-- Плеер «Fox Radio» слева сверху -->
+    <!-- Плеер музыки слева сверху; режим full / minimal переключается в админке отдельно от шапки -->
     <div v-if="widgets.on('music')" class="absolute top-3 left-3 z-10">
-      <MusicWidget />
+      <MusicWidget :mode="widgets.musicMode.value" />
     </div>
 
     <div v-if="widgets.on('chat')" class="absolute bottom-36 left-3 w-100">

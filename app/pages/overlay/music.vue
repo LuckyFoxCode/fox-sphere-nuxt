@@ -1,15 +1,22 @@
 <script setup lang="ts">
-// Отдельный оверлей плеера «Fox Radio» (на случай, если хочется вынести его из общей сцены).
+// Отдельный оверлей плеера музыки (режим full / minimal подхватывается из настроек сцены).
 useTransparentPage();
 const { $socket } = useNuxtApp();
-onMounted(() => $socket.connect());
-onBeforeUnmount(() => $socket.disconnect());
+const widgets = useWidgets();
+onMounted(() => {
+  $socket.connect();
+  widgets.start();
+});
+onBeforeUnmount(() => {
+  $socket.disconnect();
+  widgets.stop();
+});
 </script>
 
 <template>
   <OverlayStage>
     <div class="absolute top-3 left-3 z-10">
-      <MusicWidget />
+      <MusicWidget :mode="widgets.musicMode.value" />
     </div>
   </OverlayStage>
 </template>
