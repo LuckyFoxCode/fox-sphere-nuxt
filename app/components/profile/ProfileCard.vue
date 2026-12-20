@@ -14,6 +14,7 @@ import { heroXpToNext } from '#shared/tower';
 import type { ProfileShowPayload } from '#shared/events';
 import type { Component } from 'vue';
 import { CHAT_ROLE_STYLES, resolveChatRole, type ChatRole } from '~/utils/chat/chatRoles';
+import { ensureReadableNickColor } from '~/utils/chat/nickColor';
 import { getRankConfigByLevel, MAX_ICON_TIER, RANK_BADGES } from '~/utils/chat/ranks';
 import IconBoot from '~/components/icons/IconBoot.vue';
 import IconHeartPlus from '~/components/icons/IconHeartPlus.vue';
@@ -75,6 +76,7 @@ const ROLE_ACCENT: Record<ChatRole, { border: string; headerBg: string }> = {
 };
 const roleAccent = computed(() => ROLE_ACCENT[role.value]);
 
+const nickColor = computed(() => ensureReadableNickColor(props.profile.color));
 const hero = computed(() => (props.profile.heroId ? getHeroById(props.profile.heroId) : null));
 const portraitStyle = computed(() => (props.profile.heroId ? buildHeroPortraitStyle(props.profile.heroId) : {}));
 
@@ -158,6 +160,7 @@ const achievementSlots = computed(() =>
 
 <template>
   <GlassFrame
+    corners
     surface="strong"
     class="w-96 overflow-hidden rounded-2xl"
     :style="{ borderColor: roleAccent.border }"
@@ -216,7 +219,7 @@ const achievementSlots = computed(() =>
         <div class="flex min-w-0 flex-1 flex-col gap-y-1.5 pt-1">
           <span
             class="fox-text-shadow truncate text-lg leading-tight font-bold"
-            :style="{ color: profile.color }"
+            :style="{ color: nickColor }"
           >
             {{ profile.displayName }}
           </span>
@@ -242,7 +245,7 @@ const achievementSlots = computed(() =>
             </span>
           </div>
 
-          <div class="mt-auto flex flex-col gap-y-1.5 rounded-xl border border-amber-200/18 bg-white/6 px-2.5 py-2">
+          <div class="mt-auto flex flex-col gap-y-1.5 rounded-lg bg-white/[0.045] px-2.5 py-2">
             <div class="flex items-baseline justify-between gap-x-2">
               <span class="truncate text-lg leading-none font-bold text-white">{{ hero?.name ?? 'No hero yet' }}</span>
               <span
@@ -304,7 +307,7 @@ const achievementSlots = computed(() =>
           v-for="stat in heroStats"
           :key="stat.key"
           :data-stat="stat.key"
-          class="flex items-center justify-between gap-x-1 rounded-xl border border-white/10 bg-white/6 px-2 py-2"
+          class="flex items-center justify-between gap-x-1 rounded-lg bg-white/[0.045] px-2 py-2"
         >
           <component
             :is="stat.icon"
@@ -313,7 +316,7 @@ const achievementSlots = computed(() =>
             :class="stat.iconClass"
           />
           <div class="flex flex-col items-end gap-y-0.5">
-            <span class="text-[9px] leading-none font-bold tracking-[0.16em] text-zinc-400 uppercase">{{ stat.label }}</span>
+            <span class="text-[10.5px] leading-none font-semibold tracking-[0.14em] text-zinc-400 uppercase">{{ stat.label }}</span>
             <span class="fox-mono text-sm leading-none font-bold text-white">{{ stat.value }}</span>
           </div>
         </div>
@@ -323,17 +326,17 @@ const achievementSlots = computed(() =>
         <div
           v-for="stat in numbers"
           :key="stat.key"
-          class="flex flex-col items-center gap-y-1 rounded-xl border border-white/10 bg-white/6 py-1.5"
+          class="flex flex-col items-center gap-y-1 rounded-lg bg-white/[0.045] py-1.5"
         >
-          <span class="text-[9px] leading-none font-bold tracking-[0.16em] text-zinc-400 uppercase">{{ stat.label }}</span>
+          <span class="text-[10.5px] leading-none font-semibold tracking-[0.12em] text-zinc-400 uppercase">{{ stat.label }}</span>
           <span class="fox-mono text-sm leading-none font-bold" :class="stat.valueClass">{{ stat.value }}</span>
         </div>
       </div>
 
       <div class="flex flex-col gap-y-1.5">
         <span class="flex items-center justify-between">
-          <span class="text-[10px] font-bold tracking-[0.17em] text-zinc-400 uppercase">achievements</span>
-          <span class="fox-mono rounded-md border border-amber-200/20 bg-white/6 px-1.5 py-0.5 text-[11px] leading-none font-bold text-glass-brass-text">
+          <span class="text-[10.5px] font-bold tracking-[0.16em] text-zinc-400 uppercase">achievements</span>
+          <span class="fox-mono rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[11px] leading-none font-bold text-glass-brass-text">
             {{ profile.earned }} / {{ ACHIEVEMENT_TOTAL }}
           </span>
         </span>
@@ -342,8 +345,8 @@ const achievementSlots = computed(() =>
           <div
             v-for="(slot, index) in achievementSlots"
             :key="slot ? slot.category : `empty-${index}`"
-            class="flex aspect-square items-center justify-center rounded-xl border"
-            :class="slot ? 'border-amber-200/20 bg-white/6 p-1' : 'border-dashed border-white/15 bg-white/[0.02]'"
+            class="flex aspect-square items-center justify-center rounded-lg"
+            :class="slot ? 'bg-white/[0.055] p-1' : 'border border-dashed border-white/12 bg-white/[0.02]'"
           >
             <template v-if="slot">
               <img

@@ -2,6 +2,7 @@
 import type { ChatMessagePayload } from '#shared/events';
 import { getAnnounceStyle } from '~/utils/chat/announcementColors';
 import { type ChatRole, CHAT_ROLE_STYLES, resolveChatRole } from '~/utils/chat/chatRoles';
+import { ensureReadableNickColor } from '~/utils/chat/nickColor';
 import { parseTwitchEmotes } from '~/utils/chat/parseTwitchEmotes';
 import { getRankConfigByLevel, MAX_ICON_TIER, RANK_BADGES } from '~/utils/chat/ranks';
 
@@ -10,80 +11,69 @@ const props = defineProps<{
 }>();
 
 interface RoleTheme {
-  headerBg: string;
-  bodyBg: string;
-  border: string;
+  accent: string;
+  tint: string;
   chipColor: string;
   chipBg: string;
   chipBorder: string;
 }
 
+// Приглушённые бархатные акценты ролей: читаемо, благородно и в одном языке с Fox Glass
 const ROLE_THEMES: Record<ChatRole, RoleTheme> = {
   broadcaster: {
-    headerBg: 'linear-gradient(90deg, #9f1239 0%, #be123c 55%, #881337 100%)',
-    bodyBg: 'linear-gradient(180deg, #fff5f7 0%, #fce7ee 100%)',
-    border: '#be123c',
-    chipColor: '#ffe4e6',
-    chipBg: 'rgba(76, 5, 25, 0.72)',
-    chipBorder: 'rgba(251, 113, 133, 0.65)',
+    accent: '#e15b76',
+    tint: 'rgba(159, 18, 57, 0.24)',
+    chipColor: '#fecdd3',
+    chipBg: 'rgba(136, 19, 55, 0.55)',
+    chipBorder: 'rgba(251, 113, 133, 0.42)',
   },
   bot: {
-    headerBg: 'linear-gradient(90deg, #3f6212 0%, #4d7c0f 55%, #365314 100%)',
-    bodyBg: 'linear-gradient(180deg, #f8feee 0%, #e7f6cd 100%)',
-    border: '#4d7c0f',
-    chipColor: '#ecfccb',
-    chipBg: 'rgba(26, 46, 5, 0.72)',
-    chipBorder: 'rgba(163, 230, 53, 0.65)',
+    accent: '#a3cf5a',
+    tint: 'rgba(77, 124, 15, 0.2)',
+    chipColor: '#d9f99d',
+    chipBg: 'rgba(54, 83, 20, 0.52)',
+    chipBorder: 'rgba(163, 230, 53, 0.38)',
   },
   mod: {
-    headerBg: 'linear-gradient(90deg, #166534 0%, #15803d 55%, #14532d 100%)',
-    bodyBg: 'linear-gradient(180deg, #f2fdf5 0%, #dcf5e3 100%)',
-    border: '#15803d',
-    chipColor: '#dcfce7',
-    chipBg: 'rgba(5, 46, 22, 0.72)',
-    chipBorder: 'rgba(74, 222, 128, 0.65)',
+    accent: '#4ec986',
+    tint: 'rgba(21, 128, 61, 0.22)',
+    chipColor: '#bbf7d0',
+    chipBg: 'rgba(20, 83, 45, 0.55)',
+    chipBorder: 'rgba(74, 222, 128, 0.38)',
   },
   vip: {
-    headerBg: 'linear-gradient(90deg, #9d174d 0%, #be185d 55%, #831843 100%)',
-    bodyBg: 'linear-gradient(180deg, #fff5fa 0%, #f9e0ee 100%)',
-    border: '#be185d',
-    chipColor: '#fce7f3',
-    chipBg: 'rgba(80, 7, 36, 0.72)',
-    chipBorder: 'rgba(244, 114, 182, 0.65)',
+    accent: '#e879b4',
+    tint: 'rgba(157, 23, 77, 0.22)',
+    chipColor: '#fbcfe8',
+    chipBg: 'rgba(131, 24, 67, 0.55)',
+    chipBorder: 'rgba(244, 114, 182, 0.38)',
   },
   sub: {
-    headerBg: 'linear-gradient(90deg, #6b21a8 0%, #7e22ce 55%, #581c87 100%)',
-    bodyBg: 'linear-gradient(180deg, #faf5ff 0%, #eee2fc 100%)',
-    border: '#7e22ce',
-    chipColor: '#f3e8ff',
-    chipBg: 'rgba(59, 7, 100, 0.72)',
-    chipBorder: 'rgba(192, 132, 252, 0.65)',
+    accent: '#b689f2',
+    tint: 'rgba(107, 33, 168, 0.22)',
+    chipColor: '#e9d5ff',
+    chipBg: 'rgba(88, 28, 135, 0.55)',
+    chipBorder: 'rgba(192, 132, 252, 0.38)',
   },
   follower: {
-    headerBg: 'linear-gradient(90deg, #155e75 0%, #0e7490 55%, #164e63 100%)',
-    bodyBg: 'linear-gradient(180deg, #f0fbfe 0%, #daf1f7 100%)',
-    border: '#0e7490',
+    accent: '#47bfd4',
+    tint: 'rgba(14, 116, 144, 0.2)',
     chipColor: '#cffafe',
-    chipBg: 'rgba(8, 51, 68, 0.72)',
-    chipBorder: 'rgba(34, 211, 238, 0.65)',
+    chipBg: 'rgba(22, 78, 99, 0.52)',
+    chipBorder: 'rgba(34, 211, 238, 0.34)',
   },
   viewer: {
-    headerBg: 'linear-gradient(90deg, #27272e 0%, #32323d 55%, #23232a 100%)',
-    bodyBg: 'linear-gradient(180deg, #faf4e8 0%, #f0e6d2 100%)',
-    border: '#524b44',
+    accent: 'rgba(235, 204, 148, 0.42)',
+    tint: 'rgba(255, 245, 224, 0.04)',
     chipColor: '#f4ece0',
-    chipBg: 'rgba(20, 22, 30, 0.65)',
-    chipBorder: 'rgba(235, 204, 148, 0.4)',
+    chipBg: 'rgba(20, 22, 30, 0.6)',
+    chipBorder: 'rgba(235, 204, 148, 0.28)',
   },
 };
 
 const tokens = computed(() => parseTwitchEmotes(props.message.text, props.message.emotes));
+const nickColor = computed(() => ensureReadableNickColor(props.message.color));
 
-/**
- * Титул и медаль берутся из одного конфига, поэтому не могут разойтись. Для стримера
- * `getRankConfigByLevel` отвечает `GAME MASTER`, для бота — `SYSTEM BOT`, для зрителя — титул
- * его уровня.
- */
 const rank = computed(() =>
   getRankConfigByLevel(props.message.userLvl, props.message.isBroadcaster, props.message.isBot),
 );
@@ -98,12 +88,13 @@ const announceStyle = computed(() =>
 );
 
 const cardStyle = computed(() => ({
-  background: roleTheme.value.headerBg,
-  borderColor: announceStyle.value ? announceStyle.value.borderColor : roleTheme.value.border,
-}));
-
-const bodyStyle = computed(() => ({
-  background: roleTheme.value.bodyBg,
+  borderColor: announceStyle.value
+    ? announceStyle.value.borderColor
+    : props.message.isHighlight
+      ? 'rgba(235, 204, 148, 0.58)'
+      : undefined,
+  borderLeftColor: announceStyle.value ? announceStyle.value.borderColor : roleTheme.value.accent,
+  background: `linear-gradient(110deg, ${roleTheme.value.tint} 0%, rgba(20, 23, 33, 0.94) 44%, rgba(12, 14, 21, 0.95) 100%)`,
 }));
 
 const watchStreakSummary = computed(() => {
@@ -114,115 +105,116 @@ const watchStreakSummary = computed(() => {
 </script>
 
 <template>
-  <!-- Гибрид: плотная цветная шапка роли + светлое непрозрачное тело в тон облачкам героев -->
   <li
     :style="cardStyle"
-    :class="message.isHighlight && 'ring-2 ring-amber-300/85'"
-    class="chat-card font-rubik overflow-hidden rounded-2xl border-[1.5px]"
+    :class="message.isHighlight && 'ring-1 ring-amber-200/50'"
+    class="chat-card font-rubik relative overflow-hidden rounded-xl border border-l-[3px] border-white/12 px-3 py-2"
   >
-    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5">
-      <div class="flex min-w-0 items-center gap-2">
+    <!-- Верхняя строка: медаль, ник, титул ранга и чип роли -->
+    <div class="flex min-w-0 items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-1.5 leading-none">
         <component
           :is="medal"
-          class="size-8 shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]"
+          class="size-7 shrink-0 drop-shadow-[0_2px_4px_rgba(0,0,0,0.55)]"
         />
-        <span class="truncate text-[13px] leading-none font-semibold tracking-[0.06em] text-amber-50 uppercase">
-          {{ rank.rankTitle }}
-        </span>
-      </div>
-      <span
-        v-if="role !== 'viewer'"
-        class="shrink-0 rounded-md border px-2 py-1 text-[10px] leading-none font-semibold tracking-[0.07em] uppercase"
-        :style="{
-          color: roleTheme.chipColor,
-          background: roleTheme.chipBg,
-          borderColor: roleTheme.chipBorder,
-        }"
-      >
-        {{ roleLabel }}
-      </span>
-    </div>
-
-    <div
-      :style="bodyStyle"
-      class="rounded-t-[11px] px-3 py-2 text-[#181a22]"
-    >
-      <div class="flex min-w-0 items-center gap-1.5 leading-none">
         <span v-if="message.badges?.length" class="flex shrink-0 items-center gap-1">
           <img
             v-for="badge in message.badges"
             :key="badge"
             :src="badge"
             alt="badge"
-            class="size-5 object-contain"
+            class="size-4.5 object-contain"
           />
         </span>
         <span
-          :style="{ color: message.color }"
-          class="truncate text-[15.5px] font-semibold"
+          :style="{ color: nickColor }"
+          class="fox-text-shadow truncate text-[15px] font-semibold"
         >
           {{ message.displayName }}
         </span>
       </div>
 
-      <!-- Специальные метки (Announcement / Highlight / Watch Streak) выносим отдельно, не ломая строку ника -->
-      <div
-        v-if="message.isAnnouncement || message.isHighlight || message.watchStreak"
-        class="mt-1.5 flex flex-wrap items-center gap-1.5 leading-none"
-      >
+      <div class="flex shrink-0 items-center gap-1.5">
         <span
-          v-if="message.isAnnouncement"
-          class="rounded border px-1.5 py-0.5 text-[9.5px] font-semibold tracking-wider text-[#181a22] uppercase"
+          class="hidden max-w-28 truncate bg-clip-text text-[10.5px] leading-none font-semibold tracking-[0.06em] text-transparent uppercase sm:inline"
+          :style="{ backgroundImage: rank.gradient }"
+        >
+          {{ rank.rankTitle }}
+        </span>
+        <span
+          v-if="role !== 'viewer'"
+          class="shrink-0 rounded border px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-[0.07em] uppercase"
           :style="{
-            borderColor: announceStyle?.borderColor,
-            background: announceStyle?.tint,
+            color: roleTheme.chipColor,
+            background: roleTheme.chipBg,
+            borderColor: roleTheme.chipBorder,
           }"
         >
-          Announce
-        </span>
-        <span
-          v-if="message.isHighlight"
-          class="rounded border border-amber-500/50 bg-amber-200/80 px-1.5 py-0.5 text-[9.5px] font-semibold tracking-wider text-amber-950 uppercase"
-        >
-          Highlight
-        </span>
-        <span
-          v-if="message.watchStreak"
-          class="rounded border border-amber-600/45 bg-amber-100 px-1.5 py-0.5 text-[9.5px] font-semibold tracking-wider text-amber-900 uppercase"
-        >
-          Streak
+          {{ roleLabel }}
         </span>
       </div>
-
-      <p
-        v-if="watchStreakSummary"
-        class="mt-1.5 text-xs leading-snug font-semibold text-amber-800"
-      >
-        {{ watchStreakSummary }}
-      </p>
-
-      <p
-        v-if="message.text"
-        class="mt-1 text-[15px] leading-snug font-medium wrap-break-word text-[#181a22]"
-        :class="{ italic: message.watchStreak || message.isAction }"
-      >
-        <template v-for="(token, index) in tokens" :key="index">
-          <span v-if="token.type === 'text'">{{ token.content }}</span>
-          <span v-else-if="token.type === 'link'" class="text-sky-700 underline decoration-sky-700/40">{{ token.content }}</span>
-          <TwitchEmote
-            v-else
-            :url="token.url"
-            :name="token.name"
-            :size="36"
-          />
-        </template>
-      </p>
     </div>
+
+    <!-- Специальные метки (Announcement / Highlight / Watch Streak) -->
+    <div
+      v-if="message.isAnnouncement || message.isHighlight || message.watchStreak"
+      class="mt-1.5 flex flex-wrap items-center gap-1.5 leading-none"
+    >
+      <span
+        v-if="message.isAnnouncement"
+        class="rounded border px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-white uppercase"
+        :style="{
+          borderColor: announceStyle?.borderColor,
+          background: 'rgba(255, 255, 255, 0.08)',
+        }"
+      >
+        Announce
+      </span>
+      <span
+        v-if="message.isHighlight"
+        class="rounded border border-amber-200/45 bg-amber-200/14 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-glass-brass-text uppercase"
+      >
+        Highlight
+      </span>
+      <span
+        v-if="message.watchStreak"
+        class="rounded border border-amber-300/40 bg-amber-300/12 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-glass-brass-soft uppercase"
+      >
+        Streak
+      </span>
+    </div>
+
+    <p
+      v-if="watchStreakSummary"
+      class="mt-1 text-xs leading-snug font-semibold text-glass-brass-soft"
+    >
+      {{ watchStreakSummary }}
+    </p>
+
+    <p
+      v-if="message.text"
+      class="fox-text-shadow mt-1 pl-8.5 text-[15px] leading-snug font-normal wrap-break-word text-[#f3f4f8]"
+      :class="{ italic: message.watchStreak || message.isAction }"
+    >
+      <template v-for="(token, index) in tokens" :key="index">
+        <span v-if="token.type === 'text'">{{ token.content }}</span>
+        <span v-else-if="token.type === 'link'" class="text-sky-300 underline decoration-sky-300/45">{{ token.content }}</span>
+        <TwitchEmote
+          v-else
+          :url="token.url"
+          :name="token.name"
+          :size="36"
+        />
+      </template>
+    </p>
   </li>
 </template>
 
 <style scoped>
 .chat-card {
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 228, 0.08),
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 8px 20px rgba(0, 0, 0, 0.44);
 }
 </style>

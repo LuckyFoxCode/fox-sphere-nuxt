@@ -33,18 +33,18 @@ onBeforeUnmount(() => {
     <template v-if="result.outcome === 'won'">
       <RouletteConfetti />
       <div class="relative text-4xl font-extrabold tracking-wider text-[#ffd066] uppercase [text-shadow:0_3px_0_rgba(0,0,0,0.45)]">
-        {{ bossName }} повержен!
+        {{ bossName }} defeated!
       </div>
       <RaidBossChest class="mt-4" />
       <div class="fox-mono relative text-5xl leading-none font-bold text-[#ffd066] [text-shadow:0_3px_0_rgba(0,0,0,0.4)]">
-        +{{ shown.toLocaleString('ru-RU') }}
-        <span class="font-rubik text-2xl">монет на {{ result.count }}</span>
+        +{{ shown.toLocaleString('en-US') }}
+        <span class="font-rubik text-2xl">coins split among {{ result.count }}</span>
       </div>
       <div
         v-if="result.lastHit"
         class="relative text-lg font-bold text-white"
       >
-        Последний удар: <span class="text-rose-300">{{ result.lastHit.displayName }}</span>
+        Last hit: <span class="text-rose-300">{{ result.lastHit.displayName }}</span>
       </div>
       <ol class="relative flex gap-x-6 text-base font-semibold text-zinc-100">
         <li
@@ -59,13 +59,13 @@ onBeforeUnmount(() => {
     </template>
 
     <template v-else-if="result.outcome === 'lost'">
-      <div class="text-4xl font-extrabold tracking-wider text-rose-300 uppercase">Босс устоял</div>
-      <div class="text-lg font-medium text-zinc-300/90">{{ bossName }} ушёл. За храбрость все получают по чуть-чуть монет</div>
+      <div class="text-4xl font-extrabold tracking-wider text-rose-300 uppercase">Boss stood strong</div>
+      <div class="text-lg font-medium text-zinc-300/90">{{ bossName }} escaped. Everyone earns a small bravery reward</div>
     </template>
 
     <template v-else>
-      <div class="text-3xl font-extrabold tracking-wider text-white uppercase">Босс ушёл</div>
-      <div class="text-lg font-medium text-zinc-400">Никто не вступил: нужно хотя бы двое</div>
+      <div class="text-3xl font-extrabold tracking-wider text-white uppercase">Boss left</div>
+      <div class="text-lg font-medium text-zinc-400">Not enough fighters: at least 2 required</div>
     </template>
   </div>
 </template>

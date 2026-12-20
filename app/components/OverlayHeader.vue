@@ -34,7 +34,7 @@ const formatBoost = (seconds: number) => {
 };
 
 const formatCountdown = (total: number) => {
-  if (total <= 0) return 'скоро';
+  if (total <= 0) return 'soon';
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const seconds = String(total % 60).padStart(2, '0');
@@ -155,7 +155,7 @@ watch(
           <div
             v-if="hasBoss"
             role="status"
-            :aria-label="`Босс через ${formatCountdown(countdown.secondsLeft)}`"
+            :aria-label="`Boss in ${formatCountdown(countdown.secondsLeft)}`"
             class="flex items-center gap-1.5 px-3"
           >
             <IconSword aria-hidden="true" class="size-3.5 shrink-0 text-rose-300" />
@@ -170,7 +170,7 @@ watch(
           <div
             v-if="hasBoost && boost.boost"
             role="status"
-            :aria-label="`Опыт ×${boost.boost.multiplier}, осталось ${formatBoost(boost.secondsLeft)}`"
+            :aria-label="`XP ×${boost.boost.multiplier}, ${formatBoost(boost.secondsLeft)} left`"
             class="flex items-center gap-1.5 px-3"
           >
             <IconLightning aria-hidden="true" class="size-3.5 shrink-0 text-glass-brass" />
@@ -196,7 +196,7 @@ watch(
             <span v-show="bank.total !== null" ref="bankFigure" class="fox-mono inline-block text-sm font-bold text-glass-brass-text">
               {{ bank.total?.toLocaleString('en-US') }}
             </span>
-            <span class="rounded bg-amber-200/12 px-1.5 py-0.5 font-mono-hud text-[10px] font-semibold text-[#f3d49b]">
+            <span class="rounded bg-amber-200/14 px-1.5 py-0.5 font-mono-hud text-[11px] font-semibold text-[#f3d49b]">
               !spin
             </span>
           </div>
@@ -206,7 +206,7 @@ watch(
         <div v-if="hasXp && stream.state" class="relative flex items-center">
           <GlassFrame class="flex h-11 w-56 items-center rounded-xl pr-3.5 pl-10">
             <div class="flex w-full flex-col gap-1.5">
-              <div class="flex items-baseline justify-between text-[11px] leading-none">
+              <div class="flex items-baseline justify-between text-[11.5px] leading-none">
                 <span class="font-medium text-zinc-300/90 tabular-nums">
                   {{ formatXp(stream.state.newXp) }} / {{ formatXp(stream.state.maxXp) }}
                 </span>
@@ -264,7 +264,7 @@ watch(
         <div
           v-if="hasBoss"
           role="status"
-          :aria-label="`Босс через ${formatCountdown(countdown.secondsLeft)}`"
+          :aria-label="`Boss in ${formatCountdown(countdown.secondsLeft)}`"
           class="flex items-center gap-x-1.5"
         >
           <IconSword aria-hidden="true" class="size-3.5 shrink-0 text-rose-300" />
@@ -279,7 +279,7 @@ watch(
         <div
           v-if="hasBoost && boost.boost"
           role="status"
-          :aria-label="`Опыт ×${boost.boost.multiplier}, осталось ${formatBoost(boost.secondsLeft)}`"
+          :aria-label="`XP ×${boost.boost.multiplier}, ${formatBoost(boost.secondsLeft)} left`"
           class="flex items-center gap-x-1.5"
         >
           <IconLightning aria-hidden="true" class="size-3.5 shrink-0 text-glass-brass" />
@@ -292,7 +292,7 @@ watch(
         <span v-if="hasBoost && showHeader" class="fox-divider h-4 w-px shrink-0" />
 
         <!-- Банк рулетки -->
-        <div v-if="showHeader" role="status" aria-label="Банк рулетки" class="flex items-center gap-x-1.5">
+        <div v-if="showHeader" role="status" aria-label="Roulette bank" class="flex items-center gap-x-1.5">
           <span ref="wheel" class="inline-flex shrink-0">
             <IconLotteryWheel aria-hidden="true" class="size-4 text-[#e0b265]" />
           </span>

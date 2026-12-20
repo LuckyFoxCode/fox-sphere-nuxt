@@ -54,25 +54,25 @@ onBeforeUnmount(() => clearInterval(pager));
 </script>
 
 <template>
-  <GlassFrame surface="strong" class="flex w-198 flex-col items-stretch gap-y-4 rounded-2xl px-5 pt-4 pb-5">
-    <div class="flex items-center justify-between gap-x-6">
-      <div class="flex items-center gap-x-3 text-2xl font-bold text-white">
-        <span class="flex size-9 items-center justify-center rounded-xl border border-amber-200/30 bg-amber-200/14 text-glass-brass-text">
-          <IconStar
+  <GlassFrame corners surface="strong" class="flex w-198 flex-col items-stretch gap-y-4 rounded-2xl px-6 pt-5 pb-5">
+    <div class="flex items-center justify-between gap-x-6 border-b pb-3" style="border-color: var(--glass-divider)">
+      <div class="flex items-center gap-x-3 text-xl font-bold tracking-[0.06em] text-white uppercase">
+        <span class="flex size-8 items-center justify-center rounded-lg border border-amber-200/28 bg-amber-200/10 text-glass-brass-soft">
+          <IconFoxMark
             aria-hidden="true"
-            class="size-5"
+            class="size-4.5"
           />
         </span>
-        Hero shop
+        Hero Shop
       </div>
 
       <div
-        class="flex items-center gap-x-2 rounded-xl border border-amber-200/22 bg-white/6 px-3.5 py-1.5"
+        class="flex items-center gap-x-2 rounded-lg bg-white/[0.05] px-3 py-1.5"
         :aria-label="`${shop.displayName}: ${balance} coins`"
       >
         <IconCoin
           aria-hidden="true"
-          class="size-7 text-glass-brass"
+          class="size-6 text-glass-brass"
         />
         <span class="fox-mono text-2xl leading-none font-bold text-glass-brass-text">{{ balance }}</span>
       </div>

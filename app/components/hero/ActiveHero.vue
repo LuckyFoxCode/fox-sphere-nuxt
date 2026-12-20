@@ -1,28 +1,30 @@
 <script setup lang="ts">
 import type { ActiveHero } from '~/stores/heroes';
 import { type ChatRole, resolveChatRole } from '~/utils/chat/chatRoles';
+import { ensureReadableNickColor } from '~/utils/chat/nickColor';
 import { parseTwitchEmotes } from '~/utils/chat/parseTwitchEmotes';
 import { getRankConfigByLevel } from '~/utils/chat/rankTitles';
 import { attachHeroLabel, removeHero, spawnHero } from '~/utils/heroLane';
 
 // Подпись над героем в теме Fox Glass: компактная табличка с тонкой рамкой цвета роли,
-// спокойным титулом ранга под ником и диалоговым пузырём с хвостиком.
+// спокойным титулом ранга под ником и тёмным стеклянным диалоговым пузырём с хвостиком.
 // Сам спрайт рисует Phaser, а эта подпись absolute (HeroAgent).
 const props = defineProps<{ hero: ActiveHero }>();
 
 const ROLE_BORDER: Record<ChatRole, string> = {
-  broadcaster: 'rgba(251, 113, 133, 0.78)',
-  bot: 'rgba(163, 230, 53, 0.72)',
-  mod: 'rgba(74, 222, 128, 0.72)',
-  vip: 'rgba(244, 114, 182, 0.72)',
-  sub: 'rgba(192, 132, 252, 0.72)',
-  follower: 'rgba(34, 211, 238, 0.64)',
-  viewer: 'rgba(235, 204, 148, 0.44)',
+  broadcaster: 'rgba(225, 91, 118, 0.72)',
+  bot: 'rgba(163, 207, 90, 0.68)',
+  mod: 'rgba(78, 201, 134, 0.68)',
+  vip: 'rgba(232, 121, 180, 0.68)',
+  sub: 'rgba(182, 137, 242, 0.68)',
+  follower: 'rgba(71, 191, 212, 0.6)',
+  viewer: 'rgba(235, 204, 148, 0.36)',
 };
 
 const label = ref<HTMLElement | null>(null);
 const generation = ref<number | null>(null);
 
+const nickColor = computed(() => ensureReadableNickColor(props.hero.color));
 const rank = computed(() => getRankConfigByLevel(props.hero.lvl, props.hero.isBroadcaster, props.hero.isBot));
 const role = computed(() => resolveChatRole({ ...props.hero, isPermanentVip: false }));
 const plateStyle = computed(() => ({
@@ -73,7 +75,7 @@ onBeforeUnmount(() => {
           <span v-if="token.type === 'text'">{{ token.content }}</span>
           <span
             v-else-if="token.type === 'link'"
-            class="text-sky-700 underline decoration-sky-700/40"
+            class="text-sky-300 underline decoration-sky-300/45"
           >{{ token.content }}</span>
           <TwitchEmote
             v-else
@@ -86,15 +88,15 @@ onBeforeUnmount(() => {
       </div>
     </Transition>
     <div
-      class="hero-plate mb-1 flex flex-col items-center rounded-lg border-2 px-2.5 py-1 leading-none"
+      class="hero-plate mb-1 flex flex-col items-center rounded-lg border px-2.5 py-1 leading-none"
       :style="plateStyle"
     >
       <span
-        class="text-[16px] leading-tight font-semibold whitespace-nowrap"
-        :style="{ color: hero.color }"
+        class="text-[15.5px] leading-tight font-semibold whitespace-nowrap"
+        :style="{ color: nickColor }"
       >{{ hero.displayName }}</span>
       <span
-        class="bg-clip-text text-[14px] leading-tight font-medium tracking-[0.04em] whitespace-nowrap text-transparent uppercase"
+        class="bg-clip-text text-[12px] leading-tight font-semibold tracking-[0.06em] whitespace-nowrap text-transparent uppercase"
         :style="{ backgroundImage: rank.gradient }"
       >
         {{ rank.rankTitle }}
@@ -105,17 +107,20 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hero-plate {
-  background: rgba(14, 16, 23, 0.94);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+  background: linear-gradient(180deg, rgba(24, 27, 38, 0.95) 0%, rgba(12, 14, 20, 0.96) 100%);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 5px 14px rgba(0, 0, 0, 0.58);
 }
 
 .hero-bubble {
-  background: #f2e7d2;
-  color: #181a22;
-  border: 1px solid rgba(20, 23, 32, 0.24);
+  background: linear-gradient(180deg, rgba(24, 27, 38, 0.95) 0%, rgba(13, 15, 22, 0.96) 100%);
+  color: #f3f4f8;
+  border: 1px solid rgba(235, 204, 148, 0.34);
   box-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.44),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 246, 228, 0.14),
+    0 8px 20px rgba(0, 0, 0, 0.48);
 }
 
 .hero-bubble-tail {
@@ -124,9 +129,9 @@ onBeforeUnmount(() => {
   left: 50%;
   width: 9px;
   height: 9px;
-  background: #f2e7d2;
-  border-right: 1px solid rgba(20, 23, 32, 0.24);
-  border-bottom: 1px solid rgba(20, 23, 32, 0.24);
+  background: rgba(13, 15, 22, 0.96);
+  border-right: 1px solid rgba(235, 204, 148, 0.34);
+  border-bottom: 1px solid rgba(235, 204, 148, 0.34);
   transform: translateX(-50%) rotate(45deg);
 }
 </style>

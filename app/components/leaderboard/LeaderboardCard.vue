@@ -26,18 +26,23 @@ const placeWord = (rank: number): string => PLACE_WORDS[rank] ?? `${rank}th`;
 </script>
 
 <template>
-  <GlassFrame surface="strong" class="flex w-96 flex-col items-stretch gap-y-3 rounded-2xl px-4 pt-3.5 pb-4">
-    <div class="flex items-baseline justify-between gap-x-3 border-b pb-2" style="border-color: var(--glass-divider)">
-      <span class="text-xl font-bold tracking-wide text-white uppercase">leaderboard</span>
-      <span class="text-xs font-bold tracking-[0.17em] text-glass-brass-soft uppercase">top xp</span>
+  <GlassFrame corners surface="strong" class="flex w-96 flex-col items-stretch gap-y-3 rounded-2xl px-5 pt-4 pb-4">
+    <div class="flex items-center justify-between gap-x-3 border-b pb-2.5" style="border-color: var(--glass-divider)">
+      <span class="flex items-center gap-x-2.5 text-lg font-bold tracking-[0.06em] text-white uppercase">
+        <span class="flex size-7 items-center justify-center rounded-lg border border-amber-200/28 bg-amber-200/10 text-glass-brass-soft">
+          <IconFoxMark aria-hidden="true" class="size-4" />
+        </span>
+        Leaderboard
+      </span>
+      <span class="text-[11px] font-bold tracking-[0.16em] text-glass-brass-soft uppercase">top xp</span>
     </div>
 
     <ol class="flex flex-col gap-y-1.5">
       <li
         v-for="row in rows"
         :key="row.userId"
-        class="flex items-center gap-x-3 rounded-xl px-2.5 py-1.5"
-        :class="row.mine ? 'border-2 border-teal-300/65 bg-teal-400/12' : 'border border-white/10 bg-glass-obsidian/80'"
+        class="flex items-center gap-x-3 rounded-lg px-2.5 py-1.5"
+        :class="row.mine ? 'border border-teal-300/50 bg-teal-400/10' : 'bg-white/[0.04]'"
       >
         <span
           class="flex size-9 shrink-0 items-center justify-center"
@@ -86,7 +91,7 @@ const placeWord = (rank: number): string => PLACE_WORDS[rank] ?? `${rank}th`;
         />
       </div>
       <div
-        class="flex items-center gap-x-3 rounded-xl border-2 border-teal-300/65 bg-teal-400/12 px-2.5 py-1.5"
+        class="flex items-center gap-x-3 rounded-lg border border-teal-300/50 bg-teal-400/10 px-2.5 py-1.5"
       >
         <span
           class="fox-mono flex h-8 min-w-8 shrink-0 items-center justify-center rounded-md bg-teal-300 px-1.5 text-base font-bold text-zinc-950"

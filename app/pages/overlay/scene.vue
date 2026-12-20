@@ -37,7 +37,7 @@ onBeforeUnmount(() => {
       <MusicWidget :mode="widgets.musicMode.value" />
     </div>
 
-    <div v-if="widgets.on('chat')" class="absolute bottom-36 left-5 w-[420px]">
+    <div v-if="widgets.on('chat')" class="absolute bottom-44 left-5 w-[420px]">
       <ChatWidget :messages="chat.messages" />
     </div>
 

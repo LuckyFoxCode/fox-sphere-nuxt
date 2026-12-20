@@ -7,12 +7,15 @@ export type GlassTag = 'div' | 'header' | 'aside' | 'section' | 'article' | 'li'
 const {
   surface = 'panel',
   highlight = false,
+  corners = false,
   as = 'div',
 } = defineProps<{
   /** Тип поверхности Fox Glass; выбирается по роли элемента на сцене. */
   surface?: GlassSurface;
   /** Усиливает поверхность и добавляет латунную подсветку (например, highlight-сообщение чата). */
   highlight?: boolean;
+  /** Тонкие латунные уголки-скобки по периметру для крупных окон (магазин, профиль, лидерборд, арены). */
+  corners?: boolean;
   /** HTML-тег контейнера. */
   as?: GlassTag;
 }>();
@@ -32,6 +35,7 @@ const frameClasses = computed(() => [
 
 <template>
   <component :is="as" :class="frameClasses">
+    <span v-if="corners" aria-hidden="true" class="fox-corners" />
     <slot />
   </component>
 </template>

@@ -46,7 +46,7 @@ watch(
     bossName.value = current.boss.name;
     const { kind, by } = current.source;
     source.value =
-      kind === 'raid' && by ? `Рейд от ${by}` : kind === 'points' && by ? `Призвал ${by}` : 'Босс пришёл на стрим';
+      kind === 'raid' && by ? `Raid from ${by}` : kind === 'points' && by ? `Summoned by ${by}` : 'A boss approaches';
   },
   { immediate: true },
 );
@@ -73,7 +73,7 @@ const liveTop = computed(() =>
 );
 const clock = (total: number) => `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 const timerText = computed(() => (store.phase === 'joining' ? String(joinLeft.value) : clock(fightLeft.value)));
-const timerLabel = computed(() => (store.phase === 'joining' ? 'Бой через' : 'До конца боя'));
+const timerLabel = computed(() => (store.phase === 'joining' ? 'Fight in' : 'Time left'));
 // Зоны тревоги: за 20 секунд до конца боя «поторопитесь» (янтарь), за 10 - красная (тряска, виньетка). В окне
 // вступления красным становятся последние 5 секунд: пора писать !boss
 const zone = computed<'calm' | 'warn' | 'hot'>(() => {
@@ -124,7 +124,7 @@ const showBanner = (text: string) => {
   });
 };
 
-const PHASE_TEXT = ['', 'Босс в ярости!', 'Последний рывок!'] as const;
+const PHASE_TEXT = ['', 'Boss enraged!', 'Final push!'] as const;
 
 // Реплики (shared/raidBossPhrases.ts): колоды без повторов, живут, пока открыта страница, поэтому
 // следующий босс и следующие герои говорят уже другое
@@ -256,15 +256,19 @@ onBeforeUnmount(() => {
   <Transition name="arena-fade">
     <GlassFrame
       v-show="visible"
+      corners
       surface="strong"
       class="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 overflow-hidden rounded-2xl"
       :style="{ width: RAID_ARENA_WIDTH + 'px' }"
     >
       <div
-        class="flex items-center justify-between gap-3 border-b px-4 py-2.5"
+        class="flex items-center justify-between gap-3 border-b px-5 py-2.5"
         style="border-color: var(--glass-divider)"
       >
-        <div class="text-base font-bold tracking-wide text-rose-200 uppercase">Босс · {{ bossName }}</div>
+        <div class="flex items-center gap-2 text-base font-bold tracking-[0.06em] text-rose-200 uppercase">
+          <IconFoxMark aria-hidden="true" class="size-4 text-rose-300/80" />
+          Boss · {{ bossName }}
+        </div>
         <div class="truncate text-base font-semibold text-zinc-300/90">{{ source }}</div>
       </div>
 
@@ -278,7 +282,7 @@ onBeforeUnmount(() => {
           class="flex flex-col gap-y-1.5"
         >
           <div class="flex items-center justify-between text-lg font-bold text-white">
-            <span class="text-2xl" :class="zone === 'hot' ? 'prompt-hurry' : ''">Пиши <span class="fox-mono rounded-md border border-amber-200/30 bg-amber-200/14 px-2.5 py-0.5 text-glass-brass-text">!boss</span> и вступай в бой</span>
+            <span class="text-2xl" :class="zone === 'hot' ? 'prompt-hurry' : ''">Type <span class="fox-mono rounded-md border border-amber-200/35 bg-amber-200/14 px-2.5 py-0.5 text-glass-brass-text">!boss</span> to join the fight</span>
           </div>
         </div>
         <div
@@ -343,15 +347,15 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- Облачко босса: одно за раз, над головой справа (тёплая кремовая бумага, как у героев) -->
+        <!-- Облачко босса: в едином тёмном стиле Fox Glass -->
         <Transition name="arena-fade">
           <div
             v-if="bossSays"
             :key="bossSays"
-            class="absolute top-3 right-5 max-w-[250px] rounded-2xl border border-[#141720]/25 bg-[#f2e7d2] px-4 py-2 text-base font-bold text-[#181a22] shadow-[0_8px_20px_rgba(0,0,0,0.48)]"
+            class="fox-glass-pill absolute top-3 right-5 max-w-[260px] rounded-2xl px-4 py-2 text-base font-semibold text-zinc-100"
           >
             {{ bossSays }}
-            <span class="absolute right-12 -bottom-2.5 size-4 rotate-45 border-r border-b border-[#141720]/25 bg-[#f2e7d2]" />
+            <span class="absolute right-12 -bottom-1.5 size-3 rotate-45 border-r border-b border-amber-200/30 bg-[#0d0f16]" />
           </div>
         </Transition>
 
@@ -391,7 +395,7 @@ onBeforeUnmount(() => {
             v-if="crowdCount > 0"
             class="fox-glass-pill rounded-lg px-2 py-1 text-sm font-semibold text-zinc-200"
           >
-            +{{ crowdCount }} бойцов
+            +{{ crowdCount }} fighters
           </div>
         </div>
 
