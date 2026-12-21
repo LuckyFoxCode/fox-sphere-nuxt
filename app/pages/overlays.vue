@@ -79,6 +79,10 @@ onBeforeUnmount(() => clearTimeout(resetTimer));
           <NuxtLink class="text-link hover:underline" to="/dev/seasons">Сезонные темы</NuxtLink>
           — превью рождественских украшений, на стрим не влияет.
         </p>
+        <p class="mt-2 text-sm text-text-second">
+          <NuxtLink class="text-link hover:underline" to="/dev/scenes">Сцены OBS</NuxtLink>
+          — превью Starting, BRB, Just Chatting, Ending и Secrets с сезонами и заглушкой камеры, на стрим не влияет.
+        </p>
       </section>
     </main>
   </div>
