@@ -19,6 +19,25 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.25.0',
+    date: '2026-12-21',
+    title: {
+      ru: 'Сцены эфира Fox Glass',
+      en: 'Fox Glass stream scenes',
+      uk: 'Сцени ефіру Fox Glass',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлены отдельные сцены для OBS в стиле Fox Glass: Starting Soon, Be Right Back, Just Chatting (с прозрачным окном 16:9 под камеру), Stream Ending (с итогами и топ-3 зрителей) и Secrets (приватный режим для паролей и .env).',
+          en: 'Added full OBS scenes in Fox Glass style: Starting Soon, Be Right Back, Just Chatting (transparent 16:9 webcam cutout), Stream Ending (stream recap and top-3 viewers), and Secrets (privacy screen for passwords and .env files).',
+          uk: 'Додано окремі сцени для OBS у стилі Fox Glass: Starting Soon, Be Right Back, Just Chatting (із прозорим вікном 16:9 під камеру), Stream Ending (підсумки та топ-3 глядачів) і Secrets (приватний режим для паролів і .env).',
+        },
+      },
+    ],
+  },
+  {
     version: '0.24.0',
     date: '2026-12-21',
     title: {
