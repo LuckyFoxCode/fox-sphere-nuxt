@@ -10,6 +10,7 @@ const props = withDefaults(
   defineProps<{
     headerMode?: HeaderMode;
     musicMode?: MusicMode;
+    showTask?: boolean;
     preview?: boolean;
     showCamPlaceholder?: boolean;
     seasonOverride?: SceneSeasonOverride | null;
@@ -19,6 +20,7 @@ const props = withDefaults(
   {
     headerMode: 'full',
     musicMode: 'full',
+    showTask: true,
     preview: false,
     showCamPlaceholder: false,
   },
@@ -36,8 +38,8 @@ const messages = computed(() => props.previewMessages ?? chat.messages);
     <SceneBackdrop mood="chatting" :camera-hole="CAMERA_HOLE" />
     <SceneSeason :preview="preview" :season-override="seasonOverride" :camera-hole="CAMERA_HOLE" hide-plaque />
 
-    <!-- Top-left brand + mode inside a single Fox Glass pill (stays legible over garlands) -->
-    <header class="absolute top-4 left-10 z-20 flex items-center">
+    <!-- Top-left brand + mode + optional Focus checklist (clear of camera, alerts, chat & heroes) -->
+    <header class="absolute top-4 left-10 z-20 flex items-center gap-3">
       <GlassFrame class="flex h-11 items-center gap-3 rounded-xl px-3.5">
         <div class="flex items-center gap-2">
           <IconFoxMark aria-hidden="true" class="size-5 text-glass-brass-soft" />
@@ -49,6 +51,7 @@ const messages = computed(() => props.previewMessages ?? chat.messages);
           <span class="text-xs font-semibold tracking-[0.14em] text-zinc-200 uppercase">Just Chatting</span>
         </div>
       </GlassFrame>
+      <FocusTaskChip v-if="showTask" compact />
     </header>
 
     <!-- Live OverlayHeader top-right (bank, XP, level, timer, boost, boss countdown) -->
@@ -81,7 +84,7 @@ const messages = computed(() => props.previewMessages ?? chat.messages);
       </div>
     </div>
 
-    <!-- Compact bar right beneath the camera: Fox Radio + Follow Goal (clears walking heroes below) -->
+    <!-- Compact bar right beneath the camera: Fox Radio + Follow Goal + Focus Task (clears walking heroes below) -->
     <div
       class="absolute z-10 flex items-center gap-3"
       :style="{

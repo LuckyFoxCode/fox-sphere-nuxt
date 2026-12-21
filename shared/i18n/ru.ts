@@ -146,6 +146,18 @@ export const ru: BotMessages = {
     usage: (name, prefix) => `@${name}, время должно быть числом! Пример: ${prefix}timer 60 cyan Мой таймер`,
     stopped: (name) => `@${name}, таймер остановлен. ⏹️`,
   },
+  task: {
+    current: (name, title, done, total) => `@${name}, сейчас в работе: «${title}» (${done}/${total})`,
+    allDone: (name, done, total) => `@${name}, все задачи выполнены! (${done}/${total}) ✅`,
+    empty: (name, prefix) => `@${name}, список задач пуст. Модераторы могут добавить через ${prefix}settask <текст>.`,
+    added: (name, title, count, max) => `@${name}, задача добавлена (${count}/${max}): «${title}».`,
+    full: (name, max, prefix) => `@${name}, список полон (максимум ${max}). Уберите готовые или напишите ${prefix}settask clear.`,
+    cleared: (name) => `@${name}, список задач очищен.`,
+    completed: (name, title, done, total) => `@${name}, выполнено: «${title}» (${done}/${total})! ✅`,
+    alreadyAllDone: (name) => `@${name}, все задачи в списке уже отмечены готовыми!`,
+    notFound: (name, index, total) => `@${name}, задачи №${index} нет (доступно 1–${total}).`,
+    usage: (name, prefix) => `@${name}, использование: ${prefix}settask <текст> | ${prefix}settask clear`,
+  },
   chestAlert: {
     label: 'сундук с сокровищем',
     toBank: (coins) => `+${coinsText(coins)} в банк`,

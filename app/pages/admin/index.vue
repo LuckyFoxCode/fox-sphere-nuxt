@@ -61,9 +61,10 @@ onBeforeUnmount(() => {
     />
 
     <template v-if="!loaded">
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy="true" aria-label="Загрузка">
-        <USkeleton v-for="n in 4" :key="n" class="h-20 rounded-lg" />
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-busy="true" aria-label="Загрузка">
+        <USkeleton v-for="n in 5" :key="n" class="h-20 rounded-lg" />
       </div>
+      <USkeleton class="h-44 rounded-lg" />
       <div class="grid gap-4 md:grid-cols-2">
         <USkeleton v-for="n in 4" :key="n" class="h-64 rounded-lg" />
       </div>
@@ -71,6 +72,8 @@ onBeforeUnmount(() => {
 
     <template v-else>
       <AdminLiveStrip v-if="state" :state="state" />
+
+      <AdminTaskCard :state="state" @changed="refresh" />
 
       <!-- Одна сетка вместо двух колонок: карточки в ряду одной высоты, без дыр -->
       <div class="grid gap-4 md:grid-cols-2 *:h-full">

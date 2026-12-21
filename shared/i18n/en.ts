@@ -142,6 +142,18 @@ export const en: BotMessages = {
     usage: (name, prefix) => `@${name}, time must be a number! Example: ${prefix}timer 60 cyan My cool timer`,
     stopped: (name) => `@${name}, timer stopped. ⏹️`,
   },
+  task: {
+    current: (name, title, done, total) => `@${name}, current focus: "${title}" (${done}/${total})`,
+    allDone: (name, done, total) => `@${name}, all focus tasks are done! (${done}/${total}) ✅`,
+    empty: (name, prefix) => `@${name}, the focus list is empty. Mods can add one with ${prefix}settask <text>.`,
+    added: (name, title, count, max) => `@${name}, added task (${count}/${max}): "${title}".`,
+    full: (name, max, prefix) => `@${name}, the task list is full (max ${max}). Clear completed items or run ${prefix}settask clear.`,
+    cleared: (name) => `@${name}, focus list cleared.`,
+    completed: (name, title, done, total) => `@${name}, completed "${title}" (${done}/${total})! ✅`,
+    alreadyAllDone: (name) => `@${name}, every task on the list is already done!`,
+    notFound: (name, index, total) => `@${name}, task #${index} does not exist (1–${total}).`,
+    usage: (name, prefix) => `@${name}, usage: ${prefix}settask <text> | ${prefix}settask clear`,
+  },
   chestAlert: {
     label: 'treasure chest',
     toBank: (coins) => `+${coins} coins to the bank`,

@@ -22,6 +22,7 @@ import {
   isRewardRedeemPayload,
   isRouletteSpinPayload,
   isStreamStatePayload,
+  isTaskOrNull,
   isTimerPayload,
   isXpBoostOrNull,
   isSubPayload,
@@ -39,6 +40,7 @@ import {
   type ServerToClientEvents,
   type FollowGoalPayload,
   type StreamStatePayload,
+  type TaskPayload,
   type TimerPayload,
   type RaidBossCountdownPayload,
   type RaidBossSyncPayload,
@@ -103,6 +105,7 @@ type SocketSources = {
   getJackpot: () => Promise<JackpotPayload>;
   getXpBoost: () => Promise<XpBoostPayload | null>;
   getTimer: () => Promise<TimerPayload | null>;
+  getTask: () => Promise<TaskPayload>;
   getRaidBossCountdown: () => Promise<RaidBossCountdownPayload>;
   getRaidBossState: () => RaidBossSyncPayload;
   getFollowGoal: () => FollowGoalPayload;
@@ -130,6 +133,7 @@ const loadJackpot = () => load('банк рулетки', () => sources.getJackp
 const loadXpBoost = () => load('буст XP', () => sources.getXpBoost());
 const loadRaidBossCountdown = () => load('отсчёт босса', () => sources.getRaidBossCountdown());
 const loadTimer = () => load('таймер', () => sources.getTimer());
+const loadTask = () => load('задачу эфира', () => sources.getTask());
 
 io.on('connection', (socket) => {
   console.log(`[socket] клиент подключился (${io.engine.clientsCount})`);
@@ -195,6 +199,16 @@ io.on('connection', (socket) => {
   socket.on('twitch:get-timer', async (ack) => {
     if (typeof ack !== 'function') return;
     ack(await loadTimer());
+  });
+  socket.on('stream:get-task', async (ack) => {
+    if (typeof ack !== 'function') return;
+    ack(await loadTask());
+  });
+  socket.on('dev:task', relayDev(isTaskOrNull, (payload) => emitEvent('stream:task', payload)));
+  socket.on('dev:task-reset', async (ack) => {
+    if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
+    emitEvent('stream:task', await loadTask());
+    ack?.({ ok: true });
   });
   socket.on('twitch:get-follow-goal', (ack) => {
     if (typeof ack !== 'function') return;

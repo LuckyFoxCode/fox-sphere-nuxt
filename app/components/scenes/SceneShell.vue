@@ -22,6 +22,7 @@ onBeforeUnmount(() => {
       :header-mode="widgets.headerMode.value"
       :music-mode="widgets.musicMode.value"
       :follow-goal-mode="widgets.followGoalMode.value"
+      :show-task="widgets.on('task')"
     />
   </OverlayStage>
 </template>

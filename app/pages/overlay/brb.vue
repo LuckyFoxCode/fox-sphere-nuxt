@@ -7,7 +7,7 @@ const autoMinutes = computed(() => parseSceneMinutes(route.query.minutes));
 </script>
 
 <template>
-  <SceneShell v-slot="{ musicMode }">
-    <SceneBrb :music-mode="musicMode" :auto-minutes="autoMinutes" />
+  <SceneShell v-slot="{ musicMode, showTask }">
+    <SceneBrb :music-mode="musicMode" :show-task="showTask" :auto-minutes="autoMinutes" />
   </SceneShell>
 </template>
