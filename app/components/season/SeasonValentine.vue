@@ -4,7 +4,7 @@
 // плюс бархатные сердечки и шампанские искры по боковым краям кадра. Без backdrop-filter. Слой не ловит клики.
 import type { SeasonIntensity } from '#shared/seasons';
 
-const props = defineProps<{ intensity: SeasonIntensity }>();
+const props = defineProps<{ intensity: SeasonIntensity; hidePlaque?: boolean }>();
 const full = computed(() => props.intensity === 'full');
 
 const HEART_COLORS = ['#c96f85', '#a84a62', '#dba0ad', '#f0d7a8', '#e6b566'] as const;
@@ -287,7 +287,7 @@ const hearts = computed<Heart[]>(() => {
     </div>
 
     <!-- Памятная стеклянная плашка под MusicWidget (выровнена по left-5) -->
-    <div class="absolute top-[92px] left-5">
+    <div v-if="!hidePlaque" class="absolute top-[92px] left-5">
       <GlassFrame
         surface="strong"
         class="fox-sheen flex items-center gap-3 rounded-2xl py-2.5 pr-4 pl-2.5"

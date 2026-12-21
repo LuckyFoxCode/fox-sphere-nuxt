@@ -5,7 +5,7 @@
 import { AFFILIATE_SINCE, BIRTHDAY, affiliateYearsShown } from '#shared/channelDates';
 import type { SeasonIntensity } from '#shared/seasons';
 
-const props = defineProps<{ id: 'affiliate' | 'birthday'; intensity: SeasonIntensity }>();
+const props = defineProps<{ id: 'affiliate' | 'birthday'; intensity: SeasonIntensity; hidePlaque?: boolean }>();
 const full = computed(() => props.intensity === 'full');
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
@@ -309,7 +309,7 @@ const pieces = computed<ConfettiPiece[]>(() => {
     </template>
 
     <!-- Памятная стеклянная плашка под MusicWidget (выровнена по left-5) -->
-    <div class="absolute top-[92px] left-5">
+    <div v-if="!hidePlaque" class="absolute top-[92px] left-5">
       <GlassFrame
         surface="strong"
         class="fox-sheen flex items-center gap-3 rounded-2xl py-2.5 pr-4 pl-2.5"
