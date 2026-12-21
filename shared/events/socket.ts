@@ -22,6 +22,7 @@ import type {
   RaidBossHitsPayload,
   RaidBossEndPayload,
   RaidBossCountdownPayload,
+  RaidBossSyncPayload,
   LotteryDrawPayload,
   LotteryParticipantsPayload,
   LotteryTicketPayload,
@@ -88,6 +89,7 @@ export type ClientToServerEvents = {
   'stream:get-jackpot': (ack: (state: JackpotPayload | null) => void) => void;
   'stream:get-xp-boost': (ack: (state: XpBoostPayload | null) => void) => void;
   'raid-boss:get-countdown': (ack: (state: RaidBossCountdownPayload) => void) => void;
+  'raid-boss:get-state': (ack: (state: RaidBossSyncPayload) => void) => void;
   'twitch:get-timer': (ack: (state: TimerPayload | null) => void) => void;
   'twitch:get-follow-goal': (ack: (state: FollowGoalPayload) => void) => void;
   'music:get-state': (ack: (state: MusicStatePayload) => void) => void;
@@ -117,6 +119,7 @@ export type ClientToServerEvents = {
   'dev:watch-streak': (payload: unknown, ack?: DevAck) => void;
   'dev:fishing-chest': (payload: unknown, ack?: DevAck) => void;
   'dev:user-level-up': (payload: unknown, ack?: DevAck) => void;
+  'dev:achievement': (payload: unknown, ack?: DevAck) => void;
   'dev:golden-beer': (payload: unknown, ack?: DevAck) => void;
   'dev:add-vip': (payload: unknown, ack?: DevAck) => void;
   'dev:profile': (payload: unknown, ack?: DevAck) => void;

@@ -12,6 +12,7 @@ import type {
   WatchStreakPayload,
   FishingChestPayload,
   UserLevelUpPayload,
+  AchievementUnlockedPayload,
   AddVipPayload,
   GoldenBeerPayload,
 } from './alerts';
@@ -203,6 +204,16 @@ export const isUserLevelUpPayload = (value: unknown): value is UserLevelUpPayloa
   isInt(value.xp, 0) &&
   (value.heroLevel === undefined || isInt(value.heroLevel, 1, 1000)) &&
   (value.heroId === undefined || (typeof value.heroId === 'string' && isKnownHeroId(value.heroId)));
+
+export const isAchievementUnlockedPayload = (value: unknown): value is AchievementUnlockedPayload =>
+  isRecord(value) &&
+  isNonEmptyString(value.userId) &&
+  isNonEmptyString(value.username) &&
+  isNonEmptyString(value.category) &&
+  isInt(value.level, 1, 100) &&
+  isInt(value.fromLevel, 0, 100) &&
+  isInt(value.rarity, 1, 5) &&
+  isInt(value.value, 0);
 
 export const isFishingChestPayload = (value: unknown): value is FishingChestPayload =>
   isRecord(value) &&

@@ -5,6 +5,7 @@ import { getHeroById, HEROES } from '../../../shared/heroes';
 import {
   batchRaidBossHits,
   pickRaidBoss,
+  pickRaidBossLevelUps,
   RAID_BOSS_CONFIG,
   raidBossGains,
   raidBossPot,
@@ -16,6 +17,8 @@ import {
   type RaidBossReward,
   type RaidBossSourceKind,
 } from '../../../shared/raidBoss';
+import type { RaidBossSyncPayload } from '../../../shared/events';
+import type { Lang } from '../../../shared/i18n';
 import { rarestUnlocked, type UnlockedAchievement } from '../../../shared/achievements';
 import { applyHeroXp } from '../../../shared/tower';
 import { config } from '../core/config';
@@ -33,7 +36,13 @@ type Session = {
   id: number;
   bossId: string;
   bossName: string;
+  source: { kind: RaidBossSourceKind; by: string | null };
+  lang: Lang;
   phase: 'joining' | 'fighting';
+  joinStartedAt: number;
+  fightStartedAt: number | null;
+  maxHp: number;
+  bossHp: number;
   participants: Participant[];
   joined: Set<string>;
   onCancelled?: () => Promise<void> | void;
@@ -64,6 +73,31 @@ export const configureRaidBoss = (next: Deps): void => {
 
 export const isRaidBossActive = (): boolean => current !== null;
 
+// Снимок текущего боя для оверлея, открытого или перезагруженного посреди вступления/драки
+export const getRaidBossState = (): RaidBossSyncPayload => {
+  const session = current;
+  if (!session || session.cancelled) return null;
+  const startedAt = session.phase === 'fighting' ? (session.fightStartedAt ?? session.joinStartedAt) : session.joinStartedAt;
+  return {
+    id: session.id,
+    boss: { id: session.bossId, name: session.bossName },
+    source: session.source,
+    phase: session.phase,
+    joinMs: RAID_BOSS_CONFIG.JOIN_WINDOW_MS,
+    fightMs: RAID_BOSS_CONFIG.FIGHT_MS,
+    elapsedMs: Math.max(0, Date.now() - startedAt),
+    fighters: session.participants.slice(0, RAID_BOSS_CONFIG.SHOWN_HEROES).map((p) => ({
+      userId: p.twitchId,
+      displayName: p.name,
+      heroId: p.heroId,
+    })),
+    count: session.participants.length,
+    maxHp: session.maxHp,
+    bossHp: session.bossHp,
+    lang: session.lang,
+  };
+};
+
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 const sayQuietly = async (text: string, session: Session): Promise<void> => {
@@ -90,11 +124,18 @@ export type StartRaidBossResult = { status: 'started'; bossName: string } | { st
 export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResult => {
   if (current) return { status: 'busy' };
   const boss = pickRaidBoss();
+  const lang = language();
   const session: Session = {
     id: nextFightId(),
     bossId: boss.id,
     bossName: boss.name,
+    source: options.source,
+    lang,
     phase: 'joining',
+    joinStartedAt: Date.now(),
+    fightStartedAt: null,
+    maxHp: 0,
+    bossHp: 0,
     participants: [],
     joined: new Set(),
     test: options.test !== undefined,
@@ -112,7 +153,7 @@ export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResul
     source: options.source,
     joinMs: RAID_BOSS_CONFIG.JOIN_WINDOW_MS,
     fightMs: RAID_BOSS_CONFIG.FIGHT_MS,
-    lang: language(),
+    lang,
   });
   console.log(`[raid-boss] ${boss.name}: окно вступления открыто (${options.source.kind})`);
   void sayQuietly(
@@ -239,6 +280,9 @@ const closeWindow = async (session: Session): Promise<void> => {
     Math.random,
     session.power,
   );
+  session.fightStartedAt = Date.now();
+  session.maxHp = fight.maxHp;
+  session.bossHp = fight.maxHp;
   // Таймер на экране всегда полный: по укороченному времени зрители поняли бы исход заранее
   emitEvent('raid-boss:fight', { id: session.id, maxHp: fight.maxHp, fightMs: RAID_BOSS_CONFIG.FIGHT_MS, count });
   console.log(`[raid-boss] ${session.bossName}: ${count} бойцов, HP ${fight.maxHp}, ${fight.won ? 'победа' : 'поражение'}`);
@@ -277,6 +321,7 @@ const playHits = async (session: Session, fight: RaidBossFight): Promise<void> =
         crowdDamage += hit.damage;
       }
     }
+    session.bossHp = batch.bossHp;
     emitEvent('raid-boss:hits', {
       id: session.id,
       atMs: batch.atMs,
@@ -410,36 +455,55 @@ const settle = async (session: Session, fight: RaidBossFight): Promise<void> => 
         : t.lost(session.bossName, count, rewards[0]?.coins ?? 0),
       session,
     );
-    for (const entry of levelUps) {
-      const { participant } = entry;
-      if (entry.hero && entry.hero.to > entry.hero.from) {
-        emitEvent('hero:level-up', {
-          userId: participant.twitchId,
-          username: participant.name,
-          heroId: participant.heroId,
-          fromLevel: entry.hero.from,
-          newLevel: entry.hero.to,
-        });
-      }
-      if (entry.user) {
-        emitEvent('user:level-up', {
-          userId: participant.twitchId,
-          username: participant.name,
-          newLevel: entry.user.to,
-          fromLevel: entry.user.from,
-          xp: entry.user.xp,
-          heroId: participant.heroId,
-          heroLevel: entry.hero?.to ?? 1,
-        });
-      }
+    const mvpUserId = top[0]?.userId ?? null;
+    const heroLevelUps = pickRaidBossLevelUps(
+      levelUps.flatMap((entry) =>
+        entry.hero && entry.hero.to > entry.hero.from
+          ? [{ userId: entry.participant.twitchId, to: entry.hero.to, participant: entry.participant, hero: entry.hero }]
+          : [],
+      ),
+      RAID_BOSS_CONFIG.LEVEL_UP_ALERTS,
+      mvpUserId,
+    );
+    for (const entry of heroLevelUps) {
+      emitEvent('hero:level-up', {
+        userId: entry.participant.twitchId,
+        username: entry.participant.name,
+        heroId: entry.participant.heroId,
+        fromLevel: entry.hero.from,
+        newLevel: entry.hero.to,
+      });
+    }
+    const userLevelUps = pickRaidBossLevelUps(
+      levelUps.flatMap((entry) =>
+        entry.user
+          ? [{ userId: entry.participant.twitchId, to: entry.user.to, participant: entry.participant, hero: entry.hero, user: entry.user }]
+          : [],
+      ),
+      RAID_BOSS_CONFIG.LEVEL_UP_ALERTS,
+      mvpUserId,
+    );
+    for (const entry of userLevelUps) {
+      emitEvent('user:level-up', {
+        userId: entry.participant.twitchId,
+        username: entry.participant.name,
+        newLevel: entry.user.to,
+        fromLevel: entry.user.from,
+        xp: entry.user.xp,
+        heroId: entry.participant.heroId,
+        heroLevel: entry.hero?.to ?? 1,
+      });
     }
     const shown = rarestUnlocked(
       unlocked.map((entry) => ({ ...entry, rarity: entry.achievement.rarity })),
       RAID_BOSS_CONFIG.ACHIEVEMENT_ALERTS,
     );
-    for (const [index, entry] of shown.entries()) {
-      if (index > 0) await wait(RAID_BOSS_CONFIG.ACHIEVEMENT_GAP_MS);
+    let prevUserId: string | null = null;
+    for (const entry of shown) {
+      // Ачивки одного зрителя отправляем подряд, чтобы оверлей склеил их в одну карточку
+      if (prevUserId !== null && prevUserId !== entry.who.twitchId) await wait(RAID_BOSS_CONFIG.ACHIEVEMENT_GAP_MS);
       showAchievement(entry.who, entry.achievement);
+      prevUserId = entry.who.twitchId;
     }
   } finally {
     if (current === session) current = null;

@@ -1,7 +1,7 @@
 // Рейд-босс в базе: окно вступления, отмена, полный бой, выплаты монет/опыта, счётчики ачивок и тест-режим.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../bot/src/core/db';
-import { cancelRaidBoss, configureRaidBoss, isRaidBossActive, joinRaidBoss, startRaidBoss } from '../../bot/src/games/raidBoss';
+import { cancelRaidBoss, configureRaidBoss, getRaidBossState, isRaidBossActive, joinRaidBoss, startRaidBoss } from '../../bot/src/games/raidBoss';
 import { RAID_BOSS_CONFIG, raidBossPot } from '../../shared/raidBoss';
 import { coinsOf, createViewer, giveHero, resetDb } from './helpers';
 
@@ -24,13 +24,17 @@ describe('startRaidBoss / joinRaidBoss / cancelRaidBoss', () => {
 
     expect(startRaidBoss({ source: { kind: 'manual', by: null } }).status).toBe('started');
     expect(isRaidBossActive()).toBe(true);
+    expect(getRaidBossState()?.phase).toBe('joining');
     expect(startRaidBoss({ source: { kind: 'manual', by: null } })).toEqual({ status: 'busy' });
 
     expect(await joinRaidBoss(v1, v1.username)).toBe('joined');
+    expect(getRaidBossState()?.fighters).toHaveLength(1);
+    expect(getRaidBossState()?.count).toBe(1);
     expect(await joinRaidBoss(v1, v1.username)).toBe('already');
 
     expect(cancelRaidBoss()).toBe(true);
     expect(isRaidBossActive()).toBe(false);
+    expect(getRaidBossState()).toBeNull();
     expect(await joinRaidBoss(v1, v1.username)).toBe('closed');
   });
 

@@ -9,7 +9,12 @@ import IconLightning from "~/components/icons/IconLightning.vue";
 import IconPaw from "~/components/icons/IconPaw.vue";
 import IconStar from "~/components/icons/IconStar.vue";
 import IconTicket from "~/components/icons/IconTicket.vue";
-import type { AlertKind } from "~/utils/alerts";
+import {
+  isProgressionAlert,
+  PROGRESSION_SOUND_COOLDOWN_MS,
+  PROGRESSION_SOUND_VOLUME,
+  type AlertKind,
+} from "~/utils/alerts";
 
 // Громкость из старого fox-sphere; точнее настраивается в микшере OBS
 const VOLUME = 0.5;
@@ -26,13 +31,21 @@ const ICONS: Record<Exclude<AlertKind, "chest" | "beer" | "streak" | "levelup" |
 };
 
 const alerts = useAlertsStore();
+// Для ачивок и повышений уровня держим паузу между звуками, чтобы серия карточек не била по ушам
+let lastProgressionSoundAt = 0;
 
 watch(
   () => alerts.current,
   (alert) => {
     if (!alert?.sound) return;
+    const isProgression = isProgressionAlert(alert.kind);
+    if (isProgression) {
+      const now = Date.now();
+      if (now - lastProgressionSoundAt < PROGRESSION_SOUND_COOLDOWN_MS) return;
+      lastProgressionSoundAt = now;
+    }
     const audio = new Audio(alert.sound);
-    audio.volume = VOLUME;
+    audio.volume = isProgression ? PROGRESSION_SOUND_VOLUME : VOLUME;
     // Обычный браузер не даёт играть звук без клика по странице; в OBS ограничения нет
     const play = () =>
       audio
@@ -67,8 +80,9 @@ watch(
       :payload="alerts.current.heroLevelUp"
     />
     <AchievementCard
-      v-else-if="alerts.current?.kind === 'achievement' && alerts.current.achievement"
+      v-else-if="alerts.current?.kind === 'achievement' && (alerts.current.achievements?.length || alerts.current.achievement)"
       :key="`achievement-${alerts.current.id}`"
+      :items="alerts.current.achievements"
       :payload="alerts.current.achievement"
     />
     <EventSticker

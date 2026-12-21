@@ -148,3 +148,21 @@ export type RaidBossEndPayload = {
 
 // Отсчёт до босса «раз за стрим» в шапке сцены. null - отсчёта нет (тумблер выключен, эфира нет или босс уже был)
 export type RaidBossCountdownPayload = { fireAt: number } | null;
+
+// Снимок активного рейд-босса при подключении/перезагрузке оверлея. null - активного боя нет
+export type RaidBossSyncPayload = {
+  id: number;
+  boss: { id: string; name: string };
+  source: RaidBossSource;
+  phase: 'joining' | 'fighting';
+  joinMs: number;
+  fightMs: number;
+  // Сколько мс прошло с начала текущей фазы (joining или fighting)
+  elapsedMs: number;
+  // Первые SHOWN_HEROES героев (остальные рисуются счётчиком)
+  fighters: { userId: string; displayName: string; heroId: string }[];
+  count: number;
+  maxHp: number;
+  bossHp: number;
+  lang: Lang;
+} | null;

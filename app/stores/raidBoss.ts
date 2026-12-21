@@ -5,7 +5,9 @@ import type {
   RaidBossHitsPayload,
   RaidBossJoinPayload,
   RaidBossStartPayload,
+  RaidBossSyncPayload,
 } from '#shared/events';
+import type { OverlaySocket } from '~/plugins/socket.client';
 import { RAID_BOSS_CONFIG } from '#shared/raidBoss';
 
 // Рейд-босс на оверлее: бот присылает бой по ходу (start, join, fight, hits, end), здесь он только
@@ -29,6 +31,8 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
   // Когда пришёл start / fight: от них идут обратные отсчёты (часы бота и оверлея могут расходиться)
   const joinStartedAt = ref(0);
   const fightStartedAt = ref(0);
+  // HP босса из снимка переподключения: виджет подхватывает его один раз при восстановлении боя
+  const syncedBossHp = ref<number | null>(null);
 
   const hitListeners = new Set<(payload: RaidBossHitsPayload) => void>();
   const joinListeners = new Set<(fighter: RaidBossFighter) => void>();
@@ -42,6 +46,7 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
     count.value = 0;
     maxHp.value = 0;
     result.value = null;
+    syncedBossHp.value = null;
   };
 
   // Слушатели отдают функцию отписки: виджет вызывает её при размонтировании
@@ -63,6 +68,10 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
 
   const onJoin = (payload: RaidBossJoinPayload) => {
     if (boss.value?.id !== payload.id || phase.value !== 'joining') return;
+    if (fighters.value.some((f) => f.userId === payload.userId)) {
+      count.value = payload.count;
+      return;
+    }
     const fighter = { userId: payload.userId, displayName: payload.displayName, heroId: payload.heroId };
     fighters.value.push(fighter);
     count.value = payload.count;
@@ -73,6 +82,7 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
     if (boss.value?.id !== payload.id) return;
     phase.value = 'fighting';
     maxHp.value = payload.maxHp;
+    syncedBossHp.value = null;
     fightMs.value = payload.fightMs;
     count.value = payload.count;
     fightStartedAt.value = Date.now();
@@ -91,6 +101,41 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
     hideTimer = setTimeout(reset, payload.outcome === 'cancelled' ? CANCELLED_HOLD_MS : END_HOLD_MS);
   };
 
+  const applySync = (snapshot: RaidBossSyncPayload) => {
+    if (!snapshot) return;
+    // Не затираем более свежее событие, если оно успело прийти пока ждали ответ
+    if (boss.value && boss.value.id > snapshot.id) return;
+    if (boss.value?.id === snapshot.id && phase.value === 'ended') return;
+    clearTimeout(hideTimer);
+    boss.value = {
+      id: snapshot.id,
+      boss: snapshot.boss,
+      source: snapshot.source,
+      joinMs: snapshot.joinMs,
+      fightMs: snapshot.fightMs,
+      lang: snapshot.lang,
+    };
+    fighters.value = snapshot.fighters.map((f) => ({ ...f }));
+    count.value = snapshot.count;
+    maxHp.value = snapshot.maxHp;
+    fightMs.value = snapshot.fightMs;
+    result.value = null;
+    if (snapshot.phase === 'fighting') {
+      syncedBossHp.value = snapshot.bossHp;
+      fightStartedAt.value = Date.now() - snapshot.elapsedMs;
+      joinStartedAt.value = fightStartedAt.value - snapshot.joinMs;
+      phase.value = 'fighting';
+    } else {
+      syncedBossHp.value = null;
+      joinStartedAt.value = Date.now() - snapshot.elapsedMs;
+      phase.value = 'joining';
+    }
+  };
+
+  const sync = (socket: OverlaySocket) => {
+    socket.emit('raid-boss:get-state', applySync);
+  };
+
   return {
     phase,
     boss,
@@ -101,11 +146,13 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
     result,
     joinStartedAt,
     fightStartedAt,
+    syncedBossHp,
     onStart,
     onJoin,
     onFight,
     onHits: onHitsEvent,
     onEnd,
+    sync,
     subscribeHits: onHits,
     subscribeJoins: onJoined,
     reset,

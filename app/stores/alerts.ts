@@ -25,6 +25,8 @@ const ALERT_QUEUE_MAX = 50;
 // Сколько сцена рулетки должна пустовать, прежде чем выйдет отложенный сундук: следующее
 // вращение из очереди бота начинается почти сразу после предыдущего
 const ROULETTE_QUIET_MS = 600;
+// Короткое окно склейки ачивок одного зрителя: пачка событий из watchAchievements приходит за один тик
+const ACHIEVEMENT_BATCH_WINDOW_MS = 300;
 
 // Очередь алертов: показывается один, следующий ждёт, пока он уйдёт.
 // Пока на сцене открыто любое окно из общей очереди (shop, profile, leaderboard, roulette, lottery, tower)
@@ -84,7 +86,43 @@ export const useAlertsStore = defineStore('alerts', () => {
   const onFishingChest = (payload: FishingChestPayload) => push(chestAlert(payload));
   const onGoldenBeer = (payload: GoldenBeerPayload) => push(goldenBeerAlert(payload));
   const onLevelUp = (payload: UserLevelUpPayload) => push(levelUpAlert(payload));
-  const onAchievement = (payload: AchievementUnlockedPayload) => push(achievementAlert(payload));
+  const pendingAchievements = new Map<
+    string,
+    { items: AchievementUnlockedPayload[]; timer: ReturnType<typeof setTimeout> }
+  >();
+
+  const flushAchievements = (userId: string) => {
+    const entry = pendingAchievements.get(userId);
+    if (!entry) return;
+    pendingAchievements.delete(userId);
+    const existing = queue.find(
+      (alert) => alert.kind === 'achievement' && alert.achievement?.userId === userId,
+    );
+    if (existing) {
+      const merged = achievementAlert([...(existing.achievements ?? []), ...entry.items]);
+      Object.assign(existing, merged);
+      return;
+    }
+    push(achievementAlert(entry.items));
+  };
+
+  const onAchievement = (payload: AchievementUnlockedPayload) => {
+    const existing = pendingAchievements.get(payload.userId);
+    if (existing) {
+      existing.items.push(payload);
+      return;
+    }
+    // Если в очереди уже ждёт карточка ачивок этого зрителя — доклеиваем прямо туда
+    const queued = queue.find(
+      (alert) => alert.kind === 'achievement' && alert.achievement?.userId === payload.userId,
+    );
+    if (queued) {
+      Object.assign(queued, achievementAlert([...(queued.achievements ?? []), payload]));
+      return;
+    }
+    const timer = setTimeout(() => flushAchievements(payload.userId), ACHIEVEMENT_BATCH_WINDOW_MS);
+    pendingAchievements.set(payload.userId, { items: [payload], timer });
+  };
   const onHeroLevelUp = (payload: HeroLevelUpPayload) => push(heroLevelUpAlert(payload));
 
   const onAddVip = (payload: AddVipPayload) => push(addVipAlert(payload));

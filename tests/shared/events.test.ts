@@ -26,6 +26,7 @@ import {
   isSubPayload,
   isTimerPayload,
   isUserLevelUpPayload,
+  isAchievementUnlockedPayload,
   isWatchStreakPayload,
   isXpBoostOrNull,
   isXpBoostPayload,
@@ -224,6 +225,14 @@ describe('алерты', () => {
     expect(bad(isUserLevelUpPayload, levelUp, { heroId: 'нет такого' })).toBe(false);
     expect(bad(isUserLevelUpPayload, levelUp, { heroLevel: 0 })).toBe(false);
     expect(bad(isUserLevelUpPayload, levelUp, { newLevel: 10_001 })).toBe(false);
+  });
+
+  it('achievement unlocked: проверяет категорию, ступень, редкость и значение', () => {
+    const achievement = { ...who, category: 'jackpot', level: 2, fromLevel: 1, rarity: 5, value: 2 };
+    expectGuard(isAchievementUnlockedPayload, achievement, ['level', 'fromLevel', 'rarity', 'value']);
+    expect(bad(isAchievementUnlockedPayload, achievement, { category: '' })).toBe(false);
+    expect(bad(isAchievementUnlockedPayload, achievement, { rarity: 6 })).toBe(false);
+    expect(bad(isAchievementUnlockedPayload, achievement, { level: 0 })).toBe(false);
   });
 });
 

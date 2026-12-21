@@ -28,6 +28,7 @@ import {
   isBitsPayload,
   isWatchStreakPayload,
   isUserLevelUpPayload,
+  isAchievementUnlockedPayload,
   resolveSocketPort,
   type ClientToServerEvents,
   type DevAck,
@@ -40,6 +41,7 @@ import {
   type StreamStatePayload,
   type TimerPayload,
   type RaidBossCountdownPayload,
+  type RaidBossSyncPayload,
   type XpBoostPayload,
   type MusicStatePayload,
 } from '../../../shared/events';
@@ -102,6 +104,7 @@ type SocketSources = {
   getXpBoost: () => Promise<XpBoostPayload | null>;
   getTimer: () => Promise<TimerPayload | null>;
   getRaidBossCountdown: () => Promise<RaidBossCountdownPayload>;
+  getRaidBossState: () => RaidBossSyncPayload;
   getFollowGoal: () => FollowGoalPayload;
   getMusicState: () => MusicStatePayload;
   playDevSpin: (result: RouletteSpinResultPayload) => void;
@@ -184,6 +187,10 @@ io.on('connection', (socket) => {
     if (typeof ack !== 'function') return;
     ack(await loadRaidBossCountdown());
   });
+  socket.on('raid-boss:get-state', (ack) => {
+    if (typeof ack !== 'function') return;
+    ack(sources.getRaidBossState());
+  });
 
   socket.on('twitch:get-timer', async (ack) => {
     if (typeof ack !== 'function') return;
@@ -229,6 +236,10 @@ io.on('connection', (socket) => {
   socket.on('dev:watch-streak', relayDev(isWatchStreakPayload, (payload) => emitEvent('twitch:watch-streak', payload)));
   socket.on('dev:fishing-chest', relayDev(isFishingChestPayload, (payload) => emitEvent('fishing:chest', payload)));
   socket.on('dev:user-level-up', relayDev(isUserLevelUpPayload, (payload) => emitEvent('user:level-up', payload)));
+  socket.on(
+    'dev:achievement',
+    relayDev(isAchievementUnlockedPayload, (payload) => emitEvent('achievement:unlocked', payload)),
+  );
   socket.on('dev:add-vip', relayDev(isAddVipPayload, (payload) => emitEvent('twitch:add-vip', payload)));
   socket.on('dev:profile', relayDev(isProfileShowPayload, (payload) => emitEvent('profile:show', payload)));
   socket.on('dev:leaderboard', relayDev(isLeaderboardShowPayload, (payload) => emitEvent('leaderboard:show', payload)));
