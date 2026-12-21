@@ -16,6 +16,12 @@
 
 Монитор покажет и падение всего VM (сайт не отвечает вообще), и случай «сайт жив, бот упал». Падение бота внутри процесса (ошибка в коде) видно ещё в админке, раздел «Журнал».
 
+## 1.5 Автобэкап базы и проверка
+
+- Скрипт `scripts/backup-db.sh` делает целостную копию `prod.db` через `VACUUM INTO` + `PRAGMA integrity_check` (`chmod 600`), хранит копии за 14 дней (минимум 7 новых) и при заданном `BACKUP_REMOTE` отправляет копию через `rclone`.
+- Перед каждым деплоем `.github/workflows/deploy.yml` запускает копию с меткой `pre-deploy`.
+- Проверка таймера на VM: `systemctl list-timers fox-sphere-backup.timer` и `journalctl -u fox-sphere-backup -n 20 --no-pager`. Настройка — в [`DEPLOY.md`](DEPLOY.md).
+
 ## 2. Секреты: где лежат и что делать при утечке
 
 Все секреты живут в одном файле: `~/fox-sphere-nuxt/.env.production` на VM (права `600`) и в такой же копии в prod-папке на компьютере, если она есть. В git их нет, в GitHub Actions нужны только `SSH_HOST`, `SSH_USER`, `SSH_KEY`.
