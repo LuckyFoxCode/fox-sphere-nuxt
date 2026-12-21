@@ -76,6 +76,10 @@ jobs:
           # Скрипты установки (nuxt prepare) не нужны: клиент Prisma генерируем отдельно
           corepack pnpm install --frozen-lockfile --ignore-scripts
           corepack pnpm prisma:generate
+          # Резервная копия боевой базы перед применением схемы
+          if [ -f data/prod.db ]; then
+            bash scripts/backup-db.sh --label pre-deploy
+          fi
           # Без --accept-data-loss: если схема потребует удалить данные, команда остановится и деплой упадёт
           corepack pnpm db:push:prod
           sudo systemctl restart fox-sphere-web fox-sphere-bot

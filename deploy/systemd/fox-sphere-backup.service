@@ -1,0 +1,11 @@
+# Daily SQLite backup for fox-sphere prod.db. Install into /etc/systemd/system/, see docs/DEPLOY.md.
+[Unit]
+Description=fox-sphere SQLite backup
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/fox-sphere-nuxt
+EnvironmentFile=/home/ubuntu/fox-sphere-nuxt/.env.production
+ExecStart=/bin/bash /home/ubuntu/fox-sphere-nuxt/scripts/backup-db.sh
