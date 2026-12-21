@@ -1,7 +1,7 @@
 {
   "name": "fox-sphere-nuxt",
   "private": true,
-  "version": "0.22.0",
+  "version": "0.25.0",
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "scripts": {
@@ -26,6 +26,7 @@
     "postinstall": "nuxt prepare && prisma generate"
   },
   "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/quicksand": "^5.3.1",
     "@fontsource-variable/rubik": "^5.3.1",
     "@iconify-json/lucide": "^1.2.165",

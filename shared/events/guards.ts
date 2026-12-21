@@ -29,7 +29,8 @@ import type {
   RouletteSpinResultPayload,
   JackpotPayload,
 } from './games';
-import type { StreamStatePayload, XpBoostPayload, TimerPayload } from './stream';
+import { FOLLOW_GOAL_DESCRIPTION_MAX } from '../followers';
+import type { FollowGoalPayload, StreamStatePayload, XpBoostPayload, TimerPayload } from './stream';
 import { TIMER_COLORS, TIMER_TITLE_MAX } from './stream';
 
 const TIMER_COLOR_LIST: readonly unknown[] = TIMER_COLORS;
@@ -70,6 +71,18 @@ export const isTimerPayload = (value: unknown): value is TimerPayload =>
   TIMER_COLOR_LIST.includes(value.color) &&
   isInt(value.endsAt, 0, Number.MAX_SAFE_INTEGER) &&
   (value.pausedLeftMs === undefined || isInt(value.pausedLeftMs, 1, Number.MAX_SAFE_INTEGER));
+
+export const isFollowGoalPayload = (value: unknown): value is NonNullable<FollowGoalPayload> =>
+  isRecord(value) &&
+  isNonEmptyString(value.id) &&
+  typeof value.description === 'string' &&
+  value.description.length <= FOLLOW_GOAL_DESCRIPTION_MAX &&
+  isInt(value.currentAmount, 0) &&
+  isInt(value.targetAmount, 1) &&
+  typeof value.achieved === 'boolean';
+
+export const isFollowGoalOrNull = (value: unknown): value is FollowGoalPayload =>
+  value === null || isFollowGoalPayload(value);
 
 const ANNOUNCE_COLORS: readonly string[] = ['blue', 'green', 'orange', 'purple'];
 const CHAT_FLAGS = [

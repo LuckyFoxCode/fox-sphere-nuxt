@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import type { StageRelease } from './stageQueue';
 import type { LotteryDrawPayload, LotteryParticipantsPayload } from '#shared/events';
 import {
   LOTTERY_DRAW_MS,
@@ -22,15 +23,15 @@ const QUEUE_MAX = 5;
 // Как часто проверять, освободилась ли сцена от рулетки и алерта
 const POLL_MS = 120;
 
-// Лотерея по одной: сцена розыгрыша или список билетов. Бот сам ставит их в одну очередь с рулеткой,
-// поэтому здесь это страховка (как у рулетки): лотерея не выходит поверх вращения или алерта, а
-// алерты, пока она ждёт и идёт, держатся (`claimed`). Длительность сцены фиксирована (shared/lottery.ts).
+// Лотерея по одной через общую очередь сцены (stageQueue): сцена розыгрыша или список билетов.
+// Пока она ждёт и идёт, новые алерты не выходят (`claimed`); уже показанный алерт доигрывает перед стартом.
+// Длительность сцены фиксирована (shared/lottery.ts).
 export const useLotteryStore = defineStore('lottery', () => {
   const current = ref<ActiveLottery | null>(null);
   const phase = ref<LotteryPhase>('intro');
   // Сколько барабанов уже встало (с последнего места к первому)
   const locked = ref(0);
-  // Идёт показ: этого ждут рулетка и алерты
+  // Идёт показ сцены лотереи
   const busy = ref(false);
   // Показов в очереди и на экране вместе: пока они есть, алерты не выходят
   const pending = ref(0);
@@ -40,16 +41,12 @@ export const useLotteryStore = defineStore('lottery', () => {
 
   const queue: Omit<ActiveLottery, 'id'>[] = [];
   let seq = 0;
-  let running = false;
 
+  const stage = useStageQueueStore();
   const after = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, Math.max(0, ms)));
 
   // Ждём от момента `t0`, а не «ещё столько-то»: ошибки таймеров не копятся от шага к шагу
   const until = (t0: number, ms: number) => after(t0 + ms - performance.now());
-
-  // Рулетка и алерт идут раньше: лотерея ждёт, пока они уйдут. Алерты читаются лениво, при вызове:
-  // их стор сам читает этот, и в setup это замкнуло бы круг
-  const stageIsFree = () => !useRouletteStore().busy && useAlertsStore().current === null;
 
   const playDraw = async (item: Extract<ActiveLottery, { kind: 'draw' }>) => {
     const count = item.payload.winners.length;
@@ -76,34 +73,39 @@ export const useLotteryStore = defineStore('lottery', () => {
     ].slice(0, LOG_MAX);
   };
 
-  const run = async () => {
-    running = true;
-    for (let next = queue.shift(); next; next = queue.shift()) {
-      while (!stageIsFree()) await after(POLL_MS);
-      busy.value = true;
-      const item = { ...next, id: ++seq } as ActiveLottery;
-      if (item.kind === 'draw') await playDraw(item);
-      else {
-        current.value = item;
-        await after(LOTTERY_PARTICIPANTS_SHOW_MS);
-        current.value = null;
-      }
-      // Пока выходит стикер, сцена ещё занята: следующий показ начнётся на пустом экране
-      await after(LOTTERY_GAP_MS);
-      busy.value = false;
-      pending.value--;
+  const playNext = async (release: StageRelease) => {
+    const next = queue.shift();
+    if (!next) {
+      pending.value = Math.max(0, pending.value - 1);
+      release(0);
+      return;
     }
-    running = false;
+    // Уже показанный алерт успевает доиграть; новые держит `claimed`
+    while (useAlertsStore().current !== null) await after(POLL_MS);
+    busy.value = true;
+    const item = { ...next, id: ++seq } as ActiveLottery;
+    if (item.kind === 'draw') await playDraw(item);
+    else {
+      current.value = item;
+      await after(LOTTERY_PARTICIPANTS_SHOW_MS);
+      current.value = null;
+    }
+    busy.value = false;
+    pending.value = Math.max(0, pending.value - 1);
+    release(LOTTERY_GAP_MS);
   };
 
   const enqueue = (item: Omit<ActiveLottery, 'id'>) => {
     if (queue.length >= QUEUE_MAX) {
       queue.shift();
-      pending.value--;
+      queue.push(item);
+      return;
     }
     queue.push(item);
     pending.value++;
-    if (!running) void run();
+    stage.request('lottery', (release) => {
+      void playNext(release);
+    });
   };
 
   const onDraw = (payload: LotteryDrawPayload) => enqueue({ kind: 'draw', payload });

@@ -20,7 +20,7 @@ const isFailed = ref(false);
     :src="url"
     :alt="name"
     :title="name"
-    class="mx-0.5 inline-block object-contain align-middle"
+    class="fox-emote-pop mx-0.5 inline-block object-contain align-middle"
     :style="{ height: `${size}px` }"
     @error="isFailed = true"
   />

@@ -1,6 +1,6 @@
 import type { Lang } from '../i18n';
 
-// Алерты (/overlay/alerts). Имена событий и поля follow, raid и reward — как в старом fox-sphere.
+// Алерты (сцена /overlay/scene). Имена событий и поля follow, raid и reward — как в старом fox-sphere.
 export type FollowPayload = {
   userId: string;
   username: string;

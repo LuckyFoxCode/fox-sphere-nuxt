@@ -26,10 +26,10 @@ const ALERT_QUEUE_MAX = 50;
 // вращение из очереди бота начинается почти сразу после предыдущего
 const ROULETTE_QUIET_MS = 600;
 
-// Очередь алертов: показывается один, следующий ждёт, пока он уйдёт. Сундук не выходит поверх
-// рулетки: пока на сцене вращение или джекпот, он ждёт, а остальные алерты проходят вперёд.
-// Лотерея (розыгрыш или список билетов) занимает центр экрана: пока она ждёт очереди и идёт, не
-// выходит ни один алерт, а уже показанный доигрывает.
+// Очередь алертов: показывается один, следующий ждёт, пока он уйдёт.
+// Пока на сцене открыто любое окно из общей очереди (shop, profile, leaderboard, roulette, lottery, tower)
+// или лотерея ждёт очереди (`lottery.claimed`), новые алерты ждут и выходят следом с паузой.
+// Во время рейд-босса (~2 мин) срочные алерты продолжают идти: арена босса расположена заметно выше их зоны.
 export const useAlertsStore = defineStore('alerts', () => {
   const current = ref<QueuedAlert | null>(null);
 
@@ -38,9 +38,11 @@ export const useAlertsStore = defineStore('alerts', () => {
   let busy = false;
   let seq = 0;
 
+  const stage = useStageQueueStore();
   const roulette = useRouletteStore();
   const lottery = useLotteryStore();
-  const isHeld = (alert: AlertView) => lottery.claimed || (alert.kind === 'chest' && roulette.busy);
+  const isHeld = (alert: AlertView) =>
+    lottery.claimed || stage.activeOwner !== null || (alert.kind === 'chest' && roulette.busy);
 
   const showNext = () => {
     const index = queue.findIndex((alert) => !isHeld(alert));
@@ -62,22 +64,11 @@ export const useAlertsStore = defineStore('alerts', () => {
 
   let quietTimer: ReturnType<typeof setTimeout> | undefined;
   watch(
-    () => roulette.busy,
-    (spinning) => {
+    () => [stage.activeOwner, lottery.claimed, roulette.busy] as const,
+    ([owner, claimed, spinning]) => {
       clearTimeout(quietTimer);
-      if (spinning) return;
-      quietTimer = setTimeout(() => {
-        if (!busy) showNext();
-      }, ROULETTE_QUIET_MS);
-    },
-  );
-
-  watch(
-    () => lottery.claimed,
-    (claimed) => {
-      clearTimeout(quietTimer);
-      if (claimed) return;
-      // Алерты, накопленные за лотерею, выходят следом, а не все сразу
+      if (owner !== null || claimed || spinning) return;
+      // Алерты, накопленные за серию окон, выходят следом после паузы, а не в зазоре 400 мс между ними
       quietTimer = setTimeout(() => {
         if (!busy) showNext();
       }, ROULETTE_QUIET_MS);

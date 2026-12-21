@@ -1,12 +1,13 @@
 <script setup lang="ts">
-// Лёгкий снег на весь экран: несколько десятков хлопьев на чистом CSS, клики не перехватывает.
+// Лёгкий снег на весь экран сайта: чистый морозный белый (#e6edf4), в тон оверлею Fox Glass.
 // У людей с включённым «уменьшить анимацию» снег не показывается совсем.
-const FLAKES = Array.from({ length: 22 }, (_, index) => ({
+const FLAKES = Array.from({ length: 24 }, (_, index) => ({
   left: (index * 37) % 100,
   size: 3 + ((index * 7) % 4),
-  duration: 11 + ((index * 5) % 9),
+  duration: 12 + ((index * 5) % 9),
   delay: -((index * 3) % 17),
-  drift: ((index % 5) - 2) * 14,
+  drift: ((index % 5) - 2) * 16,
+  opacity: 0.28 + ((index * 3) % 4) * 0.1,
 }));
 </script>
 
@@ -16,7 +17,15 @@ const FLAKES = Array.from({ length: 22 }, (_, index) => ({
       v-for="(flake, index) in FLAKES"
       :key="index"
       class="flake"
-      :style="{ left: `${flake.left}%`, width: `${flake.size}px`, height: `${flake.size}px`, animationDuration: `${flake.duration}s`, animationDelay: `${flake.delay}s`, '--drift': `${flake.drift}px` }"
+      :style="{
+        left: `${flake.left}%`,
+        width: `${flake.size}px`,
+        height: `${flake.size}px`,
+        opacity: flake.opacity,
+        animationDuration: `${flake.duration}s`,
+        animationDelay: `${flake.delay}s`,
+        '--drift': `${flake.drift}px`,
+      }"
     />
   </div>
 </template>
@@ -26,8 +35,7 @@ const FLAKES = Array.from({ length: 22 }, (_, index) => ({
   position: absolute;
   top: -10px;
   border-radius: 9999px;
-  background: #f2ecf6;
-  opacity: 0.5;
+  background: #e6edf4;
   animation: snow-fall linear infinite;
 }
 @keyframes snow-fall {

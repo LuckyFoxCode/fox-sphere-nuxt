@@ -37,6 +37,9 @@ export const FEATURES = {
   music: { stage: 'beta', since: '0.21.0' },
   'widget:music': { stage: 'beta', since: '0.21.0' },
   'overlay-music-mode': { stage: 'beta', since: '0.22.0' },
+  'widget:followgoal': { stage: 'beta', since: '0.24.0' },
+  'overlay-follow-goal-mode': { stage: 'beta', since: '0.24.0' },
+  'stream-scenes': { stage: 'beta', since: '0.25.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;

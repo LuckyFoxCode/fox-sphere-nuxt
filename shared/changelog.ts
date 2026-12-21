@@ -19,6 +19,79 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.25.0',
+    date: '2026-12-21',
+    title: {
+      ru: 'Сцены эфира Fox Glass',
+      en: 'Fox Glass stream scenes',
+      uk: 'Сцени ефіру Fox Glass',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлены отдельные сцены для OBS в стиле Fox Glass: Starting Soon, Be Right Back, Just Chatting (с прозрачным окном 16:9 под камеру), Stream Ending (с итогами и топ-3 зрителей) и Secrets (приватный режим для паролей и .env).',
+          en: 'Added full OBS scenes in Fox Glass style: Starting Soon, Be Right Back, Just Chatting (transparent 16:9 webcam cutout), Stream Ending (stream recap and top-3 viewers), and Secrets (privacy screen for passwords and .env files).',
+          uk: 'Додано окремі сцени для OBS у стилі Fox Glass: Starting Soon, Be Right Back, Just Chatting (із прозорим вікном 16:9 під камеру), Stream Ending (підсумки та топ-3 глядачів) і Secrets (приватний режим для паролів і .env).',
+        },
+      },
+    ],
+  },
+  {
+    version: '0.24.0',
+    date: '2026-12-21',
+    title: {
+      ru: 'Виджет цели фолловеров на стриме',
+      en: 'Follow Goal overlay widget',
+      uk: 'Віджет цілі фоловерів на стрімі',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'На сцену стрима добавлен виджет Follow Goal в стиле Fox Glass с двумя режимами отображения (обычный и минимальный) и синхронизацией с целью фолловеров Twitch.',
+          en: 'Added a Fox Glass Follow Goal widget to the stream overlay with full and minimal modes synced with Twitch Creator Goals.',
+          uk: 'На сцену стріму додано віджет Follow Goal у стилі Fox Glass із двома режимами (повний і мінімальний) та синхронізацією з ціллю фоловерів Twitch.',
+        },
+      },
+    ],
+  },
+  {
+    version: '0.23.0',
+    date: '2026-12-20',
+    title: {
+      ru: 'Новый дизайн оверлея Fox Glass',
+      en: 'Fox Glass overlay redesign',
+      uk: 'Новий дизайн оверлею Fox Glass',
+    },
+    items: [
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Обновлён внешний вид всего оверлея стрима в едином тёмном стиле Fox Glass: шапка с медальоном уровня, плеер Fox Radio, чат, алерты и плашки героев.',
+          en: 'Refreshed the entire stream overlay in the unified dark Fox Glass style: header with level medallion, Fox Radio player, chat, alerts, and hero badges.',
+          uk: 'Оновлено вигляд усього оверлею стріму в єдиному темному стилі Fox Glass: шапка з медальйоном рівня, плеєр Fox Radio, чат, алерти та плашки героїв.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Карточка профиля, магазин героев, VIP-лотерея, таблица лидеров, башня героев, рейд-босс и плашки рулетки переведены на единое оформление с улучшенной читаемостью поверх игры.',
+          en: 'Updated the profile card, hero shop, VIP lottery, leaderboard, hero tower, raid boss, and roulette overlays to the unified style for better legibility over gameplay.',
+          uk: 'Картку профілю, магазин героїв, VIP-лотерею, таблицю лідерів, вежу героїв, рейд-боса та плашки рулетки переведено на єдине оформлення з покращеною читабельністю поверх гри.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Для чисел, таймеров и счётчиков добавлен моноширинный шрифт, а каждое сообщение в чате стало отдельной полупрозрачной строкой с сохранением медалей и ролей.',
+          en: 'Added a monospace font for numbers, timers, and counters, and turned each chat message into its own translucent row while keeping rank badges and role chips.',
+          uk: 'Для чисел, таймерів і лічильників додано моноширинний шрифт, а кожне повідомлення в чаті стало окремим напівпрозорим рядком зі збереженням медалей і ролей.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.22.0',
     date: '2026-12-20',
     title: {

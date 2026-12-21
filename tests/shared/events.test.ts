@@ -6,6 +6,8 @@ import {
   isBitsPayload,
   isChatMessagePayload,
   isFishingChestPayload,
+  isFollowGoalOrNull,
+  isFollowGoalPayload,
   isFollowPayload,
   isGoldenBeerPayload,
   isHeroChangedPayload,
@@ -30,6 +32,7 @@ import {
   resolveSocketPort,
 } from '../../shared/events';
 import { DEFAULT_HERO_ID } from '../../shared/heroes';
+import { FOLLOW_GOAL_DESCRIPTION_MAX } from '../../shared/followers';
 import { LOTTERY_CONFIG, LOTTERY_ENTRIES_MAX } from '../../shared/lottery';
 import { PIVO_TIER_THRESHOLDS } from '../../shared/pivo';
 import { PROFILE_SAMPLE } from '../../shared/testEvents';
@@ -80,6 +83,20 @@ describe('состояние стрима и буст', () => {
     expect(bad(isTimerPayload, timer, { color: 'pink' })).toBe(false);
     expect(bad(isTimerPayload, timer, { pausedLeftMs: 5000 })).toBe(true);
     expect(bad(isTimerPayload, timer, { pausedLeftMs: 0 })).toBe(false);
+  });
+
+  it('follow goal: id, description, currentAmount, targetAmount, achieved или null', () => {
+    const goal = { id: 'g1', description: 'Road to 1k', currentAmount: 420, targetAmount: 1000, achieved: false };
+    expectGuard(isFollowGoalPayload, goal, ['id', 'description', 'currentAmount', 'targetAmount', 'achieved']);
+    expect(bad(isFollowGoalPayload, goal, { description: '' })).toBe(true);
+    expect(bad(isFollowGoalPayload, goal, { description: 'x'.repeat(FOLLOW_GOAL_DESCRIPTION_MAX + 1) })).toBe(false);
+    expect(bad(isFollowGoalPayload, goal, { currentAmount: -1 })).toBe(false);
+    expect(bad(isFollowGoalPayload, goal, { targetAmount: 0 })).toBe(false);
+    expect(bad(isFollowGoalPayload, goal, { achieved: 'yes' })).toBe(false);
+    expect(isFollowGoalOrNull(null)).toBe(true);
+    expect(isFollowGoalOrNull(goal)).toBe(true);
+    expect(isFollowGoalOrNull(undefined)).toBe(false);
+    expect(isFollowGoalOrNull({ id: 'g1' })).toBe(false);
   });
 });
 

@@ -39,11 +39,6 @@ const xpFigures = computed(() => {
   const { maxXp } = getLevelRange(props.payload.newLevel);
   return `${props.payload.xp.toLocaleString('en-US')} / ${maxXp.toLocaleString('en-US')} XP`;
 });
-const filledCells = computed(() => Math.floor((xpProgress.value / 100) * XP_CELLS));
-const cellClass = (index: number): string => {
-  if (index >= filledCells.value) return 'bg-sticker-track';
-  return index === filledCells.value - 1 ? 'bg-sticker-mint' : 'bg-sticker-rose';
-};
 
 const STAT_LABELS = [
   { key: 'health', label: 'hp', icon: IconHeartPlus, iconClass: 'size-4 text-rose-300' },
@@ -66,15 +61,15 @@ const ariaLabel = computed(
 </script>
 
 <template>
-  <StickerFrame role="status" :aria-label="ariaLabel" class="w-130 gap-x-4 py-3.5 pr-4 pl-3.5">
+  <GlassFrame surface="strong" role="status" :aria-label="ariaLabel" class="flex w-130 items-center gap-x-4 rounded-2xl py-3.5 pr-4 pl-3.5">
     <div
-      class="plate plate-levelup flex size-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-paper-cyan text-sticker-body"
+      class="plate plate-levelup flex size-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-teal-300/30 bg-teal-400/12 text-teal-200"
     >
       <div
         v-if="portraitStyle"
         role="img"
         :aria-label="hero?.name"
-        class="plate-icon size-32 rounded-full bg-sticker-body/15"
+        class="plate-icon size-32 rounded-full bg-zinc-950/45"
         :style="portraitStyle"
       />
       <IconLevelUp v-else aria-hidden="true" class="plate-icon size-16" />
@@ -82,27 +77,27 @@ const ariaLabel = computed(
 
     <div class="flex min-w-0 flex-1 flex-col gap-y-2">
       <div class="flex items-start justify-between gap-x-2">
-        <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-sticker-muted uppercase">level up</span>
+        <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-teal-300 uppercase">level up</span>
         <span
           v-if="isNewRank"
-          class="-mt-0.5 shrink-0 rounded-md bg-sticker-edge px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-[0.12em] text-sticker-body uppercase"
+          class="-mt-0.5 shrink-0 rounded bg-amber-200/18 px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-[0.12em] text-glass-brass-text uppercase"
         >
           new rank
         </span>
       </div>
 
       <div class="flex flex-col gap-y-1">
-        <span class="truncate text-2xl leading-tight font-bold">{{ payload.username }}</span>
-        <span class="truncate text-sm leading-tight font-medium text-sticker-muted">
+        <span class="truncate text-2xl leading-tight font-bold text-white">{{ payload.username }}</span>
+        <span class="truncate text-sm leading-tight font-medium text-zinc-300/80">
           {{ hero ? `${hero.name} · hero lvl ${heroLevel}` : 'no hero yet' }}
         </span>
       </div>
 
       <div class="flex items-center gap-x-2.5">
-        <span class="text-lg leading-none font-bold text-sticker-muted tabular-nums">{{ payload.fromLevel }}</span>
-        <IconLevelUp aria-hidden="true" class="size-5 shrink-0 rotate-90 text-sticker-muted" />
+        <span class="fox-mono text-lg leading-none font-bold text-zinc-400">{{ payload.fromLevel }}</span>
+        <IconLevelUp aria-hidden="true" class="size-5 shrink-0 rotate-90 text-glass-brass" />
         <LevelBadge :level="payload.newLevel" :size="52" />
-        <span class="flex min-w-0 items-center gap-x-1.5 rounded-lg bg-sticker-well px-2 py-1">
+        <span class="flex min-w-0 items-center gap-x-1.5 rounded-lg border border-amber-200/15 bg-white/8 px-2 py-1">
           <component :is="rankBadge" class="size-7 shrink-0" />
           <span
             class="truncate bg-clip-text text-sm leading-none font-extrabold tracking-widest text-transparent uppercase"
@@ -115,11 +110,11 @@ const ariaLabel = computed(
 
       <div class="flex flex-col gap-y-1">
         <div class="flex items-baseline justify-between">
-          <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-sticker-muted uppercase">next level</span>
-          <span class="text-[11px] leading-none font-bold text-sticker-muted tabular-nums">{{ xpFigures }}</span>
+          <span class="text-[10px] leading-none font-bold tracking-[0.17em] text-zinc-400 uppercase">next level</span>
+          <span class="fox-mono text-[11px] leading-none font-semibold text-glass-brass-soft">{{ xpFigures }}</span>
         </div>
-        <div class="flex h-2 w-full items-center gap-0.5" role="progressbar" :aria-valuenow="Math.round(xpProgress)" aria-valuemin="0" aria-valuemax="100">
-          <span v-for="index in XP_CELLS" :key="index" class="h-full flex-1 rounded-xs" :class="cellClass(index - 1)" />
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/12" role="progressbar" :aria-valuenow="Math.round(xpProgress)" aria-valuemin="0" aria-valuemax="100">
+          <div class="fox-xp-bar fox-xp-fill h-full rounded-full" :style="{ width: `${xpProgress}%` }" />
         </div>
       </div>
 
@@ -127,15 +122,15 @@ const ariaLabel = computed(
         <div
           v-for="stat in stats"
           :key="stat.key"
-          class="flex items-center justify-between gap-x-1 rounded-lg bg-sticker-track px-2 py-1.5"
+          class="flex items-center justify-between gap-x-1 rounded-lg bg-white/8 px-2 py-1.5"
         >
           <component :is="stat.icon" aria-hidden="true" class="shrink-0" :class="stat.iconClass" />
           <div class="flex flex-col gap-y-0.5">
-            <span class="text-[9px] leading-none font-bold tracking-[0.17em] text-sticker-muted uppercase">{{ stat.label }}</span>
-            <span class="text-sm leading-none font-bold tabular-nums">{{ stat.value }}</span>
+            <span class="text-[9px] leading-none font-bold tracking-[0.17em] text-zinc-400 uppercase">{{ stat.label }}</span>
+            <span class="fox-mono text-sm leading-none font-bold text-white">{{ stat.value }}</span>
           </div>
         </div>
       </div>
     </div>
-  </StickerFrame>
+  </GlassFrame>
 </template>

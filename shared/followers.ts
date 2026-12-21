@@ -321,3 +321,52 @@ export const buildFollowerSeries = (
     buckets,
   };
 };
+
+// Цель фолловеров из Twitch Creator Goals: используется ботом, сокетом и виджетом оверлея.
+export const FOLLOW_GOAL_DESCRIPTION_MAX = 120;
+
+export type FollowGoalState = {
+  id: string;
+  description: string;
+  currentAmount: number;
+  targetAmount: number;
+  achieved: boolean;
+};
+
+export type TwitchGoalLike = {
+  id: string;
+  type: string;
+  description: string;
+  currentAmount: number;
+  targetAmount: number;
+};
+
+export const toFollowGoalState = (goal: TwitchGoalLike): FollowGoalState | null => {
+  if (goal.type !== 'follower' || !Number.isFinite(goal.targetAmount) || goal.targetAmount <= 0) {
+    return null;
+  }
+  const currentAmount = Math.max(0, Math.floor(goal.currentAmount));
+  const targetAmount = Math.floor(goal.targetAmount);
+  return {
+    id: goal.id,
+    description: goal.description.trim().slice(0, FOLLOW_GOAL_DESCRIPTION_MAX),
+    currentAmount,
+    targetAmount,
+    achieved: currentAmount >= targetAmount,
+  };
+};
+
+export const pickFollowGoal = (goals: readonly TwitchGoalLike[]): FollowGoalState | null => {
+  for (const goal of goals) {
+    const picked = toFollowGoalState(goal);
+    if (picked) return picked;
+  }
+  return null;
+};
+
+export const computeFollowGoalPercent = (
+  goal: Pick<FollowGoalState, 'currentAmount' | 'targetAmount'>,
+): number => {
+  if (goal.targetAmount <= 0) return 0;
+  return Math.min(100, Math.max(0, Math.floor((goal.currentAmount / goal.targetAmount) * 100)));
+};

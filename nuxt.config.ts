@@ -54,7 +54,7 @@ export default defineNuxtConfig({
   },
   // Файлы сборки сжимаются заранее (brotli и gzip): сервер на VM отдаёт готовое и не тратит процессор на каждый запрос
   nitro: { compressPublicAssets: { gzip: true, brotli: true } },
-  // Компоненты без префикса папки: <StickerFrame>, <StreamXpWidget>
+  // Компоненты без префикса папки: <StickerFrame>, <OverlayHeader>
   components: [{ path: '~/components', pathPrefix: false }],
   runtimeConfig: {
     databaseUrl: process.env.DATABASE_URL,

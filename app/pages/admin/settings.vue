@@ -2,7 +2,7 @@
 // Настройки по вкладкам: сцена (виджеты), бот (язык, подключения), панель и данные (цвета, копия базы). Состояние бота и входы обновляются раз в 5 с.
 import type { AdminStreamState } from '#shared/admin';
 import type { AdminSettings } from '#shared/settings';
-import type { HeaderMode, MusicMode, WidgetStates } from '#shared/widgets';
+import type { FollowGoalMode, HeaderMode, MusicMode, WidgetStates } from '#shared/widgets';
 
 definePageMeta({ layout: 'admin', middleware: 'admin' });
 
@@ -11,6 +11,7 @@ const settings = ref<AdminSettings | null>(null);
 const widgets = ref<WidgetStates | null>(null);
 const headerMode = ref<HeaderMode | null>(null);
 const musicMode = ref<MusicMode | null>(null);
+const followGoalMode = ref<FollowGoalMode | null>(null);
 const problem = ref('');
 const state = ref<AdminStreamState | null>(null);
 const botProblem = ref('');
@@ -29,16 +30,18 @@ const tab = computed({
 
 const loadSettings = async () => {
   try {
-    const [adminSettings, widgetStates, header, music] = await Promise.all([
+    const [adminSettings, widgetStates, header, music, followGoal] = await Promise.all([
       $fetch<AdminSettings>('/api/admin/settings'),
       $fetch<WidgetStates>('/api/widgets'),
       $fetch<{ mode: HeaderMode }>('/api/header-mode'),
       $fetch<{ mode: MusicMode }>('/api/music-mode'),
+      $fetch<{ mode: FollowGoalMode }>('/api/follow-goal-mode'),
     ]);
     settings.value = adminSettings;
     widgets.value = widgetStates;
     headerMode.value = header.mode;
     musicMode.value = music.mode;
+    followGoalMode.value = followGoal.mode;
     problem.value = '';
   } catch (error) {
     if (!(await leaveIfSignedOut(error))) problem.value = adminErrorText(error);
@@ -84,9 +87,10 @@ onBeforeUnmount(() => {
     <UTabs v-model="tab" :items="tabs" :content="false" variant="link" :ui="{ root: 'items-start', list: 'w-fit', trigger: 'grow-0 px-4' }" />
 
     <div v-if="tab === 'scene'" class="flex flex-col gap-4">
-      <div class="grid gap-4 lg:grid-cols-2 *:h-full">
+      <div class="grid gap-4 lg:grid-cols-3 *:h-full">
         <AdminHeaderModeCard :current="headerMode" @changed="loadSettings" />
         <AdminMusicModeCard :current="musicMode" @changed="loadSettings" />
+        <AdminFollowGoalCard :current="followGoalMode" @changed="loadSettings" />
       </div>
       <AdminWidgetsCard :states="widgets" @changed="loadSettings" />
     </div>

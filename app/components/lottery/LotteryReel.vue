@@ -75,15 +75,15 @@ const staticY = computed(() => (calm.value && props.locked ? target.value : 0));
         :class="{ win: locked && index === stopIndex }"
         :style="{ height: `${REEL_ITEM_H}px` }"
       >
-        <span v-if="item.kind === 'mystery'" class="text-3xl font-bold tracking-[0.3em] text-sticker-muted/60">???</span>
+        <span v-if="item.kind === 'mystery'" class="fox-mono text-3xl font-bold tracking-[0.3em] text-zinc-500/70">???</span>
         <span
           v-else-if="item.kind === 'name'"
-          class="truncate leading-tight font-bold"
+          class="truncate leading-tight font-bold text-white"
           :class="item.text.length > LONG_NAME ? 'text-2xl' : 'text-3xl'"
         >
           {{ item.text }}
         </span>
-        <component :is="ICONS[item.icon]" v-else aria-hidden="true" class="size-7 text-sticker-muted/70" />
+        <component :is="ICONS[item.icon]" v-else aria-hidden="true" class="size-7 text-zinc-400/70" />
       </div>
     </div>
   </div>

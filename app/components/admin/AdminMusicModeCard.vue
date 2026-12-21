@@ -68,7 +68,7 @@ const choose = async (mode: MusicMode) => {
       </p>
 
       <p class="text-sm text-muted">
-        Действует на общую сцену <code>/overlay/scene</code> и отдельный оверлей <code>/overlay/music</code>.
+        Действует на главную сцену <code>/overlay/scene</code>.
         Оверлей в OBS подхватывает смену за несколько секунд без перезагрузки.
       </p>
     </div>

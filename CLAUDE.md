@@ -32,7 +32,7 @@ pnpm build && pnpm start           # prod: Nuxt на :3000, база prod.db, б
 - Секреты и `data/` не коммитить; в git только `.env.example`.
 - Общение с владельцем — на русском.
 - Не делать `git commit` / `git push`, пока владелец явно не попросил.
-- Оверлей: только стиль «графитовые наклейки» из `docs/DESIGN.md`; старый неоновый стиль не переносим.
+- Оверлей: единый стиль `Fox Glass` из `docs/DESIGN.md` (раздел 0.1; старый неоновый стиль не переносим).
 - `TwitchToken.obtainmentTimestamp` — `BigInt`, в JSON не отдавать.
 - Баланс при импорте брать из `ChannelUser`, не из `User` (см. `docs/spec.md`, 1.2).
 

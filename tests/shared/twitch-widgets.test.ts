@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { BOT_SCOPES, BROADCASTER_SCOPES, isSameAccount, scopesFor } from '../../shared/twitch';
 import {
+  DEFAULT_FOLLOW_GOAL_MODE,
   DEFAULT_HEADER_MODE,
   DEFAULT_MUSIC_MODE,
+  FOLLOW_GOAL_MODES,
   HEADER_MODES,
   MUSIC_MODES,
   WIDGETS,
   WIDGET_GROUPS,
   defaultWidgets,
+  isFollowGoalMode,
   isHeaderMode,
   isMusicMode,
   isWidgetId,
+  parseFollowGoalModeUpdate,
   parseHeaderModeUpdate,
   parseMusicModeUpdate,
   parseWidgetUpdate,
   parseWidgetsJson,
+  toFollowGoalMode,
   toHeaderMode,
   toMusicMode,
   toWidgets,
@@ -145,5 +150,28 @@ describe('режим плеера музыки', () => {
     expect(parseMusicModeUpdate({ mode: 'other' })).toBeNull();
     expect(parseMusicModeUpdate({})).toBeNull();
     expect(parseMusicModeUpdate(null)).toBeNull();
+  });
+});
+
+describe('режим виджета цели фолловеров', () => {
+  it('знает full и minimal, остальное приводит к умолчанию', () => {
+    expect(FOLLOW_GOAL_MODES).toEqual(['full', 'minimal']);
+    expect(DEFAULT_FOLLOW_GOAL_MODE).toBe('full');
+    expect(isFollowGoalMode('full')).toBe(true);
+    expect(isFollowGoalMode('minimal')).toBe(true);
+    expect(isFollowGoalMode('compact')).toBe(false);
+    expect(isFollowGoalMode(null)).toBe(false);
+    expect(toFollowGoalMode('minimal')).toBe('minimal');
+    expect(toFollowGoalMode('unknown')).toBe('full');
+    expect(toFollowGoalMode(undefined)).toBe('full');
+    expect(defaultWidgets().followgoal).toBe(false);
+  });
+
+  it('parseFollowGoalModeUpdate принимает только известный режим', () => {
+    expect(parseFollowGoalModeUpdate({ mode: 'minimal' })).toBe('minimal');
+    expect(parseFollowGoalModeUpdate({ mode: 'full' })).toBe('full');
+    expect(parseFollowGoalModeUpdate({ mode: 'other' })).toBeNull();
+    expect(parseFollowGoalModeUpdate({})).toBeNull();
+    expect(parseFollowGoalModeUpdate(null)).toBeNull();
   });
 });

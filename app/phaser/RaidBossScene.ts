@@ -206,24 +206,28 @@ export class RaidBossScene extends Phaser.Scene {
     this.heroes.set(userId, { sprite, label, heroId, baseX, baseY });
   }
 
-  // Реплика героя над именем. Если реплик уже MAX_BUBBLES, эта пропускается
+  // Реплика героя над именем в стиле Fox Glass. Если реплик уже MAX_BUBBLES, эта пропускается.
+  // Позиция X поджимается к границам арены, чтобы реплики крайних бойцов не обрезались.
   say(userId: string, text: string): void {
     const hero = this.heroes.get(userId);
     if (!hero || this.bubbles.length >= MAX_BUBBLES) return;
     const bubble = this.add
       .text(hero.baseX, hero.baseY - 122, text, {
-        fontFamily: 'sans-serif',
-        fontStyle: 'bold',
-        fontSize: '14px',
-        color: '#2b2630',
-        backgroundColor: '#f2ecf6',
-        padding: { x: 7, y: 3 },
+        fontFamily: "'Rubik Variable', sans-serif",
+        fontStyle: '600',
+        fontSize: '13.5px',
+        color: '#f3f4f8',
+        backgroundColor: '#141720',
+        padding: { x: 9, y: 4 },
         resolution: this.renderScale,
       })
       .setOrigin(0.5, 1)
       .setDepth(6)
       .setAlpha(0)
       .setScale(0.6);
+    const minX = bubble.width / 2 + 12;
+    const maxX = RAID_ARENA_WIDTH - bubble.width / 2 - 12;
+    bubble.setX(Math.min(Math.max(hero.baseX, minX), maxX));
     this.bubbles.push(bubble);
     this.tweens.add({ targets: bubble, alpha: 1, scale: 1, y: bubble.y - 8, duration: 220, ease: 'Back.easeOut' });
     this.tweens.add({

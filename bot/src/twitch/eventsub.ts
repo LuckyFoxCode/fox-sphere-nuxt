@@ -2,6 +2,7 @@ import type { ApiClient } from '@twurple/api';
 import { EventSubWsListener } from '@twurple/eventsub-ws';
 import { logError } from '../core/errorLog';
 import type { BitsPayload, FollowPayload, RaidPayload, RewardRedeemPayload, SubPayload } from '../../../shared/events';
+import type { TwitchGoalLike } from '../../../shared/followers';
 
 // Чуть больше паузы между попытками внутри ensureBroadcaster (60 с)
 const TOKEN_RETRY_MS = 65_000;
@@ -19,6 +20,9 @@ type EventSubOptions = {
   onRewardRedeem: Handler<RewardRedeemPayload>;
   onSub: Handler<SubPayload>;
   onBits: Handler<BitsPayload>;
+  onGoalBegin?: Handler<TwitchGoalLike>;
+  onGoalProgress?: Handler<TwitchGoalLike>;
+  onGoalEnd?: Handler<TwitchGoalLike & { isAchieved?: boolean }>;
 };
 
 // События канала по EventSub WebSocket: фолловы, входящие рейды, награды за баллы и подписки.
@@ -103,6 +107,45 @@ export const startEventSub = (options: EventSubOptions) => {
         amount: event.amount,
       });
     });
+
+    // Цели канала (Creator Goals): нужно право channel:read:goals
+    if (options.onGoalBegin) {
+      const handler = options.onGoalBegin;
+      ws.onChannelGoalBegin(streamerId, (event) => {
+        run('goal-begin', handler, {
+          id: event.id,
+          type: event.type,
+          description: event.description,
+          currentAmount: event.currentAmount,
+          targetAmount: event.targetAmount,
+        });
+      });
+    }
+    if (options.onGoalProgress) {
+      const handler = options.onGoalProgress;
+      ws.onChannelGoalProgress(streamerId, (event) => {
+        run('goal-progress', handler, {
+          id: event.id,
+          type: event.type,
+          description: event.description,
+          currentAmount: event.currentAmount,
+          targetAmount: event.targetAmount,
+        });
+      });
+    }
+    if (options.onGoalEnd) {
+      const handler = options.onGoalEnd;
+      ws.onChannelGoalEnd(streamerId, (event) => {
+        run('goal-end', handler, {
+          id: event.id,
+          type: event.type,
+          description: event.description,
+          currentAmount: event.currentAmount,
+          targetAmount: event.targetAmount,
+          isAchieved: event.isAchieved,
+        });
+      });
+    }
   };
 
   const tryStart = async () => {

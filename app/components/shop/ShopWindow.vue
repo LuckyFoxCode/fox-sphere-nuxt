@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// Витрина героев в стиле «графитовых наклеек», как у музыки и шапки стрима. Шрифты крупные: на стриме окно
-// читают с экрана телефона. Статы и иконки те же, что в карточке профиля (HP, ATK, DEF, SPD), но на графите
-// иконки светлее: шейд 700 с бумаги там не читается. Полоски статов считаются от лучшего героя каталога.
+// Витрина героев в теме Fox Glass. Шрифты крупные: на стриме окно читают с экрана телефона.
+// Статы и иконки те же, что в карточке профиля (HP, ATK, DEF, SPD). Полоски статов считаются от лучшего героя каталога.
 import { HEROES, getHeroStats, type HeroStats } from '#shared/heroes';
 import type { ShopShowPayload } from '#shared/events';
 import { countPages, pageSlice, SHOP_PAGE_MS } from '~/utils/shopPaging';
@@ -55,27 +54,27 @@ onBeforeUnmount(() => clearInterval(pager));
 </script>
 
 <template>
-  <StickerFrame class="w-198 flex-col items-stretch gap-y-4 px-5 pt-4 pb-5">
-    <div class="flex items-center justify-between gap-x-6">
-      <div class="flex items-center gap-x-3 text-2xl font-bold">
-        <span class="bg-sticker-edge text-sticker-body flex size-9 items-center justify-center rounded-full">
-          <IconStar
+  <GlassFrame corners surface="strong" class="flex w-198 flex-col items-stretch gap-y-4 rounded-2xl px-6 pt-5 pb-5">
+    <div class="flex items-center justify-between gap-x-6 border-b pb-3" style="border-color: var(--glass-divider)">
+      <div class="flex items-center gap-x-3 text-xl font-bold tracking-[0.06em] text-white uppercase">
+        <span class="flex size-8 items-center justify-center rounded-lg border border-amber-200/28 bg-amber-200/10 text-glass-brass-soft">
+          <IconFoxMark
             aria-hidden="true"
-            class="size-5"
+            class="size-4.5"
           />
         </span>
-        Hero shop
+        Hero Shop
       </div>
 
       <div
-        class="bg-sticker-well border-sticker-edge/25 flex items-center gap-x-2 rounded-xl border px-3.5 py-1.5"
+        class="flex items-center gap-x-2 rounded-lg bg-white/[0.05] px-3 py-1.5"
         :aria-label="`${shop.displayName}: ${balance} coins`"
       >
         <IconCoin
           aria-hidden="true"
-          class="size-7 text-amber-300"
+          class="size-6 text-glass-brass"
         />
-        <span class="text-2xl leading-none font-extrabold tabular-nums">{{ balance }}</span>
+        <span class="fox-mono text-2xl leading-none font-bold text-glass-brass-text">{{ balance }}</span>
       </div>
     </div>
 
@@ -87,16 +86,22 @@ onBeforeUnmount(() => clearInterval(pager));
         :key="page"
         class="flex justify-center gap-x-4"
       >
-        <ShopHeroCard
-          v-for="card in visibleCards"
+        <div
+          v-for="(card, index) in visibleCards"
           :key="card.hero.id"
-          :hero="card.hero"
-          :stats="card.stats"
-          :max-stats="maxStats"
-          :state="card.state"
-          :shortfall="card.shortfall"
-          :prefix="shop.prefix"
-        />
+          class="fox-row-rise"
+          :style="{ animationDelay: `${60 + index * 65}ms` }"
+        >
+          <ShopHeroCard
+            :hero="card.hero"
+            :stats="card.stats"
+            :max-stats="maxStats"
+            :state="card.state"
+            :shortfall="card.shortfall"
+            :prefix="shop.prefix"
+            :index="index"
+          />
+        </div>
       </div>
     </Transition>
 
@@ -108,10 +113,10 @@ onBeforeUnmount(() => clearInterval(pager));
       <span
         v-for="index in pageCount"
         :key="index"
-        class="h-3 rounded-full transition-all duration-300"
-        :class="index - 1 === page ? 'bg-sticker-edge w-10' : 'bg-sticker-track w-3'"
+        class="h-2.5 rounded-full transition-[width,background-color] duration-300"
+        :class="index - 1 === page ? 'bg-glass-brass-soft w-10' : 'bg-white/15 w-3'"
       />
-      <span class="text-sticker-muted ml-1 text-lg font-bold tabular-nums">{{ page + 1 }} / {{ pageCount }}</span>
+      <span class="fox-mono ml-1 text-lg font-bold text-zinc-400">{{ page + 1 }} / {{ pageCount }}</span>
     </div>
-  </StickerFrame>
+  </GlassFrame>
 </template>

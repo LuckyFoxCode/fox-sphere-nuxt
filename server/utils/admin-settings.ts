@@ -7,8 +7,10 @@ import { isSameAccount } from '../../shared/twitch';
 import { parseSeasonsJson, type SeasonStates, type SeasonUpdate } from '../../shared/seasons';
 import {
   parseWidgetsJson,
+  toFollowGoalMode,
   toHeaderMode,
   toMusicMode,
+  type FollowGoalMode,
   type HeaderMode,
   type MusicMode,
   type WidgetId,
@@ -80,6 +82,19 @@ export const setMusicMode = async (musicMode: MusicMode): Promise<void> => {
     where: { id: STATE_ID },
     create: { id: STATE_ID, musicMode },
     update: { musicMode },
+  });
+};
+
+export const getFollowGoalMode = async (): Promise<FollowGoalMode> => {
+  const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { followGoalMode: true } });
+  return toFollowGoalMode(row?.followGoalMode);
+};
+
+export const setFollowGoalMode = async (followGoalMode: FollowGoalMode): Promise<void> => {
+  await prisma.systemState.upsert({
+    where: { id: STATE_ID },
+    create: { id: STATE_ID, followGoalMode },
+    update: { followGoalMode },
   });
 };
 

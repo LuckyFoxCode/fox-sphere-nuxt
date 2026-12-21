@@ -12,9 +12,9 @@ const bonus = computed(() => getBonusById(props.id));
   >
     <TowerBonusIcon
       :id="bonus.id"
-      class="size-5 shrink-0 text-sticker-mint"
+      class="size-5 shrink-0 text-teal-300"
     />
-    <span class="text-[13px] font-extrabold uppercase">{{ bonus.title }}</span>
-    <span class="text-[13px] font-semibold text-sticker-muted">{{ bonus.description }}</span>
+    <span class="text-[13px] font-bold text-white uppercase">{{ bonus.title }}</span>
+    <span class="text-[13px] font-medium text-zinc-300/85">{{ bonus.description }}</span>
   </div>
 </template>
