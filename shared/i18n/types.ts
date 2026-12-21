@@ -122,6 +122,20 @@ export type TimerMessages = {
   stopped: NameMessage;
 };
 
+// Задачи эфира Focus / Task Checklist (!task, !settask, !done)
+export type TaskMessages = {
+  current: (name: string, title: string, done: number, total: number) => string;
+  allDone: (name: string, done: number, total: number) => string;
+  empty: (name: string, prefix: string) => string;
+  added: (name: string, title: string, count: number, max: number) => string;
+  full: (name: string, max: number, prefix: string) => string;
+  cleared: NameMessage;
+  completed: (name: string, title: string, done: number, total: number) => string;
+  alreadyAllDone: NameMessage;
+  notFound: (name: string, index: number, total: number) => string;
+  usage: (name: string, prefix: string) => string;
+};
+
 // Надписи алерта «сундук» на оверлее; ник на нём печатается отдельной строкой
 export type ChestAlertMessages = {
   label: string;
@@ -200,6 +214,7 @@ export type BotMessages = {
   denied: NameMessage;
   xpBoost: XpBoostMessages;
   timer: TimerMessages;
+  task: TaskMessages;
   chestAlert: ChestAlertMessages;
   lottery: LotteryMessages;
   lotteryScene: LotterySceneMessages;

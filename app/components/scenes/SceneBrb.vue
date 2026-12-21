@@ -8,13 +8,14 @@ import type { SceneSeasonOverride } from '~/components/scenes/SceneSeason.vue';
 const props = withDefaults(
   defineProps<{
     musicMode?: MusicMode;
+    showTask?: boolean;
     autoMinutes?: number | null;
     preview?: boolean;
     seasonOverride?: SceneSeasonOverride | null;
     previewMessages?: ChatMessagePayload[];
     previewHeroes?: ScenePreviewHero[];
   }>(),
-  { musicMode: 'full', autoMinutes: null, preview: false },
+  { musicMode: 'full', showTask: true, autoMinutes: null, preview: false },
 );
 
 const chat = useChatStore();
@@ -37,9 +38,12 @@ const BRB_COMMANDS = [
     <SceneBackdrop mood="brb" />
     <SceneSeason :preview="preview" :season-override="seasonOverride" />
 
-    <!-- Header bar (aligned with Chatting and /overlay/scene top-4) -->
-    <header class="relative z-20 flex min-h-11 items-center justify-between px-10 pt-4">
-      <SceneBrand />
+    <!-- Header bar (aligned with Chatting and /overlay/scene top-4; Focus clears alerts, bank/timer & chat) -->
+    <header class="relative z-20 flex min-h-11 items-center justify-between gap-4 px-10 pt-4">
+      <div class="flex min-w-0 items-center gap-3">
+        <SceneBrand />
+        <FocusTaskChip v-if="showTask" compact />
+      </div>
       <MusicWidget :mode="musicMode" />
     </header>
 

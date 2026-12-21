@@ -19,6 +19,25 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.26.0',
+    date: '2026-12-21',
+    title: {
+      ru: 'Виджет задачи эфира (Focus / Task Chip)',
+      en: 'Focus / Task Chip overlay widget',
+      uk: 'Віджет задачі ефіру (Focus / Task Chip)',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлен компактный чеклист Fox Glass «Focus» (до 5 задач с галочками и автоматическим прогрессом) для сцен scene, chatting и brb, а также команды чата !task, !settask и !done.',
+          en: 'Added a compact Fox Glass Focus checklist (up to 5 tasks with checkboxes and automatic progress) for the scene, chatting, and brb overlays, plus the !task, !settask, and !done chat commands.',
+          uk: 'Додано компактний чеклист Fox Glass «Focus» (до 5 задач із галочками та автоматичним прогресом) для сцен scene, chatting і brb, а також команди чату !task, !settask і !done.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.25.0',
     date: '2026-12-21',
     title: {

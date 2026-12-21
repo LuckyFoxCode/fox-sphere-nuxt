@@ -22,6 +22,7 @@ import { emitEvent, startSocketServer, stopSocketServer } from './core/socket';
 import { createSpinStage } from './games/spinStage';
 import { getStreamState } from './stream/stream';
 import { getActiveTimer } from './stream/streamTimer';
+import { getFocusTask } from './stream/focusTask';
 import { getActiveXpBoost } from './economy/xpBoost';
 import { awardBonusXp } from './economy/viewers';
 import { configureRaidBoss, getRaidBossState, startRaidBoss } from './games/raidBoss';
@@ -52,6 +53,7 @@ await startSocketServer({
   getJackpot,
   getXpBoost: getActiveXpBoost,
   getTimer: getActiveTimer,
+  getTask: getFocusTask,
   getRaidBossCountdown,
   getRaidBossState,
   getFollowGoal: () => getFollowGoal(),

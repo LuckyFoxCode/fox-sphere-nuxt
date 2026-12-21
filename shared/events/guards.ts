@@ -31,6 +31,7 @@ import type {
   JackpotPayload,
 } from './games';
 import { FOLLOW_GOAL_DESCRIPTION_MAX } from '../followers';
+export { isTaskOrNull, isTaskPayload } from '../task';
 import type { FollowGoalPayload, StreamStatePayload, XpBoostPayload, TimerPayload } from './stream';
 import { TIMER_COLORS, TIMER_TITLE_MAX } from './stream';
 
