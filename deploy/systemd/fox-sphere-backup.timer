@@ -1,0 +1,11 @@
+# Runs fox-sphere-backup.service once a day. Install into /etc/systemd/system/, see docs/DEPLOY.md.
+[Unit]
+Description=Daily backup of fox-sphere SQLite database
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -86,9 +86,10 @@ ADMIN_SESSION_SECRET=...
 ### 6. Сервисы и Caddy
 ```bash
 # с вашего компьютера или из клона репозитория на VM: файлы лежат в deploy/
-sudo cp deploy/systemd/*.service /etc/systemd/system/
+sudo cp deploy/systemd/fox-sphere-web.service deploy/systemd/fox-sphere-bot.service deploy/systemd/fox-sphere-backup.service deploy/systemd/fox-sphere-backup.timer /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable fox-sphere-web fox-sphere-bot
+sudo systemctl enable --now fox-sphere-backup.timer
 
 sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
 # в /etc/caddy/Caddyfile заменить {$SITE_ADDRESS} на ВАШЕ-ИМЯ.duckdns.org
@@ -147,7 +148,10 @@ sudo journalctl -u caddy -n 30 --no-pager              # логи Caddy и се�
 ```
 
 - **Обновление кода:** слить изменения в `main` (из `dev` через PR), затем Actions → Deploy → Run workflow. Не во время стрима. Workflow сам применяет схему базы, отдельно `db:push:prod` на VM запускать не нужно.
-- **Резервная копия базы:** в админке есть кнопка копии (VACUUM INTO). Скачать с VM на компьютер: `scp -i $HOME\.ssh\foxsphere_oracle ubuntu@IP:~/fox-sphere-nuxt/data/prod.db .`. Копия лежит рядом с базой, поэтому периодически забирайте её на другой диск.
+- **Резервная копия базы:**
+  - Автоматически: `scripts/backup-db.sh` запускается ежедневно в 04:00 через `fox-sphere-backup.timer` (и перед каждым деплоем с меткой `pre-deploy`). Копия делается через `VACUUM INTO` с проверкой `PRAGMA integrity_check` и правами `600`, называется `prod.backup-<дата>.db` и видна в админке («Настройки» → «Резервные копии»). По умолчанию хранятся копии за 14 дней, но не меньше 7 самых свежих (`BACKUP_KEEP_DAYS` / `BACKUP_MIN_KEEP`).
+  - Включить на уже работающей VM (один раз): скопировать `deploy/systemd/fox-sphere-backup.{service,timer}` в `/etc/systemd/system/`, выполнить `sudo systemctl daemon-reload && sudo systemctl enable --now fox-sphere-backup.timer`. Проверить руками: `sudo systemctl start fox-sphere-backup.service && journalctl -u fox-sphere-backup -n 20`.
+  - Внешняя копия (вне VM): настроить `rclone` (например, Cloudflare R2 / Google Drive / S3) и добавить `BACKUP_REMOTE=<remote>:<bucket>` в `.env.production` — тогда `scripts/backup-db.sh` сам отправит туда каждую копию. Вручную скачать на компьютер: `scp -i $HOME\.ssh\foxsphere_oracle ubuntu@IP:~/fox-sphere-nuxt/data/prod.db .`.
 - **Бот выключить:** `BOT_ENABLED=false` в `~/fox-sphere-nuxt/.env.production`, затем `sudo systemctl restart fox-sphere-bot`.
 - **Ключ деплоя:** секрет `SSH_KEY` в GitHub должен быть ключом **без парольной фразы**. На Windows `ssh-keygen ... -N '""'` создаёт ключ с фразой из двух кавычек; делайте `ssh-keygen -t ed25519 -f ключ` и жмите Enter на вопросах о фразе.
 - **Что в деплое не меняется:** `data/` и `.env.production` на сервере. Музыкальный виджет на VM выключен (читает Windows-плеер): юнит бота задаёт `MUSIC_ENABLED=false`, а в сцене виджет «Сейчас играет» по умолчанию выключен.
