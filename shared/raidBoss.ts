@@ -55,6 +55,8 @@ export const RAID_BOSS_CONFIG = {
   // Алерты ачивок после боя: не больше стольких самых редких, с паузой между ними
   ACHIEVEMENT_ALERTS: 2,
   ACHIEVEMENT_GAP_MS: 4000,
+  // Алерты повышений уровня после боя (герой и аккаунт по отдельности): не заваливаем очередь на большом рейде
+  LEVEL_UP_ALERTS: 2,
   // Победа отрядом не больше этого числа бойцов - ачивка «малый отряд»
   SMALL_SQUAD: 3,
 } as const;
@@ -324,3 +326,17 @@ export const raidBossTimerStatus = (input: {
   if (Number.isNaN(startMs)) return { state: 'offline' };
   return { state: 'waiting', fireAt: startMs + input.afterMs };
 };
+
+// Отбирает не больше `limit` повышений после боя: MVP идёт первым, дальше — самый высокий новый уровень
+export const pickRaidBossLevelUps = <T extends { userId: string; to: number }>(
+  entries: readonly T[],
+  limit: number = RAID_BOSS_CONFIG.LEVEL_UP_ALERTS,
+  mvpUserId: string | null = null,
+): T[] =>
+  [...entries]
+    .sort((a, b) => {
+      const aMvp = mvpUserId !== null && a.userId === mvpUserId ? 1 : 0;
+      const bMvp = mvpUserId !== null && b.userId === mvpUserId ? 1 : 0;
+      return bMvp - aMvp || b.to - a.to;
+    })
+    .slice(0, Math.max(0, limit));

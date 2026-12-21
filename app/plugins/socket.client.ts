@@ -54,6 +54,7 @@ export default defineNuxtPlugin(() => {
   socket.on('connect', () => raidBossCountdown.sync(socket));
   socket.on('raid-boss:countdown', raidBossCountdown.onUpdate);
   const raidBoss = useRaidBossStore();
+  socket.on('connect', () => raidBoss.sync(socket));
   socket.on('raid-boss:start', raidBoss.onStart);
   socket.on('raid-boss:join', raidBoss.onJoin);
   socket.on('raid-boss:fight', raidBoss.onFight);

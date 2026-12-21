@@ -204,27 +204,44 @@ watch(
     clearTimers();
     banner.value = null;
     bossSays.value = null;
-    hp.value = 0;
+    const restorePhase = store.phase;
+    const restoreHp = store.syncedBossHp;
+    const restoreMaxHp = store.maxHp;
+    const restoreFighters = store.fighters.slice(0, RAID_BOSS_CONFIG.SHOWN_HEROES);
+    const restoreJoinStartedAt = store.joinStartedAt;
+    const restoreBoss = store.boss;
+    hp.value = restorePhase === 'fighting' ? (restoreHp ?? restoreMaxHp) : 0;
     dealt.value = {};
     const arena = await ensureScene();
-    if (!arena || disposed) return;
+    if (!arena || disposed || store.boss?.id !== id) return;
     arena.clear();
-    if (id !== undefined && store.boss) {
-      await arena.showBoss(store.boss.boss.id);
+    if (id !== undefined && restoreBoss) {
+      await arena.showBoss(restoreBoss.boss.id);
+      if (disposed || store.boss?.id !== id) return;
+      if (restorePhase === 'fighting') {
+        hp.value = restoreHp ?? restoreMaxHp;
+        arena.setPhase(raidBossPhase(hp.value, restoreMaxHp));
+      }
+      // Восстанавливаем героев, если оверлей открыли или перезагрузили посреди вступления или боя
+      for (const fighter of restoreFighters) {
+        await arena.addHero(fighter.userId, fighter.heroId, fighter.displayName);
+      }
       // Реплики босса в окне вступления: первая сразу после выхода, дальше каждые ~6 с, перед боем «начнём»
-      const joinMs = store.boss.joinMs;
-      const spent = Date.now() - store.joinStartedAt;
-      for (let at = 1500; at < joinMs - 6000; at += 6000) later(Math.max(0, at - spent), () => sayBoss(nextCall(), 4500));
-      later(Math.max(0, joinMs - 4000 - spent), () => sayBoss(nextStart(), 3500));
+      if (restorePhase === 'joining') {
+        const joinMs = restoreBoss.joinMs;
+        const spent = Date.now() - restoreJoinStartedAt;
+        for (let at = 1500; at < joinMs - 6000; at += 6000) later(Math.max(0, at - spent), () => sayBoss(nextCall(), 4500));
+        later(Math.max(0, joinMs - 4000 - spent), () => sayBoss(nextStart(), 3500));
+      }
     }
   },
-  { flush: 'post' },
+  { flush: 'post', immediate: true },
 );
 
 watch(
   () => store.phase,
   (phase) => {
-    if (phase === 'fighting') hp.value = store.maxHp;
+    if (phase === 'fighting') hp.value = store.syncedBossHp ?? store.maxHp;
   },
 );
 

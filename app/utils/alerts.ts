@@ -54,8 +54,10 @@ export interface AlertView {
   levelUp?: UserLevelUpPayload;
   /** Level up героя: данные для HeroLevelUpCard */
   heroLevelUp?: HeroLevelUpPayload;
-  /** Ачивка: данные для AchievementCard */
+  /** Ачивка: данные для AchievementCard (одиночная) */
   achievement?: AchievementUnlockedPayload;
+  /** Ачивки: склеенная пачка для одного зрителя (включая одиночную) */
+  achievements?: AchievementUnlockedPayload[];
   /** Овсяный чип в углу — флаг, не факт (например, «new tier») */
   tag?: string;
   /** Адрес звука из public/; null — алерт без звука */
@@ -69,8 +71,14 @@ const ALERT_DURATION_MS = 5000;
 // Level up: на карточке портрет, ранг, полоса XP и статы героя, их надо успеть прочитать
 const LEVEL_UP_ALERT_DURATION_MS = 6500;
 const HERO_LEVEL_UP_ALERT_DURATION_MS = 5500;
-// Ачивка: значок крупный, под ним название и ступень, на чтение хватает 6 с
+// Ачивка: значок крупный, под ним название и ступень, на чтение хватает 6 с; пачка из нескольких — 7 с
 const ACHIEVEMENT_ALERT_DURATION_MS = 6000;
+const ACHIEVEMENT_BATCH_DURATION_MS = 7000;
+// Пауза для звука прогресса (ачивки и повышения уровня): при серии карточек звук играет один раз
+export const PROGRESSION_SOUND_COOLDOWN_MS = 15_000;
+export const PROGRESSION_SOUND_VOLUME = 0.32;
+export const isProgressionAlert = (kind: AlertKind): boolean =>
+  kind === 'achievement' || kind === 'levelup' || kind === 'herolevelup';
 // Чуть дольше обычного: первую секунду занимает открытие сундука
 const CHEST_ALERT_DURATION_MS = 5500;
 // Пик звука приходится на открытие крышки (около 0,9 с)
@@ -276,17 +284,38 @@ export const heroLevelUpAlert = (payload: HeroLevelUpPayload): AlertView => ({
   durationMs: HERO_LEVEL_UP_ALERT_DURATION_MS,
 });
 
+// Объединяет ачивки одного зрителя: без дублей category+level, сначала самые редкие
+export const mergeAchievements = (
+  current: readonly AchievementUnlockedPayload[],
+  incoming: readonly AchievementUnlockedPayload[],
+): AchievementUnlockedPayload[] => {
+  const byKey = new Map<string, AchievementUnlockedPayload>();
+  for (const item of [...current, ...incoming]) {
+    const key = `${item.category}:${item.level}`;
+    const prev = byKey.get(key);
+    if (!prev || item.rarity > prev.rarity || item.value > prev.value) byKey.set(key, item);
+  }
+  return [...byKey.values()].sort((a, b) => b.rarity - a.rarity || b.level - a.level);
+};
+
 // Ачивка получена: карточка со значком категории (AchievementCard), бумага по редкости не красится:
-// цвет ступени несёт сам значок, как в профиле
-export const achievementAlert = (payload: AchievementUnlockedPayload): AlertView => ({
-  kind: 'achievement',
-  paper: 'bg-paper-amber',
-  label: 'achievement unlocked',
-  title: payload.username,
-  achievement: payload,
-  sound: ALERT_SOUNDS.achievement,
-  durationMs: ACHIEVEMENT_ALERT_DURATION_MS,
-});
+// цвет ступени несёт сам значок, как в профиле. Несколько ачивок одного зрителя идут одной карточкой
+export const achievementAlert = (
+  input: AchievementUnlockedPayload | readonly AchievementUnlockedPayload[],
+): AlertView => {
+  const items = mergeAchievements([], Array.isArray(input) ? input : [input]);
+  const lead = items[0]!;
+  return {
+    kind: 'achievement',
+    paper: 'bg-paper-amber',
+    label: items.length > 1 ? 'achievements unlocked' : 'achievement unlocked',
+    title: lead.username,
+    achievement: lead,
+    achievements: items,
+    sound: ALERT_SOUNDS.achievement,
+    durationMs: items.length > 1 ? ACHIEVEMENT_BATCH_DURATION_MS : ACHIEVEMENT_ALERT_DURATION_MS,
+  };
+};
 
 export const subAlert = (sub: SubPayload): AlertView => {
   const common = {

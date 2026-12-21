@@ -110,6 +110,7 @@ type DevEvent =
   | 'dev:watch-streak'
   | 'dev:fishing-chest'
   | 'dev:user-level-up'
+  | 'dev:achievement'
   | 'dev:golden-beer'
   | 'dev:add-vip'
   | 'dev:lottery-draw'
@@ -404,6 +405,25 @@ const userLevelUp = (level = levelUpValue.value) =>
     xp: Math.round((getLevelRange(level).startXp + getLevelRange(level).maxXp) / 2),
     ...(levelUpNoHero.value ? {} : { heroId: chatHero.value, heroLevel: Math.max(1, Math.floor(level / 2)) }),
   });
+
+// --- Ачивки (проверка склейки пачки и паузы звука) ------------------------------------
+const DEV_ACHIEVEMENTS = [
+  { category: 'jackpot', level: 2, fromLevel: 1, rarity: 5, value: 2 },
+  { category: 'tower-boss', level: 3, fromLevel: 2, rarity: 3, value: 3 },
+  { category: 'spins', level: 2, fromLevel: 1, rarity: 2, value: 150 },
+  { category: 'hero-level', level: 2, fromLevel: 1, rarity: 2, value: 10 },
+  { category: 'prize500', level: 1, fromLevel: 0, rarity: 1, value: 1 },
+] as const;
+const sendAchievement = (index = 0) => {
+  const sample = DEV_ACHIEVEMENTS[index] ?? DEV_ACHIEVEMENTS[0];
+  send('dev:achievement', { ...alertUser(), ...sample });
+};
+const sendAchievementBurst = (count: number) => {
+  const who = alertUser();
+  for (const sample of DEV_ACHIEVEMENTS.slice(0, count)) {
+    send('dev:achievement', { ...who, ...sample });
+  }
+};
 
 // Все сразу: на оверлее они должны идти по одному
 const allAlerts = () => {
@@ -970,6 +990,17 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
         <button class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body" @click="userLevelUp()">
           Level up зрителя (герой из «Чата»)
         </button>
+        <div class="grid grid-cols-3 gap-2">
+          <button class="rounded-lg bg-sticker-edge px-2 py-2 text-sm font-bold text-sticker-body" @click="sendAchievement(0)">
+            1 ачивка
+          </button>
+          <button class="rounded-lg bg-sticker-edge px-2 py-2 text-sm font-bold text-sticker-body" @click="sendAchievementBurst(3)">
+            3 подряд
+          </button>
+          <button class="rounded-lg bg-sticker-edge px-2 py-2 text-sm font-bold text-sticker-body" @click="sendAchievementBurst(5)">
+            5 подряд
+          </button>
+        </div>
         <button class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body" @click="follow">Follow</button>
 
         <label class="flex flex-col gap-y-1 text-xs font-bold tracking-widest text-sticker-muted uppercase">
