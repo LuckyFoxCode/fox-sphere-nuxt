@@ -155,6 +155,8 @@ const send = async (body: Record<string, unknown>, done: string) => {
           <UButton
             v-if="!boss?.rewardId"
             size="lg"
+            color="neutral"
+            variant="subtle"
             icon="i-lucide-gift"
             :disabled="!state?.botEnabled || busy"
             @click="send({ action: 'reward', op: 'create' }, 'Награда создана на Twitch')"
