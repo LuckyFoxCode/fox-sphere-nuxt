@@ -41,6 +41,7 @@ const musicMode = ref<MusicMode>('full');
 const headerMode = ref<HeaderMode>('full');
 const showTimer = ref(true);
 const showTask = ref(true);
+const showCounter = ref(true);
 const showCamPlaceholder = ref(true);
 
 const seasonOverride = computed<SceneSeasonOverride | null>(() =>
@@ -57,6 +58,7 @@ const streamStore = useStreamStore();
 const timerStore = useTimerStore();
 const followGoalStore = useFollowGoalStore();
 const taskStore = useTaskStore();
+const counterStore = useCounterStore();
 
 const applyTimer = () => {
   if (!showTimer.value) {
@@ -76,6 +78,10 @@ const applyTask = () => {
   taskStore.onUpdate(showTask.value ? preview.task : null);
 };
 
+const applyCounter = () => {
+  counterStore.onUpdate(showCounter.value ? preview.counter : null);
+};
+
 const seedStores = () => {
   musicStore.onUpdate({
     current: { ...preview.music, startedAt: Date.now() - 86_000 },
@@ -90,6 +96,7 @@ const seedStores = () => {
   followGoalStore.onUpdate(preview.followGoal);
   applyTimer();
   applyTask();
+  applyCounter();
 };
 
 watch([showTimer, scene], () => {
@@ -98,6 +105,10 @@ watch([showTimer, scene], () => {
 
 watch(showTask, () => {
   applyTask();
+});
+
+watch(showCounter, () => {
+  applyCounter();
 });
 
 const box = ref<HTMLElement>();
@@ -116,6 +127,7 @@ onBeforeUnmount(() => {
   observer?.disconnect();
   timerStore.onStop();
   taskStore.onUpdate(null);
+  counterStore.onUpdate(null);
 });
 
 const btnClass = (active: boolean) =>
@@ -255,6 +267,17 @@ const btnClass = (active: boolean) =>
           {{ showTask ? 'Задача: вкл' : 'Задача: выкл' }}
         </button>
 
+        <!-- Счётчик (для Chatting) -->
+        <button
+          v-if="scene === 'chatting'"
+          type="button"
+          class="cursor-pointer rounded-xl border px-3 py-2 text-xs font-medium transition"
+          :class="btnClass(showCounter)"
+          @click="showCounter = !showCounter"
+        >
+          {{ showCounter ? 'Счётчик: вкл' : 'Счётчик: выкл' }}
+        </button>
+
         <!-- Заглушка камеры (для Chatting) -->
         <button
           v-if="scene === 'chatting'"
@@ -300,6 +323,7 @@ const btnClass = (active: boolean) =>
           :header-mode="headerMode"
           :music-mode="musicMode"
           :show-task="showTask"
+          :show-counter="showCounter"
           :show-cam-placeholder="showCamPlaceholder"
           :season-override="seasonOverride"
           :preview-messages="preview.messages"

@@ -159,6 +159,14 @@ export const uk: BotMessages = {
     notFound: (name, index, total) => `@${name}, задачі №${index} немає (доступно 1–${total}).`,
     usage: (name, prefix) => `@${name}, використання: ${prefix}settask <текст> | ${prefix}settask clear`,
   },
+  counter: {
+    show: (name, label, value) => `@${name}, ${label}: ${value}`,
+    empty: (name, prefix) => `@${name}, лічильник зараз приховано. Модератори можуть задати його через ${prefix}count <підпис>.`,
+    updated: (name, label, value) => `@${name}, ${label}: ${value}`,
+    reset: (name, label) => `@${name}, лічильник «${label}» скинуто на 0.`,
+    cleared: (name) => `@${name}, лічильник приховано.`,
+    usage: (name, prefix) => `@${name}, використання: ${prefix}count [підпис | число | <число> <підпис> | reset | clear] · ${prefix}count+ [n] · ${prefix}count- [n]`,
+  },
   chestAlert: {
     label: 'скриня зі скарбом',
     toBank: (coins) => `+${coinsText(coins)} у банк`,

@@ -17,7 +17,7 @@ type Tone = 'on' | 'warn' | 'off';
 type Tile = { id: string; icon: string; label: string; value: string; hint?: string; tone: Tone };
 
 const tiles = computed<Tile[]>(() => {
-  const { botEnabled, chatConnected, boost, timer, task, raidBoss } = props.state;
+  const { botEnabled, chatConnected, boost, timer, task, counter, raidBoss } = props.state;
 
   const bot: Tile = !botEnabled
     ? { id: 'bot', icon: 'i-lucide-bot', label: 'Бот', value: 'выключен', hint: 'BOT_ENABLED', tone: 'warn' }
@@ -50,11 +50,15 @@ const tiles = computed<Tile[]>(() => {
       }
     : { id: 'task', icon: 'i-lucide-list-todo', label: 'Задачи', value: 'нет', tone: 'off' };
 
+  const counterTile: Tile = counter
+    ? { id: 'counter', icon: 'i-lucide-hash', label: 'Счётчик', value: String(counter.value), hint: counter.label, tone: 'on' }
+    : { id: 'counter', icon: 'i-lucide-hash', label: 'Счётчик', value: 'скрыт', tone: 'off' };
+
   const bossTile: Tile = raidBoss.active
     ? { id: 'boss', icon: 'i-lucide-skull', label: 'Рейд-босс', value: 'на арене', tone: 'warn' }
     : { id: 'boss', icon: 'i-lucide-skull', label: 'Рейд-босс', value: 'нет', hint: raidBoss.auto ? 'автозапуск включён' : undefined, tone: 'off' };
 
-  return [bot, boostTile, timerTile, taskTile, bossTile];
+  return [bot, boostTile, timerTile, taskTile, counterTile, bossTile];
 });
 
 const DOT: Record<Tone, string> = { on: 'bg-success', warn: 'bg-warning', off: 'bg-accented' };
@@ -63,11 +67,11 @@ const DOT: Record<Tone, string> = { on: 'bg-success', warn: 'bg-warning', off: '
 <template>
   <section aria-label="Сейчас в эфире" class="flex flex-col gap-2">
     <h2 class="text-sm font-semibold tracking-wide text-muted uppercase">Сейчас в эфире</h2>
-    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       <li
         v-for="tile in tiles"
         :key="tile.id"
-        class="flex items-center gap-3 rounded-lg border border-default bg-elevated/40 px-4 py-3 last:col-span-2 sm:last:col-span-1"
+        class="flex items-center gap-3 rounded-lg border border-default bg-elevated/40 px-4 py-3"
       >
         <UIcon :name="tile.icon" class="size-6 shrink-0" :class="tile.tone === 'off' ? 'text-muted' : 'text-highlighted'" />
         <div class="min-w-0">

@@ -6,6 +6,7 @@
 //   POST /internal/boost    включить или выключить буст XP
 //   POST /internal/timer    старт, пауза, продолжение, стоп и ±1 минута таймера
 //   POST /internal/task     список задач эфира (добавить, отметить, удалить, сдвинуть, очистить)
+//   POST /internal/counter  счётчик эфира (подпись, значение, шаг, сброс, скрыть)
 //   POST /internal/raid-boss  вызвать, остановить и проверить рейд-босса, его настройки и награда за баллы
 //   POST /internal/lottery  запустить розыгрыш
 //   POST /internal/test     тестовый алерт или карточка на оверлей
@@ -16,12 +17,14 @@ import {
   isLotteryRunRequest,
   isUsableSecret,
   parseBoostRequest,
+  parseCounterRequest,
   parseRaidBossRequest,
   parseTaskRequest,
   parseTimerRequest,
   type AdminStreamState,
   type BoostRequest,
   type BotFollowers,
+  type CounterRequest,
   type RaidBossRequest,
   type TaskRequest,
   type TimerRequest,
@@ -46,6 +49,7 @@ export type AdminActions = {
   setBoost: (request: BoostRequest) => Promise<void>;
   setTimer: (request: TimerRequest) => Promise<void>;
   setTask: (request: TaskRequest) => Promise<void>;
+  setCounter: (request: CounterRequest) => Promise<void>;
   setRaidBoss: (request: RaidBossRequest) => Promise<void>;
   runLottery: () => void;
   sendTest: (kind: TestEventKind, username: string) => void;
@@ -95,6 +99,10 @@ export const createInternalHandler = (secret: string | undefined, actions: () =>
       const request = parseTaskRequest(await readJson(req));
       if (!request) throw new AdminError(400, 'неверный запрос задачи');
       await actions().setTask(request);
+    } else if (path === '/counter') {
+      const request = parseCounterRequest(await readJson(req));
+      if (!request) throw new AdminError(400, 'неверный запрос счётчика');
+      await actions().setCounter(request);
     } else if (path === '/raid-boss') {
       const request = parseRaidBossRequest(await readJson(req));
       if (!request) throw new AdminError(400, 'неверный запрос рейд-босса');

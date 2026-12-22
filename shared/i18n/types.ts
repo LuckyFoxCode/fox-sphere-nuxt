@@ -136,6 +136,16 @@ export type TaskMessages = {
   usage: (name: string, prefix: string) => string;
 };
 
+// Счётчик эфира (!count, !count+, !count-)
+export type CounterMessages = {
+  show: (name: string, label: string, value: number) => string;
+  empty: (name: string, prefix: string) => string;
+  updated: (name: string, label: string, value: number) => string;
+  reset: (name: string, label: string) => string;
+  cleared: NameMessage;
+  usage: (name: string, prefix: string) => string;
+};
+
 // Надписи алерта «сундук» на оверлее; ник на нём печатается отдельной строкой
 export type ChestAlertMessages = {
   label: string;
@@ -215,6 +225,7 @@ export type BotMessages = {
   xpBoost: XpBoostMessages;
   timer: TimerMessages;
   task: TaskMessages;
+  counter: CounterMessages;
   chestAlert: ChestAlertMessages;
   lottery: LotteryMessages;
   lotteryScene: LotterySceneMessages;

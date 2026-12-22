@@ -11,6 +11,7 @@ const props = withDefaults(
     headerMode?: HeaderMode;
     musicMode?: MusicMode;
     showTask?: boolean;
+    showCounter?: boolean;
     preview?: boolean;
     showCamPlaceholder?: boolean;
     seasonOverride?: SceneSeasonOverride | null;
@@ -21,6 +22,7 @@ const props = withDefaults(
     headerMode: 'full',
     musicMode: 'full',
     showTask: true,
+    showCounter: true,
     preview: false,
     showCamPlaceholder: false,
   },
@@ -94,6 +96,7 @@ const messages = computed(() => props.previewMessages ?? chat.messages);
     >
       <MusicWidget :mode="musicMode" />
       <SceneFollowGoal />
+      <StreamCounterChip v-if="showCounter" />
     </div>
 
     <!-- Live chat docked right, aligned pixel-for-pixel with the camera frame (clears heroes & Christmas tree) -->

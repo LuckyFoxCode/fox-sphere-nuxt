@@ -5,6 +5,7 @@ import { INTERNAL_PREFIX } from '../../../shared/admin';
 import {
   isAddVipPayload,
   isChatMessagePayload,
+  isCounterOrNull,
   isFishingChestPayload,
   isFollowGoalOrNull,
   isFollowPayload,
@@ -39,6 +40,7 @@ import {
   type RouletteSpinResultPayload,
   type ServerToClientEvents,
   type FollowGoalPayload,
+  type CounterPayload,
   type StreamStatePayload,
   type TaskPayload,
   type TimerPayload,
@@ -106,6 +108,7 @@ type SocketSources = {
   getXpBoost: () => Promise<XpBoostPayload | null>;
   getTimer: () => Promise<TimerPayload | null>;
   getTask: () => Promise<TaskPayload>;
+  getCounter: () => Promise<CounterPayload>;
   getRaidBossCountdown: () => Promise<RaidBossCountdownPayload>;
   getRaidBossState: () => RaidBossSyncPayload;
   getFollowGoal: () => FollowGoalPayload;
@@ -134,6 +137,7 @@ const loadXpBoost = () => load('буст XP', () => sources.getXpBoost());
 const loadRaidBossCountdown = () => load('отсчёт босса', () => sources.getRaidBossCountdown());
 const loadTimer = () => load('таймер', () => sources.getTimer());
 const loadTask = () => load('задачу эфира', () => sources.getTask());
+const loadCounter = () => load('счётчик эфира', () => sources.getCounter());
 
 io.on('connection', (socket) => {
   console.log(`[socket] клиент подключился (${io.engine.clientsCount})`);
@@ -208,6 +212,16 @@ io.on('connection', (socket) => {
   socket.on('dev:task-reset', async (ack) => {
     if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
     emitEvent('stream:task', await loadTask());
+    ack?.({ ok: true });
+  });
+  socket.on('stream:get-counter', async (ack) => {
+    if (typeof ack !== 'function') return;
+    ack(await loadCounter());
+  });
+  socket.on('dev:counter', relayDev(isCounterOrNull, (payload) => emitEvent('stream:counter', payload)));
+  socket.on('dev:counter-reset', async (ack) => {
+    if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
+    emitEvent('stream:counter', await loadCounter());
     ack?.({ ok: true });
   });
   socket.on('twitch:get-follow-goal', (ack) => {

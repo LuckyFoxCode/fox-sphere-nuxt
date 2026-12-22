@@ -42,6 +42,9 @@ export default defineNuxtPlugin(() => {
   const task = useTaskStore();
   socket.on('connect', () => task.sync(socket));
   socket.on('stream:task', task.onUpdate);
+  const counter = useCounterStore();
+  socket.on('connect', () => counter.sync(socket));
+  socket.on('stream:counter', counter.onUpdate);
   const music = useMusicStore();
   socket.on('connect', () => music.sync(socket));
   socket.on('music:state', music.onUpdate);
