@@ -87,18 +87,19 @@ onBeforeUnmount(() => {
     <UTabs v-model="tab" :items="tabs" :content="false" variant="link" :ui="{ root: 'items-start', list: 'w-fit', trigger: 'grow-0 px-4' }" />
 
     <div v-if="tab === 'scene'" class="flex flex-col gap-4">
-      <div class="grid gap-4 lg:grid-cols-3 *:h-full">
-        <AdminHeaderModeCard :current="headerMode" @changed="loadSettings" />
-        <AdminMusicModeCard :current="musicMode" @changed="loadSettings" />
-        <AdminFollowGoalCard :current="followGoalMode" @changed="loadSettings" />
-      </div>
+      <AdminOverlayModesCard
+        :header-mode="headerMode"
+        :music-mode="musicMode"
+        :follow-goal-mode="followGoalMode"
+        @changed="loadSettings"
+      />
       <AdminWidgetsCard :states="widgets" @changed="loadSettings" />
     </div>
-    <div v-else-if="tab === 'bot'" class="grid items-start gap-4 lg:grid-cols-2">
+    <div v-else-if="tab === 'bot'" class="grid gap-4 lg:grid-cols-2 *:h-full">
       <AdminLanguageCard :current="settings?.botLang ?? null" @changed="loadSettings" />
       <AdminConnectionsCard :accounts="settings?.accounts ?? []" :state="state" :problem="botProblem" />
     </div>
-    <div v-else class="grid items-start gap-4 lg:grid-cols-2">
+    <div v-else class="grid gap-4 lg:grid-cols-2 *:h-full">
       <AdminPaletteCard />
       <AdminBackupCard />
     </div>

@@ -177,8 +177,8 @@ onBeforeUnmount(destroyPlayer);
 </script>
 
 <template>
-  <div v-if="enabled" class="overflow-hidden rounded-lg border border-default bg-elevated">
-    <div class="aspect-video w-full max-w-80">
+  <div v-if="enabled" class="w-full max-w-80 overflow-hidden rounded-lg border border-default bg-elevated">
+    <div class="aspect-video w-full">
       <div ref="hostEl" class="h-full w-full" />
     </div>
   </div>

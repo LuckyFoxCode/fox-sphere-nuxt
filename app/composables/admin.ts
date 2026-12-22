@@ -1,6 +1,14 @@
 // Общее для страниц админки: кто вошёл и запросы к /api/admin с понятной ошибкой.
 
+export type AdminProfile = {
+  login: string;
+  displayName: string;
+  avatar: string;
+};
+
 export const useAdminLogin = () => useState<string>('admin-login', () => '');
+export const useAdminProfile = () =>
+  useState<AdminProfile>('admin-profile', () => ({ login: '', displayName: '', avatar: '' }));
 
 type ApiError = { statusCode?: number; data?: { data?: { error?: string } } };
 
