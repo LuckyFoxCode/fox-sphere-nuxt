@@ -158,6 +158,14 @@ export const ru: BotMessages = {
     notFound: (name, index, total) => `@${name}, задачи №${index} нет (доступно 1–${total}).`,
     usage: (name, prefix) => `@${name}, использование: ${prefix}settask <текст> | ${prefix}settask clear`,
   },
+  counter: {
+    show: (name, label, value) => `@${name}, ${label}: ${value}`,
+    empty: (name, prefix) => `@${name}, счётчик сейчас скрыт. Модераторы могут задать его через ${prefix}count <подпись>.`,
+    updated: (name, label, value) => `@${name}, ${label}: ${value}`,
+    reset: (name, label) => `@${name}, счётчик «${label}» сброшен на 0.`,
+    cleared: (name) => `@${name}, счётчик скрыт.`,
+    usage: (name, prefix) => `@${name}, использование: ${prefix}count [подпись | число | <число> <подпись> | reset | clear] · ${prefix}count+ [n] · ${prefix}count- [n]`,
+  },
   chestAlert: {
     label: 'сундук с сокровищем',
     toBank: (coins) => `+${coinsText(coins)} в банк`,

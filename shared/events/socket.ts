@@ -29,7 +29,7 @@ import type {
   RouletteSpinResultPayload,
   JackpotPayload,
 } from './games';
-import type { FollowGoalPayload, StreamStatePayload, TaskPayload, XpBoostPayload, TimerPayload } from './stream';
+import type { CounterPayload, FollowGoalPayload, StreamStatePayload, TaskPayload, XpBoostPayload, TimerPayload } from './stream';
 import type { MusicStatePayload } from './music';
 
 // Контракты событий Socket.io: один файл для бота (сервер) и Nuxt (клиент).
@@ -50,6 +50,7 @@ export type ServerToClientEvents = {
   'twitch:timer-stop': () => void;
   'twitch:follow-goal': (payload: FollowGoalPayload) => void;
   'stream:task': (payload: TaskPayload) => void;
+  'stream:counter': (payload: CounterPayload) => void;
   'twitch:follow': (payload: FollowPayload) => void;
   'twitch:raid': (payload: RaidPayload) => void;
   'twitch:reward-redeem': (payload: RewardRedeemPayload) => void;
@@ -94,6 +95,7 @@ export type ClientToServerEvents = {
   'twitch:get-timer': (ack: (state: TimerPayload | null) => void) => void;
   'twitch:get-follow-goal': (ack: (state: FollowGoalPayload) => void) => void;
   'stream:get-task': (ack: (state: TaskPayload) => void) => void;
+  'stream:get-counter': (ack: (state: CounterPayload) => void) => void;
   'music:get-state': (ack: (state: MusicStatePayload) => void) => void;
   'dev:lottery-draw': (payload: unknown, ack?: DevAck) => void;
   'dev:lottery-participants': (payload: unknown, ack?: DevAck) => void;
@@ -115,6 +117,8 @@ export type ClientToServerEvents = {
   'dev:follow-goal-reset': (ack?: DevAck) => void;
   'dev:task': (payload: unknown, ack?: DevAck) => void;
   'dev:task-reset': (ack?: DevAck) => void;
+  'dev:counter': (payload: unknown, ack?: DevAck) => void;
+  'dev:counter-reset': (ack?: DevAck) => void;
   'dev:follow': (payload: unknown, ack?: DevAck) => void;
   'dev:raid': (payload: unknown, ack?: DevAck) => void;
   'dev:reward-redeem': (payload: unknown, ack?: DevAck) => void;

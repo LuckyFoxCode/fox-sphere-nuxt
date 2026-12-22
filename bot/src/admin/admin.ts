@@ -46,6 +46,13 @@ import {
   removeFocusTask,
   toggleFocusTask,
 } from '../stream/focusTask';
+import {
+  clearStreamCounter,
+  getStreamCounter,
+  resetStreamCounter,
+  setStreamCounter,
+  stepStreamCounter,
+} from '../stream/streamCounter';
 import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../economy/xpBoost';
 
 // То, что есть только у включённого бота (BOT_ENABLED=true): чат Twitch, розыгрыш и API Twitch
@@ -94,10 +101,11 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
     getState: async (): Promise<AdminStreamState> => {
       const bot = live();
       const running = bot?.lottery.isRunning() ?? false;
-      const [boost, timer, task, tickets, winners, raidBoss, raidBossTimer] = await Promise.all([
+      const [boost, timer, task, counter, tickets, winners, raidBoss, raidBossTimer] = await Promise.all([
         getActiveXpBoost(),
         getActiveTimer(),
         getFocusTask(),
+        getStreamCounter(),
         getTicketHolders(),
         getLotteryWinners(),
         getRaidBossSettings(),
@@ -110,6 +118,7 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
         boost,
         timer,
         task,
+        counter,
         raidBoss: {
           active: isRaidBossActive(),
           auto: raidBoss.auto,
@@ -225,6 +234,27 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
       }
       await clearFocusTask();
       console.log('[admin] список задач очищен');
+    },
+
+    setCounter: async (request) => {
+      if (request.action === 'set') {
+        const result = await setStreamCounter({ label: request.label, value: request.value });
+        if (!result.ok) throw new AdminError(400, 'укажите подпись счётчика');
+        console.log(`[admin] счётчик "${result.counter.label}": ${result.counter.value}`);
+        return;
+      }
+      if (request.action === 'step') {
+        const next = await stepStreamCounter(request.delta);
+        console.log(`[admin] счётчик "${next.label}": ${next.value}`);
+        return;
+      }
+      if (request.action === 'reset') {
+        if (!(await resetStreamCounter())) throw new AdminError(409, 'счётчик сейчас скрыт');
+        console.log('[admin] счётчик сброшен на 0');
+        return;
+      }
+      await clearStreamCounter();
+      console.log('[admin] счётчик скрыт');
     },
 
     setRaidBoss: async (request) => {

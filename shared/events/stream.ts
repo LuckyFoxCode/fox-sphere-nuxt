@@ -1,4 +1,5 @@
 import type { FollowGoalState } from '../followers';
+import type { CounterPayload as StreamCounterPayload } from '../counter';
 import type { TaskPayload as FocusTaskPayload } from '../task';
 
 // Состояние стрима для шапки. Поля те же, что у `stream:xp-updated` в старом fox-sphere:
@@ -40,3 +41,6 @@ export type FollowGoalPayload = FollowGoalState | null;
 
 // Текущая задача Focus / Task Chip (`!settask` / `!done` или карточка в админке); `null` — задачи нет.
 export type TaskPayload = FocusTaskPayload;
+
+// Счётчик эфира (`!count` / `!count+` / `!count-` или карточка в админке); `null` — счётчик скрыт.
+export type CounterPayload = StreamCounterPayload;

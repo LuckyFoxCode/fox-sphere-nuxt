@@ -154,6 +154,14 @@ export const en: BotMessages = {
     notFound: (name, index, total) => `@${name}, task #${index} does not exist (1–${total}).`,
     usage: (name, prefix) => `@${name}, usage: ${prefix}settask <text> | ${prefix}settask clear`,
   },
+  counter: {
+    show: (name, label, value) => `@${name}, ${label}: ${value}`,
+    empty: (name, prefix) => `@${name}, no counter is active right now. Mods can set one with ${prefix}count <label>.`,
+    updated: (name, label, value) => `@${name}, ${label}: ${value}`,
+    reset: (name, label) => `@${name}, reset "${label}" to 0.`,
+    cleared: (name) => `@${name}, counter hidden.`,
+    usage: (name, prefix) => `@${name}, usage: ${prefix}count [label | number | <number> <label> | reset | clear] · ${prefix}count+ [n] · ${prefix}count- [n]`,
+  },
   chestAlert: {
     label: 'treasure chest',
     toBank: (coins) => `+${coins} coins to the bank`,

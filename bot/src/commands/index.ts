@@ -15,6 +15,7 @@ import { buildProfilePayload } from './profile';
 import { registerVipCommands, type VipDeps } from './vip';
 import { CommandRegistry } from './registry';
 import { registerSpinCommands, type SpinDeps } from './spin';
+import { registerCounterCommands } from './counter';
 import { registerTaskCommands } from './task';
 import { registerTimerCommands } from './timer';
 import { registerTowerCommand } from './tower';
@@ -33,6 +34,7 @@ export const createRegistry = (deps: SpinDeps & Omit<VipDeps, 'prefix'> & { lott
   registerXpBoostCommand(registry, deps.prefix);
   registerTimerCommands(registry, deps.prefix);
   registerTaskCommands(registry, deps.prefix);
+  registerCounterCommands(registry, deps.prefix);
   registerTowerCommand(registry);
   registerDuelCommands(registry, deps.prefix);
   registerRaidBossCommands(registry);
