@@ -97,14 +97,20 @@ const finalCount = computed(() => (store.phase === 'fighting' && fightLeft.value
 const crowdCount = computed(() => Math.max(0, store.count - RAID_BOSS_CONFIG.SHOWN_HEROES));
 
 const ensureScene = (): Promise<RaidBossScene | null> => {
+  const el = host.value;
+  if (!el || disposed) return Promise.resolve(null);
   scenePromise ??= (async () => {
-    const el = host.value;
-    if (!el) return null;
-    const { createRaidBossGame } = await import('~/phaser/createRaidBossGame');
-    if (disposed) return null;
-    const created = await createRaidBossGame(el, overlayScale.value);
-    game = created.game;
-    return created.scene;
+    try {
+      const { createRaidBossGame } = await import('~/phaser/createRaidBossGame');
+      if (disposed) return null;
+      const created = await createRaidBossGame(el, overlayScale.value);
+      game = created.game;
+      return created.scene;
+    } catch (error) {
+      scenePromise = null;
+      console.error('[raid-boss] failed to create arena scene:', error);
+      return null;
+    }
   })();
   return scenePromise;
 };
@@ -212,27 +218,30 @@ watch(
     const restoreBoss = store.boss;
     hp.value = restorePhase === 'fighting' ? (restoreHp ?? restoreMaxHp) : 0;
     dealt.value = {};
+    if (id === undefined || !restoreBoss) {
+      const arena = await scenePromise;
+      if (arena && !disposed && store.boss?.id === undefined) arena.clear();
+      return;
+    }
     const arena = await ensureScene();
     if (!arena || disposed || store.boss?.id !== id) return;
     arena.clear();
-    if (id !== undefined && restoreBoss) {
-      await arena.showBoss(restoreBoss.boss.id);
-      if (disposed || store.boss?.id !== id) return;
-      if (restorePhase === 'fighting') {
-        hp.value = restoreHp ?? restoreMaxHp;
-        arena.setPhase(raidBossPhase(hp.value, restoreMaxHp));
-      }
-      // Восстанавливаем героев, если оверлей открыли или перезагрузили посреди вступления или боя
-      for (const fighter of restoreFighters) {
-        await arena.addHero(fighter.userId, fighter.heroId, fighter.displayName);
-      }
-      // Реплики босса в окне вступления: первая сразу после выхода, дальше каждые ~6 с, перед боем «начнём»
-      if (restorePhase === 'joining') {
-        const joinMs = restoreBoss.joinMs;
-        const spent = Date.now() - restoreJoinStartedAt;
-        for (let at = 1500; at < joinMs - 6000; at += 6000) later(Math.max(0, at - spent), () => sayBoss(nextCall(), 4500));
-        later(Math.max(0, joinMs - 4000 - spent), () => sayBoss(nextStart(), 3500));
-      }
+    await arena.showBoss(restoreBoss.boss.id);
+    if (disposed || store.boss?.id !== id) return;
+    if (restorePhase === 'fighting') {
+      hp.value = restoreHp ?? restoreMaxHp;
+      arena.setPhase(raidBossPhase(hp.value, restoreMaxHp));
+    }
+    // Восстанавливаем героев, если оверлей открыли или перезагрузили посреди вступления или боя
+    for (const fighter of restoreFighters) {
+      await arena.addHero(fighter.userId, fighter.heroId, fighter.displayName);
+    }
+    // Реплики босса в окне вступления: первая сразу после выхода, дальше каждые ~6 с, перед боем «начнём»
+    if (restorePhase === 'joining') {
+      const joinMs = restoreBoss.joinMs;
+      const spent = Date.now() - restoreJoinStartedAt;
+      for (let at = 1500; at < joinMs - 6000; at += 6000) later(Math.max(0, at - spent), () => sayBoss(nextCall(), 4500));
+      later(Math.max(0, joinMs - 4000 - spent), () => sayBoss(nextStart(), 3500));
     }
   },
   { flush: 'post', immediate: true },

@@ -89,7 +89,7 @@ const save = async (patch: { mode?: SeasonMode; intensity?: SeasonIntensity }) =
           @update:model-value="save({ intensity: $event as SeasonIntensity })"
         />
         <p class="text-sm text-muted">
-          «Лёгкая»: гирлянда и немного снега. «Полная»: ярче, больше снега и ёлочные шары на гирлянде.
+          {{ season.intensityHint }}
         </p>
       </div>
 

@@ -32,7 +32,10 @@ palette.apply();
 onMounted(palette.load);
 
 const version = useAppVersion();
+const profile = useAdminProfile();
 const login = useAdminLogin();
+const displayName = computed(() => profile.value.displayName || login.value);
+const avatarText = computed(() => (displayName.value.trim()[0] ?? '?').toUpperCase());
 const { act } = useAdminApi();
 const logout = async () => {
   if (await act('/api/admin/logout', undefined, 'Вы вышли')) await navigateTo('/', { external: true });
@@ -105,11 +108,36 @@ const searchGroups = computed(() => [
 
         <template #footer="{ collapsed }">
           <div class="flex w-full flex-col gap-2">
-            <div v-if="!collapsed" class="flex w-full items-center justify-between gap-2">
-              <span class="truncate text-sm text-muted">{{ login }}</span>
-              <UButton color="neutral" variant="ghost" icon="i-lucide-log-out" @click="logout">Выйти</UButton>
+            <div v-if="!collapsed" class="flex w-full items-center gap-2.5">
+              <UAvatar
+                :src="profile.avatar || undefined"
+                :alt="displayName"
+                :text="avatarText"
+                size="sm"
+                class="shrink-0"
+              />
+              <div class="min-w-0 flex-1 leading-tight">
+                <p class="truncate text-sm font-medium text-highlighted">{{ displayName }}</p>
+                <p class="truncate text-xs text-muted">@{{ profile.login || login }}</p>
+              </div>
+              <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-lucide-log-out"
+                aria-label="Выйти"
+                class="shrink-0"
+                @click="logout"
+              />
             </div>
-            <UButton v-else color="neutral" variant="ghost" icon="i-lucide-log-out" class="mx-auto" aria-label="Выйти" @click="logout" />
+            <div v-else class="flex flex-col items-center gap-2">
+              <UAvatar
+                :src="profile.avatar || undefined"
+                :alt="displayName"
+                :text="avatarText"
+                size="sm"
+              />
+              <UButton color="neutral" variant="ghost" icon="i-lucide-log-out" aria-label="Выйти" @click="logout" />
+            </div>
             <span class="text-center text-xs text-muted">{{ collapsed ? `v${version}` : `Версия ${version}` }}</span>
           </div>
         </template>

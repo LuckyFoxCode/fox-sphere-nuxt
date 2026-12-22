@@ -50,29 +50,31 @@ const toggle = async (id: WidgetId, enabled: boolean) => {
         </UButton>
       </div>
 
-      <section v-for="group in groups" :key="group.id" :aria-label="group.title">
-        <div class="flex items-baseline justify-between gap-2 border-b border-default pb-2">
-          <h3 class="text-sm font-semibold tracking-wide text-muted uppercase">{{ group.title }}</h3>
-          <span v-if="states" class="text-sm text-muted tabular-nums">включено {{ group.on }} из {{ group.widgets.length }}</span>
-        </div>
-        <ul class="flex flex-col divide-y divide-default">
-          <li v-for="widget in group.widgets" :key="widget.id" class="flex items-center justify-between gap-4 py-3">
-            <div class="min-w-0">
-              <p class="flex flex-wrap items-center gap-2 font-medium text-highlighted">
-                {{ widget.title }}
-                <AdminFeatureBadges :id="`widget:${widget.id}`" />
-              </p>
-              <p class="text-sm text-muted">{{ widget.description }}</p>
-            </div>
-            <USwitch
-              :model-value="states?.[widget.id] ?? false"
-              :disabled="states === null || saving === widget.id"
-              :aria-label="widget.title"
-              @update:model-value="toggle(widget.id, $event)"
-            />
-          </li>
-        </ul>
-      </section>
+      <div class="flex flex-col gap-5">
+        <section v-for="group in groups" :key="group.id" :aria-label="group.title">
+          <div class="mb-1 flex items-baseline justify-between gap-2 rounded-md bg-elevated/50 px-3 py-1.5">
+            <h3 class="text-xs font-semibold tracking-wide text-highlighted uppercase">{{ group.title }}</h3>
+            <span v-if="states" class="text-xs text-muted tabular-nums">включено {{ group.on }} из {{ group.widgets.length }}</span>
+          </div>
+          <ul class="flex flex-col divide-y divide-default">
+            <li v-for="widget in group.widgets" :key="widget.id" class="flex items-center justify-between gap-4 px-3 py-3">
+              <div class="min-w-0">
+                <p class="flex flex-wrap items-center gap-2 font-medium text-highlighted">
+                  {{ widget.title }}
+                  <AdminFeatureBadges :id="`widget:${widget.id}`" />
+                </p>
+                <p class="text-sm text-muted">{{ widget.description }}</p>
+              </div>
+              <USwitch
+                :model-value="states?.[widget.id] ?? false"
+                :disabled="states === null || saving === widget.id"
+                :aria-label="widget.title"
+                @update:model-value="toggle(widget.id, $event)"
+              />
+            </li>
+          </ul>
+        </section>
+      </div>
       <p class="text-sm text-muted">
         Действует на общую сцену <code>/overlay/scene</code> («Задачи эфира» — также на <code>chatting</code> и <code>brb</code>, «Счётчик эфира» — также на <code>chatting</code>).
       </p>
