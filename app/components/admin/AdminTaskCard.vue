@@ -67,8 +67,8 @@ const addTask = async () => {
       </div>
     </template>
 
-    <div class="grid gap-5 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-start">
-      <!-- Левая колонка: ввод новой задачи и управление списком -->
+    <div class="flex flex-col gap-4">
+      <!-- Ввод новой задачи и управление списком -->
       <div class="flex flex-col gap-3">
         <UFormField label="Новая задача" :hint="`${items.length} из ${TASK_ITEMS_MAX}`">
           <div class="flex items-center gap-2">

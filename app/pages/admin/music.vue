@@ -784,13 +784,18 @@ onBeforeUnmount(() => {
                 </UBadge>
               </div>
 
-              <div v-if="!snapshot.settings.rewardId" class="space-y-2">
-                <div class="grid gap-2 sm:grid-cols-2">
-                  <UInput v-model="rewardDraft.title" placeholder="Название награды" />
-                  <UInput v-model.number="rewardDraft.cost" type="number" min="1" placeholder="Цена в баллах" />
+              <div v-if="!snapshot.settings.rewardId" class="space-y-3">
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <UFormField label="Название награды">
+                    <UInput v-model="rewardDraft.title" placeholder="Song Request" class="w-full" />
+                  </UFormField>
+                  <UFormField label="Цена в баллах">
+                    <UInput v-model.number="rewardDraft.cost" type="number" min="1" placeholder="500" class="w-full" />
+                  </UFormField>
                 </div>
                 <UButton
-                  color="primary"
+                  color="neutral"
+                  variant="subtle"
                   icon="i-lucide-sparkles"
                   :loading="busy === 'reward-create'"
                   @click="rewardOp('create')"

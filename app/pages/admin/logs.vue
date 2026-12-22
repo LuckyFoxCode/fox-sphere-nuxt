@@ -98,7 +98,7 @@ const clear = async () => {
     </div>
 
     <template v-else>
-      <dl class="grid grid-cols-2 gap-3 *:h-full">
+      <dl class="grid max-w-xl grid-cols-2 gap-3 *:h-full">
         <AdminStatTile
           label="Открытых"
           :value="log.openTotal"

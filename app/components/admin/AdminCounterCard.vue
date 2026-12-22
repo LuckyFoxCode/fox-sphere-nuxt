@@ -74,8 +74,8 @@ const step = (delta: number) => {
       </div>
     </template>
 
-    <div class="grid gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-center">
-      <!-- Левая колонка: крупное число и быстрые кнопки -->
+    <div class="flex flex-col gap-4">
+      <!-- Крупное число и быстрые кнопки -->
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-default bg-elevated/40 px-4 py-3">
         <div class="min-w-0">
           <p class="truncate text-xs text-muted">{{ counter ? counter.label : 'Не задан' }}</p>
