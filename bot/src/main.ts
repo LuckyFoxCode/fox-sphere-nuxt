@@ -22,9 +22,11 @@ import { emitEvent, startSocketServer, stopSocketServer } from './core/socket';
 import { createSpinStage } from './games/spinStage';
 import { getStreamState } from './stream/stream';
 import { getActiveTimer } from './stream/streamTimer';
+import { getFocusTask } from './stream/focusTask';
+import { getStreamCounter } from './stream/streamCounter';
 import { getActiveXpBoost } from './economy/xpBoost';
 import { awardBonusXp } from './economy/viewers';
-import { configureRaidBoss, startRaidBoss } from './games/raidBoss';
+import { configureRaidBoss, getRaidBossState, startRaidBoss } from './games/raidBoss';
 import { createAlertHandlers } from './live/alerts';
 import { registerChatHandlers } from './live/chat';
 import { createXpHelpers } from './live/xp';
@@ -52,7 +54,10 @@ await startSocketServer({
   getJackpot,
   getXpBoost: getActiveXpBoost,
   getTimer: getActiveTimer,
+  getTask: getFocusTask,
+  getCounter: getStreamCounter,
   getRaidBossCountdown,
+  getRaidBossState,
   getFollowGoal: () => getFollowGoal(),
   getMusicState: getMusicOverlayState,
   playDevSpin: (result) => {

@@ -9,7 +9,7 @@
 **Готово:**
 
 - Бот в Twitch: вход, чат, зрители, XP и уровни, `!coins`/`!profile`, анонсы и шаутауты, Socket.io, языки ответов `en`/`uk`/`ru` (`BOT_LANG`), простые команды из базы, `!addvip`/`!removevip`, `!addfounder`/`!removefounder`, буст XP, таймер, watch streak.
-- Оверлеи (`Fox Glass`, 0.23.0+): основная сцена `/overlay/scene`, а также отдельные сцены эфира `/overlay/starting`, `/overlay/brb`, `/overlay/chatting`, `/overlay/ending`, `/overlay/secrets` (0.25.0); виджеты включаются в админке (`shared/widgets.ts`), есть эмулятор `/dev/events` и превью сцен.
+- Оверлеи (`Fox Glass`, 0.23.0+): основная сцена `/overlay/scene`, а также отдельные сцены эфира `/overlay/starting`, `/overlay/brb`, `/overlay/chatting`, `/overlay/ending`, `/overlay/secrets` (0.25.0); виджеты включаются в админке (`shared/widgets.ts`), есть эмулятор `/dev/events` и превью сцен; в 0.26.0–0.27.0 добавлены чеклист задач `widget:task` и счётчик эфира `widget:counter`.
 - Музыка и цели: плеер «Fox Radio» (`widget:music`, режимы `full` / `minimal`, команды `!song` / `!skip`, 0.21.0–0.22.0), виджет цели фолловеров `Follow Goal` (`widget:followgoal`, режимы `full` / `minimal`, 0.24.0).
 - Алерты: follow, raid, награды за баллы, подписки, bits, watch streak, сундук из рыбалки, golden beer, VIP; очередь и звуки.
 - Игры: рулетка, рыбалка, `!pivo`, VIP-лотерея, герои с покупкой (`!buy hero`, `!use hero`, `!shop`), ачивки (значки в карточке профиля), башня героев (`!tower`, 0.2.0+), дуэли (`!duel`, 0.6.0), рейд-босс (`!boss`, 0.7.x).
@@ -34,19 +34,20 @@
 
 ### Этап 0 — надёжность прода и мелкие хвосты (до новых виджетов)
 
-- 🟨 **Автобэкап `prod.db` по расписанию** — скрипт `scripts/backup-db.sh`, таймер `deploy/systemd/fox-sphere-backup.{service,timer}` и бэкап перед деплоем в `.github/workflows/deploy.yml` добавлены; осталось включить таймер на VM и задать `BACKUP_REMOTE` для внешней копии ([`DEPLOY.md`](DEPLOY.md)).
-- ⬜ **Проверка отката на VM** по чек-листу из [`OPERATIONS.md`](OPERATIONS.md).
-- ⬜ **Рейд-босс при перезагрузке OBS:** подхват текущего боя, если сцену открыли посреди него (и очередь между боссом, башней и рулеткой).
-- ⬜ **Актуализация доков:** догнать устаревшие места в `ROADMAP.md` и `READINESS.md` (после `0.17.0`).
+- ✅ **Автобэкап `prod.db` по расписанию** — скрипт `scripts/backup-db.sh`, таймер `fox-sphere-backup.timer` (включён на VM, первый запуск прошёл успешно) и бэкап `pre-deploy` в `.github/workflows/deploy.yml` ([`DEPLOY.md`](DEPLOY.md)).
+- ✅ **Проверка отката на VM** — папка `~/foxsphere` и старые контейнеры на месте ([`OPERATIONS.md`](OPERATIONS.md)).
+- ✅ **Рейд-босс при перезагрузке OBS** — оверлей запрашивает снимок текущего боя (`raid-boss:get-state`) при подключении; лимит повышений уровня после боя (`LEVEL_UP_ALERTS: 2`).
+- ✅ **Склейка ачивок и тихий звук прогресса** — несколько ачивок одного зрителя идут одной карточкой (`AchievementCard`), для ачивок и повышений уровня добавлен кулдаун звука 15 с и пониженная громкость.
+- ✅ **Актуализация доков:** сводка и `READINESS.md` обновлены под `0.27.0`.
 
 ### Этап 1 — «соло-полезные» виджеты (работают без активности чата)
 
-- ⬜ **Focus / Task Chip (`widget:task`)** — компактная плашка `Fox Glass` «Сейчас в работе» (текст + опционально шаги/прогресс).
-  - Сцены: `scene`, `chatting`, `brb` (общий компонент, один тумблер в `shared/widgets.ts`).
-  - Управление: карточка в пульте `/admin` + команды `!task` / `!settask` / `!done` (мод/стример).
-- ⬜ **Счётчик эфира (`widget:counter`)** — компактный чип с подписью и числом (`tabular-nums`: смерти в играх, баги, кружки кофе и т. п.).
-  - Сцены: `scene`, `chatting` (отключаемый одним тумблером).
-  - Управление: карточка в пульте `/admin` (подпись, `+1`, `-1`, сброс) + команды `!count` / `!count+` / `!count-` (мод/стример).
+- ✅ **Focus / Task Checklist (`widget:task`, 0.26.0)** — компактный чеклист `Fox Glass` (до 5 строк с галочками и автоматическим прогрессом `done/total`, `shared/task.ts`, `SystemState.focusTask`).
+  - Сцены: на `scene` весь список (до 5 строк), на `chatting` и `brb` — компактная строка с текущей задачей и счётчиком (общий компонент `FocusTaskChip.vue`, один тумблер в `shared/widgets.ts`, превью в `/dev/scenes`).
+  - Управление: карточка `AdminTaskCard` в пульте `/admin` + плитка в `AdminLiveStrip` + команды `!task` (зрители) / `!settask <текст|clear>` / `!done [номер]` (мод/стример). Проверить на живом Twitch и OBS.
+- ✅ **Счётчик эфира (`widget:counter`, 0.27.0)** — компактный чип `Fox Glass` с подписью и числом (`tabular-nums`, `shared/counter.ts`, `SystemState.streamCounter`: смерти в играх, баги, кружки кофе и т. п.).
+  - Сцены: `scene` (слева сверху рядом с плеером музыки) и `chatting` (в ряду под камерой), общий компонент `StreamCounterChip.vue`, один тумблер в `shared/widgets.ts`, превью в `/dev/scenes`.
+  - Управление: карточка `AdminCounterCard` в пульте `/admin` (`+1`, `-1`, подпись, точное число, сброс, скрыть) + плитка в `AdminLiveStrip` + команды `!count` (зрители — просмотр, мод/стример — правка) / `!count+` / `!count-` (мод/стример). Проверить на живом Twitch и OBS.
 
 ### Этап 2 — полировка эфира для живых моментов
 

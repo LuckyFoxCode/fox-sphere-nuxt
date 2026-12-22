@@ -2,6 +2,7 @@
 // Полоса «Сейчас в эфире»: одним взглядом, что включено — бот, буст, таймер, рейд-босс. Только показ,
 // управление в карточках ниже. Остаток считается от абсолютного момента окончания, как в самих карточках.
 import type { AdminStreamState } from '#shared/admin';
+import { summarizeTasks } from '#shared/task';
 
 const props = defineProps<{ state: AdminStreamState }>();
 
@@ -16,7 +17,7 @@ type Tone = 'on' | 'warn' | 'off';
 type Tile = { id: string; icon: string; label: string; value: string; hint?: string; tone: Tone };
 
 const tiles = computed<Tile[]>(() => {
-  const { botEnabled, chatConnected, boost, timer, raidBoss } = props.state;
+  const { botEnabled, chatConnected, boost, timer, task, counter, raidBoss } = props.state;
 
   const bot: Tile = !botEnabled
     ? { id: 'bot', icon: 'i-lucide-bot', label: 'Бот', value: 'выключен', hint: 'BOT_ENABLED', tone: 'warn' }
@@ -37,11 +38,27 @@ const tiles = computed<Tile[]>(() => {
       ? { id: 'timer', icon: 'i-lucide-timer', label: 'Таймер', value: clock(timerLeft), hint: `«${timer.title}»${paused ? ', пауза' : ''}`, tone: paused ? 'warn' : 'on' }
       : { id: 'timer', icon: 'i-lucide-timer', label: 'Таймер', value: 'нет', tone: 'off' };
 
+  const taskSummary = summarizeTasks(task);
+  const taskTile: Tile = taskSummary.total > 0
+    ? {
+        id: 'task',
+        icon: taskSummary.allDone ? 'i-lucide-check-circle-2' : 'i-lucide-list-todo',
+        label: 'Задачи',
+        value: `${taskSummary.done}/${taskSummary.total}`,
+        hint: taskSummary.allDone ? 'все готовы' : taskSummary.active?.title,
+        tone: 'on',
+      }
+    : { id: 'task', icon: 'i-lucide-list-todo', label: 'Задачи', value: 'нет', tone: 'off' };
+
+  const counterTile: Tile = counter
+    ? { id: 'counter', icon: 'i-lucide-hash', label: 'Счётчик', value: String(counter.value), hint: counter.label, tone: 'on' }
+    : { id: 'counter', icon: 'i-lucide-hash', label: 'Счётчик', value: 'скрыт', tone: 'off' };
+
   const bossTile: Tile = raidBoss.active
     ? { id: 'boss', icon: 'i-lucide-skull', label: 'Рейд-босс', value: 'на арене', tone: 'warn' }
     : { id: 'boss', icon: 'i-lucide-skull', label: 'Рейд-босс', value: 'нет', hint: raidBoss.auto ? 'автозапуск включён' : undefined, tone: 'off' };
 
-  return [bot, boostTile, timerTile, bossTile];
+  return [bot, boostTile, timerTile, taskTile, counterTile, bossTile];
 });
 
 const DOT: Record<Tone, string> = { on: 'bg-success', warn: 'bg-warning', off: 'bg-accented' };
@@ -50,7 +67,7 @@ const DOT: Record<Tone, string> = { on: 'bg-success', warn: 'bg-warning', off: '
 <template>
   <section aria-label="Сейчас в эфире" class="flex flex-col gap-2">
     <h2 class="text-sm font-semibold tracking-wide text-muted uppercase">Сейчас в эфире</h2>
-    <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       <li
         v-for="tile in tiles"
         :key="tile.id"

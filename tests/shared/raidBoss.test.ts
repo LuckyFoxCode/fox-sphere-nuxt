@@ -5,6 +5,7 @@ import {
   batchRaidBossHits,
   fighterDps,
   pickRaidBoss,
+  pickRaidBossLevelUps,
   raidBossLoad,
   raidBossPhase,
   raidBossMaxHp,
@@ -308,5 +309,19 @@ describe('raidBossTimerStatus', () => {
   it('за этот стрим босс уже был - fired, а за новый стрим снова ждёт', () => {
     expect(raidBossTimerStatus({ ...base, timerFor: base.streamStartedAt })).toEqual({ state: 'fired' });
     expect(raidBossTimerStatus({ ...base, timerFor: '2026-11-30T10:00:00.000Z' }).state).toBe('waiting');
+  });
+});
+
+describe('pickRaidBossLevelUps', () => {
+  it('ставит MVP первым, затем по убыванию нового уровня и режет до лимита', () => {
+    const entries = [
+      { userId: 'u1', to: 4 },
+      { userId: 'u2', to: 9 },
+      { userId: 'u3', to: 3 },
+      { userId: 'u4', to: 7 },
+    ];
+    expect(pickRaidBossLevelUps(entries, 2, 'u3').map((e) => e.userId)).toEqual(['u3', 'u2']);
+    expect(pickRaidBossLevelUps(entries, 2, null).map((e) => e.userId)).toEqual(['u2', 'u4']);
+    expect(pickRaidBossLevelUps(entries, 0, 'u3')).toEqual([]);
   });
 });

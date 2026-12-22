@@ -5,7 +5,7 @@ useHead({ title: 'Just Chatting · fox-sphere' });
 </script>
 
 <template>
-  <SceneShell v-slot="{ headerMode, musicMode }">
-    <SceneChatting :header-mode="headerMode" :music-mode="musicMode" />
+  <SceneShell v-slot="{ headerMode, musicMode, showTask, showCounter }">
+    <SceneChatting :header-mode="headerMode" :music-mode="musicMode" :show-task="showTask" :show-counter="showCounter" />
   </SceneShell>
 </template>

@@ -5,7 +5,35 @@
 useTransparentPage();
 const { $socket } = useNuxtApp();
 const chat = useChatStore();
+const stream = useStreamStore();
+const timer = useTimerStore();
+const countdown = useRaidBossCountdownStore();
+const followGoal = useFollowGoalStore();
 const widgets = useWidgets();
+
+const counterSlim = computed(
+  () => widgets.on('music') && widgets.musicMode.value === 'minimal',
+);
+
+// Считаем точный отступ справа сверху под OverlayHeader и FollowGoalWidget,
+// чтобы чеклист никогда не перекрывал ни чат слева, ни события/карточки по центру и снизу.
+const headerVisible = computed(
+  () =>
+    widgets.on('header') ||
+    (widgets.on('timer') && Boolean(timer.timer)) ||
+    (widgets.on('raidboss') && Boolean(countdown.countdown)) ||
+    (widgets.on('header') && Boolean(stream.state)),
+);
+const taskTopPx = computed(() => {
+  let top = 16;
+  if (headerVisible.value) {
+    top = widgets.headerMode.value === 'minimal' ? 64 : 76;
+  }
+  if (widgets.on('followgoal') && followGoal.goal) {
+    top += (widgets.followGoalMode.value === 'minimal' ? 38 : 74) + 12;
+  }
+  return top;
+});
 onMounted(() => {
   $socket.connect();
   widgets.start();
@@ -42,9 +70,22 @@ onBeforeUnmount(() => {
       :show-raid-boss="widgets.on('raidboss')"
     />
 
-    <!-- Плеер музыки слева сверху; режим full / minimal переключается в админке отдельно от шапки -->
-    <div v-if="widgets.on('music')" class="absolute top-4 left-5 z-10">
-      <MusicWidget :mode="widgets.musicMode.value" />
+    <!-- Верхний левый ряд: плеер музыки и счётчик эфира рядом (сезонная плашка остаётся ниже на top-[92px]) -->
+    <div
+      v-if="widgets.on('music') || widgets.on('counter')"
+      class="pointer-events-none absolute top-4 left-5 z-10 flex items-start gap-3"
+    >
+      <MusicWidget v-if="widgets.on('music')" :mode="widgets.musicMode.value" />
+      <StreamCounterChip v-if="widgets.on('counter')" :slim="counterSlim" />
+    </div>
+
+    <!-- Чеклист задач (Focus / Task Checklist) справа сверху под шапкой и Follow Goal: не мешает чату, алертам и аренам -->
+    <div
+      v-if="widgets.on('task')"
+      class="pointer-events-none absolute right-5 z-20 transition-[top] duration-200 ease-out"
+      :style="{ top: `${taskTopPx}px` }"
+    >
+      <FocusTaskChip />
     </div>
 
     <div v-if="widgets.on('chat')" class="absolute bottom-44 left-5 w-[420px]">

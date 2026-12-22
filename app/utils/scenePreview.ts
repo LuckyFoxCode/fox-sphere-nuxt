@@ -1,5 +1,5 @@
 // Shared formatting helpers and preview mock data for stream scenes (Starting, BRB, Chatting, Ending, Secrets).
-import type { ChatMessagePayload, FollowGoalPayload, StreamStatePayload, TimerColor } from '#shared/events';
+import type { ChatMessagePayload, CounterPayload, FollowGoalPayload, StreamStatePayload, TaskPayload, TimerColor } from '#shared/events';
 import type { MusicNowPlaying } from '#shared/music';
 import type { PublicViewer } from '#shared/viewerSite';
 
@@ -66,6 +66,8 @@ export interface ScenePreviewData {
   timerTitle: string;
   stream: StreamStatePayload;
   followGoal: NonNullable<FollowGoalPayload>;
+  task: NonNullable<TaskPayload>;
+  counter: NonNullable<CounterPayload>;
   heroes: ScenePreviewHero[];
   topViewers: PublicViewer[];
 }
@@ -106,6 +108,19 @@ export const createScenePreviewData = (): ScenePreviewData => ({
     currentAmount: 412,
     targetAmount: 500,
     achieved: false,
+  },
+  task: {
+    items: [
+      { id: 't1', title: 'Fox Glass framing', done: true },
+      { id: 't2', title: 'Build focus checklist', done: false },
+      { id: 't3', title: 'Test in OBS', done: false },
+    ],
+    updatedAt: Date.now(),
+  },
+  counter: {
+    label: 'Bugs fixed',
+    value: 7,
+    updatedAt: Date.now(),
   },
   music: {
     playId: 'preview-track',

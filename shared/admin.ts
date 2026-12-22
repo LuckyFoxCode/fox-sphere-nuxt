@@ -2,7 +2,9 @@
 // и что показывает пульт эфира. Вызывает этот API только сервер Nuxt, уже проверив сессию стримера.
 import { BOOST_CONFIG, TIMER_CONFIG } from './economy';
 import { RAID_BOSS_CONFIG, type RaidBossTimerStatus } from './raidBoss';
-import { TIMER_COLORS, TIMER_TITLE_MAX, type TimerColor, type TimerPayload, type XpBoostPayload } from './events';
+import { TIMER_COLORS, TIMER_TITLE_MAX, type CounterPayload, type TaskPayload, type TimerColor, type TimerPayload, type XpBoostPayload } from './events';
+export { parseCounterRequest, type CounterRequest } from './counter';
+export { parseTaskRequest, type TaskRequest } from './task';
 
 export const INTERNAL_PREFIX = '/internal';
 
@@ -20,6 +22,10 @@ export type AdminStreamState = {
   boost: XpBoostPayload | null;
   // Идущий или стоящий на паузе таймер; null — таймера нет
   timer: TimerPayload | null;
+  // Текущая задача Focus / Task Chip; null — задачи нет
+  task: TaskPayload;
+  // Счётчик эфира; null — счётчик скрыт
+  counter: CounterPayload;
   raidBoss: AdminRaidBoss;
   lottery: {
     running: boolean;

@@ -5,6 +5,7 @@ import { INTERNAL_PREFIX } from '../../../shared/admin';
 import {
   isAddVipPayload,
   isChatMessagePayload,
+  isCounterOrNull,
   isFishingChestPayload,
   isFollowGoalOrNull,
   isFollowPayload,
@@ -22,12 +23,14 @@ import {
   isRewardRedeemPayload,
   isRouletteSpinPayload,
   isStreamStatePayload,
+  isTaskOrNull,
   isTimerPayload,
   isXpBoostOrNull,
   isSubPayload,
   isBitsPayload,
   isWatchStreakPayload,
   isUserLevelUpPayload,
+  isAchievementUnlockedPayload,
   resolveSocketPort,
   type ClientToServerEvents,
   type DevAck,
@@ -37,9 +40,12 @@ import {
   type RouletteSpinResultPayload,
   type ServerToClientEvents,
   type FollowGoalPayload,
+  type CounterPayload,
   type StreamStatePayload,
+  type TaskPayload,
   type TimerPayload,
   type RaidBossCountdownPayload,
+  type RaidBossSyncPayload,
   type XpBoostPayload,
   type MusicStatePayload,
 } from '../../../shared/events';
@@ -101,7 +107,10 @@ type SocketSources = {
   getJackpot: () => Promise<JackpotPayload>;
   getXpBoost: () => Promise<XpBoostPayload | null>;
   getTimer: () => Promise<TimerPayload | null>;
+  getTask: () => Promise<TaskPayload>;
+  getCounter: () => Promise<CounterPayload>;
   getRaidBossCountdown: () => Promise<RaidBossCountdownPayload>;
+  getRaidBossState: () => RaidBossSyncPayload;
   getFollowGoal: () => FollowGoalPayload;
   getMusicState: () => MusicStatePayload;
   playDevSpin: (result: RouletteSpinResultPayload) => void;
@@ -127,6 +136,8 @@ const loadJackpot = () => load('банк рулетки', () => sources.getJackp
 const loadXpBoost = () => load('буст XP', () => sources.getXpBoost());
 const loadRaidBossCountdown = () => load('отсчёт босса', () => sources.getRaidBossCountdown());
 const loadTimer = () => load('таймер', () => sources.getTimer());
+const loadTask = () => load('задачу эфира', () => sources.getTask());
+const loadCounter = () => load('счётчик эфира', () => sources.getCounter());
 
 io.on('connection', (socket) => {
   console.log(`[socket] клиент подключился (${io.engine.clientsCount})`);
@@ -184,10 +195,34 @@ io.on('connection', (socket) => {
     if (typeof ack !== 'function') return;
     ack(await loadRaidBossCountdown());
   });
+  socket.on('raid-boss:get-state', (ack) => {
+    if (typeof ack !== 'function') return;
+    ack(sources.getRaidBossState());
+  });
 
   socket.on('twitch:get-timer', async (ack) => {
     if (typeof ack !== 'function') return;
     ack(await loadTimer());
+  });
+  socket.on('stream:get-task', async (ack) => {
+    if (typeof ack !== 'function') return;
+    ack(await loadTask());
+  });
+  socket.on('dev:task', relayDev(isTaskOrNull, (payload) => emitEvent('stream:task', payload)));
+  socket.on('dev:task-reset', async (ack) => {
+    if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
+    emitEvent('stream:task', await loadTask());
+    ack?.({ ok: true });
+  });
+  socket.on('stream:get-counter', async (ack) => {
+    if (typeof ack !== 'function') return;
+    ack(await loadCounter());
+  });
+  socket.on('dev:counter', relayDev(isCounterOrNull, (payload) => emitEvent('stream:counter', payload)));
+  socket.on('dev:counter-reset', async (ack) => {
+    if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
+    emitEvent('stream:counter', await loadCounter());
+    ack?.({ ok: true });
   });
   socket.on('twitch:get-follow-goal', (ack) => {
     if (typeof ack !== 'function') return;
@@ -229,6 +264,10 @@ io.on('connection', (socket) => {
   socket.on('dev:watch-streak', relayDev(isWatchStreakPayload, (payload) => emitEvent('twitch:watch-streak', payload)));
   socket.on('dev:fishing-chest', relayDev(isFishingChestPayload, (payload) => emitEvent('fishing:chest', payload)));
   socket.on('dev:user-level-up', relayDev(isUserLevelUpPayload, (payload) => emitEvent('user:level-up', payload)));
+  socket.on(
+    'dev:achievement',
+    relayDev(isAchievementUnlockedPayload, (payload) => emitEvent('achievement:unlocked', payload)),
+  );
   socket.on('dev:add-vip', relayDev(isAddVipPayload, (payload) => emitEvent('twitch:add-vip', payload)));
   socket.on('dev:profile', relayDev(isProfileShowPayload, (payload) => emitEvent('profile:show', payload)));
   socket.on('dev:leaderboard', relayDev(isLeaderboardShowPayload, (payload) => emitEvent('leaderboard:show', payload)));

@@ -32,6 +32,8 @@ export const COMMAND_CATEGORIES = [
   { id: 'founder', title: 'Founder', description: 'Статус основателя с бонусом XP.' },
   { id: 'boost', title: 'Буст XP', description: 'Временное умножение XP за сообщения.' },
   { id: 'timer', title: 'Таймер', description: 'Таймер на оверлее.' },
+  { id: 'task', title: 'Задачи эфира', description: 'Компактный список задач (до 5 строк) на сценах стрима.' },
+  { id: 'counter', title: 'Счётчик эфира', description: 'Компактный счётчик с подписью и числом на сценах стрима.' },
   { id: 'music', title: 'Музыка', description: 'Текущий трек и управление очередью Song Request.' },
   { id: 'other', title: 'Прочие текстовые команды', description: 'Команды из базы, которых нет в шаблонах.' },
 ] as const;
@@ -127,6 +129,42 @@ export const CODE_COMMANDS = {
     role: 'moderator',
     category: 'timer',
     description: 'Остановить таймер.',
+  },
+  task: {
+    aliases: ['focus', 'задача'],
+    role: 'viewer',
+    category: 'task',
+    description: 'Показать текущую задачу и прогресс списка.',
+  },
+  settask: {
+    aliases: ['setfocus'],
+    role: 'moderator',
+    category: 'task',
+    description: 'Добавить задачу в список (settask <текст>) или очистить его (settask clear).',
+  },
+  done: {
+    aliases: ['taskdone'],
+    role: 'moderator',
+    category: 'task',
+    description: 'Отметить выполненной первую активную задачу или задачу по номеру (done <номер>).',
+  },
+  count: {
+    aliases: ['счётчик', 'счетчик'],
+    role: 'viewer',
+    category: 'counter',
+    description: 'Показать счётчик эфира; мод/стример может задать подпись, число, reset или clear.',
+  },
+  'count+': {
+    aliases: ['cnt+'],
+    role: 'moderator',
+    category: 'counter',
+    description: 'Увеличить счётчик эфира на 1 (или на указанное число).',
+  },
+  'count-': {
+    aliases: ['cnt-'],
+    role: 'moderator',
+    category: 'counter',
+    description: 'Уменьшить счётчик эфира на 1 (или на указанное число).',
   },
   song: {
     aliases: ['track', 'music', 'np', 'трек', 'музыка'],

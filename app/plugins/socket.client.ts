@@ -39,6 +39,12 @@ export default defineNuxtPlugin(() => {
   const followGoal = useFollowGoalStore();
   socket.on('connect', () => followGoal.sync(socket));
   socket.on('twitch:follow-goal', followGoal.onUpdate);
+  const task = useTaskStore();
+  socket.on('connect', () => task.sync(socket));
+  socket.on('stream:task', task.onUpdate);
+  const counter = useCounterStore();
+  socket.on('connect', () => counter.sync(socket));
+  socket.on('stream:counter', counter.onUpdate);
   const music = useMusicStore();
   socket.on('connect', () => music.sync(socket));
   socket.on('music:state', music.onUpdate);
@@ -54,6 +60,7 @@ export default defineNuxtPlugin(() => {
   socket.on('connect', () => raidBossCountdown.sync(socket));
   socket.on('raid-boss:countdown', raidBossCountdown.onUpdate);
   const raidBoss = useRaidBossStore();
+  socket.on('connect', () => raidBoss.sync(socket));
   socket.on('raid-boss:start', raidBoss.onStart);
   socket.on('raid-boss:join', raidBoss.onJoin);
   socket.on('raid-boss:fight', raidBoss.onFight);

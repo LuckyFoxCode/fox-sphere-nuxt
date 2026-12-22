@@ -37,6 +37,22 @@ import {
 } from '../stream/music';
 import { YouTubeError } from '../stream/youtube';
 import { adjustTimer, getActiveTimer, pauseTimer, resumeTimer, startTimer, stopTimer } from '../stream/streamTimer';
+import {
+  addFocusTask,
+  clearDoneFocusTasks,
+  clearFocusTask,
+  getFocusTask,
+  moveFocusTask,
+  removeFocusTask,
+  toggleFocusTask,
+} from '../stream/focusTask';
+import {
+  clearStreamCounter,
+  getStreamCounter,
+  resetStreamCounter,
+  setStreamCounter,
+  stepStreamCounter,
+} from '../stream/streamCounter';
 import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../economy/xpBoost';
 
 // То, что есть только у включённого бота (BOT_ENABLED=true): чат Twitch, розыгрыш и API Twitch
@@ -85,9 +101,11 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
     getState: async (): Promise<AdminStreamState> => {
       const bot = live();
       const running = bot?.lottery.isRunning() ?? false;
-      const [boost, timer, tickets, winners, raidBoss, raidBossTimer] = await Promise.all([
+      const [boost, timer, task, counter, tickets, winners, raidBoss, raidBossTimer] = await Promise.all([
         getActiveXpBoost(),
         getActiveTimer(),
+        getFocusTask(),
+        getStreamCounter(),
         getTicketHolders(),
         getLotteryWinners(),
         getRaidBossSettings(),
@@ -99,6 +117,8 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
         production: config.isProduction,
         boost,
         timer,
+        task,
+        counter,
         raidBoss: {
           active: isRaidBossActive(),
           auto: raidBoss.auto,
@@ -184,6 +204,57 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
             ? 'таймер не идёт или уже на паузе'
             : 'таймер не стоит на паузе',
       );
+    },
+
+    setTask: async (request) => {
+      if (request.action === 'add') {
+        const result = await addFocusTask(request.title);
+        if (!result.ok) {
+          throw new AdminError(409, result.reason === 'full' ? 'список задач заполнен (максимум 5)' : 'укажите текст задачи');
+        }
+        console.log(`[admin] задача добавлена: "${result.item.title}"`);
+        return;
+      }
+      if (request.action === 'toggle') {
+        if (!(await toggleFocusTask(request.id, request.done))) throw new AdminError(404, 'задача не найдена');
+        return;
+      }
+      if (request.action === 'remove') {
+        if (!(await removeFocusTask(request.id))) throw new AdminError(404, 'задача не найдена');
+        return;
+      }
+      if (request.action === 'move') {
+        if (!(await moveFocusTask(request.id, request.direction))) throw new AdminError(409, 'не удалось сдвинуть задачу');
+        return;
+      }
+      if (request.action === 'clearDone') {
+        await clearDoneFocusTasks();
+        console.log('[admin] выполненные задачи убраны');
+        return;
+      }
+      await clearFocusTask();
+      console.log('[admin] список задач очищен');
+    },
+
+    setCounter: async (request) => {
+      if (request.action === 'set') {
+        const result = await setStreamCounter({ label: request.label, value: request.value });
+        if (!result.ok) throw new AdminError(400, 'укажите подпись счётчика');
+        console.log(`[admin] счётчик "${result.counter.label}": ${result.counter.value}`);
+        return;
+      }
+      if (request.action === 'step') {
+        const next = await stepStreamCounter(request.delta);
+        console.log(`[admin] счётчик "${next.label}": ${next.value}`);
+        return;
+      }
+      if (request.action === 'reset') {
+        if (!(await resetStreamCounter())) throw new AdminError(409, 'счётчик сейчас скрыт');
+        console.log('[admin] счётчик сброшен на 0');
+        return;
+      }
+      await clearStreamCounter();
+      console.log('[admin] счётчик скрыт');
     },
 
     setRaidBoss: async (request) => {

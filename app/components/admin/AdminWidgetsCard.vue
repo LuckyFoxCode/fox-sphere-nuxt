@@ -74,7 +74,7 @@ const toggle = async (id: WidgetId, enabled: boolean) => {
         </ul>
       </section>
       <p class="text-sm text-muted">
-        Действует на общую сцену <code>/overlay/scene</code>. Отдельные источники OBS этих переключателей не читают.
+        Действует на общую сцену <code>/overlay/scene</code> («Задачи эфира» — также на <code>chatting</code> и <code>brb</code>, «Счётчик эфира» — также на <code>chatting</code>).
       </p>
     </div>
   </UCard>
