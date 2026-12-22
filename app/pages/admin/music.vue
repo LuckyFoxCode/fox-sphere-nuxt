@@ -330,7 +330,7 @@ onBeforeUnmount(() => {
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <UIcon name="i-lucide-disc-3" class="size-5 text-primary" />
-                <span class="text-base font-semibold">Плеер</span>
+                <span class="text-lg font-semibold text-highlighted">Плеер</span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-xs text-muted">Звук на этом устройстве</span>
@@ -482,13 +482,13 @@ onBeforeUnmount(() => {
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <UIcon name="i-lucide-list-music" class="size-5 text-primary" />
-                <span class="text-base font-semibold">Премодерация и очередь</span>
+                <span class="text-lg font-semibold text-highlighted">Премодерация и очередь</span>
               </div>
               <div class="flex items-center gap-2">
-                <UBadge v-if="snapshot.pending.length > 0" color="warning" variant="subtle" size="sm">
+                <UBadge v-if="snapshot.pending.length > 0" color="warning" variant="subtle" size="lg">
                   На проверке: {{ snapshot.pending.length }}
                 </UBadge>
-                <UBadge color="neutral" variant="subtle" size="sm">
+                <UBadge color="neutral" variant="subtle" size="lg">
                   В очереди: {{ snapshot.queue.length }}
                 </UBadge>
               </div>
@@ -498,7 +498,7 @@ onBeforeUnmount(() => {
           <div class="space-y-4">
             <!-- На проверке -->
             <div class="space-y-2">
-              <div class="text-xs font-medium text-muted uppercase">На проверке</div>
+              <div class="text-sm font-semibold tracking-wide text-muted uppercase">На проверке</div>
               <div v-if="snapshot.pending.length === 0" class="text-sm text-muted">
                 Нет заказов, ожидающих проверки.
               </div>
@@ -567,7 +567,7 @@ onBeforeUnmount(() => {
             <!-- Одобренная очередь -->
             <div class="space-y-2 border-t border-default pt-3">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-medium text-muted uppercase">Очередь заказов</span>
+                <span class="text-sm font-semibold tracking-wide text-muted uppercase">Очередь заказов</span>
                 <UButton
                   v-if="snapshot.queue.length > 0 || snapshot.pending.length > 0"
                   color="error"
@@ -619,7 +619,7 @@ onBeforeUnmount(() => {
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <UIcon name="i-lucide-library" class="size-5 text-primary" />
-                <span class="text-base font-semibold">Фоновые плейлисты</span>
+                <span class="text-lg font-semibold text-highlighted">Фоновые плейлисты</span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-xs text-muted">Shuffle</span>
@@ -655,14 +655,14 @@ onBeforeUnmount(() => {
                   v-for="pl in snapshot.playlists"
                   :key="pl.id"
                   v-bind="choiceProps(pl.id === snapshot.settings.activePlaylistId)"
-                  size="sm"
+                  size="lg"
                   @click="selectPlaylist(pl.id)"
                 >
                   {{ pl.title }} ({{ pl.trackCount }})
                 </UButton>
                 <UButton
                   v-bind="choiceProps(snapshot.settings.activePlaylistId === null)"
-                  size="sm"
+                  size="lg"
                   @click="selectPlaylist(null)"
                 >
                   Выкл
@@ -674,12 +674,12 @@ onBeforeUnmount(() => {
                   <div class="text-sm font-semibold">
                     {{ activePlaylist.title }} · {{ activePlaylist.trackCount }} треков
                   </div>
-                  <div class="flex flex-wrap gap-1.5">
+                  <div class="flex flex-wrap gap-2">
                     <UButton
                       v-if="activePlaylist.youtubeId"
                       color="neutral"
                       variant="subtle"
-                      size="xs"
+                      size="md"
                       icon="i-lucide-refresh-cw"
                       :loading="busy === `sync-${activePlaylist.id}`"
                       @click="syncPlaylist(activePlaylist.id)"
@@ -689,7 +689,7 @@ onBeforeUnmount(() => {
                     <UButton
                       color="neutral"
                       variant="subtle"
-                      size="xs"
+                      size="md"
                       :icon="showTracks ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
                       @click="showTracks = !showTracks"
                     >
@@ -698,8 +698,9 @@ onBeforeUnmount(() => {
                     <UButton
                       color="error"
                       variant="soft"
-                      size="xs"
+                      size="md"
                       icon="i-lucide-trash-2"
+                      aria-label="Удалить плейлист"
                       :loading="busy === `del-pl-${activePlaylist.id}`"
                       @click="deletePlaylist(activePlaylist.id)"
                     />
@@ -765,7 +766,7 @@ onBeforeUnmount(() => {
           <template #header>
             <div class="flex items-center gap-2">
               <UIcon name="i-lucide-shield-check" class="size-5 text-primary" />
-              <span class="text-base font-semibold">Награда Twitch и фильтры</span>
+              <span class="text-lg font-semibold text-highlighted">Награда Twitch и фильтры</span>
             </div>
           </template>
 
@@ -773,12 +774,12 @@ onBeforeUnmount(() => {
             <!-- Награда за баллы -->
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-muted uppercase">Награда за баллы канала</span>
+                <span class="text-sm font-semibold tracking-wide text-muted uppercase">Награда за баллы канала</span>
                 <UBadge
                   v-if="snapshot.settings.rewardId"
                   :color="snapshot.settings.rewardPaused ? 'warning' : 'success'"
                   variant="subtle"
-                  size="xs"
+                  size="lg"
                 >
                   {{ snapshot.settings.rewardPaused ? 'На паузе' : 'Активна' }}
                 </UBadge>
@@ -843,7 +844,7 @@ onBeforeUnmount(() => {
             <div class="border-t border-default pt-3">
               <button
                 type="button"
-                class="flex w-full items-center justify-between text-left text-xs font-medium text-muted uppercase"
+                class="flex w-full items-center justify-between text-left text-sm font-semibold tracking-wide text-muted uppercase"
                 @click="showFilters = !showFilters"
               >
                 <span>Автофильтры (до {{ filterDraft.maxDurationMin }} мин, от {{ formatNumber(filterDraft.minViews) }} просм.)</span>
@@ -878,7 +879,7 @@ onBeforeUnmount(() => {
             <div class="border-t border-default pt-3">
               <button
                 type="button"
-                class="flex w-full items-center justify-between text-left text-xs font-medium text-muted uppercase"
+                class="flex w-full items-center justify-between text-left text-sm font-semibold tracking-wide text-muted uppercase"
                 @click="showBlacklist = !showBlacklist"
               >
                 <span>Чёрный список ({{ snapshot.blacklist.length }})</span>

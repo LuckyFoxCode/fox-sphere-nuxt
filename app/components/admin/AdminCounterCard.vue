@@ -13,6 +13,7 @@ const counter = computed(() => props.state?.counter ?? null);
 const labelDraft = ref('');
 const valueDraft = ref('');
 const busy = ref(false);
+const showSettings = ref(false);
 
 const trimmedLabel = computed(() => labelDraft.value.trim());
 const canSaveLabel = computed(() => Boolean(props.state) && !busy.value && trimmedLabel.value.length > 0);
@@ -110,8 +111,23 @@ const step = (delta: number) => {
         </div>
       </div>
 
-      <!-- Правая колонка: подпись, точное число, сброс и скрытие -->
-      <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-sm text-muted">
+          На <code>scene</code> и <code>chatting</code>. В чате: <code>!count</code>, <code>!count+</code> и <code>!count-</code>.
+        </p>
+        <UButton
+          color="neutral"
+          variant="ghost"
+          size="md"
+          :icon="showSettings ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+          @click="showSettings = !showSettings"
+        >
+          {{ showSettings ? 'Скрыть настройки' : 'Настройки' }}
+        </UButton>
+      </div>
+
+      <!-- Подпись, точное число, сброс и скрытие -->
+      <div v-show="showSettings" class="flex flex-col gap-3 border-t border-default pt-3">
         <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,12rem)]">
           <UFormField label="Подпись">
             <div class="flex items-center gap-2">
@@ -162,33 +178,27 @@ const step = (delta: number) => {
           </UFormField>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-sm text-muted">
-            На <code>scene</code> и <code>chatting</code>. В чате: <code>!count</code>, <code>!count+</code> и <code>!count-</code>.
-          </p>
-
-          <div class="flex shrink-0 flex-wrap gap-2">
-            <UButton
-              size="lg"
-              color="neutral"
-              variant="subtle"
-              icon="i-lucide-rotate-ccw"
-              :disabled="!state || busy || !counter || counter.value === 0"
-              @click="send({ action: 'reset' }, 'Счётчик сброшен на 0')"
-            >
-              Сброс
-            </UButton>
-            <UButton
-              size="lg"
-              color="error"
-              variant="soft"
-              icon="i-lucide-eye-off"
-              :disabled="!state || busy || !counter"
-              @click="send({ action: 'clear' }, 'Счётчик скрыт')"
-            >
-              Скрыть
-            </UButton>
-          </div>
+        <div class="flex flex-wrap gap-2">
+          <UButton
+            size="lg"
+            color="neutral"
+            variant="subtle"
+            icon="i-lucide-rotate-ccw"
+            :disabled="!state || busy || !counter || counter.value === 0"
+            @click="send({ action: 'reset' }, 'Счётчик сброшен на 0')"
+          >
+            Сброс
+          </UButton>
+          <UButton
+            size="lg"
+            color="error"
+            variant="soft"
+            icon="i-lucide-eye-off"
+            :disabled="!state || busy || !counter"
+            @click="send({ action: 'clear' }, 'Счётчик скрыт')"
+          >
+            Скрыть
+          </UButton>
         </div>
       </div>
     </div>

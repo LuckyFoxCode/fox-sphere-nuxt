@@ -95,11 +95,11 @@ onBeforeUnmount(() => {
       />
       <AdminWidgetsCard :states="widgets" @changed="loadSettings" />
     </div>
-    <div v-else-if="tab === 'bot'" class="grid items-start gap-4 lg:grid-cols-2">
+    <div v-else-if="tab === 'bot'" class="grid gap-4 lg:grid-cols-2 *:h-full">
       <AdminLanguageCard :current="settings?.botLang ?? null" @changed="loadSettings" />
       <AdminConnectionsCard :accounts="settings?.accounts ?? []" :state="state" :problem="botProblem" />
     </div>
-    <div v-else class="grid items-start gap-4 lg:grid-cols-2">
+    <div v-else class="grid gap-4 lg:grid-cols-2 *:h-full">
       <AdminPaletteCard />
       <AdminBackupCard />
     </div>
