@@ -1,7 +1,7 @@
 import type { SiteText } from './ru';
 
 export const en: SiteText = {
-  nav: { home: 'Home', commands: 'Commands', games: 'Games', heroes: 'Heroes', economy: 'Economy', viewers: 'Viewers' },
+  nav: { home: 'Home', commands: 'Commands', games: 'Games', heroes: 'Heroes', achievements: 'Achievements', economy: 'Economy', viewers: 'Viewers' },
   header: {
     homeAria: 'Fox Sphere, home',
     sections: 'Sections',
@@ -252,6 +252,31 @@ export const en: SiteText = {
     next: 'Next: {label}',
     progress: '{value} of {next} {unit}',
     squadTier: 'heroes {heroes}, floor {floor}',
+  },
+  achievementsCatalog: {
+    title: 'Achievements & ranks',
+    subtitle: 'The full pool of channel achievements with every tier and threshold — no login or profile needed.',
+    tabs: { achievements: 'Achievements', ranks: 'Level ranks' },
+    stats: { categories: 'Categories', tiers: 'Total tiers', rarities: 'Rarities', ranks: 'Level ranks' },
+    filterAll: 'All',
+    filterAria: 'Achievement group',
+    groups: {
+      roulette: 'Roulette & streaks',
+      tower: 'Tower & heroes',
+      duels: 'Duels & bot',
+      raidBoss: 'Raid bosses',
+    },
+    tiersCount: ['{n} tier', '{n} tiers'],
+    ownAlertHint: 'dedicated stream alert',
+    futureTier: 'future heroes',
+    rarityLegend: 'Rarity scale:',
+    ranksTitle: 'Account level ranks',
+    ranksSubtitle: 'Rank titles and medals grow with your viewer level earned from chat messages and watching streams.',
+    specialRanksTitle: 'Special ranks',
+    levelRange: 'Lvl {min}–{max}',
+    levelFrom: 'Lvl {min}+',
+    specialBroadcaster: 'Channel broadcaster',
+    specialBot: 'Channel bot',
   },
   heroCards: {
     title: 'Heroes',

@@ -19,6 +19,25 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.28.0',
+    date: '2026-12-23',
+    title: {
+      ru: 'Публичный каталог ачивок и рангов',
+      en: 'Public achievements & ranks catalog',
+      uk: 'Публічний каталог досягнень і рангів',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлена страница /achievements со всеми 23 категориями ачивок, ступенями, порогами и отдельной вкладкой «Ранги уровней».',
+          en: 'Added the /achievements page showcasing all 23 achievement categories with every tier and threshold, plus a separate Level ranks tab.',
+          uk: 'Додано сторінку /achievements з усіма 23 категоріями досягнень, ступенями, порогами та окремою вкладкою «Ранги рівнів».',
+        },
+      },
+    ],
+  },
+  {
     version: '0.27.0',
     date: '2026-12-22',
     title: {

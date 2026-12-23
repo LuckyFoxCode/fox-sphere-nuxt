@@ -1,7 +1,7 @@
 // Тексты сайта для зрителей, русский — основной язык: новые ключи сначала сюда, потом в en.ts и uk.ts.
 // Склоняемые слова — массивы форм (см. `plural` в shared/siteLocale.ts), подстановки — `{имя}`.
 export const ru = {
-  nav: { home: 'Главная', commands: 'Команды', games: 'Игры', heroes: 'Герои', economy: 'Экономика', viewers: 'Зрители' },
+  nav: { home: 'Главная', commands: 'Команды', games: 'Игры', heroes: 'Герои', achievements: 'Ачивки', economy: 'Экономика', viewers: 'Зрители' },
   header: {
     homeAria: 'Fox Sphere, главная',
     sections: 'Разделы',
@@ -252,6 +252,31 @@ export const ru = {
     next: 'Дальше: {label}',
     progress: '{value} из {next} {unit}',
     squadTier: 'герои {heroes}, этаж {floor}',
+  },
+  achievementsCatalog: {
+    title: 'Ачивки и ранги',
+    subtitle: 'Весь пул ачивок канала со всеми ступенями и порогами — открывать профиль не нужно.',
+    tabs: { achievements: 'Ачивки', ranks: 'Ранги уровней' },
+    stats: { categories: 'Категорий', tiers: 'Всего ступеней', rarities: 'Редкостей', ranks: 'Рангов уровней' },
+    filterAll: 'Все',
+    filterAria: 'Группа ачивок',
+    groups: {
+      roulette: 'Рулетка и стрики',
+      tower: 'Башня и герои',
+      duels: 'Дуэли и бот',
+      raidBoss: 'Рейд-боссы',
+    },
+    tiersCount: ['{n} ступень', '{n} ступени', '{n} ступеней'],
+    ownAlertHint: 'свой алерт в эфире',
+    futureTier: 'будущие герои',
+    rarityLegend: 'Шкала редкости:',
+    ranksTitle: 'Ранги уровней аккаунта',
+    ranksSubtitle: 'Звание и медаль растут с общим уровнем зрителя за сообщения и просмотры стримов.',
+    specialRanksTitle: 'Особые ранги',
+    levelRange: 'Ур. {min}–{max}',
+    levelFrom: 'Ур. {min}+',
+    specialBroadcaster: 'Стример канала',
+    specialBot: 'Бот канала',
   },
   heroCards: {
     title: 'Герои',
