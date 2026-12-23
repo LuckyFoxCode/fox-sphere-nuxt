@@ -1,7 +1,7 @@
 import type { SiteText } from './ru';
 
 export const uk: SiteText = {
-  nav: { home: 'Головна', commands: 'Команди', games: 'Ігри', heroes: 'Герої', economy: 'Економіка', viewers: 'Глядачі' },
+  nav: { home: 'Головна', commands: 'Команди', games: 'Ігри', heroes: 'Герої', achievements: 'Досягнення', economy: 'Економіка', viewers: 'Глядачі' },
   header: {
     homeAria: 'Fox Sphere, головна',
     sections: 'Розділи',
@@ -252,6 +252,31 @@ export const uk: SiteText = {
     next: 'Далі: {label}',
     progress: '{value} з {next} {unit}',
     squadTier: 'герої {heroes}, поверх {floor}',
+  },
+  achievementsCatalog: {
+    title: 'Досягнення та ранги',
+    subtitle: 'Увесь пул досягнень каналу з усіма ступенями й порогами — заходити у профіль не потрібно.',
+    tabs: { achievements: 'Досягнення', ranks: 'Ранги рівнів' },
+    stats: { categories: 'Категорій', tiers: 'Усього ступенів', rarities: 'Рідкостей', ranks: 'Рангів рівнів' },
+    filterAll: 'Усі',
+    filterAria: 'Група досягнень',
+    groups: {
+      roulette: 'Рулетка та стріки',
+      tower: 'Вежа та герої',
+      duels: 'Дуелі та бот',
+      raidBoss: 'Рейд-боси',
+    },
+    tiersCount: ['{n} ступінь', '{n} ступені', '{n} ступенів'],
+    ownAlertHint: 'окремий алерт в ефірі',
+    futureTier: 'майбутні герої',
+    rarityLegend: 'Шкала рідкості:',
+    ranksTitle: 'Ранги рівнів акаунта',
+    ranksSubtitle: 'Звання й медаль зростають разом із загальним рівнем глядача за повідомлення та перегляди стрімів.',
+    specialRanksTitle: 'Особливі ранги',
+    levelRange: 'Рів. {min}–{max}',
+    levelFrom: 'Рів. {min}+',
+    specialBroadcaster: 'Стример каналу',
+    specialBot: 'Бот каналу',
   },
   heroCards: {
     title: 'Герої',

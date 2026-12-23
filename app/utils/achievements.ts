@@ -1,5 +1,6 @@
 // Оформление ачивок: пять ступеней редкости берут цвета карточек рулетки (app/utils/roulette/rarity.ts),
 // чтобы значок и приз одной редкости читались одинаково.
+import { ACHIEVEMENT_CATEGORIES, type AchievementCategory } from '#shared/achievements';
 import type { RouletteRarity } from '#shared/roulette';
 import { RARITY_STYLES } from '~/utils/roulette/rarity';
 
@@ -11,6 +12,40 @@ export const achievementAccent = (rarity: number): string =>
 // Пятая ступень у ачивок называется mythic: «jackpot» остаётся именем редкости приза рулетки
 export const achievementRarityLabel = (rarity: number): string =>
   rarity >= 5 ? 'mythic' : RARITY_STYLES[ACHIEVEMENT_RARITIES[Math.min(Math.max(rarity, 1), 5) - 1]!].label;
+
+export type AchievementGroupId = 'roulette' | 'tower' | 'duels' | 'raidBoss';
+
+export interface AchievementGroupDefinition {
+  id: AchievementGroupId;
+  icon: string;
+  ids: readonly string[];
+}
+
+// Смысловая группировка всех 23 категорий для публичного каталога /achievements
+export const ACHIEVEMENT_GROUPS: readonly AchievementGroupDefinition[] = [
+  { id: 'roulette', icon: 'i-lucide-dices', ids: ['jackpot', 'prize1000', 'prize500', 'spins', 'watch-streak', 'golden-beer'] },
+  { id: 'tower', icon: 'i-lucide-castle', ids: ['tower-floor', 'tower-boss', 'hero-level', 'tower-squad'] },
+  { id: 'duels', icon: 'i-lucide-swords', ids: ['duel-wins', 'duels-played', 'duel-stronger', 'bot-wins', 'bot-streak'] },
+  {
+    id: 'raidBoss',
+    icon: 'i-lucide-skull',
+    ids: ['boss-fights', 'boss-wins', 'boss-first', 'boss-last-hit', 'boss-mvp', 'boss-summoner', 'boss-crit', 'boss-squad'],
+  },
+];
+
+export const groupedAchievements = (
+  categories: readonly AchievementCategory[] = ACHIEVEMENT_CATEGORIES,
+): { id: AchievementGroupId; icon: string; items: AchievementCategory[] }[] => {
+  const byId = new Map(categories.map((category) => [category.id, category]));
+  return ACHIEVEMENT_GROUPS.map((group) => ({
+    id: group.id,
+    icon: group.icon,
+    items: group.ids.flatMap((id) => {
+      const category = byId.get(id);
+      return category ? [category] : [];
+    }),
+  }));
+};
 
 // Оправа значка: у категорий отсюда своя форма, фон и движение (AchievementGem.vue), остальные рисуются круглой медалью
 export type AchievementFrame =
