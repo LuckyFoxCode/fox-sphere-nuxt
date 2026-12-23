@@ -19,6 +19,25 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.30.0',
+    date: '2026-12-24',
+    title: {
+      ru: 'Карточки-подсказки на оверлее',
+      en: 'Overlay tip cards',
+      uk: 'Картки-підказки на оверлеї',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'На сцену стрима добавлены вариативные карточки-подсказки Fox Glass: команды (!tower, !duel, !spin, !fish, !profile), портреты героев и боссов, живые цифры канала и ссылка на сайт (!site).',
+          en: 'Added rotating Fox Glass tip cards to the stream overlay featuring chat commands (!tower, !duel, !spin, !fish, !profile), hero and boss spotlights, live channel figures, and the site guide (!site).',
+          uk: 'На сцену стріму додано варіативні картки-підказки Fox Glass: команди (!tower, !duel, !spin, !fish, !profile), портрети героїв і босів, живі цифри каналу та посилання на сайт (!site).',
+        },
+      },
+    ],
+  },
+  {
     version: '0.29.0',
     date: '2026-12-23',
     title: {

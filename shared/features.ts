@@ -44,6 +44,7 @@ export const FEATURES = {
   'widget:counter': { stage: 'beta', since: '0.27.0' },
   'site-achievements': { stage: 'beta', since: '0.28.0' },
   'site-guide': { stage: 'beta', since: '0.29.0' },
+  'widget:tips': { stage: 'beta', since: '0.30.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;
