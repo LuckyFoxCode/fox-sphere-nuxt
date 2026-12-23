@@ -45,6 +45,13 @@ export const WIDGETS = [
     description: 'Компактный чип с подписью и числом на сценах scene и chatting (!count / !count+ / !count-).',
     enabled: true,
   },
+  {
+    id: 'tips',
+    group: 'base',
+    title: 'Подсказки эфира',
+    description: 'Вариативные карточки Fox Glass раз в 15–20 минут (команды, герои, боссы, цифры канала и сайт).',
+    enabled: true,
+  },
   { id: 'heroes', group: 'games', title: 'Герои', description: 'Герои зрителей ходят по нижнему краю.', enabled: true },
   { id: 'alerts', group: 'events', title: 'Алерты', description: 'Follow, рейды, награды и подписки снизу по центру.', enabled: true },
   { id: 'roulette', group: 'games', title: 'Рулетка', description: 'Лента призов и экран джекпота по команде !spin.', enabled: true },

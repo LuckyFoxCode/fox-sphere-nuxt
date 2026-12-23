@@ -5,6 +5,7 @@ export const SITE_NAV = [
   { id: 'commands', to: '/commands', icon: 'i-lucide-terminal' },
   { id: 'games', to: '/games', icon: 'i-lucide-gamepad-2' },
   { id: 'heroes', to: '/heroes', icon: 'i-lucide-swords' },
+  { id: 'achievements', to: '/achievements', icon: 'i-lucide-award' },
   { id: 'economy', to: '/economy', icon: 'i-lucide-coins' },
   { id: 'viewers', to: '/viewers', icon: 'i-lucide-users' },
 ] as const;

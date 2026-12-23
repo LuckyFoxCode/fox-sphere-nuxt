@@ -99,6 +99,7 @@ onBeforeUnmount(() => {
     <ShopWidget v-if="widgets.on('shop')" />
     <TowerWidget v-if="widgets.on('tower')" />
     <RaidBossWidget v-if="widgets.on('raidboss')" />
+    <TipsWidget v-if="widgets.on('tips')" />
 
     <div v-if="widgets.on('alerts')" class="absolute bottom-48 left-1/2 -translate-x-1/2">
       <AlertWidget />

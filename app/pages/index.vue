@@ -45,6 +45,20 @@ const top = computed(() => [...(viewers.value?.viewers ?? [])].sort((a, b) => b.
 
 const STEP_ICONS = ['i-lucide-message-circle', 'i-lucide-coins', 'i-lucide-swords'];
 const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star';
+
+type TeaserPart = { text: string; to?: string };
+const guideTeaserParts = computed<TeaserPart[]>(() => {
+  const g = t.value.home.guideTeaser;
+  const tokens: Record<string, { text: string; to: string }> = {
+    '{heroes}': { text: g.heroesLink, to: '/heroes' },
+    '{tower}': { text: g.towerLink, to: '/games' },
+    '{achievements}': { text: g.achievementsLink, to: '/achievements' },
+  };
+  return g.text
+    .split(/(\{heroes\}|\{tower\}|\{achievements\})/g)
+    .filter(Boolean)
+    .map((chunk) => tokens[chunk] ?? { text: chunk });
+});
 </script>
 
 <template>
@@ -187,6 +201,44 @@ const stepIcon = (index: number): string => STEP_ICONS[index] ?? 'i-lucide-star'
         <USkeleton v-else class="h-32 w-full" />
       </UCard>
     </div>
+
+    <!-- Компактный тизер интерактивного гида /guide -->
+    <section
+      aria-labelledby="guide-teaser-title"
+      class="relative overflow-hidden rounded-2xl border border-default bg-elevated/40 p-5 sm:p-6"
+    >
+      <div class="pointer-events-none absolute -right-12 -bottom-12 size-40 rounded-full bg-primary/12 blur-3xl" aria-hidden="true" />
+      <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex min-w-0 flex-col gap-1.5">
+          <p class="flex items-center gap-1.5 font-mono text-xs font-medium text-primary">
+            <UIcon name="i-lucide-compass" class="size-3.5 shrink-0" />
+            {{ t.home.guideTeaser.eyebrow }}
+          </p>
+          <h2 id="guide-teaser-title" class="text-lg font-semibold text-highlighted">
+            {{ t.home.guideTeaser.title }}
+          </h2>
+          <p class="max-w-2xl text-sm leading-relaxed text-muted">
+            <template v-for="(part, idx) in guideTeaserParts" :key="idx">
+              <NuxtLink v-if="part.to" :to="part.to" class="text-default underline decoration-primary/60 underline-offset-2 transition-colors hover:text-primary">
+                {{ part.text }}
+              </NuxtLink>
+              <span v-else>{{ part.text }}</span>
+            </template>
+          </p>
+        </div>
+        <UButton
+          to="/guide"
+          icon="i-lucide-compass"
+          trailing-icon="i-lucide-arrow-right"
+          color="primary"
+          variant="solid"
+          size="md"
+          class="min-h-11 shrink-0 self-start sm:min-h-0 sm:self-center"
+        >
+          {{ t.home.guideTeaser.cta }}
+        </UButton>
+      </div>
+    </section>
 
     <section aria-labelledby="how-title" class="flex flex-col gap-4">
       <h2 id="how-title" class="text-xl font-semibold text-highlighted">{{ t.home.howTitle }}</h2>

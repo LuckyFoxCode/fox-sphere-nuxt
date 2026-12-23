@@ -19,6 +19,71 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.30.0',
+    date: '2026-12-24',
+    title: {
+      ru: 'Карточки-подсказки на оверлее',
+      en: 'Overlay tip cards',
+      uk: 'Картки-підказки на оверлеї',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'На сцену стрима добавлены вариативные карточки-подсказки Fox Glass: команды (!tower, !duel, !spin, !fish, !profile), портреты героев и боссов, живые цифры канала и ссылка на сайт (!site).',
+          en: 'Added rotating Fox Glass tip cards to the stream overlay featuring chat commands (!tower, !duel, !spin, !fish, !profile), hero and boss spotlights, live channel figures, and the site guide (!site).',
+          uk: 'На сцену стріму додано варіативні картки-підказки Fox Glass: команди (!tower, !duel, !spin, !fish, !profile), портрети героїв і босів, живі цифри каналу та посилання на сайт (!site).',
+        },
+      },
+    ],
+  },
+  {
+    version: '0.29.0',
+    date: '2026-12-23',
+    title: {
+      ru: 'Интерактивный гид по каналу (/guide)',
+      en: 'Interactive channel guide (/guide)',
+      uk: 'Інтерактивний гід по каналу (/guide)',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлена страница /guide — слайдер из 6 глав о героях, башне, дуэлях, экономике, баллах и зрителях с реальными спрайтами, живыми цифрами и переключением свайпом, стрелками и по #хэшу.',
+          en: 'Added /guide — a 6-chapter interactive slider covering heroes, the tower, duels, economy, points, and viewers with real sprites, live figures, swipe, arrow-key, and #hash navigation.',
+          uk: 'Додано сторінку /guide — слайдер із 6 глав про героїв, вежу, дуелі, економіку, бали та глядачів із реальними спрайтами, живими цифрами й перемиканням свайпом, стрілками та за #хешем.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'На главную страницу добавлена компактная карточка-тизер с переходом к гиду.',
+          en: 'Added a compact guide teaser card on the home page linking to /guide.',
+          uk: 'На головну сторінку додано компактну картку-тизер із переходом до гіду.',
+        },
+      },
+    ],
+  },
+  {
+    version: '0.28.0',
+    date: '2026-12-23',
+    title: {
+      ru: 'Публичный каталог ачивок и рангов',
+      en: 'Public achievements & ranks catalog',
+      uk: 'Публічний каталог досягнень і рангів',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлена страница /achievements со всеми 23 категориями ачивок, ступенями, порогами и отдельной вкладкой «Ранги уровней».',
+          en: 'Added the /achievements page showcasing all 23 achievement categories with every tier and threshold, plus a separate Level ranks tab.',
+          uk: 'Додано сторінку /achievements з усіма 23 категоріями досягнень, ступенями, порогами та окремою вкладкою «Ранги рівнів».',
+        },
+      },
+    ],
+  },
+  {
     version: '0.27.0',
     date: '2026-12-22',
     title: {
