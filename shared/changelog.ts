@@ -19,6 +19,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.29.0',
+    date: '2026-12-23',
+    title: {
+      ru: 'Интерактивный гид по каналу (/guide)',
+      en: 'Interactive channel guide (/guide)',
+      uk: 'Інтерактивний гід по каналу (/guide)',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлена страница /guide — слайдер из 6 глав о героях, башне, дуэлях, экономике, баллах и зрителях с реальными спрайтами, живыми цифрами и переключением свайпом, стрелками и по #хэшу.',
+          en: 'Added /guide — a 6-chapter interactive slider covering heroes, the tower, duels, economy, points, and viewers with real sprites, live figures, swipe, arrow-key, and #hash navigation.',
+          uk: 'Додано сторінку /guide — слайдер із 6 глав про героїв, вежу, дуелі, економіку, бали та глядачів із реальними спрайтами, живими цифрами й перемиканням свайпом, стрілками та за #хешем.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'На главную страницу добавлена компактная карточка-тизер с переходом к гиду.',
+          en: 'Added a compact guide teaser card on the home page linking to /guide.',
+          uk: 'На головну сторінку додано компактну картку-тизер із переходом до гіду.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.28.0',
     date: '2026-12-23',
     title: {
