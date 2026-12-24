@@ -126,6 +126,19 @@ export const en: SiteText = {
     coins: '{n} coins',
     levels: 'Level 1 → {n}',
     stats: { health: 'Health', attack: 'Attack', defense: 'Defense', speed: 'Speed' },
+    roles: {
+      tank: { label: 'Tank', hint: 'High health and armor — built to outlast tower bosses.' },
+      assassin: { label: 'Assassin', hint: 'High damage and speed — shreds bosses fast.' },
+      fighter: { label: 'Fighter', hint: 'Balanced attack and defense for any fight.' },
+      mage: { label: 'Mage', hint: 'Heavy hits with solid survivability.' },
+      ranger: { label: 'Ranger', hint: 'Fast, precise strikes with high agility.' },
+    },
+    access: {
+      sub: 'Twitch Sub',
+      mod: 'Moderator',
+      supermod: 'Channel Bot',
+    },
+    evolutions: '3 skins (Lv 1 / 15 / 50)',
   },
   economy: {
     title: 'Economy',

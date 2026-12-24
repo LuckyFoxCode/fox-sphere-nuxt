@@ -81,6 +81,8 @@ model ViewerHero {
   isActive  Boolean  @default(false)
   level     Int      @default(1)
   xp        Int      @default(0)
+  // Выбранная стадия скина эволюции (1, 15, 50); null — авто (максимальный открытый)
+  skinTier  Int?
   // Сколько этажей башни прошёл именно этот герой
   towerFloor Int     @default(0)
   createdAt DateTime @default(now())

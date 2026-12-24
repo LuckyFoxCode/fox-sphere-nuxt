@@ -5,7 +5,7 @@ import { getLevelRange } from '../../../shared/xp';
 import type { Viewer } from '../../../generated/prisma/client';
 import { loadAchievementCounters } from '../economy/achievements';
 import { prisma } from '../core/db';
-import { getActiveHeroId } from '../economy/heroes';
+import { getActiveHero } from '../economy/heroes';
 import type { ChatRoles } from '../economy/viewers';
 
 // Карточка профиля для оверлея. Её строят `!profile` и награда «Check My Stats»: одна карточка, один код
@@ -14,8 +14,15 @@ export const buildProfilePayload = async (
   who: { displayName: string; color: string; roles: ChatRoles },
 ): Promise<ProfileShowPayload> => {
   const { startXp, maxXp } = getLevelRange(viewer.lvl);
-  const [counters, heroId] = await Promise.all([loadAchievementCounters(viewer), getActiveHeroId(viewer.id)]);
-  const hero = await prisma.viewerHero.findUnique({ where: { viewerId_heroId: { viewerId: viewer.id, heroId } } });
+  const [counters, activeHero] = await Promise.all([
+    loadAchievementCounters(viewer),
+    getActiveHero(viewer.id, {
+      isBroadcaster: who.roles.isBroadcaster,
+      isSubscriber: who.roles.isSubscriber,
+      isMod: who.roles.isMod,
+    }),
+  ]);
+  const hero = await prisma.viewerHero.findUnique({ where: { viewerId_heroId: { viewerId: viewer.id, heroId: activeHero.heroId } } });
   const earned = resolveAchievements(counters);
   return {
     userId: viewer.twitchId,
@@ -27,8 +34,9 @@ export const buildProfilePayload = async (
     startXp,
     maxXp,
     coins: viewer.coins,
-    heroId,
-    heroLevel: hero?.level ?? 1,
+    heroId: activeHero.heroId,
+    heroLevel: hero?.level ?? activeHero.level,
+    heroSkin: activeHero.skin,
     heroXp: hero?.xp ?? 0,
     bestStreak: counters.bestStreak > 0 ? counters.bestStreak : null,
     goldenBeers: viewer.goldenBeers,

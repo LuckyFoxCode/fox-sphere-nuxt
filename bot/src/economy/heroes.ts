@@ -1,34 +1,86 @@
-// Герои зрителей: активный герой для оверлея, покупка и смена. Логика из HeroService старого fox-sphere,
-// но без каналов и без общего кэша с UserService: один канал, один процесс.
-import { DEFAULT_HERO_ID, getHeroById, type HeroDefinition } from '../../../shared/heroes';
+// Герои зрителей: активный герой для оверлея, покупка, смена, проверка ролей и выбор скина эволюции.
+import {
+  BOT_DEFAULT_HERO_ID,
+  canAccessHero,
+  DEFAULT_HERO_ID,
+  getHeroById,
+  isRoleGrantedHero,
+  resolveHeroSkinKey,
+  type HeroAccessContext,
+  type HeroDefinition,
+} from '../../../shared/heroes';
 import { fruitPrice } from '../../../shared/tower';
 import { prisma } from '../core/db';
 
-// viewerId -> активный heroId. Каждое сообщение зрителя спрашивает героя, а базу трогаем только
-// на первом; смена (`!use`) обновляет запись сама, поэтому устаревшей она не бывает.
-const activeCache = new Map<number, string>();
+export type ActiveHeroState = {
+  heroId: string;
+  level: number;
+  skinTier: number | null;
+  skin: string;
+};
 
-// Активный герой зрителя. Новичок (или зритель без активного) получает бесплатного героя:
-// запись создаётся сразу, чтобы `!use` и покупки видели его в коллекции.
-export const getActiveHeroId = async (viewerId: number): Promise<string> => {
+type CachedHero = {
+  heroId: string;
+  level: number;
+  skinTier: number | null;
+};
+
+// viewerId -> запись активного героя в БД. Каждое сообщение зрителя спрашивает героя,
+// а базу трогаем только на первом; смена (`!use`), фрукт и скин обновляют кэш сами.
+const activeCache = new Map<number, CachedHero>();
+
+export const invalidateActiveHeroCache = (viewerId: number): void => {
+  activeCache.delete(viewerId);
+};
+
+const toState = (entry: CachedHero): ActiveHeroState => ({
+  ...entry,
+  skin: resolveHeroSkinKey(entry.heroId, entry.level, entry.skinTier),
+});
+
+const loadRawActiveHero = async (viewerId: number, ctx?: HeroAccessContext): Promise<CachedHero> => {
   const cached = activeCache.get(viewerId);
   if (cached) return cached;
-  console.log(`[hero] зритель ${viewerId}: читаю героя из базы`);
 
   const active = await prisma.viewerHero.findFirst({ where: { viewerId, isActive: true } });
   if (active) {
-    activeCache.set(viewerId, active.heroId);
-    return active.heroId;
+    const entry: CachedHero = { heroId: active.heroId, level: active.level, skinTier: active.skinTier };
+    activeCache.set(viewerId, entry);
+    return entry;
   }
 
-  await prisma.viewerHero.upsert({
-    where: { viewerId_heroId: { viewerId, heroId: DEFAULT_HERO_ID } },
-    create: { viewerId, heroId: DEFAULT_HERO_ID, isActive: true },
+  const initialHeroId = ctx?.isBot ? BOT_DEFAULT_HERO_ID : DEFAULT_HERO_ID;
+  const created = await prisma.viewerHero.upsert({
+    where: { viewerId_heroId: { viewerId, heroId: initialHeroId } },
+    create: { viewerId, heroId: initialHeroId, isActive: true },
     update: { isActive: true },
   });
-  activeCache.set(viewerId, DEFAULT_HERO_ID);
-  return DEFAULT_HERO_ID;
+  const entry: CachedHero = { heroId: created.heroId, level: created.level, skinTier: created.skinTier };
+  activeCache.set(viewerId, entry);
+  return entry;
 };
+
+// Активный герой зрителя с учётом текущей подписки/роли: если подписка или модерка истекли,
+// запись в БД не трогаем (прогресс сохранён), но на оверлее и в играх откатываемся на базового героя.
+export const getActiveHero = async (viewerId: number, ctx?: HeroAccessContext): Promise<ActiveHeroState> => {
+  const entry = await loadRawActiveHero(viewerId, ctx);
+  if (ctx) {
+    const def = getHeroById(entry.heroId);
+    if (!canAccessHero(def, ctx)) {
+      const fallback = await prisma.viewerHero.upsert({
+        where: { viewerId_heroId: { viewerId, heroId: DEFAULT_HERO_ID } },
+        create: { viewerId, heroId: DEFAULT_HERO_ID, isActive: false },
+        update: {},
+      });
+      return toState({ heroId: fallback.heroId, level: fallback.level, skinTier: fallback.skinTier });
+    }
+  }
+  return toState(entry);
+};
+
+// Короткая обёртка для мест, которым нужен только id активного героя
+export const getActiveHeroId = async (viewerId: number, ctx?: HeroAccessContext): Promise<string> =>
+  (await getActiveHero(viewerId, ctx)).heroId;
 
 export type BuyHeroResult =
   | { status: 'already-owned' }
@@ -70,12 +122,12 @@ export const buyHero = (viewerId: number, hero: HeroDefinition): Promise<BuyHero
 export type BuyFruitResult =
   | { status: 'max-level' }
   | { status: 'insufficient-funds'; price: number; coins: number; shortfall: number }
-  | { status: 'eaten'; level: number; price: number; coinsAfter: number };
+  | { status: 'eaten'; level: number; price: number; coinsAfter: number; skin: string };
 
 // Фрукт роста: +1 уровень активному герою. Цена от текущего уровня, опыт внутри уровня не трогаем.
 // Списание, уровень и журнал - одной транзакцией, баланс проверяется условием в самом списании.
-export const buyFruit = (viewerId: number, heroId: string): Promise<BuyFruitResult> =>
-  prisma.$transaction(async (tx): Promise<BuyFruitResult> => {
+export const buyFruit = async (viewerId: number, heroId: string): Promise<BuyFruitResult> => {
+  const result = await prisma.$transaction(async (tx): Promise<BuyFruitResult> => {
     const row = await tx.viewerHero.findUniqueOrThrow({ where: { viewerId_heroId: { viewerId, heroId } } });
     if (row.level >= getHeroById(heroId).maxLevel) return { status: 'max-level' };
 
@@ -88,29 +140,95 @@ export const buyFruit = (viewerId: number, heroId: string): Promise<BuyFruitResu
       const viewer = await tx.viewer.findUniqueOrThrow({ where: { id: viewerId } });
       return { status: 'insufficient-funds', price, coins: viewer.coins, shortfall: price - viewer.coins };
     }
+    const nextLevel = row.level + 1;
     await tx.coinHistory.create({
-      data: { viewerId, amount: -price, reason: 'FRUIT_PURCHASE', details: `Fruit: ${heroId} ${row.level} -> ${row.level + 1}` },
+      data: { viewerId, amount: -price, reason: 'FRUIT_PURCHASE', details: `Fruit: ${heroId} ${row.level} -> ${nextLevel}` },
     });
-    await tx.viewerHero.update({ where: { id: row.id }, data: { level: row.level + 1 } });
+    await tx.viewerHero.update({ where: { id: row.id }, data: { level: nextLevel } });
     const viewer = await tx.viewer.findUniqueOrThrow({ where: { id: viewerId } });
-    return { status: 'eaten', level: row.level + 1, price, coinsAfter: viewer.coins };
+    return {
+      status: 'eaten',
+      level: nextLevel,
+      price,
+      coinsAfter: viewer.coins,
+      skin: resolveHeroSkinKey(heroId, nextLevel, row.skinTier),
+    };
   });
-
-export type EquipHeroResult = 'equipped' | 'not-owned' | 'already-active';
-
-// Надеть героя: он должен быть куплен. Активный ровно один, поэтому снимаем флаг с остальных
-export const equipHero = async (viewerId: number, heroId: string): Promise<EquipHeroResult> => {
-  const result = await prisma.$transaction(async (tx): Promise<EquipHeroResult> => {
-    const owned = await tx.viewerHero.findUnique({ where: { viewerId_heroId: { viewerId, heroId } } });
-    if (!owned) return 'not-owned';
-    if (owned.isActive) return 'already-active';
-
-    await tx.viewerHero.updateMany({ where: { viewerId, isActive: true }, data: { isActive: false } });
-    await tx.viewerHero.update({ where: { id: owned.id }, data: { isActive: true } });
-    return 'equipped';
-  });
-  if (result === 'equipped') activeCache.set(viewerId, heroId);
+  if (result.status === 'eaten') {
+    const cached = activeCache.get(viewerId);
+    if (cached && cached.heroId === heroId) cached.level = result.level;
+  }
   return result;
+};
+
+export type EquipHeroResult =
+  | { status: 'equipped'; skin: string }
+  | { status: 'not-owned' }
+  | { status: 'already-active' }
+  | { status: 'access-denied' };
+
+// Надеть героя: проверяем права доступа; сабские/ролевые герои и герои для стримера создаются в коллекции сами
+// (или восстанавливаются с сохранённым уровнем и прогрессом башни).
+export const equipHero = async (
+  viewerId: number,
+  heroId: string,
+  ctx?: HeroAccessContext,
+): Promise<EquipHeroResult> => {
+  const def = getHeroById(heroId);
+  if (ctx && !canAccessHero(def, ctx)) return { status: 'access-denied' };
+
+  const autoGrant = Boolean(ctx?.isBroadcaster || isRoleGrantedHero(def));
+
+  const txResult = await prisma.$transaction(
+    async (tx): Promise<{ result: EquipHeroResult; cached?: CachedHero }> => {
+      let owned = await tx.viewerHero.findUnique({ where: { viewerId_heroId: { viewerId, heroId } } });
+      if (!owned) {
+        if (!autoGrant) return { result: { status: 'not-owned' } };
+        owned = await tx.viewerHero.create({ data: { viewerId, heroId } });
+      }
+      if (owned.isActive) return { result: { status: 'already-active' } };
+
+      await tx.viewerHero.updateMany({ where: { viewerId, isActive: true }, data: { isActive: false } });
+      await tx.viewerHero.update({ where: { id: owned.id }, data: { isActive: true } });
+      const cached: CachedHero = { heroId: owned.heroId, level: owned.level, skinTier: owned.skinTier };
+      return {
+        result: { status: 'equipped', skin: resolveHeroSkinKey(owned.heroId, owned.level, owned.skinTier) },
+        cached,
+      };
+    },
+  );
+  if (txResult.cached) activeCache.set(viewerId, txResult.cached);
+  return txResult.result;
+};
+
+export type SetSkinResult =
+  | { status: 'changed'; skin: string; tier: number | null }
+  | { status: 'no-evolutions' }
+  | { status: 'locked'; needLevel: number; currentLevel: number };
+
+// Переключить скин эволюции активного героя (1, 15, 50 или null для авто)
+export const setHeroSkin = async (
+  viewerId: number,
+  heroId: string,
+  skinTier: number | null,
+): Promise<SetSkinResult> => {
+  const def = getHeroById(heroId);
+  if (!def.evolutions?.length) return { status: 'no-evolutions' };
+
+  const row = await prisma.viewerHero.findUniqueOrThrow({ where: { viewerId_heroId: { viewerId, heroId } } });
+  if (skinTier !== null && skinTier > 1 && row.level < skinTier) {
+    return { status: 'locked', needLevel: skinTier, currentLevel: row.level };
+  }
+
+  await prisma.viewerHero.update({ where: { id: row.id }, data: { skinTier } });
+  const cached = activeCache.get(viewerId);
+  if (cached && cached.heroId === heroId) cached.skinTier = skinTier;
+
+  return {
+    status: 'changed',
+    tier: skinTier,
+    skin: resolveHeroSkinKey(heroId, row.level, skinTier),
+  };
 };
 
 // Купленные герои зрителя для окна магазина (бесплатный выдаётся при первом сообщении)

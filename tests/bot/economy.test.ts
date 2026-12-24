@@ -1,7 +1,7 @@
 // Всё, что двигает монеты у бота, на настоящей (временной) SQLite: баланс и запись в журнале должны сходиться.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../bot/src/core/db';
-import { buyFruit, buyHero } from '../../bot/src/economy/heroes';
+import { buyFruit, buyHero, equipHero, getActiveHero, invalidateActiveHeroCache, setHeroSkin } from '../../bot/src/economy/heroes';
 import { exchangePointsForCoins } from '../../bot/src/economy/exchange';
 import { NotEnoughCoinsError, runSpin } from '../../bot/src/games/roulette';
 import { COIN_EXCHANGE_PACKAGES } from '../../shared/economy';
@@ -141,5 +141,63 @@ describe('runSpin', () => {
     expect(await coinsOf(viewer.id)).toBe(ROULETTE_PRICE - 1);
     expect(await history(viewer.id)).toHaveLength(0);
     expect(await prisma.systemState.count()).toBe(0);
+  });
+});
+
+describe('equipHero, роли и скины эволюции', () => {
+  it('сабскрайбер надевает Fallen King бесплатно, при потере подписки откатывается, но прогресс сохраняется', async () => {
+    const viewer = await createViewer(0);
+    expect(await equipHero(viewer.id, 'fallen-king', { isSubscriber: false })).toEqual({ status: 'access-denied' });
+    expect(await equipHero(viewer.id, 'fallen-king', { isSubscriber: true })).toEqual({
+      status: 'equipped',
+      skin: 'fallen-king',
+    });
+
+    await prisma.viewerHero.update({
+      where: { viewerId_heroId: { viewerId: viewer.id, heroId: 'fallen-king' } },
+      data: { level: 12, towerFloor: 7 },
+    });
+    invalidateActiveHeroCache(viewer.id);
+
+    // Подписка истекла: оверлей видит assassin, но запись fallen-king остаётся с уровнем 12
+    const lapsed = await getActiveHero(viewer.id, { isSubscriber: false });
+    expect(lapsed.heroId).toBe('assassin');
+
+    // Подписка вернулась: сразу возвращается fallen-king 12 уровня
+    const returned = await getActiveHero(viewer.id, { isSubscriber: true });
+    expect(returned.heroId).toBe('fallen-king');
+    expect(returned.level).toBe(12);
+    const saved = await prisma.viewerHero.findUniqueOrThrow({
+      where: { viewerId_heroId: { viewerId: viewer.id, heroId: 'fallen-king' } },
+    });
+    expect(saved.towerFloor).toBe(7);
+  });
+
+  it('стример может надеть скрытого героя и переключать открытые скины эволюции', async () => {
+    const viewer = await createViewer(0);
+    expect(await equipHero(viewer.id, 'valkyrie', { isBroadcaster: true })).toEqual({
+      status: 'equipped',
+      skin: 'valkyrie',
+    });
+    expect(await setHeroSkin(viewer.id, 'valkyrie', 15)).toEqual({
+      status: 'locked',
+      needLevel: 15,
+      currentLevel: 1,
+    });
+
+    await prisma.viewerHero.update({
+      where: { viewerId_heroId: { viewerId: viewer.id, heroId: 'valkyrie' } },
+      data: { level: 50 },
+    });
+    expect(await setHeroSkin(viewer.id, 'valkyrie', 15)).toEqual({
+      status: 'changed',
+      tier: 15,
+      skin: 'valkyrie/lv15',
+    });
+    expect(await setHeroSkin(viewer.id, 'valkyrie', null)).toEqual({
+      status: 'changed',
+      tier: null,
+      skin: 'valkyrie/lv50',
+    });
   });
 });

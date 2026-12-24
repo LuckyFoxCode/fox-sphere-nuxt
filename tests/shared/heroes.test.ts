@@ -6,11 +6,19 @@ import { FEATURES, NEW_MINOR_STEPS, STAGE_LABELS, isNewFeature } from '../../sha
 import {
   DEFAULT_HERO_ID,
   HEROES,
+  canAccessHero,
   findHeroByTerm,
   getDefaultHero,
   getHeroById,
+  getHeroSheet,
   getHeroStats,
+  getReleasedHeroes,
+  getShopHeroes,
+  getUnlockedSkinTiers,
   isKnownHeroId,
+  isRoleGrantedHero,
+  isValidHeroSkinKey,
+  resolveHeroSkinKey,
   type HeroSpriteSheet,
 } from '../../shared/heroes';
 
@@ -32,8 +40,11 @@ describe('каталог героев', () => {
     expect(getDefaultHero().price).toBe(0);
   });
 
-  it('у остальных героев цена положительная', () => {
-    for (const hero of HEROES.slice(1)) expect(hero.price).toBeGreaterThan(0);
+  it('у покупных героев цена положительная, у ролевых и сабских — 0', () => {
+    for (const hero of HEROES.slice(1)) {
+      if (hero.access === 'all') expect(hero.price, hero.id).toBeGreaterThan(0);
+      else expect(hero.price, hero.id).toBe(0);
+    }
   });
 
   it('статы и рост положительные, максимум уровня больше первого', () => {
@@ -53,7 +64,7 @@ describe('каталог героев', () => {
     }
   });
 
-  it('все картинки героя лежат в public/, в том числе листы боя', () => {
+  it('все картинки героя лежат в public/, в том числе листы боя и эволюции', () => {
     for (const hero of HEROES) {
       for (const sheet of sheetsOf(hero)) {
         expect(existsSync(resolve(root, 'public', sheet.path)), sheet.path).toBe(true);
@@ -62,7 +73,60 @@ describe('каталог героев', () => {
         const path = `public/assets/heroes/${hero.id}/${anim}.webp`;
         expect(existsSync(resolve(root, path)), path).toBe(true);
       }
+      for (const evo of hero.evolutions ?? []) {
+        for (const anim of COMBAT_ANIMS) {
+          const path = `public/assets/heroes/${hero.id}/${evo.suffix}/${anim}.webp`;
+          expect(existsSync(resolve(root, path)), path).toBe(true);
+        }
+      }
     }
+  });
+
+  it('доступ, релизы, эволюции и скины работают корректно', () => {
+    expect(getReleasedHeroes().every((h) => h.released)).toBe(true);
+    expect(getShopHeroes().every((h) => h.released && h.access === 'all')).toBe(true);
+
+    const subHero = getHeroById('fallen-king');
+    const modHero = getHeroById('ogre');
+    const botHero = getHeroById('orc');
+    const normalHero = getHeroById('assassin');
+
+    expect(isRoleGrantedHero(subHero)).toBe(true);
+    expect(isRoleGrantedHero(normalHero)).toBe(false);
+
+    expect(canAccessHero(normalHero, {})).toBe(true);
+    expect(canAccessHero(subHero, {})).toBe(false);
+    expect(canAccessHero(subHero, { isSubscriber: true })).toBe(true);
+    expect(canAccessHero(subHero, { isBroadcaster: true })).toBe(true);
+    expect(canAccessHero(modHero, {})).toBe(false);
+    expect(canAccessHero(modHero, { isMod: true })).toBe(true);
+    expect(canAccessHero(botHero, {})).toBe(false);
+    expect(canAccessHero(botHero, { isBot: true })).toBe(true);
+
+    const valkyrie = getHeroById('valkyrie');
+    expect(getUnlockedSkinTiers(valkyrie, 1)).toEqual([1]);
+    expect(getUnlockedSkinTiers(valkyrie, 15)).toEqual([1, 15]);
+    expect(getUnlockedSkinTiers(valkyrie, 50)).toEqual([1, 15, 50]);
+
+    expect(resolveHeroSkinKey('assassin', 50)).toBe('assassin');
+    expect(resolveHeroSkinKey('valkyrie', 1)).toBe('valkyrie');
+    expect(resolveHeroSkinKey('valkyrie', 15)).toBe('valkyrie/lv15');
+    expect(resolveHeroSkinKey('valkyrie', 50)).toBe('valkyrie/lv50');
+    expect(resolveHeroSkinKey('valkyrie', 50, 15)).toBe('valkyrie/lv15');
+    expect(resolveHeroSkinKey('valkyrie', 50, 1)).toBe('valkyrie');
+    // Нельзя выбрать ещё закрытый скин — откатывается на максимальный открытый
+    expect(resolveHeroSkinKey('valkyrie', 10, 50)).toBe('valkyrie');
+
+    expect(getHeroSheet(valkyrie, 'idle', 'valkyrie/lv15').path).toBe('assets/heroes/valkyrie/lv15/idle.webp');
+    expect(getHeroSheet(valkyrie, 'walking', 'valkyrie/lv50').path).toBe('assets/heroes/valkyrie/lv50/walking.webp');
+    expect(getHeroSheet(valkyrie, 'idle').path).toBe('assets/heroes/valkyrie/idle.webp');
+
+    expect(isValidHeroSkinKey('valkyrie')).toBe(true);
+    expect(isValidHeroSkinKey('valkyrie/lv15')).toBe(true);
+    expect(isValidHeroSkinKey('valkyrie/lv99')).toBe(false);
+    expect(isValidHeroSkinKey('assassin/lv15')).toBe(false);
+    expect(isValidHeroSkinKey('unknown/lv15')).toBe(false);
+    expect(isValidHeroSkinKey('valkyrie/lv15/extra')).toBe(false);
   });
 });
 
