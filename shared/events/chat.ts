@@ -27,11 +27,12 @@ export type ChatMessagePayload = {
   isAnnouncement?: boolean;
   announceColor?: ChatAnnounceColor;
   watchStreak?: { value: number; reward: number };
-  hero?: { heroId: string };
+  hero?: { heroId: string; skin?: string };
 };
 
 // Зритель надел другого героя (!use): оверлей меняет спрайт на полосе, не дожидаясь его следующего сообщения
 export type HeroChangedPayload = {
   userId: string;
   heroId: string;
+  skin?: string;
 };

@@ -18,7 +18,7 @@ import {
 } from '../../../shared/tower';
 import { watchAchievements } from '../economy/achievements';
 import { prisma } from '../core/db';
-import { getActiveHeroId } from '../economy/heroes';
+import { getActiveHeroId, invalidateActiveHeroCache } from '../economy/heroes';
 import { nextFightId } from '../core/fightId';
 import { emitEvent } from '../core/socket';
 
@@ -64,7 +64,10 @@ export const runTowerFight = async (viewerId: number): Promise<TowerOutcome> => 
       where: { id: row.id },
       data: { ...(fight.won ? { towerFloor: floor } : {}), level: grown.level, xp: grown.xp },
     });
-    if (grown.levelsGained > 0) levelUp = grown.level;
+    if (grown.levelsGained > 0) {
+      levelUp = grown.level;
+      invalidateActiveHeroCache(viewerId);
+    }
 
     if (fight.won) {
       // Монеты платятся за этаж один раз на зрителя: второй герой на уже оплаченном этаже получает только опыт

@@ -82,6 +82,14 @@ export type HeroMessages = {
   fruitMaxLevel: (name: string, hero: string) => string;
   alreadyActive: (name: string, hero: string) => string;
   equipped: (name: string, hero: string) => string;
+  // Герой доступен только по подписке или роли (не продаётся за монеты)
+  roleOnly: (name: string, hero: string, access: 'sub' | 'mod' | 'supermod', prefix: string) => string;
+  accessDenied: (name: string, hero: string, access: 'sub' | 'mod' | 'supermod') => string;
+  // Выбор скина эволюции (!use skin <1|15|50|auto>)
+  skinUsage: (name: string, prefix: string, tiers: string) => string;
+  skinNoEvolutions: (name: string, hero: string) => string;
+  skinLocked: (name: string, hero: string, needLevel: number, currentLevel: number) => string;
+  skinChanged: (name: string, hero: string, tier: number | null) => string;
   // Витрина в чат: каждый герой с ценой (0 — бесплатный)
   shop: (name: string, items: { name: string; price: number }[], prefix: string) => string;
 };

@@ -54,6 +54,8 @@ const heroStats = [
 
     <AdminTowerCard :prefix="prefix" :links="towerLinks" />
 
+    <AdminHeroReleasesCard />
+
     <div class="grid gap-4 lg:grid-cols-2 *:h-full">
       <AdminGameCard
         v-for="game in games"
@@ -75,7 +77,13 @@ const heroStats = [
             <li v-for="hero in heroes" :key="hero.id" class="flex gap-3 rounded-md border border-default p-3">
               <!-- Увеличено: на листе героя вокруг фигуры много пустого поля -->
               <div class="size-16 shrink-0 overflow-hidden">
-                <div class="size-full scale-175" :style="buildPortraitStyle(hero)" role="img" :aria-label="hero.name" />
+                <div
+                  class="size-full"
+                  :class="hero.portrait ? 'scale-165' : 'scale-125'"
+                  :style="buildPortraitStyle(hero)"
+                  role="img"
+                  :aria-label="hero.name"
+                />
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center justify-between gap-2">

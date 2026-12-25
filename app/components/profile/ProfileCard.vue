@@ -78,7 +78,9 @@ const roleAccent = computed(() => ROLE_ACCENT[role.value]);
 
 const nickColor = computed(() => ensureReadableNickColor(props.profile.color));
 const hero = computed(() => (props.profile.heroId ? getHeroById(props.profile.heroId) : null));
-const portraitStyle = computed(() => (props.profile.heroId ? buildHeroPortraitStyle(props.profile.heroId) : {}));
+const portraitStyle = computed(() =>
+  props.profile.heroId ? buildHeroPortraitStyle(props.profile.heroId, props.profile.heroSkin) : {},
+);
 
 /**
  * Четыре стата героя: знак стата и число. На тёмной карточке иконки светлые (шейд 300), как в LevelUpCard.

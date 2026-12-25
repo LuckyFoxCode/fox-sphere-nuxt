@@ -2,7 +2,7 @@
 // Интерактивный гид по каналу (/guide): 6 глав, стрелки, точки, свайп, ←/→ и #хэш-навигация.
 import { getBossById } from '#shared/bosses';
 import { COIN_EXCHANGE_PACKAGES } from '#shared/economy';
-import { HEROES } from '#shared/heroes';
+import { getShopHeroes } from '#shared/heroes';
 import { BOSS_FLOORS } from '#shared/tower';
 import type { PublicEconomy, PublicViewers } from '#shared/viewerSite';
 import { choiceProps } from '~/utils/adminUi';
@@ -361,14 +361,15 @@ const currentActions = computed<{ label: string; to: string; icon: string; prima
             >
               <div class="grid grid-cols-3 gap-2">
                 <NuxtLink
-                  v-for="hero in HEROES"
+                  v-for="hero in getShopHeroes()"
                   :key="hero.id"
                   :to="{ path: '/heroes', hash: `#${hero.id}` }"
                   class="group flex min-w-0 flex-col items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] p-2 text-center transition-colors hover:border-primary/50"
                 >
                   <div class="aspect-square w-full overflow-hidden rounded-md bg-black/30" style="contain: layout paint">
                     <div
-                      class="size-full scale-175 transition-transform duration-200 group-hover:scale-190 motion-reduce:transition-none"
+                      class="size-full transition-transform duration-200 motion-reduce:transition-none"
+                      :class="hero.portrait ? 'scale-165 group-hover:scale-180' : 'scale-125 group-hover:scale-135'"
                       :style="buildPortraitStyle(hero)"
                       aria-hidden="true"
                     />

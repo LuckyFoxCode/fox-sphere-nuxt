@@ -1,10 +1,27 @@
-// !buy hero <имя> (алиас !купить), !use hero <имя> (алиасы !надеть, !активировать) и !shop (!магазин,
-// !витрина). Каталог, цены и разбор аргументов — из старого fox-sphere. Отличия: витрина — окно на оверлее
-// (`shop:show`, в чат ничего не пишем), а смену героя оверлей узнаёт из `hero:changed`.
-import { findHeroByTerm, getHeroById, HEROES } from '../../../shared/heroes';
+// !buy hero <имя> (алиас !купить), !use hero <имя> / !use skin <1|15|50|auto> (алиасы !надеть, !активировать)
+// и !shop (!магазин, !витрина). Смену героя и скина оверлей узнаёт сразу из `hero:changed`.
+import {
+  findHeroByTerm,
+  getHeroById,
+  getReleasedHeroes,
+  getShopHeroes,
+  isHeroReleased,
+  isRoleGrantedHero,
+  type HeroAccessContext,
+  type HeroReleaseOverrides,
+} from '../../../shared/heroes';
 import { codeCommand } from '../../../shared/commands';
+import { config } from '../core/config';
 import { watchAchievements } from '../economy/achievements';
-import { buyFruit, buyHero, equipHero, getActiveHeroId, listOwnedHeroIds } from '../economy/heroes';
+import {
+  buyFruit,
+  buyHero,
+  equipHero,
+  getActiveHero,
+  getHeroReleases,
+  listOwnedHeroIds,
+  setHeroSkin,
+} from '../economy/heroes';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
 import type { CommandRegistry } from './registry';
@@ -13,48 +30,64 @@ const BUY_COOLDOWN_MS = 5000;
 const USE_COOLDOWN_MS = 5000;
 const SHOP_COOLDOWN_MS = 30_000;
 
-// Категории, которые называют героя; `!buy hero tug` и `!buy герой tug`. Единственная пока категория
-// `!buy fruit`: фрукт роста активному герою, без названия
 const FRUIT_WORDS: ReadonlySet<string> = new Set(['fruit', 'фрукт']);
-
 const HERO_CATEGORIES: ReadonlySet<string> = new Set(['hero', 'герой']);
+const SKIN_CATEGORIES: ReadonlySet<string> = new Set(['skin', 'скин', 'скін']);
+const AUTO_WORDS: ReadonlySet<string> = new Set(['auto', 'авто', 'max', 'макс']);
 
-// «hero big robber» → категория «hero», название «big robber»; null — аргументов не хватает
+// «hero chief goblin» → категория «hero», название «chief goblin»; null — аргументов не хватает
 const parseItemArgs = (args: readonly string[]): { category: string; term: string } | null => {
   const [category, ...rest] = args.map((arg) => arg.trim()).filter((arg) => arg.length > 0);
   if (!category || rest.length === 0) return null;
   return { category: category.toLowerCase(), term: rest.join(' ').toLowerCase() };
 };
 
-const heroNames = (): string => HEROES.map((hero) => hero.name).join(', ');
+const buyableHeroNames = (releases: HeroReleaseOverrides): string =>
+  getShopHeroes(releases).map((hero) => hero.name).join(', ');
+const visibleHeroNames = (releases: HeroReleaseOverrides): string =>
+  getReleasedHeroes(releases).map((hero) => hero.name).join(', ');
+
+const accessOf = (
+  twitchId: string,
+  roles: { isBroadcaster: boolean; isSubscriber: boolean; isMod: boolean },
+): HeroAccessContext => ({
+  isBroadcaster: roles.isBroadcaster,
+  isSubscriber: roles.isSubscriber,
+  isMod: roles.isMod,
+  isBot: config.botId !== '' && twitchId === config.botId,
+});
 
 export const registerHeroCommands = (registry: CommandRegistry, prefix: string): void => {
   registry.register({
     ...codeCommand('buy'),
     cooldownMs: BUY_COOLDOWN_MS,
-    run: async ({ viewer, displayName, args, reply, releaseCooldown }) => {
+    run: async ({ viewer, displayName, roles, args, reply, releaseCooldown }) => {
       const t = messages().hero;
+      const access = accessOf(viewer.twitchId, roles);
 
       if (FRUIT_WORDS.has((args[0] ?? '').trim().toLowerCase())) {
-        const heroId = await getActiveHeroId(viewer.id);
-        const heroName = getHeroById(heroId).name;
+        const active = await getActiveHero(viewer.id, access);
+        const heroName = getHeroById(active.heroId).name;
         const checkAchievements = await watchAchievements({
           viewerId: viewer.id,
           twitchId: viewer.twitchId,
           username: displayName,
         });
-        const fruit = await buyFruit(viewer.id, heroId);
+        const fruit = await buyFruit(viewer.id, active.heroId);
         if (fruit.status === 'eaten') {
           emitEvent('hero:level-up', {
             userId: viewer.twitchId,
             username: displayName,
-            heroId,
+            heroId: active.heroId,
             fromLevel: fruit.level - 1,
             newLevel: fruit.level,
           });
-          // Ачивка «уровень героя» после алерта повышения: очередь покажет их друг за другом
+          // Если уровень открыл новую стадию эволюции — сразу обновляем спрайт на полосе
+          if (fruit.skin !== active.skin) {
+            emitEvent('hero:changed', { userId: viewer.twitchId, heroId: active.heroId, skin: fruit.skin });
+          }
           await checkAchievements();
-          console.log(`[hero] ${displayName}: фрукт ${heroId} -> ${fruit.level} за ${fruit.price}`);
+          console.log(`[hero] ${displayName}: фрукт ${active.heroId} -> ${fruit.level} за ${fruit.price}`);
           await reply(t.fruitBought(displayName, heroName, fruit.level, fruit.price, fruit.coinsAfter));
         } else {
           releaseCooldown();
@@ -74,11 +107,17 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
         return;
       }
 
-      // `findHeroByTerm`, не `getHeroById`: тот на опечатку отдал бы героя по умолчанию
+      const releases = await getHeroReleases();
       const hero = findHeroByTerm(parsed.term);
-      if (!hero) {
+      if (!hero || (!isHeroReleased(hero, releases) && !roles.isBroadcaster)) {
         releaseCooldown();
-        await reply(t.unknown(displayName, heroNames()));
+        await reply(t.unknown(displayName, buyableHeroNames(releases)));
+        return;
+      }
+
+      if (isRoleGrantedHero(hero)) {
+        releaseCooldown();
+        await reply(t.roleOnly(displayName, hero.name, hero.access as 'sub' | 'mod' | 'supermod', prefix));
         return;
       }
 
@@ -99,33 +138,107 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
   registry.register({
     ...codeCommand('use'),
     cooldownMs: USE_COOLDOWN_MS,
-    run: async ({ viewer, displayName, args, reply, releaseCooldown }) => {
+    run: async ({ viewer, displayName, roles, args, reply, releaseCooldown }) => {
       const t = messages().hero;
+      const access = accessOf(viewer.twitchId, roles);
       const parsed = parseItemArgs(args);
-      if (!parsed || !HERO_CATEGORIES.has(parsed.category)) {
+
+      if (!parsed) {
         releaseCooldown();
         await reply(t.useUsage(displayName, prefix));
         return;
       }
 
-      const hero = findHeroByTerm(parsed.term);
-      if (!hero) {
-        releaseCooldown();
-        await reply(t.unknown(displayName, heroNames()));
+      // Переключение скина эволюции активного героя: `!use skin 1|2|3|auto` (также принимает уровни 15/50)
+      if (SKIN_CATEGORIES.has(parsed.category)) {
+        const active = await getActiveHero(viewer.id, access);
+        const def = getHeroById(active.heroId);
+        if (!def.evolutions?.length) {
+          releaseCooldown();
+          await reply(t.skinNoEvolutions(displayName, def.name));
+          return;
+        }
+        // Индекс 1 -> базовый (ур. 1), 2 -> evolutions[0] (ур. 15), 3 -> evolutions[1] (ур. 50)
+        const stageTiers = [1, ...def.evolutions.map((evo) => evo.minLevel)];
+        const stageLabels = stageTiers.map((_, idx) => String(idx + 1)).join('|');
+        let nextTier: number | null;
+        let displayStage: number | null = null;
+
+        if (AUTO_WORDS.has(parsed.term)) {
+          nextTier = null;
+        } else {
+          const num = Number.parseInt(parsed.term, 10);
+          if (!Number.isInteger(num)) {
+            releaseCooldown();
+            await reply(t.skinUsage(displayName, prefix, stageLabels));
+            return;
+          }
+          if (num >= 1 && num <= stageTiers.length) {
+            nextTier = stageTiers[num - 1]!;
+            displayStage = num;
+          } else {
+            const matchedIndex = stageTiers.indexOf(num);
+            if (matchedIndex === -1) {
+              releaseCooldown();
+              await reply(t.skinUsage(displayName, prefix, stageLabels));
+              return;
+            }
+            nextTier = num;
+            displayStage = matchedIndex + 1;
+          }
+        }
+
+        const skinResult = await setHeroSkin(viewer.id, active.heroId, nextTier);
+        if (skinResult.status === 'no-evolutions') {
+          releaseCooldown();
+          await reply(t.skinNoEvolutions(displayName, def.name));
+        } else if (skinResult.status === 'locked') {
+          releaseCooldown();
+          await reply(t.skinLocked(displayName, def.name, skinResult.needLevel, skinResult.currentLevel));
+        } else {
+          emitEvent('hero:changed', { userId: viewer.twitchId, heroId: active.heroId, skin: skinResult.skin });
+          await reply(t.skinChanged(displayName, def.name, displayStage));
+        }
         return;
       }
 
-      const result = await equipHero(viewer.id, hero.id);
-      if (result === 'not-owned') {
+      if (!HERO_CATEGORIES.has(parsed.category)) {
+        releaseCooldown();
+        await reply(t.useUsage(displayName, prefix));
+        return;
+      }
+
+      const releases = await getHeroReleases();
+      const hero = findHeroByTerm(parsed.term);
+      if (!hero) {
+        releaseCooldown();
+        await reply(t.unknown(displayName, visibleHeroNames(releases)));
+        return;
+      }
+
+      // Скрытых героев нельзя «подсмотреть» перебором, если это не стример и героя нет в коллекции зрителя
+      if (!isHeroReleased(hero, releases) && !roles.isBroadcaster) {
+        const owned = await listOwnedHeroIds(viewer.id);
+        if (!owned.includes(hero.id)) {
+          releaseCooldown();
+          await reply(t.unknown(displayName, visibleHeroNames(releases)));
+          return;
+        }
+      }
+
+      const result = await equipHero(viewer.id, hero.id, access);
+      if (result.status === 'access-denied') {
+        releaseCooldown();
+        await reply(t.accessDenied(displayName, hero.name, hero.access as 'sub' | 'mod' | 'supermod'));
+      } else if (result.status === 'not-owned') {
         releaseCooldown();
         await reply(t.notOwned(displayName, hero.name, prefix));
-      } else if (result === 'already-active') {
+      } else if (result.status === 'already-active') {
         releaseCooldown();
         await reply(t.alreadyActive(displayName, hero.name));
       } else {
-        console.log(`[hero] ${displayName}: надел ${hero.id}`);
-        // До ответа в чат: спрайт меняется сразу, а следующее сообщение уже придёт с новым героем
-        emitEvent('hero:changed', { userId: viewer.twitchId, heroId: hero.id });
+        console.log(`[hero] ${displayName}: надел ${hero.id} (${result.skin})`);
+        emitEvent('hero:changed', { userId: viewer.twitchId, heroId: hero.id, skin: result.skin });
         await reply(t.equipped(displayName, hero.name));
       }
     },
@@ -134,17 +247,21 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
   registry.register({
     ...codeCommand('shop'),
     cooldownMs: SHOP_COOLDOWN_MS,
-    // Кулдаун на зрителя: окно личное (баланс и коллекция), а очередь на оверлее не даст им наложиться
-    run: async ({ viewer, displayName }) => {
-      // Окно на оверлее вместо текста в чат: цены берёт сам оверлей из каталога, от зрителя нужны баланс и коллекция
-      const [ownedHeroIds, activeHeroId] = await Promise.all([listOwnedHeroIds(viewer.id), getActiveHeroId(viewer.id)]);
+    run: async ({ viewer, displayName, roles }) => {
+      const access = accessOf(viewer.twitchId, roles);
+      const [ownedHeroIds, active, releases] = await Promise.all([
+        listOwnedHeroIds(viewer.id),
+        getActiveHero(viewer.id, access),
+        getHeroReleases(),
+      ]);
       emitEvent('shop:show', {
         userId: viewer.twitchId,
         displayName,
         coins: viewer.coins,
         ownedHeroIds,
-        activeHeroId,
+        activeHeroId: active.heroId,
         prefix,
+        shopHeroIds: getShopHeroes(releases).map((hero) => hero.id),
       });
     },
   });

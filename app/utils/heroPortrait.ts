@@ -1,8 +1,9 @@
-// Круглое превью героя в карточках: первый кадр листа «вид спереди» (portrait), без него — первый кадр idle.
-import { getHeroById, type HeroDefinition } from '#shared/heroes';
+// Круглое превью героя в карточках: для эволюционного скина берётся первый кадр idle нужной стадии,
+// иначе «вид спереди» (portrait), а без него — первый кадр idle.
+import { getHeroById, getHeroSheet, type HeroDefinition } from '#shared/heroes';
 
-export const buildPortraitStyle = (hero: HeroDefinition): Record<string, string> => {
-  const sheet = hero.portrait ?? hero.idle;
+export const buildPortraitStyle = (hero: HeroDefinition, skinKey?: string | null): Record<string, string> => {
+  const sheet = skinKey && skinKey !== hero.id ? getHeroSheet(hero, 'idle', skinKey) : (hero.portrait ?? hero.idle);
   return {
     backgroundImage: `url('/${sheet.path}')`,
     backgroundSize: `${sheet.columns * 100}% ${sheet.rows * 100}%`,
@@ -11,5 +12,5 @@ export const buildPortraitStyle = (hero: HeroDefinition): Record<string, string>
   };
 };
 
-export const buildHeroPortraitStyle = (heroId: string): Record<string, string> =>
-  buildPortraitStyle(getHeroById(heroId));
+export const buildHeroPortraitStyle = (heroId: string, skinKey?: string | null): Record<string, string> =>
+  buildPortraitStyle(getHeroById(heroId), skinKey);

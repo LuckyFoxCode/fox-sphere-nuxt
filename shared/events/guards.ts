@@ -1,4 +1,4 @@
-import { isKnownHeroId } from '../heroes';
+import { isKnownHeroId, isValidHeroSkinKey } from '../heroes';
 import { LANGS } from '../i18n';
 import { LOTTERY_CONFIG, LOTTERY_ENTRIES_MAX } from '../lottery';
 import { PIVO_TIER_THRESHOLDS } from '../pivo';
@@ -139,7 +139,8 @@ export const isChatMessagePayload = (value: unknown): value is ChatMessagePayloa
     if (
       !isRecord(value.hero) ||
       typeof value.hero.heroId !== 'string' ||
-      !isKnownHeroId(value.hero.heroId)
+      !isKnownHeroId(value.hero.heroId) ||
+      (value.hero.skin !== undefined && (typeof value.hero.skin !== 'string' || !isValidHeroSkinKey(value.hero.skin)))
     ) {
       return false;
     }
@@ -151,7 +152,8 @@ export const isHeroChangedPayload = (value: unknown): value is HeroChangedPayloa
   isRecord(value) &&
   isNonEmptyString(value.userId) &&
   typeof value.heroId === 'string' &&
-  isKnownHeroId(value.heroId);
+  isKnownHeroId(value.heroId) &&
+  (value.skin === undefined || (typeof value.skin === 'string' && isValidHeroSkinKey(value.skin)));
 
 export const isFollowPayload = (value: unknown): value is FollowPayload =>
   isRecord(value) && isNonEmptyString(value.userId) && isNonEmptyString(value.username);

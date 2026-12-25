@@ -22,6 +22,8 @@ export type ShopShowPayload = {
   ownedHeroIds: string[];
   activeHeroId: string | null;
   prefix: string;
+  // Открытые покупные герои на момент команды (с учётом тумблеров админки)
+  shopHeroIds?: string[];
 };
 
 // Карточка лидерборда за награду «Flex Leaderboard»: топ по XP и строка активировавшего, если он вне топа.
@@ -55,6 +57,7 @@ export type ProfileShowPayload = {
   // Активный герой и его уровень: null, если зрителю герой не определён
   heroId: string | null;
   heroLevel: number | null;
+  heroSkin?: string | null;
   // Опыт героя внутри текущего уровня (до `heroXpToNext(heroLevel)`); null, если героя нет
   heroXp?: number | null;
   // Лучший стрик просмотров; null, если ни одной награды за стрик ещё не было

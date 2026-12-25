@@ -98,6 +98,18 @@ export const en: BotMessages = {
     notOwned: (name, hero, prefix) => `@${name}, you don't own ${hero} yet: ${prefix}buy hero ${hero.toLowerCase()}`,
     alreadyActive: (name, hero) => `@${name}, ${hero} is already your hero`,
     equipped: (name, hero) => `⚔️ @${name} now plays as ${hero}`,
+    roleOnly: (name, hero, access, prefix) =>
+      `@${name}, ${hero} is not for sale — it's free for ${access === 'sub' ? 'Twitch subscribers' : access === 'mod' ? 'moderators' : 'the channel bot'}. Equip: ${prefix}use hero ${hero.toLowerCase()}`,
+    accessDenied: (name, hero, access) =>
+      `@${name}, ${hero} is only available for ${access === 'sub' ? 'Twitch subscribers' : access === 'mod' ? 'moderators' : 'the channel bot'}`,
+    skinUsage: (name, prefix, tiers) => `@${name}, type: ${prefix}use skin <${tiers}|auto>`,
+    skinNoEvolutions: (name, hero) => `@${name}, ${hero} has no evolution skins`,
+    skinLocked: (name, hero, needLevel, currentLevel) =>
+      `@${name}, the level ${needLevel} skin for ${hero} is locked (current level: ${currentLevel})`,
+    skinChanged: (name, hero, stage) =>
+      stage === null
+        ? `✨ @${name}: ${hero} skin set to auto (highest unlocked)`
+        : `✨ @${name}: equipped skin #${stage} for ${hero}`,
     shop: (name, items, prefix) =>
       `🛒 @${name}, heroes: ${items.map((item) => `${item.name} — ${item.price === 0 ? 'free' : item.price}`).join(', ')}. Buy: ${prefix}buy hero <name>`,
   },

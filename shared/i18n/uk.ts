@@ -103,6 +103,18 @@ export const uk: BotMessages = {
     notOwned: (name, hero, prefix) => `@${name}, ${hero} ще не куплений: ${prefix}buy hero ${hero.toLowerCase()}`,
     alreadyActive: (name, hero) => `@${name}, ${hero} вже з тобою`,
     equipped: (name, hero) => `⚔️ @${name} тепер грає за героя ${hero}`,
+    roleOnly: (name, hero, access, prefix) =>
+      `@${name}, ${hero} не продається — він безкоштовний для ${access === 'sub' ? 'підписників Twitch' : access === 'mod' ? 'модераторів' : 'бота каналу'}. Одягнути: ${prefix}use hero ${hero.toLowerCase()}`,
+    accessDenied: (name, hero, access) =>
+      `@${name}, герой ${hero} доступний лише для ${access === 'sub' ? 'підписників Twitch' : access === 'mod' ? 'модераторів' : 'бота каналу'}`,
+    skinUsage: (name, prefix, tiers) => `@${name}, пиши: ${prefix}use skin <${tiers}|auto>`,
+    skinNoEvolutions: (name, hero) => `@${name}, у героя ${hero} немає скінів еволюції`,
+    skinLocked: (name, hero, needLevel, currentLevel) =>
+      `@${name}, скін ${needLevel} рівня для ${hero} ще закритий (зараз рівень ${currentLevel})`,
+    skinChanged: (name, hero, stage) =>
+      stage === null
+        ? `✨ @${name}: скін ${hero} перемкнено на авто (максимальний відкритий)`
+        : `✨ @${name}: обрано скін #${stage} для ${hero}`,
     shop: (name, items, prefix) =>
       `🛒 @${name}, герої: ${items.map((item) => `${item.name} — ${item.price === 0 ? 'безкоштовно' : item.price}`).join(', ')}. Купити: ${prefix}buy hero <ім'я>`,
   },
