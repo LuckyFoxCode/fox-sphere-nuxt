@@ -106,10 +106,10 @@ export const en: BotMessages = {
     skinNoEvolutions: (name, hero) => `@${name}, ${hero} has no evolution skins`,
     skinLocked: (name, hero, needLevel, currentLevel) =>
       `@${name}, the level ${needLevel} skin for ${hero} is locked (current level: ${currentLevel})`,
-    skinChanged: (name, hero, tier) =>
-      tier === null
+    skinChanged: (name, hero, stage) =>
+      stage === null
         ? `✨ @${name}: ${hero} skin set to auto (highest unlocked)`
-        : `✨ @${name}: equipped level ${tier} skin for ${hero}`,
+        : `✨ @${name}: equipped skin #${stage} for ${hero}`,
     shop: (name, items, prefix) =>
       `🛒 @${name}, heroes: ${items.map((item) => `${item.name} — ${item.price === 0 ? 'free' : item.price}`).join(', ')}. Buy: ${prefix}buy hero <name>`,
   },

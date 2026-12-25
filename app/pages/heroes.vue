@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Герои и магазин: открытые герои с классами, ценами/доступом и характеристиками по уровням.
-import { getHeroStats, getReleasedHeroes, type HeroRole } from '#shared/heroes';
+import { getHeroStats, getReleasedHeroes, HEROES, type HeroRole } from '#shared/heroes';
 import { FRUIT_PRICE_PER_LEVEL, fruitPrice } from '#shared/tower';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
 
@@ -17,6 +17,8 @@ const heroes = getReleasedHeroes().map((hero) => ({
   first: getHeroStats(hero.id, 1),
   last: getHeroStats(hero.id, hero.maxLevel),
 }));
+
+const upcomingHeroes = HEROES.filter((hero) => !hero.released);
 
 const ROLE_META: Record<HeroRole, { icon: string; color: 'info' | 'error' | 'warning' | 'secondary' | 'success' }> = {
   tank: { icon: 'i-lucide-shield', color: 'info' },
@@ -54,6 +56,9 @@ const stats = [
         <li>
           <code>{{ prefix }}buy fruit</code>{{ fill(t.heroes.fruit, { price: FRUIT_PRICE_PER_LEVEL, first: fruitPrice(1), second: fruitPrice(2) }) }}
         </li>
+        <li>
+          <code>{{ prefix }}use skin &lt;1|2|3|auto&gt;</code> {{ t.heroes.skin }}
+        </li>
         <li>{{ t.heroes.xp }}</li>
       </ul>
     </UCard>
@@ -62,9 +67,15 @@ const stats = [
       <UCard v-for="hero in heroes" :id="hero.id" :key="hero.id" class="scroll-mt-24">
         <div class="flex flex-col gap-3">
           <div class="flex items-center gap-3">
-            <!-- Увеличено: на листе героя вокруг фигуры много пустого поля -->
+            <!-- Увеличено: у стартовых (front.webp) вокруг фигуры много пустого поля, у новых (idle.webp) фигура крупнее -->
             <div class="size-20 shrink-0 overflow-hidden rounded-lg bg-elevated/50">
-              <div class="size-full scale-175" :style="buildPortraitStyle(hero)" role="img" :aria-label="hero.name" />
+              <div
+                class="size-full"
+                :class="hero.portrait ? 'scale-165' : 'scale-125'"
+                :style="buildPortraitStyle(hero)"
+                role="img"
+                :aria-label="hero.name"
+              />
             </div>
             <div class="min-w-0">
               <h3 class="truncate text-lg font-semibold text-highlighted">{{ hero.name }}</h3>
@@ -113,5 +124,42 @@ const stats = [
         </div>
       </UCard>
     </div>
+
+    <section v-if="upcomingHeroes.length" class="flex flex-col gap-3 pt-2">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xl font-semibold text-highlighted">{{ t.heroes.soonTitle }}</h2>
+          <UBadge color="neutral" variant="subtle">{{ upcomingHeroes.length }}</UBadge>
+        </div>
+        <p class="text-sm text-muted">{{ t.heroes.soonLead }}</p>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 *:h-full">
+        <UCard v-for="hero in upcomingHeroes" :key="hero.id" class="border-dashed opacity-85">
+          <div class="flex items-center gap-3">
+            <div class="relative size-16 shrink-0 overflow-hidden rounded-lg bg-elevated/60">
+              <div
+                class="size-full scale-125 brightness-0 invert opacity-25"
+                :style="buildPortraitStyle(hero)"
+                aria-hidden="true"
+              />
+              <span class="absolute right-1 bottom-1 flex size-5 items-center justify-center rounded-full bg-default/90">
+                <UIcon name="i-lucide-lock" class="size-3 text-muted" />
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="truncate text-sm font-semibold text-highlighted">{{ t.heroes.soonMystery }}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1">
+                <UBadge color="neutral" variant="soft" size="sm">{{ t.heroes.soonBadge }}</UBadge>
+                <UBadge :color="ROLE_META[hero.role].color" variant="subtle" size="sm" :icon="ROLE_META[hero.role].icon">
+                  {{ t.heroes.roles[hero.role].label }}
+                </UBadge>
+              </div>
+              <div v-if="hero.evolutions?.length" class="mt-1 text-xs text-muted">{{ t.heroes.evolutions }}</div>
+            </div>
+          </div>
+        </UCard>
+      </div>
+    </section>
   </div>
 </template>

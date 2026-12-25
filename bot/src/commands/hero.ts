@@ -143,7 +143,7 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
         return;
       }
 
-      // Переключение скина эволюции активного героя: `!use skin 15` / `!use skin auto`
+      // Переключение скина эволюции активного героя: `!use skin 1|2|3|auto` (также принимает уровни 15/50)
       if (SKIN_CATEGORIES.has(parsed.category)) {
         const active = await getActiveHero(viewer.id, access);
         const def = getHeroById(active.heroId);
@@ -152,18 +152,34 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
           await reply(t.skinNoEvolutions(displayName, def.name));
           return;
         }
-        const validTiers = [1, ...def.evolutions.map((evo) => evo.minLevel)];
+        // Индекс 1 -> базовый (ур. 1), 2 -> evolutions[0] (ур. 15), 3 -> evolutions[1] (ур. 50)
+        const stageTiers = [1, ...def.evolutions.map((evo) => evo.minLevel)];
+        const stageLabels = stageTiers.map((_, idx) => String(idx + 1)).join('|');
         let nextTier: number | null;
+        let displayStage: number | null = null;
+
         if (AUTO_WORDS.has(parsed.term)) {
           nextTier = null;
         } else {
           const num = Number.parseInt(parsed.term, 10);
-          if (!Number.isInteger(num) || !validTiers.includes(num)) {
+          if (!Number.isInteger(num)) {
             releaseCooldown();
-            await reply(t.skinUsage(displayName, prefix, validTiers.join('|')));
+            await reply(t.skinUsage(displayName, prefix, stageLabels));
             return;
           }
-          nextTier = num;
+          if (num >= 1 && num <= stageTiers.length) {
+            nextTier = stageTiers[num - 1]!;
+            displayStage = num;
+          } else {
+            const matchedIndex = stageTiers.indexOf(num);
+            if (matchedIndex === -1) {
+              releaseCooldown();
+              await reply(t.skinUsage(displayName, prefix, stageLabels));
+              return;
+            }
+            nextTier = num;
+            displayStage = matchedIndex + 1;
+          }
         }
 
         const skinResult = await setHeroSkin(viewer.id, active.heroId, nextTier);
@@ -175,7 +191,7 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
           await reply(t.skinLocked(displayName, def.name, skinResult.needLevel, skinResult.currentLevel));
         } else {
           emitEvent('hero:changed', { userId: viewer.twitchId, heroId: active.heroId, skin: skinResult.skin });
-          await reply(t.skinChanged(displayName, def.name, skinResult.tier));
+          await reply(t.skinChanged(displayName, def.name, displayStage));
         }
         return;
       }

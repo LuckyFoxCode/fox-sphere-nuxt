@@ -111,10 +111,10 @@ export const uk: BotMessages = {
     skinNoEvolutions: (name, hero) => `@${name}, у героя ${hero} немає скінів еволюції`,
     skinLocked: (name, hero, needLevel, currentLevel) =>
       `@${name}, скін ${needLevel} рівня для ${hero} ще закритий (зараз рівень ${currentLevel})`,
-    skinChanged: (name, hero, tier) =>
-      tier === null
+    skinChanged: (name, hero, stage) =>
+      stage === null
         ? `✨ @${name}: скін ${hero} перемкнено на авто (максимальний відкритий)`
-        : `✨ @${name}: обрано скін ${tier} рівня для ${hero}`,
+        : `✨ @${name}: обрано скін #${stage} для ${hero}`,
     shop: (name, items, prefix) =>
       `🛒 @${name}, герої: ${items.map((item) => `${item.name} — ${item.price === 0 ? 'безкоштовно' : item.price}`).join(', ')}. Купити: ${prefix}buy hero <ім'я>`,
   },

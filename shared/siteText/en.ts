@@ -122,6 +122,7 @@ export const en: SiteText = {
     useHero: 'makes it the active one.',
     fruit: ': the active hero gets +1 level. The price is {price} coins per current level (level 1 to 2 costs {first}, 2 to 3 costs {second}).',
     xp: 'Heroes earn experience in tower fights; chat messages do not raise their level.',
+    skin: 'switches between unlocked evolution skins (1 — base, 2 — Lv 15, 3 — Lv 50, or auto) while keeping your stats.',
     free: 'free',
     coins: '{n} coins',
     levels: 'Level 1 → {n}',
@@ -139,6 +140,10 @@ export const en: SiteText = {
       supermod: 'Channel Bot',
     },
     evolutions: '3 skins (Lv 1 / 15 / 50)',
+    soonTitle: 'Coming soon',
+    soonLead: 'Upcoming heroes with visual evolutions at levels 15 and 50 — unlocking gradually in future updates.',
+    soonBadge: 'Soon',
+    soonMystery: 'Mystery hero',
   },
   economy: {
     title: 'Economy',
@@ -412,7 +417,7 @@ export const en: SiteText = {
         title: 'Heroes & account leveling',
         lead: 'Every new viewer gets Assassin for free. Other classes unlock with coins, and all of them walk along the bottom of the stream.',
         points: [
-          'Three classes: Assassin (free), Robber (300) and Thug (800), up to level 50.',
+          'Heroes for every style: starter and goblin rosters for coins, plus Twitch subscriber and role exclusives — all up to level 50.',
           'Each class has its own balance of health, attack, defense and speed.',
           'Separate account progression: chat messages raise your level and unlock ranks.',
         ],

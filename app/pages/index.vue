@@ -114,7 +114,12 @@ const guideTeaserParts = computed<TeaserPart[]>(() => {
             >
               <div class="aspect-square w-full max-w-16 overflow-hidden rounded-lg bg-elevated/60 sm:max-w-20">
                 <div
-                  class="size-full scale-175 transition-transform duration-200 group-hover:scale-190 motion-reduce:transition-none motion-reduce:group-hover:scale-175"
+                  class="size-full transition-transform duration-200 motion-reduce:transition-none"
+                  :class="
+                    hero.portrait
+                      ? 'scale-165 group-hover:scale-180 motion-reduce:group-hover:scale-165'
+                      : 'scale-125 group-hover:scale-135 motion-reduce:group-hover:scale-125'
+                  "
                   :style="buildPortraitStyle(hero)"
                   aria-hidden="true"
                 />
