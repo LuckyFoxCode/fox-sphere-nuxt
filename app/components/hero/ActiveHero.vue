@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ActiveSeason } from '#shared/seasons';
 import type { ActiveHero } from '~/stores/heroes';
 import { type ChatRole, resolveChatRole } from '~/utils/chat/chatRoles';
 import { ensureReadableNickColor } from '~/utils/chat/nickColor';
@@ -9,7 +10,32 @@ import { attachHeroLabel, removeHero, spawnHero } from '~/utils/heroLane';
 // Подпись над героем в теме Fox Glass: компактная табличка с тонкой рамкой цвета роли,
 // спокойным титулом ранга под ником и тёмным стеклянным диалоговым пузырём с хвостиком.
 // Сам спрайт рисует Phaser, а эта подпись absolute (HeroAgent).
-const props = defineProps<{ hero: ActiveHero }>();
+const props = defineProps<{
+  hero: ActiveHero;
+  /** Переопределение сезонной темы для превью (/dev/seasons); без пропа берётся активная тема */
+  season?: ActiveSeason | null;
+}>();
+
+const seasons = useSeasons();
+const activeSeason = computed<ActiveSeason | null>(() =>
+  props.season !== undefined ? props.season : seasons.primary(),
+);
+
+// Дополнительные классы при активной сезонной теме: верхний отступ под декор и минимальная ширина,
+// чтобы на коротких сообщениях (например «1») огоньки/вымпелы/сердечки не выходили за край облачка.
+// Когда сезонная тема выключена или вне окна дат — облачко сжимается до обычных min-w-12.
+const bubbleSeasonClasses = computed(() => {
+  const s = activeSeason.value;
+  if (!s) return null;
+  const width = s.intensity === 'full' ? 'min-w-[88px]' : 'min-w-16';
+  const padding =
+    s.id === 'christmas' && s.intensity === 'full'
+      ? 'pt-[22px]'
+      : s.id === 'birthday'
+        ? 'pt-3.5'
+        : 'pt-2.5';
+  return [`hero-bubble--${s.id}`, width, padding];
+});
 
 const ROLE_BORDER: Record<ChatRole, string> = {
   broadcaster: 'rgba(225, 91, 118, 0.72)',
@@ -67,7 +93,14 @@ onBeforeUnmount(() => {
       <div
         v-if="bubbleTokens.length"
         class="hero-bubble absolute bottom-full left-1/2 z-10 mb-2.5 w-max max-w-60 min-w-12 -translate-x-1/2 rounded-xl px-2.5 py-1.5 text-center text-[14px] leading-snug font-medium wrap-break-word"
+        :class="bubbleSeasonClasses"
       >
+        <SeasonAccentCap
+          v-if="activeSeason"
+          :season="activeSeason.id"
+          :intensity="activeSeason.intensity"
+          variant="bubble"
+        />
         <template
           v-for="(token, index) in bubbleTokens"
           :key="index"
@@ -121,6 +154,23 @@ onBeforeUnmount(() => {
     0 0 0 1px rgba(0, 0, 0, 0.65),
     inset 0 1px 0 rgba(255, 246, 228, 0.14),
     0 8px 20px rgba(0, 0, 0, 0.48);
+}
+
+.hero-bubble--christmas {
+  border-color: rgba(214, 232, 248, 0.46);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(232, 244, 255, 0.24),
+    0 8px 20px rgba(0, 0, 0, 0.48);
+}
+
+.hero-bubble--valentine {
+  border-color: rgba(232, 121, 168, 0.46);
+}
+
+.hero-bubble--affiliate,
+.hero-bubble--birthday {
+  border-color: rgba(235, 204, 148, 0.5);
 }
 
 .hero-bubble-tail {
