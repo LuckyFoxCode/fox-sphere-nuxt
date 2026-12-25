@@ -409,12 +409,44 @@ export const findHeroByTerm = (term: string): HeroDefinition | undefined => {
 
 export const isKnownHeroId = (id: string): boolean => heroesById.has(id);
 
+// Переопределения видимости героев из админки (SystemState.releasedHeroes)
+export type HeroReleaseOverrides = Record<string, boolean>;
+
+export const parseHeroReleasesJson = (raw: string | null | undefined): HeroReleaseOverrides => {
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+    const out: HeroReleaseOverrides = {};
+    for (const [id, value] of Object.entries(parsed)) {
+      if (heroesById.has(id) && typeof value === 'boolean') out[id] = value;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+};
+
+export const parseHeroReleaseUpdate = (body: unknown): { id: string; released: boolean } | null => {
+  if (typeof body !== 'object' || body === null) return null;
+  const record = body as Record<string, unknown>;
+  if (typeof record.id !== 'string' || !heroesById.has(record.id)) return null;
+  if (typeof record.released !== 'boolean') return null;
+  // Бесплатного стартового героя скрывать нельзя — его получает каждый новый зритель
+  if (record.id === DEFAULT_HERO_ID && !record.released) return null;
+  return { id: record.id, released: record.released };
+};
+
+export const isHeroReleased = (hero: HeroDefinition, overrides?: HeroReleaseOverrides): boolean =>
+  overrides?.[hero.id] ?? hero.released;
+
 // Открытые для показа на сайте герои (включая сабских и ролевых)
-export const getReleasedHeroes = (): HeroDefinition[] => HEROES.filter((hero) => hero.released);
+export const getReleasedHeroes = (overrides?: HeroReleaseOverrides): HeroDefinition[] =>
+  HEROES.filter((hero) => isHeroReleased(hero, overrides));
 
 // Герои, которых можно купить в магазине (открытые и доступные всем)
-export const getShopHeroes = (): HeroDefinition[] =>
-  HEROES.filter((hero) => hero.released && hero.access === 'all');
+export const getShopHeroes = (overrides?: HeroReleaseOverrides): HeroDefinition[] =>
+  HEROES.filter((hero) => isHeroReleased(hero, overrides) && hero.access === 'all');
 
 // Может ли зритель использовать этого героя прямо сейчас (стример может любого)
 export const canAccessHero = (hero: HeroDefinition, ctx: HeroAccessContext = {}): boolean => {

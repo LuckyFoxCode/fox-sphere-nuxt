@@ -5,9 +5,11 @@ import {
   DEFAULT_HERO_ID,
   getHeroById,
   isRoleGrantedHero,
+  parseHeroReleasesJson,
   resolveHeroSkinKey,
   type HeroAccessContext,
   type HeroDefinition,
+  type HeroReleaseOverrides,
 } from '../../../shared/heroes';
 import { fruitPrice } from '../../../shared/tower';
 import { prisma } from '../core/db';
@@ -229,6 +231,19 @@ export const setHeroSkin = async (
     tier: skinTier,
     skin: resolveHeroSkinKey(heroId, row.level, skinTier),
   };
+};
+
+// Переопределения открытых героев из админки (кэш 5 с: правка в админке подхватывается почти мгновенно)
+const RELEASES_CACHE_MS = 5000;
+let releasesCache: { data: HeroReleaseOverrides; expiresAt: number } | null = null;
+
+export const getHeroReleases = async (): Promise<HeroReleaseOverrides> => {
+  const now = Date.now();
+  if (releasesCache && now < releasesCache.expiresAt) return releasesCache.data;
+  const row = await prisma.systemState.findUnique({ where: { id: 1 }, select: { releasedHeroes: true } });
+  const data = parseHeroReleasesJson(row?.releasedHeroes);
+  releasesCache = { data, expiresAt: now + RELEASES_CACHE_MS };
+  return data;
 };
 
 // Купленные герои зрителя для окна магазина (бесплатный выдаётся при первом сообщении)

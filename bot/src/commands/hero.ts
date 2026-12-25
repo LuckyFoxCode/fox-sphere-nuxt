@@ -5,8 +5,10 @@ import {
   getHeroById,
   getReleasedHeroes,
   getShopHeroes,
+  isHeroReleased,
   isRoleGrantedHero,
   type HeroAccessContext,
+  type HeroReleaseOverrides,
 } from '../../../shared/heroes';
 import { codeCommand } from '../../../shared/commands';
 import { config } from '../core/config';
@@ -16,6 +18,7 @@ import {
   buyHero,
   equipHero,
   getActiveHero,
+  getHeroReleases,
   listOwnedHeroIds,
   setHeroSkin,
 } from '../economy/heroes';
@@ -39,8 +42,10 @@ const parseItemArgs = (args: readonly string[]): { category: string; term: strin
   return { category: category.toLowerCase(), term: rest.join(' ').toLowerCase() };
 };
 
-const buyableHeroNames = (): string => getShopHeroes().map((hero) => hero.name).join(', ');
-const visibleHeroNames = (): string => getReleasedHeroes().map((hero) => hero.name).join(', ');
+const buyableHeroNames = (releases: HeroReleaseOverrides): string =>
+  getShopHeroes(releases).map((hero) => hero.name).join(', ');
+const visibleHeroNames = (releases: HeroReleaseOverrides): string =>
+  getReleasedHeroes(releases).map((hero) => hero.name).join(', ');
 
 const accessOf = (
   twitchId: string,
@@ -102,10 +107,11 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
         return;
       }
 
+      const releases = await getHeroReleases();
       const hero = findHeroByTerm(parsed.term);
-      if (!hero || (!hero.released && !roles.isBroadcaster)) {
+      if (!hero || (!isHeroReleased(hero, releases) && !roles.isBroadcaster)) {
         releaseCooldown();
-        await reply(t.unknown(displayName, buyableHeroNames()));
+        await reply(t.unknown(displayName, buyableHeroNames(releases)));
         return;
       }
 
@@ -202,19 +208,20 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
         return;
       }
 
+      const releases = await getHeroReleases();
       const hero = findHeroByTerm(parsed.term);
       if (!hero) {
         releaseCooldown();
-        await reply(t.unknown(displayName, visibleHeroNames()));
+        await reply(t.unknown(displayName, visibleHeroNames(releases)));
         return;
       }
 
       // Скрытых героев нельзя «подсмотреть» перебором, если это не стример и героя нет в коллекции зрителя
-      if (!hero.released && !roles.isBroadcaster) {
+      if (!isHeroReleased(hero, releases) && !roles.isBroadcaster) {
         const owned = await listOwnedHeroIds(viewer.id);
         if (!owned.includes(hero.id)) {
           releaseCooldown();
-          await reply(t.unknown(displayName, visibleHeroNames()));
+          await reply(t.unknown(displayName, visibleHeroNames(releases)));
           return;
         }
       }
@@ -242,7 +249,11 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
     cooldownMs: SHOP_COOLDOWN_MS,
     run: async ({ viewer, displayName, roles }) => {
       const access = accessOf(viewer.twitchId, roles);
-      const [ownedHeroIds, active] = await Promise.all([listOwnedHeroIds(viewer.id), getActiveHero(viewer.id, access)]);
+      const [ownedHeroIds, active, releases] = await Promise.all([
+        listOwnedHeroIds(viewer.id),
+        getActiveHero(viewer.id, access),
+        getHeroReleases(),
+      ]);
       emitEvent('shop:show', {
         userId: viewer.twitchId,
         displayName,
@@ -250,6 +261,7 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
         ownedHeroIds,
         activeHeroId: active.heroId,
         prefix,
+        shopHeroIds: getShopHeroes(releases).map((hero) => hero.id),
       });
     },
   });

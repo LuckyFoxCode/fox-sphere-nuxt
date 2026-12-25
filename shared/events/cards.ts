@@ -22,6 +22,8 @@ export type ShopShowPayload = {
   ownedHeroIds: string[];
   activeHeroId: string | null;
   prefix: string;
+  // Открытые покупные герои на момент команды (с учётом тумблеров админки)
+  shopHeroIds?: string[];
 };
 
 // Карточка лидерборда за награду «Flex Leaderboard»: топ по XP и строка активировавшего, если он вне топа.

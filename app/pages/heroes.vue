@@ -1,6 +1,15 @@
 <script setup lang="ts">
-// Герои и магазин: открытые герои с классами, ценами/доступом и характеристиками по уровням.
-import { getHeroStats, getReleasedHeroes, HEROES, type HeroRole } from '#shared/heroes';
+// Герои и магазин: открытые герои с классами, ценами/доступом, переключателем скинов эволюции и тизером будущих.
+import {
+  getHeroStats,
+  getReleasedHeroes,
+  HEROES,
+  isHeroReleased,
+  resolveHeroSkinKey,
+  type HeroDefinition,
+  type HeroReleaseOverrides,
+  type HeroRole,
+} from '#shared/heroes';
 import { FRUIT_PRICE_PER_LEVEL, fruitPrice } from '#shared/tower';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
 
@@ -12,13 +21,31 @@ const { info, load } = usePublicInfo();
 onMounted(load);
 const prefix = computed(() => info.value?.prefix ?? '!');
 
-const heroes = getReleasedHeroes().map((hero) => ({
-  ...hero,
-  first: getHeroStats(hero.id, 1),
-  last: getHeroStats(hero.id, hero.maxLevel),
-}));
+const { data: releases } = await useFetch<HeroReleaseOverrides>('/api/heroes-releases', {
+  default: () => ({}),
+});
 
-const upcomingHeroes = HEROES.filter((hero) => !hero.released);
+const heroes = computed(() =>
+  getReleasedHeroes(releases.value).map((hero) => ({
+    ...hero,
+    first: getHeroStats(hero.id, 1),
+    last: getHeroStats(hero.id, hero.maxLevel),
+  })),
+);
+
+const upcomingHeroes = computed(() => HEROES.filter((hero) => !isHeroReleased(hero, releases.value)));
+
+// Выбранная стадия просмотра скина на карточке (1 — базовый, 2 — 15 ур., 3 — 50 ур.)
+const previewStage = reactive<Record<string, number>>({});
+const stageOf = (heroId: string): number => previewStage[heroId] ?? 1;
+
+const skinKeyForStage = (hero: HeroDefinition, stage: number): string => {
+  if (!hero.evolutions?.length || stage <= 1) return hero.id;
+  const evo = hero.evolutions[stage - 2];
+  return evo ? resolveHeroSkinKey(hero.id, evo.minLevel, evo.minLevel) : hero.id;
+};
+
+const stageLevelsOf = (hero: HeroDefinition): number[] => [1, ...(hero.evolutions?.map((evo) => evo.minLevel) ?? [])];
 
 const ROLE_META: Record<HeroRole, { icon: string; color: 'info' | 'error' | 'warning' | 'secondary' | 'success' }> = {
   tank: { icon: 'i-lucide-shield', color: 'info' },
@@ -66,16 +93,41 @@ const stats = [
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 *:h-full">
       <UCard v-for="hero in heroes" :id="hero.id" :key="hero.id" class="scroll-mt-24">
         <div class="flex flex-col gap-3">
-          <div class="flex items-center gap-3">
-            <!-- Увеличено: у стартовых (front.webp) вокруг фигуры много пустого поля, у новых (idle.webp) фигура крупнее -->
-            <div class="size-20 shrink-0 overflow-hidden rounded-lg bg-elevated/50">
+          <div class="flex items-start gap-3">
+            <div class="flex shrink-0 flex-col items-center gap-1.5">
+              <!-- Увеличено: у стартовых (front.webp) вокруг фигуры много пустого поля, у новых (idle.webp) фигура крупнее -->
+              <div class="size-20 shrink-0 overflow-hidden rounded-lg bg-elevated/50">
+                <div
+                  class="size-full"
+                  :class="hero.portrait ? 'scale-165' : 'scale-125'"
+                  :style="buildPortraitStyle(hero, skinKeyForStage(hero, stageOf(hero.id)))"
+                  role="img"
+                  :aria-label="hero.name"
+                />
+              </div>
               <div
-                class="size-full"
-                :class="hero.portrait ? 'scale-165' : 'scale-125'"
-                :style="buildPortraitStyle(hero)"
-                role="img"
+                v-if="hero.evolutions?.length"
+                class="flex items-center gap-1"
+                role="group"
                 :aria-label="hero.name"
-              />
+              >
+                <button
+                  v-for="(lv, idx) in stageLevelsOf(hero)"
+                  :key="lv"
+                  type="button"
+                  class="flex size-6 items-center justify-center rounded border text-xs font-semibold tabular-nums transition-colors"
+                  :class="
+                    stageOf(hero.id) === idx + 1
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-default bg-elevated/50 text-muted hover:text-highlighted'
+                  "
+                  :aria-pressed="stageOf(hero.id) === idx + 1"
+                  :title="`Lv ${lv}`"
+                  @click="previewStage[hero.id] = idx + 1"
+                >
+                  {{ idx + 1 }}
+                </button>
+              </div>
             </div>
             <div class="min-w-0">
               <h3 class="truncate text-lg font-semibold text-highlighted">{{ hero.name }}</h3>

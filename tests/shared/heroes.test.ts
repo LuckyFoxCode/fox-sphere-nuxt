@@ -15,9 +15,12 @@ import {
   getReleasedHeroes,
   getShopHeroes,
   getUnlockedSkinTiers,
+  isHeroReleased,
   isKnownHeroId,
   isRoleGrantedHero,
   isValidHeroSkinKey,
+  parseHeroReleasesJson,
+  parseHeroReleaseUpdate,
   resolveHeroSkinKey,
   type HeroSpriteSheet,
 } from '../../shared/heroes';
@@ -127,6 +130,23 @@ describe('каталог героев', () => {
     expect(isValidHeroSkinKey('assassin/lv15')).toBe(false);
     expect(isValidHeroSkinKey('unknown/lv15')).toBe(false);
     expect(isValidHeroSkinKey('valkyrie/lv15/extra')).toBe(false);
+
+    // Переопределения видимости из админки (SystemState.releasedHeroes)
+    expect(parseHeroReleasesJson(null)).toEqual({});
+    expect(parseHeroReleasesJson('bad json')).toEqual({});
+    expect(parseHeroReleasesJson('[]')).toEqual({});
+    expect(parseHeroReleasesJson('{"valkyrie":true,"unknown":true,"golem":"yes"}')).toEqual({ valkyrie: true });
+
+    expect(parseHeroReleaseUpdate({ id: 'valkyrie', released: true })).toEqual({ id: 'valkyrie', released: true });
+    expect(parseHeroReleaseUpdate({ id: 'assassin', released: false })).toBeNull();
+    expect(parseHeroReleaseUpdate({ id: 'unknown', released: true })).toBeNull();
+    expect(parseHeroReleaseUpdate({ id: 'valkyrie', released: 'yes' })).toBeNull();
+    expect(parseHeroReleaseUpdate(null)).toBeNull();
+
+    expect(isHeroReleased(valkyrie)).toBe(false);
+    expect(isHeroReleased(valkyrie, { valkyrie: true })).toBe(true);
+    expect(getReleasedHeroes({ valkyrie: true }).some((h) => h.id === 'valkyrie')).toBe(true);
+    expect(getShopHeroes({ valkyrie: true }).some((h) => h.id === 'valkyrie')).toBe(true);
   });
 });
 
