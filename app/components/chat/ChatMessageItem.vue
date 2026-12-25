@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ChatMessagePayload } from '#shared/events';
+import type { ActiveSeason } from '#shared/seasons';
 import { getAnnounceStyle } from '~/utils/chat/announcementColors';
 import { type ChatRole, CHAT_ROLE_STYLES, resolveChatRole } from '~/utils/chat/chatRoles';
 import { ensureReadableNickColor } from '~/utils/chat/nickColor';
@@ -9,7 +10,14 @@ import { CHAT_MESSAGE_TTL_MS } from '~/stores/chat';
 
 const props = defineProps<{
   message: ChatMessagePayload;
+  /** Переопределение сезонной темы для превью (/dev/seasons); без пропа берётся активная тема */
+  season?: ActiveSeason | null;
 }>();
+
+const seasons = useSeasons();
+const activeSeason = computed<ActiveSeason | null>(() =>
+  props.season !== undefined ? props.season : seasons.primary(),
+);
 
 interface RoleTheme {
   accent: string;
@@ -118,9 +126,82 @@ const watchStreakSummary = computed(() => {
     :class="[
       message.isHighlight && 'ring-1 ring-amber-200/50',
       isSpecial && 'fox-sheen chat-special',
+      activeSeason && `chat-season-${activeSeason.id}`,
+      activeSeason?.intensity === 'full' && 'chat-season-full',
+      activeSeason && isSpecial && (activeSeason.id === 'christmas' && activeSeason.intensity === 'full' ? 'pt-[22px]' : 'pt-4'),
     ]"
     class="chat-card font-rubik relative overflow-hidden rounded-xl border border-white/12 py-2 pr-3 pl-3.5"
   >
+    <!-- Праздничный верхний декор на особых сообщениях (Highlight / Announcement / Watch Streak) -->
+    <SeasonAccentCap
+      v-if="activeSeason && isSpecial"
+      :season="activeSeason.id"
+      :intensity="activeSeason.intensity"
+      variant="chat-special"
+    />
+
+    <!-- Сдержанный статичный сезонный декор на обычных сообщениях (0 анимаций, 60 FPS в OBS) -->
+    <template v-else-if="activeSeason">
+      <svg
+        v-if="activeSeason.id === 'christmas'"
+        aria-hidden="true"
+        viewBox="0 0 240 10"
+        preserveAspectRatio="none"
+        class="pointer-events-none absolute inset-x-0 top-0 h-[7px] w-full"
+      >
+        <path
+          d="M0 0 L240 0 L240 2.5 Q 204 7.5 166 3.2 Q 130 0.5 92 4.8 Q 56 7.8 24 3.4 Q 10 1.6 0 4.2 Z"
+          fill="#e8f3fc"
+          :fill-opacity="activeSeason.intensity === 'full' ? 0.42 : 0.26"
+        />
+      </svg>
+      <span
+        v-else
+        aria-hidden="true"
+        class="chat-season-rim"
+      />
+      <!-- Маленький статичный сезонный символ в правом верхнем углу -->
+      <svg
+        v-if="activeSeason.id === 'christmas'"
+        aria-hidden="true"
+        width="13"
+        height="13"
+        viewBox="-12 -12 24 24"
+        class="pointer-events-none absolute top-1.5 right-2 opacity-40"
+      >
+        <g stroke="#e6f2fc" stroke-width="1.5" stroke-linecap="round" fill="none">
+          <g v-for="angle in [0, 60, 120]" :key="angle" :transform="`rotate(${angle})`">
+            <line x1="0" y1="-9.5" x2="0" y2="9.5" />
+            <polyline points="-2.5,-6.5 0,-4.2 2.5,-6.5" />
+            <polyline points="-2.5,6.5 0,4.2 2.5,6.5" />
+          </g>
+        </g>
+      </svg>
+      <svg
+        v-else-if="activeSeason.id === 'valentine'"
+        aria-hidden="true"
+        width="11"
+        height="11"
+        viewBox="-9 -9 18 18"
+        class="pointer-events-none absolute top-1.5 right-2 opacity-45"
+      >
+        <path
+          d="M0 6.5 C-4.5 2.8 -8 -0.4 -8 -3.6 C-8 -6.4 -5.8 -8.2 -3.4 -8.2 C-1.6 -8.2 -0.4 -7.2 0 -6 C0.4 -7.2 1.6 -8.2 3.4 -8.2 C5.8 -8.2 8 -6.4 8 -3.6 C8 -0.4 4.5 2.8 0 6.5 Z"
+          fill="#e879a8"
+        />
+      </svg>
+      <svg
+        v-else-if="activeSeason.id === 'affiliate' || activeSeason.id === 'birthday'"
+        aria-hidden="true"
+        width="12"
+        height="12"
+        viewBox="-7 -7 14 14"
+        class="pointer-events-none absolute top-1.5 right-2 opacity-50"
+      >
+        <path d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5 Z" fill="#f5d996" />
+      </svg>
+    </template>
+
     <!-- Левая акцентная грань: раскрывается по вертикали при входе карточки -->
     <span
       aria-hidden="true"
@@ -241,6 +322,70 @@ const watchStreakSummary = computed(() => {
     inset 0 1px 0 rgba(255, 246, 228, 0.08),
     0 0 0 1px rgba(0, 0, 0, 0.65),
     0 8px 20px rgba(0, 0, 0, 0.44);
+}
+
+/* Сдержанный сезонный вайб на обычных сообщениях: только статичная верхняя кромка без анимаций */
+.chat-season-rim {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+.chat-season-full .chat-season-rim {
+  height: 2.5px;
+  opacity: 0.94;
+}
+
+.chat-season-christmas {
+  border-top-color: rgba(218, 236, 250, 0.34);
+}
+.chat-season-christmas .chat-season-rim {
+  background: linear-gradient(
+    90deg,
+    rgba(232, 244, 255, 0.14) 0%,
+    rgba(232, 244, 255, 0.72) 24%,
+    rgba(202, 224, 244, 0.38) 54%,
+    rgba(236, 246, 255, 0.68) 82%,
+    rgba(232, 244, 255, 0.12) 100%
+  );
+}
+
+.chat-season-valentine {
+  border-top-color: rgba(232, 121, 168, 0.34);
+}
+.chat-season-valentine .chat-season-rim {
+  background: linear-gradient(
+    90deg,
+    rgba(232, 121, 168, 0.08) 0%,
+    rgba(244, 152, 192, 0.62) 48%,
+    rgba(232, 121, 168, 0.08) 100%
+  );
+}
+
+.chat-season-affiliate {
+  border-top-color: rgba(235, 204, 148, 0.36);
+}
+.chat-season-affiliate .chat-season-rim {
+  background: linear-gradient(
+    90deg,
+    rgba(235, 204, 148, 0.1) 0%,
+    rgba(245, 218, 162, 0.66) 50%,
+    rgba(235, 204, 148, 0.1) 100%
+  );
+}
+
+.chat-season-birthday {
+  border-top-color: rgba(242, 208, 138, 0.36);
+}
+.chat-season-birthday .chat-season-rim {
+  background: linear-gradient(
+    90deg,
+    rgba(230, 181, 102, 0.15) 0%,
+    rgba(232, 121, 168, 0.52) 38%,
+    rgba(245, 218, 162, 0.68) 68%,
+    rgba(120, 184, 164, 0.28) 100%
+  );
 }
 
 .chat-special {

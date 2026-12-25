@@ -19,6 +19,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.32.0',
+    date: '2026-12-25',
+    title: {
+      ru: 'Сезонный декор оверлея: снег под героями, облачка и чат',
+      en: 'Seasonal overlay decor: snow floor, hero bubbles & chat accents',
+      uk: 'Сезонний декор оверлею: сніг під героями, хмарки та чат',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'В рождественской теме на нижней полосе оверлея появился мягкий снег, по которому ходят герои (в полной теме — с тающими следами от шагов и проталиной у костра).',
+          en: 'Added a soft snow floor along the bottom hero lane in the Christmas theme, with fading footprints in full mode and a warm melted patch around the campfire.',
+          uk: 'У різдвяній темі на нижній смузі оверлею з’явився м’який сніг, по якому ходять герої (у повній темі — зі слідами від кроків, що тануть, та проталиною біля багаття).',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Облачка сообщений над героями и карточки чата на стриме теперь подстраиваются под активный праздник (Рождество, День святого Валентина, годовщина партнёрки и день рождения) в стиле Fox Glass.',
+          en: 'Hero speech bubbles and stream chat cards now adapt to the active seasonal theme (Christmas, Valentine’s Day, affiliate anniversary, and birthday) in the Fox Glass style.',
+          uk: 'Хмарки повідомлень над героями та картки чату на стрімі тепер підлаштовуються під активне свято (Різдво, День святого Валентина, річниця партнерки та день народження) у стилі Fox Glass.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.31.0',
     date: '2026-12-25',
     title: {

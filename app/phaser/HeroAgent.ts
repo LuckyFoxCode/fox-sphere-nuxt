@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { getHeroById } from '#shared/heroes';
+import { HERO_SPRITE_DEPTH } from './SnowFloor';
 import { WanderController } from './WanderController';
 
 // Отрицательный: в кадре 480 px над головой пустое место, и плашка иначе висит отдельно от героя
@@ -24,7 +25,7 @@ export class HeroAgent {
     const hero = getHeroById(heroId);
     this.skinKey = skinKey;
 
-    this.sprite = scene.add.sprite(0, 0, heroIdleKey(skinKey)).setOrigin(0.5, 1);
+    this.sprite = scene.add.sprite(0, 0, heroIdleKey(skinKey)).setOrigin(0.5, 1).setDepth(HERO_SPRITE_DEPTH);
     this.sprite.setScale(hero.scale);
     this.labelOffsetY = hero.frameHeight * hero.scale + LABEL_GAP_PX;
 
@@ -35,6 +36,10 @@ export class HeroAgent {
       speed: hero.baseStats.speed,
     });
     this.wander.start();
+  }
+
+  get x(): number {
+    return this.sprite.x;
   }
 
   setLabel(label: HTMLElement): void {
