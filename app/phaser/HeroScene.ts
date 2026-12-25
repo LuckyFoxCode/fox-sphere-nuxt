@@ -1,12 +1,24 @@
 import Phaser from 'phaser';
-import { HEROES } from '#shared/heroes';
+import { getHeroById, getHeroSheet } from '#shared/heroes';
 import { OVERLAY_BASE_HEIGHT, OVERLAY_BASE_WIDTH, computeCanvasBackingSize } from '~/utils/overlayScale';
 import { getRandomInt, WANDER_START_X } from '~/utils/wander';
 import { setHeroLaneHost } from '~/utils/heroLane';
 import { HeroAgent, heroIdleKey, heroWalkKey } from './HeroAgent';
 
+// Через сколько после ухода последнего зрителя с этим скином выгружать текстуры из GPU/VRAM (OBS 60 FPS)
+const TEXTURE_EVICT_DELAY_MS = 60_000;
+
 export class HeroScene extends Phaser.Scene {
   private readonly agents = new Map<string, HeroAgent>();
+  // Ожидающие загрузки текстур: userId -> skinKey и подпись (если она пришла раньше окончания загрузки)
+  private readonly wantedSkin = new Map<string, string>();
+  private readonly pendingLabels = new Map<string, HTMLElement>();
+  // Подсчёт активных зрителей на каждый скин и таймеры отложенной выгрузки из видеопамяти
+  private readonly skinRefs = new Map<string, number>();
+  private readonly evictTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  // Очередь загрузки: два одновременных `this.load.start()` в Phaser делят одно событие COMPLETE
+  private loading: Promise<void> = Promise.resolve();
+  private disposed = false;
   private renderScale: number;
 
   constructor(renderScale = 1) {
@@ -14,36 +26,15 @@ export class HeroScene extends Phaser.Scene {
     this.renderScale = renderScale;
   }
 
-  // Все спрайтшиты каталога грузятся сразу: герой на сцене может смениться в любой момент (!use)
-  preload(): void {
-    for (const hero of HEROES) {
-      const frameSize = { frameWidth: hero.frameWidth, frameHeight: hero.frameHeight };
-      this.load.spritesheet(heroIdleKey(hero.id), `/${hero.idle.path}`, frameSize);
-      this.load.spritesheet(heroWalkKey(hero.id), `/${hero.walk.path}`, frameSize);
-    }
-  }
-
+  // На старте ничего не предзагружаем: 45+ наборов спрайтов съели бы >1 ГБ VRAM в OBS.
+  // Текстуры грузятся лениво, только для тех героев, кто реально вышел на полосу.
   create(): void {
-    for (const hero of HEROES) {
-      this.anims.create({
-        key: heroIdleKey(hero.id),
-        frames: this.anims.generateFrameNumbers(heroIdleKey(hero.id), { start: 0, end: hero.idle.frames - 1 }),
-        frameRate: hero.idle.frameRate,
-        repeat: -1,
-      });
-      this.anims.create({
-        key: heroWalkKey(hero.id),
-        frames: this.anims.generateFrameNumbers(heroWalkKey(hero.id), { start: 0, end: hero.walk.frames - 1 }),
-        frameRate: hero.walk.frameRate,
-        repeat: -1,
-      });
-    }
-
+    this.disposed = false;
     this.applyCamera();
 
     setHeroLaneHost({
-      addHero: (userId, heroId) => this.addHero(userId, heroId),
-      attachLabel: (userId, label) => this.agents.get(userId)?.setLabel(label),
+      addHero: (userId, skinKey) => this.addHero(userId, skinKey),
+      attachLabel: (userId, label) => this.attachLabel(userId, label),
       removeHero: (userId) => this.removeHero(userId),
     });
 
@@ -74,17 +65,126 @@ export class HeroScene extends Phaser.Scene {
     cam.centerOn(OVERLAY_BASE_WIDTH / 2, OVERLAY_BASE_HEIGHT / 2);
   }
 
-  private addHero(userId: string, heroId: string): void {
-    this.removeHero(userId);
-    const startX = getRandomInt(WANDER_START_X.min, WANDER_START_X.max);
-    this.agents.set(userId, new HeroAgent(this, heroId, startX));
+  private ensureSkin(skinKey: string): Promise<void> {
+    const run = async (): Promise<void> => {
+      if (this.disposed) return;
+      const heroId = skinKey.split('/')[0] ?? skinKey;
+      const hero = getHeroById(heroId);
+      const idleKey = heroIdleKey(skinKey);
+      const walkKey = heroWalkKey(skinKey);
+      const idleSheet = getHeroSheet(hero, 'idle', skinKey);
+      const walkSheet = getHeroSheet(hero, 'walking', skinKey);
+      const frameSize = { frameWidth: hero.frameWidth, frameHeight: hero.frameHeight };
+
+      let queued = false;
+      if (!this.textures.exists(idleKey)) {
+        this.load.spritesheet(idleKey, `/${idleSheet.path}`, frameSize);
+        queued = true;
+      }
+      if (!this.textures.exists(walkKey)) {
+        this.load.spritesheet(walkKey, `/${walkSheet.path}`, frameSize);
+        queued = true;
+      }
+
+      if (queued) {
+        await new Promise<void>((resolve) => {
+          this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+          this.load.start();
+        });
+      }
+
+      if (this.disposed) return;
+      if (!this.anims.exists(idleKey) && this.textures.exists(idleKey)) {
+        this.anims.create({
+          key: idleKey,
+          frames: this.anims.generateFrameNumbers(idleKey, { start: 0, end: idleSheet.frames - 1 }),
+          frameRate: idleSheet.frameRate,
+          repeat: -1,
+        });
+      }
+      if (!this.anims.exists(walkKey) && this.textures.exists(walkKey)) {
+        this.anims.create({
+          key: walkKey,
+          frames: this.anims.generateFrameNumbers(walkKey, { start: 0, end: walkSheet.frames - 1 }),
+          frameRate: walkSheet.frameRate,
+          repeat: -1,
+        });
+      }
+    };
+
+    const next = this.loading.then(run, run);
+    this.loading = next;
+    return next;
+  }
+
+  private retainSkin(skinKey: string): void {
+    const pendingEvict = this.evictTimers.get(skinKey);
+    if (pendingEvict) {
+      clearTimeout(pendingEvict);
+      this.evictTimers.delete(skinKey);
+    }
+    this.skinRefs.set(skinKey, (this.skinRefs.get(skinKey) ?? 0) + 1);
+  }
+
+  private releaseSkin(skinKey: string): void {
+    const next = (this.skinRefs.get(skinKey) ?? 1) - 1;
+    if (next > 0) {
+      this.skinRefs.set(skinKey, next);
+      return;
+    }
+    this.skinRefs.delete(skinKey);
+    if (this.disposed) return;
+
+    const timer = setTimeout(() => {
+      this.evictTimers.delete(skinKey);
+      if (this.disposed || (this.skinRefs.get(skinKey) ?? 0) > 0) return;
+      const idleKey = heroIdleKey(skinKey);
+      const walkKey = heroWalkKey(skinKey);
+      if (this.anims.exists(idleKey)) this.anims.remove(idleKey);
+      if (this.anims.exists(walkKey)) this.anims.remove(walkKey);
+      if (this.textures.exists(idleKey)) this.textures.remove(idleKey);
+      if (this.textures.exists(walkKey)) this.textures.remove(walkKey);
+    }, TEXTURE_EVICT_DELAY_MS);
+    this.evictTimers.set(skinKey, timer);
+  }
+
+  private addHero(userId: string, skinKey: string): void {
+    this.removeAgentOnly(userId);
+    this.wantedSkin.set(userId, skinKey);
+
+    void this.ensureSkin(skinKey).then(() => {
+      if (this.disposed || this.wantedSkin.get(userId) !== skinKey) return;
+      if (!this.textures.exists(heroIdleKey(skinKey))) return;
+
+      this.removeAgentOnly(userId);
+      this.retainSkin(skinKey);
+      const startX = getRandomInt(WANDER_START_X.min, WANDER_START_X.max);
+      const agent = new HeroAgent(this, skinKey, startX);
+      this.agents.set(userId, agent);
+
+      const label = this.pendingLabels.get(userId);
+      if (label) agent.setLabel(label);
+    });
+  }
+
+  private attachLabel(userId: string, label: HTMLElement): void {
+    this.pendingLabels.set(userId, label);
+    this.agents.get(userId)?.setLabel(label);
+  }
+
+  private removeAgentOnly(userId: string): void {
+    const agent = this.agents.get(userId);
+    if (!agent) return;
+    const prevSkin = agent.skinKey;
+    agent.destroy();
+    this.agents.delete(userId);
+    this.releaseSkin(prevSkin);
   }
 
   private removeHero(userId: string): void {
-    const agent = this.agents.get(userId);
-    if (!agent) return;
-    agent.destroy();
-    this.agents.delete(userId);
+    this.wantedSkin.delete(userId);
+    this.pendingLabels.delete(userId);
+    this.removeAgentOnly(userId);
   }
 
   private handleUpdate(): void {
@@ -95,7 +195,13 @@ export class HeroScene extends Phaser.Scene {
   // мёртвой сцене, упал бы на следующем спавне. Поэтому снимаем и на SHUTDOWN, и на DESTROY;
   // повторный вызов безвреден.
   private handleTeardown(): void {
+    this.disposed = true;
     setHeroLaneHost(null);
-    for (const userId of [...this.agents.keys()]) this.removeHero(userId);
+    for (const timer of this.evictTimers.values()) clearTimeout(timer);
+    this.evictTimers.clear();
+    this.wantedSkin.clear();
+    this.pendingLabels.clear();
+    for (const userId of [...this.agents.keys()]) this.removeAgentOnly(userId);
+    this.skinRefs.clear();
   }
 }

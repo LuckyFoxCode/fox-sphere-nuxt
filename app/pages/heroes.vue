@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Герои и магазин: все герои с ценами и характеристиками по уровням, как купить и надеть, цена фрукта роста.
-import { getHeroStats, HEROES } from '#shared/heroes';
+// Герои и магазин: открытые герои с классами, ценами/доступом и характеристиками по уровням.
+import { getHeroStats, getReleasedHeroes, type HeroRole } from '#shared/heroes';
 import { FRUIT_PRICE_PER_LEVEL, fruitPrice } from '#shared/tower';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
 
@@ -12,11 +12,20 @@ const { info, load } = usePublicInfo();
 onMounted(load);
 const prefix = computed(() => info.value?.prefix ?? '!');
 
-const heroes = HEROES.map((hero) => ({
+const heroes = getReleasedHeroes().map((hero) => ({
   ...hero,
   first: getHeroStats(hero.id, 1),
   last: getHeroStats(hero.id, hero.maxLevel),
 }));
+
+const ROLE_META: Record<HeroRole, { icon: string; color: 'info' | 'error' | 'warning' | 'secondary' | 'success' }> = {
+  tank: { icon: 'i-lucide-shield', color: 'info' },
+  assassin: { icon: 'i-lucide-swords', color: 'error' },
+  fighter: { icon: 'i-lucide-sword', color: 'warning' },
+  mage: { icon: 'i-lucide-sparkles', color: 'secondary' },
+  ranger: { icon: 'i-lucide-crosshair', color: 'success' },
+};
+
 const stats = [
   { key: 'health', icon: 'i-lucide-heart', color: 'text-error' },
   { key: 'attack', icon: 'i-lucide-sword', color: 'text-warning' },
@@ -59,17 +68,38 @@ const stats = [
             </div>
             <div class="min-w-0">
               <h3 class="truncate text-lg font-semibold text-highlighted">{{ hero.name }}</h3>
-              <UBadge
-                :color="hero.price ? 'primary' : 'success'"
-                variant="soft"
-                :icon="hero.price ? 'i-lucide-coins' : undefined"
-                class="mt-1"
-              >
-                {{ hero.price ? fill(t.heroes.coins, { n: hero.price }) : t.heroes.free }}
-              </UBadge>
-              <div class="mt-1 text-xs text-muted">{{ fill(t.heroes.levels, { n: hero.maxLevel }) }}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                <UBadge
+                  v-if="hero.access !== 'all'"
+                  :color="hero.access === 'sub' ? 'secondary' : hero.access === 'mod' ? 'success' : 'info'"
+                  variant="soft"
+                  :icon="hero.access === 'sub' ? 'i-lucide-star' : hero.access === 'mod' ? 'i-lucide-shield' : 'i-lucide-bot'"
+                >
+                  {{ t.heroes.access[hero.access] }}
+                </UBadge>
+                <UBadge
+                  v-else
+                  :color="hero.price ? 'primary' : 'success'"
+                  variant="soft"
+                  :icon="hero.price ? 'i-lucide-coins' : undefined"
+                >
+                  {{ hero.price ? fill(t.heroes.coins, { n: hero.price }) : t.heroes.free }}
+                </UBadge>
+                <UBadge
+                  :color="ROLE_META[hero.role].color"
+                  variant="subtle"
+                  :icon="ROLE_META[hero.role].icon"
+                >
+                  {{ t.heroes.roles[hero.role].label }}
+                </UBadge>
+              </div>
+              <div class="mt-1 text-xs text-muted">
+                {{ fill(t.heroes.levels, { n: hero.maxLevel }) }}
+                <template v-if="hero.evolutions?.length"> · {{ t.heroes.evolutions }}</template>
+              </div>
             </div>
           </div>
+          <p class="text-xs text-muted">{{ t.heroes.roles[hero.role].hint }}</p>
           <dl class="grid gap-y-1 text-sm">
             <div v-for="stat in stats" :key="stat.key" class="flex items-center justify-between gap-2">
               <dt class="flex items-center gap-1.5 text-muted">

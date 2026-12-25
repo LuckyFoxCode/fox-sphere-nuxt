@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Витрина героев в теме Fox Glass. Шрифты крупные: на стриме окно читают с экрана телефона.
 // Статы и иконки те же, что в карточке профиля (HP, ATK, DEF, SPD). Полоски статов считаются от лучшего героя каталога.
-import { HEROES, getHeroStats, type HeroStats } from '#shared/heroes';
+import { getHeroStats, getShopHeroes, type HeroStats } from '#shared/heroes';
 import type { ShopShowPayload } from '#shared/events';
 import { countPages, pageSlice, SHOP_PAGE_MS } from '~/utils/shopPaging';
 
@@ -9,8 +9,10 @@ const props = defineProps<{ shop: ShopShowPayload }>();
 
 const balance = computed(() => props.shop.coins.toLocaleString('en-US'));
 
+const shopHeroes = getShopHeroes();
+
 const maxStats = computed<HeroStats>(() => {
-  const all = HEROES.map((hero) => getHeroStats(hero.id, 1));
+  const all = shopHeroes.map((hero) => getHeroStats(hero.id, 1));
   return {
     health: Math.max(...all.map((stats) => stats.health)),
     attack: Math.max(...all.map((stats) => stats.attack)),
@@ -22,7 +24,7 @@ const maxStats = computed<HeroStats>(() => {
 type ShopState = 'equipped' | 'owned' | 'free' | 'affordable' | 'locked';
 
 const cards = computed(() =>
-  HEROES.map((hero) => {
+  shopHeroes.map((hero) => {
     const owned = props.shop.ownedHeroIds.includes(hero.id);
     const state: ShopState = !owned
       ? hero.price === 0

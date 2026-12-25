@@ -42,16 +42,16 @@ const bubbleTokens = computed(() => {
 });
 
 const spawn = () => {
-  generation.value = spawnHero(props.hero.userId, props.hero.heroId);
+  generation.value = spawnHero(props.hero.userId, props.hero.skin);
   if (label.value) attachHeroLabel(props.hero.userId, label.value);
 };
 
 onMounted(spawn);
 
-// Список ключуется по userId, поэтому смена героя (`!use`) не размонтирует компонент, а только
-// меняет проп. Мост различает героев по паре userId → heroId, и повторный spawn с другим героем
+// Список ключуется по userId, поэтому смена героя или скина (`!use`) не размонтирует компонент, а только
+// меняет проп. Мост различает героев по паре userId → skin, и повторный spawn с другим скином
 // заменяет спрайт, а с тем же ничего не делает.
-watch(() => props.hero.heroId, spawn);
+watch(() => props.hero.skin, spawn);
 
 onBeforeUnmount(() => {
   if (generation.value !== null) removeHero(props.hero.userId, generation.value);

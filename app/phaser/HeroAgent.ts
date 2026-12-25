@@ -7,28 +7,31 @@ const LABEL_GAP_PX = -14;
 // Подпись не стоит записи стиля, пока герой сдвинулся меньше этого; стоящий герой не пишет ничего
 const LABEL_MOVE_EPSILON_PX = 0.5;
 
-export const heroIdleKey = (heroId: string): string => `${heroId}-idle`;
-export const heroWalkKey = (heroId: string): string => `${heroId}-walk`;
+export const heroIdleKey = (skinKey: string): string => `${skinKey}-idle`;
+export const heroWalkKey = (skinKey: string): string => `${skinKey}-walk`;
 
 // Один зритель на сцене: спрайт Phaser, контроллер, который его водит, и HTML-подпись над ним
 export class HeroAgent {
+  readonly skinKey: string;
   private readonly sprite: Phaser.GameObjects.Sprite;
   private readonly wander: WanderController;
   private readonly labelOffsetY: number;
   private label: HTMLElement | null = null;
   private lastLabelX = Number.NaN;
 
-  constructor(scene: Phaser.Scene, heroId: string, xPercent: number) {
+  constructor(scene: Phaser.Scene, skinKey: string, xPercent: number) {
+    const heroId = skinKey.split('/')[0] ?? skinKey;
     const hero = getHeroById(heroId);
+    this.skinKey = skinKey;
 
-    this.sprite = scene.add.sprite(0, 0, heroIdleKey(hero.id)).setOrigin(0.5, 1);
+    this.sprite = scene.add.sprite(0, 0, heroIdleKey(skinKey)).setOrigin(0.5, 1);
     this.sprite.setScale(hero.scale);
     this.labelOffsetY = hero.frameHeight * hero.scale + LABEL_GAP_PX;
 
     this.wander = new WanderController(scene, this.sprite, {
       xPercent,
-      idleKey: heroIdleKey(hero.id),
-      walkKey: heroWalkKey(hero.id),
+      idleKey: heroIdleKey(skinKey),
+      walkKey: heroWalkKey(skinKey),
       speed: hero.baseStats.speed,
     });
     this.wander.start();

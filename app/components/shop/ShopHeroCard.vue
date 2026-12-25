@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HeroDefinition, HeroStats } from '#shared/heroes';
+import type { HeroDefinition, HeroRole, HeroStats } from '#shared/heroes';
 import type { Component } from 'vue';
 import IconBoot from '~/components/icons/IconBoot.vue';
 import IconHeartPlus from '~/components/icons/IconHeartPlus.vue';
@@ -47,6 +47,14 @@ const rows = computed(() =>
   }),
 );
 
+const ROLE_LABEL: Record<HeroRole, string> = {
+  tank: 'Tank',
+  assassin: 'Assassin',
+  fighter: 'Fighter',
+  mage: 'Mage',
+  ranger: 'Ranger',
+};
+
 const portraitStyle = computed(() => buildPortraitStyle(props.hero));
 const dimmed = computed(() => props.state === 'locked');
 const hasSheen = computed(() => props.state === 'equipped' || props.state === 'affordable');
@@ -79,7 +87,12 @@ const command = computed(() =>
       :aria-label="hero.name"
     />
 
-    <span class="text-2xl leading-none font-bold tracking-wide text-white">{{ hero.name }}</span>
+    <div class="flex flex-col items-center gap-y-1">
+      <span class="text-2xl leading-none font-bold tracking-wide text-white">{{ hero.name }}</span>
+      <span class="rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.12em] text-zinc-300 uppercase">
+        {{ ROLE_LABEL[hero.role] }}
+      </span>
+    </div>
 
     <div class="flex w-full flex-col gap-y-2">
       <div
