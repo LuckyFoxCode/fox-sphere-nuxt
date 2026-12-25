@@ -27,10 +27,10 @@ import { nextFightId } from '../core/fightId';
 import { language, messages } from '../core/language';
 import { emitEvent } from '../core/socket';
 import { collectAchievements, showAchievement } from '../economy/achievements';
-import { getActiveHeroId } from '../economy/heroes';
+import { getActiveHero, invalidateActiveHeroCache } from '../economy/heroes';
 import { awardBonusXp } from '../economy/viewers';
 
-type Participant = { viewerId: number; twitchId: string; name: string; heroId: string };
+type Participant = { viewerId: number; twitchId: string; name: string; heroId: string; skin?: string };
 
 type Session = {
   id: number;
@@ -90,6 +90,7 @@ export const getRaidBossState = (): RaidBossSyncPayload => {
       userId: p.twitchId,
       displayName: p.name,
       heroId: p.heroId,
+      ...(p.skin ? { skin: p.skin } : {}),
     })),
     count: session.participants.length,
     maxHp: session.maxHp,
@@ -208,17 +209,24 @@ export const joinRaidBoss = async (
   // Занимаем место до await: две команды подряд не должны пройти обе
   session.joined.add(viewer.twitchId);
   try {
-    const heroId = await getActiveHeroId(viewer.id);
+    const active = await getActiveHero(viewer.id);
     if (current !== session || session.phase !== 'joining') {
       session.joined.delete(viewer.twitchId);
       return 'closed';
     }
-    session.participants.push({ viewerId: viewer.id, twitchId: viewer.twitchId, name: displayName, heroId });
+    session.participants.push({
+      viewerId: viewer.id,
+      twitchId: viewer.twitchId,
+      name: displayName,
+      heroId: active.heroId,
+      skin: active.skin,
+    });
     emitEvent('raid-boss:join', {
       id: session.id,
       userId: viewer.twitchId,
       displayName,
-      heroId,
+      heroId: active.heroId,
+      skin: active.skin,
       count: session.participants.length,
     });
     return 'joined';
@@ -370,6 +378,7 @@ const pay = async (
     if (!row) return null;
     const grown = applyHeroXp(row.level, row.xp, reward.heroXp, getHeroById(participant.heroId).maxLevel);
     await tx.viewerHero.update({ where: { id: row.id }, data: { level: grown.level, xp: grown.xp } });
+    if (grown.levelsGained > 0) invalidateActiveHeroCache(participant.viewerId);
     return { from: row.level, to: grown.level };
   });
   const award = await awardBonusXp(participant.viewerId, reward.viewerXp);

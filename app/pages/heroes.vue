@@ -1,6 +1,15 @@
 <script setup lang="ts">
-// Герои и магазин: все герои с ценами и характеристиками по уровням, как купить и надеть, цена фрукта роста.
-import { getHeroStats, HEROES } from '#shared/heroes';
+// Герои и магазин: открытые герои с классами, ценами/доступом, переключателем скинов эволюции и тизером будущих.
+import {
+  getHeroStats,
+  getReleasedHeroes,
+  HEROES,
+  isHeroReleased,
+  resolveHeroSkinKey,
+  type HeroDefinition,
+  type HeroReleaseOverrides,
+  type HeroRole,
+} from '#shared/heroes';
 import { FRUIT_PRICE_PER_LEVEL, fruitPrice } from '#shared/tower';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
 
@@ -12,11 +21,40 @@ const { info, load } = usePublicInfo();
 onMounted(load);
 const prefix = computed(() => info.value?.prefix ?? '!');
 
-const heroes = HEROES.map((hero) => ({
-  ...hero,
-  first: getHeroStats(hero.id, 1),
-  last: getHeroStats(hero.id, hero.maxLevel),
-}));
+const { data: releases } = await useFetch<HeroReleaseOverrides>('/api/heroes-releases', {
+  default: () => ({}),
+});
+
+const heroes = computed(() =>
+  getReleasedHeroes(releases.value).map((hero) => ({
+    ...hero,
+    first: getHeroStats(hero.id, 1),
+    last: getHeroStats(hero.id, hero.maxLevel),
+  })),
+);
+
+const upcomingHeroes = computed(() => HEROES.filter((hero) => !isHeroReleased(hero, releases.value)));
+
+// Выбранная стадия просмотра скина на карточке (1 — базовый, 2 — 15 ур., 3 — 50 ур.)
+const previewStage = reactive<Record<string, number>>({});
+const stageOf = (heroId: string): number => previewStage[heroId] ?? 1;
+
+const skinKeyForStage = (hero: HeroDefinition, stage: number): string => {
+  if (!hero.evolutions?.length || stage <= 1) return hero.id;
+  const evo = hero.evolutions[stage - 2];
+  return evo ? resolveHeroSkinKey(hero.id, evo.minLevel, evo.minLevel) : hero.id;
+};
+
+const stageLevelsOf = (hero: HeroDefinition): number[] => [1, ...(hero.evolutions?.map((evo) => evo.minLevel) ?? [])];
+
+const ROLE_META: Record<HeroRole, { icon: string; color: 'info' | 'error' | 'warning' | 'secondary' | 'success' }> = {
+  tank: { icon: 'i-lucide-shield', color: 'info' },
+  assassin: { icon: 'i-lucide-swords', color: 'error' },
+  fighter: { icon: 'i-lucide-sword', color: 'warning' },
+  mage: { icon: 'i-lucide-sparkles', color: 'secondary' },
+  ranger: { icon: 'i-lucide-crosshair', color: 'success' },
+};
+
 const stats = [
   { key: 'health', icon: 'i-lucide-heart', color: 'text-error' },
   { key: 'attack', icon: 'i-lucide-sword', color: 'text-warning' },
@@ -45,6 +83,9 @@ const stats = [
         <li>
           <code>{{ prefix }}buy fruit</code>{{ fill(t.heroes.fruit, { price: FRUIT_PRICE_PER_LEVEL, first: fruitPrice(1), second: fruitPrice(2) }) }}
         </li>
+        <li>
+          <code>{{ prefix }}use skin &lt;1|2|3|auto&gt;</code> {{ t.heroes.skin }}
+        </li>
         <li>{{ t.heroes.xp }}</li>
       </ul>
     </UCard>
@@ -52,24 +93,76 @@ const stats = [
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 *:h-full">
       <UCard v-for="hero in heroes" :id="hero.id" :key="hero.id" class="scroll-mt-24">
         <div class="flex flex-col gap-3">
-          <div class="flex items-center gap-3">
-            <!-- Увеличено: на листе героя вокруг фигуры много пустого поля -->
-            <div class="size-20 shrink-0 overflow-hidden rounded-lg bg-elevated/50">
-              <div class="size-full scale-175" :style="buildPortraitStyle(hero)" role="img" :aria-label="hero.name" />
+          <div class="flex items-start gap-3">
+            <div class="flex shrink-0 flex-col items-center gap-1.5">
+              <!-- Увеличено: у стартовых (front.webp) вокруг фигуры много пустого поля, у новых (idle.webp) фигура крупнее -->
+              <div class="size-20 shrink-0 overflow-hidden rounded-lg bg-elevated/50">
+                <div
+                  class="size-full"
+                  :class="hero.portrait ? 'scale-165' : 'scale-125'"
+                  :style="buildPortraitStyle(hero, skinKeyForStage(hero, stageOf(hero.id)))"
+                  role="img"
+                  :aria-label="hero.name"
+                />
+              </div>
+              <div
+                v-if="hero.evolutions?.length"
+                class="flex items-center gap-1"
+                role="group"
+                :aria-label="hero.name"
+              >
+                <button
+                  v-for="(lv, idx) in stageLevelsOf(hero)"
+                  :key="lv"
+                  type="button"
+                  class="flex size-6 items-center justify-center rounded border text-xs font-semibold tabular-nums transition-colors"
+                  :class="
+                    stageOf(hero.id) === idx + 1
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-default bg-elevated/50 text-muted hover:text-highlighted'
+                  "
+                  :aria-pressed="stageOf(hero.id) === idx + 1"
+                  :title="`Lv ${lv}`"
+                  @click="previewStage[hero.id] = idx + 1"
+                >
+                  {{ idx + 1 }}
+                </button>
+              </div>
             </div>
             <div class="min-w-0">
               <h3 class="truncate text-lg font-semibold text-highlighted">{{ hero.name }}</h3>
-              <UBadge
-                :color="hero.price ? 'primary' : 'success'"
-                variant="soft"
-                :icon="hero.price ? 'i-lucide-coins' : undefined"
-                class="mt-1"
-              >
-                {{ hero.price ? fill(t.heroes.coins, { n: hero.price }) : t.heroes.free }}
-              </UBadge>
-              <div class="mt-1 text-xs text-muted">{{ fill(t.heroes.levels, { n: hero.maxLevel }) }}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                <UBadge
+                  v-if="hero.access !== 'all'"
+                  :color="hero.access === 'sub' ? 'secondary' : hero.access === 'mod' ? 'success' : 'info'"
+                  variant="soft"
+                  :icon="hero.access === 'sub' ? 'i-lucide-star' : hero.access === 'mod' ? 'i-lucide-shield' : 'i-lucide-bot'"
+                >
+                  {{ t.heroes.access[hero.access] }}
+                </UBadge>
+                <UBadge
+                  v-else
+                  :color="hero.price ? 'primary' : 'success'"
+                  variant="soft"
+                  :icon="hero.price ? 'i-lucide-coins' : undefined"
+                >
+                  {{ hero.price ? fill(t.heroes.coins, { n: hero.price }) : t.heroes.free }}
+                </UBadge>
+                <UBadge
+                  :color="ROLE_META[hero.role].color"
+                  variant="subtle"
+                  :icon="ROLE_META[hero.role].icon"
+                >
+                  {{ t.heroes.roles[hero.role].label }}
+                </UBadge>
+              </div>
+              <div class="mt-1 text-xs text-muted">
+                {{ fill(t.heroes.levels, { n: hero.maxLevel }) }}
+                <template v-if="hero.evolutions?.length"> · {{ t.heroes.evolutions }}</template>
+              </div>
             </div>
           </div>
+          <p class="text-xs text-muted">{{ t.heroes.roles[hero.role].hint }}</p>
           <dl class="grid gap-y-1 text-sm">
             <div v-for="stat in stats" :key="stat.key" class="flex items-center justify-between gap-2">
               <dt class="flex items-center gap-1.5 text-muted">
@@ -83,5 +176,42 @@ const stats = [
         </div>
       </UCard>
     </div>
+
+    <section v-if="upcomingHeroes.length" class="flex flex-col gap-3 pt-2">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-2">
+          <h2 class="text-xl font-semibold text-highlighted">{{ t.heroes.soonTitle }}</h2>
+          <UBadge color="neutral" variant="subtle">{{ upcomingHeroes.length }}</UBadge>
+        </div>
+        <p class="text-sm text-muted">{{ t.heroes.soonLead }}</p>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 *:h-full">
+        <UCard v-for="hero in upcomingHeroes" :key="hero.id" class="border-dashed opacity-85">
+          <div class="flex items-center gap-3">
+            <div class="relative size-16 shrink-0 overflow-hidden rounded-lg bg-elevated/60">
+              <div
+                class="size-full scale-125 brightness-0 invert opacity-25"
+                :style="buildPortraitStyle(hero)"
+                aria-hidden="true"
+              />
+              <span class="absolute right-1 bottom-1 flex size-5 items-center justify-center rounded-full bg-default/90">
+                <UIcon name="i-lucide-lock" class="size-3 text-muted" />
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="truncate text-sm font-semibold text-highlighted">{{ t.heroes.soonMystery }}</div>
+              <div class="mt-1 flex flex-wrap items-center gap-1">
+                <UBadge color="neutral" variant="soft" size="sm">{{ t.heroes.soonBadge }}</UBadge>
+                <UBadge :color="ROLE_META[hero.role].color" variant="subtle" size="sm" :icon="ROLE_META[hero.role].icon">
+                  {{ t.heroes.roles[hero.role].label }}
+                </UBadge>
+              </div>
+              <div v-if="hero.evolutions?.length" class="mt-1 text-xs text-muted">{{ t.heroes.evolutions }}</div>
+            </div>
+          </div>
+        </UCard>
+      </div>
+    </section>
   </div>
 </template>

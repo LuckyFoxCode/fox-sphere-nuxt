@@ -5,6 +5,8 @@ import type { ChatMessagePayload, HeroChangedPayload } from '#shared/events';
 export type ActiveHero = {
   userId: string;
   heroId: string;
+  // Папка спрайтов с учётом эволюции: `assassin` или `valkyrie/lv15`
+  skin: string;
   displayName: string;
   color: string;
   lvl: number;
@@ -45,6 +47,7 @@ export const useHeroesStore = defineStore('heroes', () => {
 
     const fields = {
       heroId: payload.hero.heroId,
+      skin: payload.hero.skin ?? payload.hero.heroId,
       displayName: payload.displayName,
       color: payload.color,
       lvl: payload.userLvl,
@@ -83,7 +86,10 @@ export const useHeroesStore = defineStore('heroes', () => {
   // со следующим сообщением: бот уже отдаёт его в `hero`.
   const onHeroChanged = (payload: HeroChangedPayload) => {
     const entry = heroes.value.get(payload.userId);
-    if (entry) entry.heroId = payload.heroId;
+    if (entry) {
+      entry.heroId = payload.heroId;
+      entry.skin = payload.skin ?? payload.heroId;
+    }
   };
 
   const list = computed(() => [...heroes.value.values()]);

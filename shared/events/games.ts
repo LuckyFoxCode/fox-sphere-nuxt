@@ -110,6 +110,7 @@ export type RaidBossJoinPayload = {
   userId: string;
   displayName: string;
   heroId: string;
+  skin?: string;
   // Сколько героев в бою с этим
   count: number;
 };
@@ -160,7 +161,7 @@ export type RaidBossSyncPayload = {
   // Сколько мс прошло с начала текущей фазы (joining или fighting)
   elapsedMs: number;
   // Первые SHOWN_HEROES героев (остальные рисуются счётчиком)
-  fighters: { userId: string; displayName: string; heroId: string }[];
+  fighters: { userId: string; displayName: string; heroId: string; skin?: string }[];
   count: number;
   maxHp: number;
   bossHp: number;

@@ -1,5 +1,6 @@
 // Настройки из базы и состояние входов Twitch для админки. Сами токены наружу не отдаются.
 import { toAdminPaletteId, type AdminPaletteId } from '../../shared/adminPalette';
+import { parseHeroReleasesJson, type HeroReleaseOverrides } from '../../shared/heroes';
 import { toLang, type Lang } from '../../shared/i18n';
 import { DEFAULT_SOCIALS, parseSocials, type SocialLink } from '../../shared/socials';
 import type { AdminAccount } from '../../shared/settings';
@@ -56,6 +57,24 @@ export const setWidget = async (id: WidgetId, enabled: boolean): Promise<WidgetS
     const next = { ...parseWidgetsJson(row?.widgets), [id]: enabled };
     const widgets = JSON.stringify(next);
     await tx.systemState.upsert({ where: { id: STATE_ID }, create: { id: STATE_ID, widgets }, update: { widgets } });
+    return next;
+  });
+
+export const getHeroReleases = async (): Promise<HeroReleaseOverrides> => {
+  const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { releasedHeroes: true } });
+  return parseHeroReleasesJson(row?.releasedHeroes);
+};
+
+export const setHeroRelease = async (id: string, released: boolean): Promise<HeroReleaseOverrides> =>
+  prisma.$transaction(async (tx) => {
+    const row = await tx.systemState.findUnique({ where: { id: STATE_ID }, select: { releasedHeroes: true } });
+    const next = { ...parseHeroReleasesJson(row?.releasedHeroes), [id]: released };
+    const releasedHeroes = JSON.stringify(next);
+    await tx.systemState.upsert({
+      where: { id: STATE_ID },
+      create: { id: STATE_ID, releasedHeroes },
+      update: { releasedHeroes },
+    });
     return next;
   });
 

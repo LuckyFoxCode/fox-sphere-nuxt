@@ -1,12 +1,19 @@
 import { defineStore } from 'pinia';
 import type { ShopShowPayload } from '#shared/events';
-import { HEROES } from '#shared/heroes';
+import { getShopHeroes } from '#shared/heroes';
 import { countPages, SHOP_PAGE_MS } from '~/utils/shopPaging';
 
 export type ActiveShop = ShopShowPayload & { id: number };
 
-// Сколько окно висит на экране: каждая страница героев получает своё время, чтобы статы успели прочесть
-export const SHOP_SHOW_MS = Math.max(12000, countPages(HEROES.length) * SHOP_PAGE_MS);
+const SHOP_MIN_SHOW_MS = 12_000;
+const SHOP_MAX_SHOW_MS = 28_000;
+
+// Сколько окно висит на экране: ровно один проход по открытым страницам (для 6 героев — 14 с),
+// с разумным потолком, чтобы витрина не занимала экран слишком долго.
+export const shopShowDurationMs = (heroCount: number): number =>
+  Math.min(SHOP_MAX_SHOW_MS, Math.max(SHOP_MIN_SHOW_MS, countPages(heroCount) * SHOP_PAGE_MS));
+
+export const SHOP_SHOW_MS = shopShowDurationMs(getShopHeroes().length);
 const SHOP_GAP_MS = 400;
 const QUEUE_MAX = 5;
 
@@ -33,10 +40,11 @@ export const useShopStore = defineStore('shop', () => {
         return;
       }
       current.value = { ...next, id: ++seq };
+      const durationMs = shopShowDurationMs(next.shopHeroIds?.length ?? getShopHeroes().length);
       setTimeout(() => {
         current.value = null;
         release(SHOP_GAP_MS);
-      }, SHOP_SHOW_MS);
+      }, durationMs);
     });
   };
 

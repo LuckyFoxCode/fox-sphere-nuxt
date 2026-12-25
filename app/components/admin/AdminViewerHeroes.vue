@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Герои зрителя карточками: портрет, уровень, статы на текущем уровне и этажи башни. Не купленные героев
 // каталога показаны отдельной приглушённой строкой с ценой.
-import { HEROES, getHeroById, getHeroStats, getMaxHeroStats, type HeroStats } from '#shared/heroes';
+import { getHeroById, getHeroStats, getMaxHeroStats, getReleasedHeroes, type HeroStats } from '#shared/heroes';
 import type { AdminViewerDetails } from '#shared/viewers';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
 import { fill, INTL_LOCALES, type SiteLocale } from '#shared/siteLocale';
@@ -11,6 +11,8 @@ import { formatDateIn } from '~/utils/siteFormat';
 // locale — язык сайта для зрителей; админка не передаёт его и остаётся русской
 const props = withDefaults(defineProps<{ heroes: AdminViewerDetails['heroes']; locale?: SiteLocale }>(), { locale: 'ru' });
 const t = computed(() => siteText(props.locale).heroCards);
+const heroesText = computed(() => siteText(props.locale).heroes);
+const releasedHeroes = getReleasedHeroes();
 const number = computed(() => new Intl.NumberFormat(INTL_LOCALES[props.locale]));
 const formatNumber = (value: number): string => number.value.format(value);
 
@@ -32,6 +34,7 @@ const owned = computed(() =>
       const stats = getHeroStats(hero.id, hero.level);
       return {
         ...hero,
+        role: definition.role,
         maxLevel: definition.maxLevel,
         portrait: buildPortraitStyle(definition),
         rows: STAT_ROWS.map((row) => ({
@@ -45,7 +48,7 @@ const owned = computed(() =>
 
 const missing = computed(() => {
   const have = new Set(props.heroes.map((hero) => hero.id));
-  return HEROES.filter((hero) => !have.has(hero.id)).map((hero) => {
+  return releasedHeroes.filter((hero) => !have.has(hero.id)).map((hero) => {
     const stats = getHeroStats(hero.id, 1);
     return {
       ...hero,
@@ -63,7 +66,7 @@ const missing = computed(() => {
       <template #header>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-semibold text-highlighted">{{ t.title }}</h2>
-          <UBadge color="neutral" variant="subtle" size="lg">{{ fill(t.bought, { a: heroes.length, b: HEROES.length }) }}</UBadge>
+          <UBadge color="neutral" variant="subtle" size="lg">{{ fill(t.bought, { a: heroes.length, b: releasedHeroes.length }) }}</UBadge>
         </div>
       </template>
 
@@ -85,6 +88,7 @@ const missing = computed(() => {
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="truncate text-xl font-semibold text-highlighted">{{ hero.name }}</h3>
+                <UBadge color="neutral" variant="subtle">{{ heroesText.roles[hero.role].label }}</UBadge>
                 <UBadge v-if="hero.active" color="primary" variant="subtle" icon="i-lucide-check">{{ t.active }}</UBadge>
               </div>
               <div class="text-sm text-muted tabular-nums">{{ fill(t.level, { n: hero.level, m: hero.maxLevel }) }}</div>
@@ -128,7 +132,10 @@ const missing = computed(() => {
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center justify-between gap-x-2">
               <h3 class="truncate text-lg font-semibold text-highlighted">{{ hero.name }}</h3>
-              <span class="flex items-center gap-1 text-sm font-semibold text-primary tabular-nums">
+              <span v-if="hero.access !== 'all'" class="text-xs font-semibold text-muted">
+                {{ heroesText.access[hero.access] }}
+              </span>
+              <span v-else class="flex items-center gap-1 text-sm font-semibold text-primary tabular-nums">
                 <UIcon name="i-lucide-coins" class="size-4" />
                 {{ hero.price > 0 ? formatNumber(hero.price) : t.free }}
               </span>

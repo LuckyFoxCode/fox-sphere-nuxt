@@ -5,7 +5,7 @@ import type { createFollowerChecker } from '../twitch/followers';
 import { config } from '../core/config';
 import { logError } from '../core/errorLog';
 import { emitEvent } from '../core/socket';
-import { getActiveHeroId } from '../economy/heroes';
+import { getActiveHero } from '../economy/heroes';
 import { awardWatchStreak } from '../economy/watchStreak';
 import { awardBonusXp, awardMessageXp, ensureViewer } from '../economy/viewers';
 import type { ChatMessagePayload } from '../../../shared/events';
@@ -82,6 +82,17 @@ export const registerChatHandlers = ({
       };
       const viewer = await ensureViewer(info.userId, info.displayName, roles);
 
+      const isBot = config.botId !== '' && info.userId === config.botId;
+      const activeHero = await getActiveHero(viewer.id, {
+        isBroadcaster: roles.isBroadcaster,
+        isSubscriber: roles.isSubscriber,
+        isMod: roles.isMod,
+        isBot,
+      }).catch((error: unknown) => {
+        console.error(`[hero] герой ${info.displayName} не определён, беру ${DEFAULT_HERO_ID}:`, error);
+        return { heroId: DEFAULT_HERO_ID, skin: DEFAULT_HERO_ID };
+      });
+
       // В чат оверлея сообщение уходит до команд, чтобы ответ бота шёл следом, а не раньше
       emitEvent('chat:message', {
         ...baseChatPayload(msg, text),
@@ -94,13 +105,11 @@ export const registerChatHandlers = ({
         isVip: roles.isVip,
         isPermanentVip: viewer.isPermanentVip || viewer.isLuckyVip,
         isBroadcaster: roles.isBroadcaster,
-        isBot: config.botId !== '' && info.userId === config.botId,
+        isBot,
         // Сбой базы не должен убирать героя с экрана: при ошибке берём бесплатного, а ошибку пишем в лог
         hero: {
-          heroId: await getActiveHeroId(viewer.id).catch((error: unknown) => {
-            console.error(`[hero] герой ${info.displayName} не определён, беру ${DEFAULT_HERO_ID}:`, error);
-            return DEFAULT_HERO_ID;
-          }),
+          heroId: activeHero.heroId,
+          skin: activeHero.skin,
         },
       });
       const reply = async (answer: string) => {
@@ -161,6 +170,15 @@ export const registerChatHandlers = ({
       };
       const viewer = await ensureViewer(info.userId, info.displayName, roles);
 
+      const milestoneHero = await getActiveHero(viewer.id, {
+        isBroadcaster: roles.isBroadcaster,
+        isSubscriber: roles.isSubscriber,
+        isMod: roles.isMod,
+      }).catch((error: unknown) => {
+        console.error(`[hero] герой ${info.displayName} не определён, беру ${DEFAULT_HERO_ID}:`, error);
+        return { heroId: DEFAULT_HERO_ID, skin: DEFAULT_HERO_ID };
+      });
+
       emitEvent('chat:message', {
         ...baseChatPayload(msg, milestone.message ?? ''),
         badges: badges.urls(info.badges),
@@ -174,10 +192,8 @@ export const registerChatHandlers = ({
         isBroadcaster: roles.isBroadcaster,
         isBot: false,
         hero: {
-          heroId: await getActiveHeroId(viewer.id).catch((error: unknown) => {
-            console.error(`[hero] герой ${info.displayName} не определён, беру ${DEFAULT_HERO_ID}:`, error);
-            return DEFAULT_HERO_ID;
-          }),
+          heroId: milestoneHero.heroId,
+          skin: milestoneHero.skin,
         },
         // reward — баллы канала от Twitch за этот рубеж, к нашим монетам они не относятся
         watchStreak: { value: streak, reward: milestone.reward ?? 0 },
