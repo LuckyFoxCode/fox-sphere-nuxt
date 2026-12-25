@@ -42,6 +42,7 @@ export const registerChatHandlers = ({
   const baseChatPayload = (
     msg: ChatMessage | UserNotice,
     text: string,
+    isAction = false,
   ): Pick<
     ChatMessagePayload,
     | 'id'
@@ -65,13 +66,14 @@ export const registerChatHandlers = ({
     timestamp: msg.date.getTime(),
     // У USERNOTICE (рубеж стрика) подсветки нет
     isHighlight: 'isHighlight' in msg ? msg.isHighlight : false,
-    isAction: false,
+    isAction,
   });
 
-  chat.onMessage(async (_channel, _user, text, msg) => {
+  // Общий обработчик обычных сообщений и `/me` (Twurple шлёт их разными событиями: onMessage и onAction)
+  const handleChatMessage = async (text: string, msg: ChatMessage, isAction: boolean) => {
     const info = msg.userInfo;
     lastColor.set(info.userId, info.color || '#9146FF');
-    console.log(`[chat] ${info.displayName}: ${text}`);
+    console.log(isAction ? `[chat] * ${info.displayName} ${text}` : `[chat] ${info.displayName}: ${text}`);
 
     try {
       // Helix нужен только фолловеру; стримеру и сабам проверка не нужна (у них и так максимум)
@@ -98,7 +100,7 @@ export const registerChatHandlers = ({
 
       // В чат оверлея сообщение уходит до команд, чтобы ответ бота шёл следом, а не раньше
       const payload = {
-        ...baseChatPayload(msg, text),
+        ...baseChatPayload(msg, text, isAction),
         badges: badges.urls(info.badges),
         userLvl: viewer.lvl,
         isMod: roles.isMod,
@@ -132,15 +134,17 @@ export const registerChatHandlers = ({
         await showBotMessage(answer);
       };
 
-      const isCommand = await registry.dispatch(text, (args) => ({
-        viewer,
-        displayName: info.displayName,
-        color: info.color || '#9146FF',
-        roles,
-        args,
-        reply,
-      }));
-      if (isCommand) console.log(`[bot] команда от ${info.displayName} обработана`);
+      if (!isAction) {
+        const isCommand = await registry.dispatch(text, (args) => ({
+          viewer,
+          displayName: info.displayName,
+          color: info.color || '#9146FF',
+          roles,
+          args,
+          reply,
+        }));
+        if (isCommand) console.log(`[bot] команда от ${info.displayName} обработана`);
+      }
 
       // msg.channelId — id канала из самого сообщения: стример отсеется и без TWITCH_USER_ID
       if (info.userId === msg.channelId || noXpIds.has(info.userId)) return;
@@ -163,7 +167,10 @@ export const registerChatHandlers = ({
     } catch (error) {
       await logError('обработка сообщения чата', error);
     }
-  });
+  };
+
+  chat.onMessage((_channel, _user, text, msg) => handleChatMessage(text, msg, false));
+  chat.onAction((_channel, _user, text, msg) => handleChatMessage(text, msg, true));
 
   // Рубеж watch streak: Twitch присылает его USERNOTICE-ом, когда зритель делится стриком в чате.
   // Плашка в чате показывается на любом значении, награда и алерт только на рубежах 3, 5, 7 и каждом 5-м с 10.
