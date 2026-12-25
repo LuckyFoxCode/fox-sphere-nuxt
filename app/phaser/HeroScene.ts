@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
 import { getHeroById, getHeroSheet } from '#shared/heroes';
-import type { SeasonIntensity } from '#shared/seasons';
+import type { ResolvedWorld } from '#shared/world';
 import { OVERLAY_BASE_HEIGHT, OVERLAY_BASE_WIDTH, computeCanvasBackingSize } from '~/utils/overlayScale';
 import { getRandomInt, WANDER_START_X } from '~/utils/wander';
 import { setHeroLaneHost } from '~/utils/heroLane';
 import { HeroAgent, heroIdleKey, heroWalkKey } from './HeroAgent';
-import { SnowFloor } from './SnowFloor';
+import { WorldFloor } from './WorldFloor';
 
 // Через сколько после ухода последнего зрителя с этим скином выгружать текстуры из GPU/VRAM (OBS 60 FPS)
 const TEXTURE_EVICT_DELAY_MS = 60_000;
@@ -22,14 +22,14 @@ export class HeroScene extends Phaser.Scene {
   private loading: Promise<void> = Promise.resolve();
   private disposed = false;
   private renderScale: number;
-  private snowIntensity: SeasonIntensity | null;
-  private snowFloor: SnowFloor | null = null;
+  private world: ResolvedWorld | null;
+  private worldFloor: WorldFloor | null = null;
   private readonly heroXs: number[] = [];
 
-  constructor(renderScale = 1, snowIntensity: SeasonIntensity | null = null) {
+  constructor(renderScale = 1, world: ResolvedWorld | null = null) {
     super({ key: 'HeroScene' });
     this.renderScale = renderScale;
-    this.snowIntensity = snowIntensity;
+    this.world = world;
   }
 
   // На старте ничего не предзагружаем: 45+ наборов спрайтов съели бы >1 ГБ VRAM в OBS.
@@ -38,8 +38,8 @@ export class HeroScene extends Phaser.Scene {
     this.disposed = false;
     this.applyCamera();
 
-    this.snowFloor = new SnowFloor(this);
-    this.snowFloor.setIntensity(this.snowIntensity);
+    this.worldFloor = new WorldFloor(this);
+    this.worldFloor.setWorld(this.world);
 
     setHeroLaneHost({
       addHero: (userId, skinKey) => this.addHero(userId, skinKey),
@@ -52,9 +52,9 @@ export class HeroScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.DESTROY, this.handleTeardown, this);
   }
 
-  setSnowIntensity(intensity: SeasonIntensity | null): void {
-    this.snowIntensity = intensity;
-    if (!this.disposed) this.snowFloor?.setIntensity(intensity);
+  setWorld(world: ResolvedWorld | null): void {
+    this.world = world;
+    if (!this.disposed) this.worldFloor?.setWorld(world);
   }
 
   // При смене размера окна OBS перестраивает буфер canvas под нативные пиксели, логика остаётся в 1920×1080
@@ -202,13 +202,13 @@ export class HeroScene extends Phaser.Scene {
   }
 
   private handleUpdate(_time: number, delta: number): void {
-    const dynamicSnow = Boolean(this.snowFloor?.hasDynamicFront);
+    const dynamicFloor = Boolean(this.worldFloor?.hasDynamicFront);
     this.heroXs.length = 0;
     for (const agent of this.agents.values()) {
       agent.syncLabel();
-      if (dynamicSnow) this.heroXs.push(agent.x);
+      if (dynamicFloor) this.heroXs.push(agent.x);
     }
-    if (dynamicSnow) this.snowFloor?.update(delta, this.heroXs);
+    if (dynamicFloor) this.worldFloor?.update(delta, this.heroXs);
   }
 
   // `Game.destroy()` шлёт только DESTROY и сразу обнуляет `scene.add`, а мост, привязанный к
@@ -217,8 +217,8 @@ export class HeroScene extends Phaser.Scene {
   private handleTeardown(): void {
     this.disposed = true;
     setHeroLaneHost(null);
-    this.snowFloor?.destroy();
-    this.snowFloor = null;
+    this.worldFloor?.destroy();
+    this.worldFloor = null;
     for (const timer of this.evictTimers.values()) clearTimeout(timer);
     this.evictTimers.clear();
     this.wantedSkin.clear();

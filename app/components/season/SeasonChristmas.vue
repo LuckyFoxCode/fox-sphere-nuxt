@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // Рождество и Новый год в стиле Fox Glass: тёплая латунь, глубокая ель, гранат, шампанское и чистый морозный белый.
 // Всё SVG без растра и без backdrop-filter (OBS не размывает игру). Слой лежит под виджетами и не ловит клики.
-// Лёгкая тема — сдержанная: тонкая бронзовая гирлянда с мягким тёплым свечением, немного снега, ёлочка и тихий костёр.
-// Полная — богаче: двойная латунная нить, еловые ветки в углах, остролист на крючках, гранёные подвески, больше снега и угли.
+// Снег, сугробы и костёр вынесены в базовый слой «Живой мир» (WorldLayer / WorldFloor).
+// Лёгкая тема — тонкая бронзовая гирлянда с мягким свечением и нарядная ёлочка.
+// Полная — двойная латунная нить, еловые ветки в углах, остролист на крючках, гранёные подвески и игрушки.
 import type { SeasonIntensity } from '#shared/seasons';
 
 const props = defineProps<{ intensity: SeasonIntensity }>();
@@ -193,59 +194,6 @@ const treeOrnaments = computed(() =>
       ]
     : [],
 );
-
-// Искры и угли костра: детерминированно (только в полной теме)
-const embers = computed(() =>
-  full.value
-    ? Array.from({ length: 8 }, (_, i) => ({
-        x: 42 + ((i * 9) % 36),
-        r: i % 3 === 0 ? 2.1 : 1.4,
-        delay: -(i * 0.65),
-        duration: 2.8 + (i % 3) * 0.7,
-        drift: ((i % 5) - 2) * 8,
-      }))
-    : [],
-);
-
-// Снег: детерминированные кристаллы + мягкие морозные пылинки для глубины, только по боковым краям кадра
-type Flake = {
-  kind: 'crystal' | 'mote';
-  side: 'left' | 'right';
-  offset: number;
-  size: number;
-  duration: number;
-  delay: number;
-  sway: number;
-  opacity: number;
-};
-
-const STRIP = 152;
-const flakes = computed<Flake[]>(() => {
-  const perSide = full.value ? 15 : 8;
-  let seed = 13;
-  const next = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  const list: Flake[] = [];
-  for (const side of ['left', 'right'] as const) {
-    for (let i = 0; i < perSide; i++) {
-      const isMote = i % 3 === 1;
-      const depth = 0.4 + next() * 0.6; // ближе -> крупнее, ярче и чуть быстрее
-      list.push({
-        kind: isMote ? 'mote' : 'crystal',
-        side,
-        offset: Math.round(next() * (STRIP - 24)),
-        size: Math.round(isMote ? 3 + depth * 4 : 9 + depth * 12),
-        duration: Math.round(isMote ? 38 - depth * 12 : 34 - depth * 11),
-        delay: -Math.round(next() * 44),
-        sway: Math.round(7 + next() * 14),
-        opacity: Math.round((isMote ? 0.25 + depth * 0.35 : 0.4 + depth * 0.42) * 100) / 100,
-      });
-    }
-  }
-  return list;
-});
 </script>
 
 <template>
@@ -600,120 +548,6 @@ const flakes = computed<Flake[]>(() => {
         </template>
       </g>
     </svg>
-
-    <!-- Костёр по центру нижней полосы (только украшение, мягкий тёплый огонь) -->
-    <svg class="campfire absolute bottom-0 left-1/2 -translate-x-1/2" width="120" height="118" viewBox="0 0 120 118">
-      <defs>
-        <radialGradient id="xmas-fire-glow">
-          <stop offset="0%" stop-color="#e8a454" stop-opacity="0.52" />
-          <stop offset="52%" stop-color="#c96b2e" stop-opacity="0.18" />
-          <stop offset="100%" stop-color="#c96b2e" stop-opacity="0" />
-        </radialGradient>
-        <linearGradient id="xmas-fire-outer" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stop-color="#b84a27" />
-          <stop offset="55%" stop-color="#df7c3b" />
-          <stop offset="100%" stop-color="#f0c36e" />
-        </linearGradient>
-        <linearGradient id="xmas-fire-mid" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stop-color="#e3883b" />
-          <stop offset="100%" stop-color="#f7dca0" />
-        </linearGradient>
-      </defs>
-
-      <!-- Тёплое пятно света и тень под дровами -->
-      <ellipse cx="60" cy="102" rx="54" ry="15" fill="url(#xmas-fire-glow)" class="fire-glow" />
-      <ellipse cx="60" cy="109" rx="34" ry="5.5" fill="#000000" fill-opacity="0.45" />
-
-      <!-- Трёхслойное пламя -->
-      <g class="flame flame-outer">
-        <path d="M60 22 C75 44 86 60 77 84 C73 97 47 97 43 84 C34 60 45 44 60 22 Z" fill="url(#xmas-fire-outer)" />
-      </g>
-      <g class="flame flame-mid">
-        <path d="M60 40 C70 55 76 66 71 84 C68 93 52 93 49 84 C44 66 50 55 60 40 Z" fill="url(#xmas-fire-mid)" />
-      </g>
-      <g class="flame flame-inner">
-        <path d="M60 58 C65 68 68 76 65 85 C63 91 57 91 55 85 C52 76 55 68 60 58 Z" fill="#fff3d1" />
-      </g>
-
-      <!-- Угли у основания -->
-      <g fill="#f0a856" opacity="0.72">
-        <ellipse cx="52" cy="102" rx="4" ry="1.8" />
-        <ellipse cx="63" cy="104" rx="5" ry="2" />
-        <ellipse cx="70" cy="101" rx="3.2" ry="1.6" />
-      </g>
-
-      <!-- Скрещенные дрова с тёплым отблеском и кольцами на срезах -->
-      <g stroke-linecap="round">
-        <line x1="34" y1="106" x2="86" y2="104" stroke="#2c1d16" stroke-width="8.5" />
-        <line x1="26" y1="112" x2="90" y2="97" stroke="#4c3327" stroke-width="10" />
-        <line x1="94" y1="112" x2="30" y2="97" stroke="#5b3f31" stroke-width="10" />
-        <line x1="28" y1="109.5" x2="88" y2="95.5" stroke="#b57a4a" stroke-width="1.8" stroke-opacity="0.52" />
-        <line x1="92" y1="109.5" x2="32" y2="95.5" stroke="#c78a54" stroke-width="1.8" stroke-opacity="0.48" />
-      </g>
-      <g>
-        <circle cx="26" cy="112" r="4.8" fill="#c79e72" />
-        <circle cx="26" cy="112" r="2.7" fill="none" stroke="#85623f" stroke-width="0.9" />
-        <circle cx="94" cy="112" r="4.8" fill="#c79e72" />
-        <circle cx="94" cy="112" r="2.7" fill="none" stroke="#85623f" stroke-width="0.9" />
-      </g>
-
-      <!-- Поднимающиеся искры (только в полной теме) -->
-      <g class="embers" fill="#f7cf86">
-        <circle
-          v-for="(ember, index) in embers"
-          :key="`em${index}`"
-          :cx="ember.x"
-          cy="76"
-          :r="ember.r"
-          class="ember"
-          :style="{
-            animationDelay: `${ember.delay}s`,
-            animationDuration: `${ember.duration}s`,
-            '--drift': `${ember.drift}px`,
-          }"
-        />
-      </g>
-    </svg>
-
-    <!-- Снежинки и морозная пыльца по боковым краям -->
-    <div
-      v-for="(flake, index) in flakes"
-      :key="`f${index}`"
-      class="flake absolute top-0"
-      :style="{
-        [flake.side]: `${flake.offset}px`,
-        width: `${flake.size}px`,
-        height: `${flake.size}px`,
-        opacity: flake.opacity,
-        animationDuration: `${flake.duration}s`,
-        animationDelay: `${flake.delay}s`,
-        '--sway': `${flake.sway}px`,
-      }"
-    >
-      <svg
-        v-if="flake.kind === 'crystal'"
-        viewBox="-12 -12 24 24"
-        class="flake-art h-full w-full"
-        :style="{ animationDuration: `${flake.duration / 3.2}s`, animationDelay: `${flake.delay}s` }"
-      >
-        <g :stroke="FROST" stroke-width="1.3" stroke-linecap="round" fill="none">
-          <g v-for="angle in [0, 60, 120]" :key="angle" :transform="`rotate(${angle})`">
-            <line x1="0" y1="-10" x2="0" y2="10" />
-            <polyline points="-2.6,-6.8 0,-4.4 2.6,-6.8" />
-            <polyline points="-2.6,6.8 0,4.4 2.6,6.8" />
-          </g>
-          <circle cx="0" cy="0" r="1.4" :fill="FROST" stroke="none" />
-        </g>
-      </svg>
-      <svg
-        v-else
-        viewBox="0 0 10 10"
-        class="flake-art h-full w-full"
-        :style="{ animationDuration: `${flake.duration / 2.6}s`, animationDelay: `${flake.delay}s` }"
-      >
-        <circle cx="5" cy="5" r="4.2" :fill="FROST" />
-      </svg>
-    </div>
   </div>
 </template>
 
@@ -722,73 +556,11 @@ const flakes = computed<Flake[]>(() => {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.42));
 }
 
-.campfire {
-  filter: drop-shadow(0 0 8px rgba(232, 164, 84, 0.28));
-}
-.is-light .campfire {
-  transform-origin: bottom center;
-  scale: 0.82;
-}
-
-.flame {
-  transform-origin: 60px 92px;
-  animation: flame-flicker 1.25s ease-in-out infinite alternate;
-}
-.flame-mid {
-  animation-duration: 0.95s;
-  animation-delay: -0.45s;
-}
-.flame-inner {
-  animation-duration: 0.72s;
-  animation-delay: -0.2s;
-}
-.fire-glow {
-  animation: fire-breath 2.8s ease-in-out infinite alternate;
-}
-.ember {
-  opacity: 0;
-  animation: ember-rise 3.2s ease-out infinite;
-}
-
-@keyframes flame-flicker {
-  from {
-    transform: scale(1, 0.94) skewX(-1.8deg);
-  }
-  to {
-    transform: scale(0.96, 1.05) skewX(1.8deg);
-  }
-}
-@keyframes fire-breath {
-  from {
-    opacity: 0.65;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes ember-rise {
-  0% {
-    opacity: 0.9;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--drift), -64px, 0) scale(0.4);
-  }
-}
-
 .garland {
   opacity: 0.88;
 }
 .is-full .garland {
   opacity: 1;
-}
-
-.is-light .flake {
-  filter: opacity(0.55) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
-}
-.is-full .flake {
-  filter: opacity(0.84) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
 
 .bulb {
@@ -853,48 +625,11 @@ const flakes = computed<Flake[]>(() => {
   }
 }
 
-.flake {
-  transform: translateY(-40px);
-  animation: snow-fall linear infinite;
-}
-@keyframes snow-fall {
-  from {
-    transform: translateY(-40px);
-  }
-  to {
-    transform: translateY(1120px);
-  }
-}
-.flake-art {
-  animation: snow-sway ease-in-out infinite alternate;
-}
-@keyframes snow-sway {
-  from {
-    transform: translateX(calc(var(--sway) * -1)) rotate(-22deg);
-  }
-  to {
-    transform: translateX(var(--sway)) rotate(22deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .flame,
-  .flame-mid,
-  .flame-inner,
-  .fire-glow,
-  .ember,
   .bulb,
   .swing,
-  .star,
-  .flake-art {
+  .star {
     animation: none !important;
-  }
-  .flake {
-    animation: none !important;
-    display: none;
-  }
-  .ember {
-    display: none;
   }
 }
 </style>

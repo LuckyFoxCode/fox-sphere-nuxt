@@ -6,6 +6,7 @@ import { DEFAULT_SOCIALS, parseSocials, type SocialLink } from '../../shared/soc
 import type { AdminAccount } from '../../shared/settings';
 import { isSameAccount } from '../../shared/twitch';
 import { parseSeasonsJson, type SeasonStates, type SeasonUpdate } from '../../shared/seasons';
+import { parseWorldSettingsJson, type WorldSettings, type WorldUpdate } from '../../shared/world';
 import { parseReactionSettingsJson, type ReactionSettings } from '../../shared/reactions';
 import {
   parseWidgetsJson,
@@ -131,6 +132,21 @@ export const setSeason = async ({ id, mode, intensity }: SeasonUpdate): Promise<
     const next = { ...current, [id]: { ...current[id], ...(mode && { mode }), ...(intensity && { intensity }) } };
     const seasons = JSON.stringify(next);
     await tx.systemState.upsert({ where: { id: STATE_ID }, create: { id: STATE_ID, seasons }, update: { seasons } });
+    return next;
+  });
+
+export const getWorldSettings = async (): Promise<WorldSettings> => {
+  const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { world: true } });
+  return parseWorldSettingsJson(row?.world);
+};
+
+export const setWorldSettings = async (patch: WorldUpdate): Promise<WorldSettings> =>
+  prisma.$transaction(async (tx) => {
+    const row = await tx.systemState.findUnique({ where: { id: STATE_ID }, select: { world: true } });
+    const current = parseWorldSettingsJson(row?.world);
+    const next: WorldSettings = { ...current, ...patch };
+    const world = JSON.stringify(next);
+    await tx.systemState.upsert({ where: { id: STATE_ID }, create: { id: STATE_ID, world }, update: { world } });
     return next;
   });
 

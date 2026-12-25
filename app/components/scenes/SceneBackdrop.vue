@@ -2,6 +2,8 @@
 // Shared Fox Glass backdrop for full-screen OBS scenes (Starting, BRB, Chatting, Ending, Secrets).
 // Ambient glow pools + faint brass dot mesh + soft vignette — opaque surfaces, no backdrop-filter.
 // On `chatting`, an optional rounded 16:9 cutout keeps the webcam slot truly transparent for OBS.
+// When «Живой мир» is active, adds a subtle daylight tint layer matching morning / day / sunset / night.
+import type { ResolvedWorld } from '#shared/world';
 import { buildCameraHoleMask, type SceneCameraHole } from '~/utils/scenePreview';
 
 export type SceneMood = 'starting' | 'brb' | 'chatting' | 'ending' | 'secrets';
@@ -11,8 +13,14 @@ const props = withDefaults(
   defineProps<{
     mood?: SceneMood;
     cameraHole?: SceneCameraHole;
+    worldOverride?: ResolvedWorld | null;
   }>(),
   { mood: 'starting' },
+);
+
+const world = useWorld();
+const activeWorld = computed(() =>
+  props.worldOverride !== undefined ? props.worldOverride : world.resolved.value,
 );
 
 const ORB_COLORS: Record<SceneMood, [string, string]> = {
@@ -25,6 +33,21 @@ const ORB_COLORS: Record<SceneMood, [string, string]> = {
 
 const orbs = computed(() => ORB_COLORS[props.mood]);
 const holeMaskStyle = computed(() => buildCameraHoleMask(props.cameraHole));
+
+const daylightTintStyle = computed(() => {
+  const w = activeWorld.value?.weights;
+  if (!w) return null;
+  const morning = (w.morning * 0.14).toFixed(3);
+  const sunset = (w.sunset * 0.18).toFixed(3);
+  const night = (w.night * 0.22).toFixed(3);
+  return {
+    background: [
+      `radial-gradient(ellipse at 20% 15%, rgba(168, 212, 238, ${morning}), transparent 62%)`,
+      `radial-gradient(ellipse at 82% 24%, rgba(226, 134, 62, ${sunset}), transparent 60%)`,
+      `linear-gradient(180deg, rgba(11, 20, 44, ${night}) 0%, rgba(11, 20, 44, ${(w.night * 0.08).toFixed(3)}) 100%)`,
+    ].join(', '),
+  };
+});
 </script>
 
 <template>
@@ -43,6 +66,13 @@ const holeMaskStyle = computed(() => buildCameraHoleMask(props.cameraHole));
       :class="orbs[1]"
     />
 
+    <!-- Subtle daylight phase wash when «Живой мир» is active -->
+    <div
+      v-if="daylightTintStyle"
+      class="daylight-wash absolute inset-0"
+      :style="daylightTintStyle"
+    />
+
     <!-- Delicate geometric brass dot mesh -->
     <div class="scene-dots absolute inset-0 opacity-35" />
 
@@ -52,6 +82,9 @@ const holeMaskStyle = computed(() => buildCameraHoleMask(props.cameraHole));
 </template>
 
 <style scoped>
+.daylight-wash {
+  transition: opacity 1.2s ease;
+}
 .scene-dots {
   background-image: radial-gradient(rgba(235, 204, 148, 0.22) 1px, transparent 1px);
   background-size: 36px 36px;

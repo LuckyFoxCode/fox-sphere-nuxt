@@ -4,10 +4,31 @@
 // К серверу и сокету не подключается.
 import type { ChatMessagePayload } from '#shared/events';
 import type { ActiveSeason, SeasonId, SeasonIntensity } from '#shared/seasons';
+import {
+  DAY_PHASES,
+  DAY_PHASE_META,
+  WORLD_SEASONS,
+  WORLD_SEASON_META,
+  pureDayWeights,
+  type DayPhase,
+  type ResolvedWorld,
+  type WorldSeason,
+} from '#shared/world';
 
-useHead({ title: 'События: превью Fox Glass' });
+useHead({ title: 'Живой мир и события: превью Fox Glass' });
 
-const themes: { id: SeasonId; label: string }[] = [
+const worldSeasonChoices: { id: WorldSeason | 'off'; label: string }[] = [
+  { id: 'off', label: 'Мир выкл' },
+  ...WORLD_SEASONS.map((id) => ({ id, label: WORLD_SEASON_META[id].label })),
+];
+
+const phaseChoices: { id: DayPhase; label: string }[] = DAY_PHASES.map((id) => ({
+  id,
+  label: DAY_PHASE_META[id].label,
+}));
+
+const themes: { id: SeasonId | 'none'; label: string }[] = [
+  { id: 'none', label: 'Без праздника' },
   { id: 'christmas', label: 'Рождество' },
   { id: 'affiliate', label: 'Affiliate' },
   { id: 'birthday', label: 'День рождения' },
@@ -27,11 +48,17 @@ const backdrops: { value: BackdropMode; label: string }[] = [
 ];
 
 const route = useRoute();
-const initialTheme = themes.some((t) => t.id === route.query.season) ? (route.query.season as SeasonId) : 'christmas';
+const initialTheme = themes.some((t) => t.id === route.query.season)
+  ? (route.query.season as SeasonId | 'none')
+  : 'none';
 
-const theme = ref<SeasonId>(initialTheme);
+const worldSeason = ref<WorldSeason | 'off'>('winter');
+const dayPhase = ref<DayPhase>('night');
+const worldIntensity = ref<SeasonIntensity>('full');
+const showStars = ref(false);
+
+const theme = ref<SeasonId | 'none'>(initialTheme);
 const intensity = ref<SeasonIntensity>('full');
-const decor = ref(true);
 const showWidgets = ref(true);
 const musicMode = ref<'full' | 'minimal'>('full');
 const backdrop = ref<BackdropMode>('dark');
@@ -47,12 +74,30 @@ onMounted(() => {
 });
 onBeforeUnmount(() => observer?.disconnect());
 
-const activeThemeLabel = computed(() => themes.find((t) => t.id === theme.value)?.label ?? '');
-const previewSeason = computed<ActiveSeason | null>(() =>
-  decor.value ? { id: theme.value, intensity: intensity.value } : null,
+const previewWorld = computed<ResolvedWorld | null>(() =>
+  worldSeason.value === 'off'
+    ? null
+    : {
+        season: worldSeason.value,
+        intensity: worldIntensity.value,
+        phase: dayPhase.value,
+        weights: pureDayWeights(dayPhase.value),
+      },
 );
-const previewSnow = computed<SeasonIntensity | null>(() =>
-  decor.value && theme.value === 'christmas' ? intensity.value : null,
+
+const activeHeaderLabel = computed(() => {
+  const parts: string[] = [];
+  if (worldSeason.value !== 'off') {
+    parts.push(`${WORLD_SEASON_META[worldSeason.value].label} · ${DAY_PHASE_META[dayPhase.value].label}`);
+  }
+  if (theme.value !== 'none') {
+    parts.push(themes.find((t) => t.id === theme.value)?.label ?? '');
+  }
+  return parts.length > 0 ? parts.join(' + ') : 'Без слоёв';
+});
+
+const previewSeason = computed<ActiveSeason | null>(() =>
+  theme.value === 'none' ? null : { id: theme.value, intensity: intensity.value },
 );
 const previewBubblePadding = computed(() => {
   const s = previewSeason.value;
@@ -146,7 +191,7 @@ const btnClass = (active: boolean) =>
         <div class="flex items-center gap-2.5">
           <IconFoxMark class="size-6 text-glass-brass" />
           <h1 class="text-xl font-semibold tracking-tight text-white">
-            Сезонные темы · <span class="text-glass-brass-soft">{{ activeThemeLabel }}</span>
+            Живой мир и события · <span class="text-glass-brass-soft">{{ activeHeaderLabel }}</span>
           </h1>
         </div>
         <p class="text-xs text-zinc-400">
@@ -155,6 +200,54 @@ const btnClass = (active: boolean) =>
         </p>
       </div>
 
+      <!-- Панель слоя «Живой мир» -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+          <button
+            v-for="item in worldSeasonChoices"
+            :key="item.id"
+            class="cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
+            :class="btnClass(worldSeason === item.id)"
+            @click="worldSeason = item.id"
+          >
+            {{ item.label }}
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+          <button
+            v-for="item in phaseChoices"
+            :key="item.id"
+            class="cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
+            :class="btnClass(worldSeason !== 'off' && dayPhase === item.id)"
+            @click="dayPhase = item.id"
+          >
+            {{ item.label }}
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+          <button
+            v-for="item in intensities"
+            :key="`wi-${item.value}`"
+            class="cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
+            :class="btnClass(worldSeason !== 'off' && worldIntensity === item.value)"
+            @click="worldIntensity = item.value"
+          >
+            Мир: {{ item.label }}
+          </button>
+        </div>
+
+        <button
+          class="cursor-pointer rounded-xl border px-3 py-2 text-xs font-medium transition"
+          :class="btnClass(showStars)"
+          @click="showStars = !showStars"
+        >
+          {{ showStars ? 'Звёзды: вкл' : 'Звёзды: выкл' }}
+        </button>
+      </div>
+
+      <!-- Панель праздников и макета -->
       <div class="flex flex-wrap items-center gap-2">
         <!-- Темы -->
         <div class="flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
@@ -169,23 +262,16 @@ const btnClass = (active: boolean) =>
           </button>
         </div>
 
-        <!-- Интенсивность -->
+        <!-- Интенсивность праздника -->
         <div class="flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
           <button
             v-for="item in intensities"
-            :key="item.value"
+            :key="`si-${item.value}`"
             class="cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
-            :class="btnClass(decor && intensity === item.value)"
-            @click="((intensity = item.value), (decor = true))"
+            :class="btnClass(theme !== 'none' && intensity === item.value)"
+            @click="intensity = item.value"
           >
-            {{ item.label }}
-          </button>
-          <button
-            class="cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
-            :class="btnClass(!decor)"
-            @click="decor = false"
-          >
-            Без украшений
+            Праздник: {{ item.label }}
           </button>
         </div>
 
@@ -241,16 +327,23 @@ const btnClass = (active: boolean) =>
         class="absolute top-0 left-0 origin-top-left"
         :style="{ width: '1920px', height: '1080px', transform: `scale(${scale})` }"
       >
-        <!-- Слой сезонных украшений (как в scene.vue, самым нижним слоем) -->
-        <template v-if="decor">
+        <!-- Базовый слой «Живой мир» -->
+        <WorldLayer
+          :preview-world="previewWorld"
+          :hide-tree="theme === 'christmas'"
+          :show-stars="showStars"
+        />
+
+        <!-- Слой праздничных украшений поверх мира -->
+        <template v-if="theme !== 'none'">
           <SeasonChristmas v-if="theme === 'christmas'" :key="`xmas-${intensity}`" :intensity="intensity" />
           <SeasonDate v-else-if="theme === 'affiliate'" :key="`aff-${intensity}`" id="affiliate" :intensity="intensity" />
           <SeasonDate v-else-if="theme === 'birthday'" :key="`bday-${intensity}`" id="birthday" :intensity="intensity" />
           <SeasonValentine v-else-if="theme === 'valentine'" :key="`val-${intensity}`" :intensity="intensity" />
         </template>
 
-        <!-- Настоящий Phaser-холст полосы героев для превью снежного пола (christmas light/full) -->
-        <HeroLane :snow-intensity="previewSnow" />
+        <!-- Настоящий Phaser-холст полосы героев для превью 4-сезонной земли -->
+        <HeroLane :world="previewWorld" />
 
         <!-- Точный макет виджетов Fox Glass из app/pages/overlay/scene.vue -->
         <template v-if="showWidgets">

@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { getHeroById } from '#shared/heroes';
-import { HERO_SPRITE_DEPTH } from './SnowFloor';
+import { HERO_SPRITE_DEPTH } from './WorldFloor';
 import { WanderController } from './WanderController';
 
 // Отрицательный: в кадре 480 px над головой пустое место, и плашка иначе висит отдельно от героя

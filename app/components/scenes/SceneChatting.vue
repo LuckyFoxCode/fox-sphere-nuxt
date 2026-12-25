@@ -42,7 +42,7 @@ const messages = computed(() => props.previewMessages ?? chat.messages);
   <div class="relative size-full overflow-hidden font-rubik text-zinc-100">
     <!-- Backdrop and seasonal decor cut out the exact same transparent 16:9 webcam slot -->
     <SceneBackdrop mood="chatting" :camera-hole="CAMERA_HOLE" />
-    <SceneSeason :preview="preview" :season-override="seasonOverride" :camera-hole="CAMERA_HOLE" hide-plaque />
+    <SceneSeason :preview="preview" :season-override="seasonOverride" :camera-hole="CAMERA_HOLE" hide-plaque show-stars />
 
     <!-- Top-left brand + mode + optional Focus checklist (clear of camera, alerts, chat & heroes) -->
     <header class="absolute top-4 left-10 z-20 flex items-center gap-3">

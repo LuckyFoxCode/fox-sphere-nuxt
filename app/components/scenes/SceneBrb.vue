@@ -36,7 +36,7 @@ const BRB_COMMANDS = [
 <template>
   <div class="relative size-full overflow-hidden font-rubik text-zinc-100">
     <SceneBackdrop mood="brb" />
-    <SceneSeason :preview="preview" :season-override="seasonOverride" />
+    <SceneSeason :preview="preview" :season-override="seasonOverride" show-stars />
 
     <!-- Header bar (aligned with Chatting and /overlay/scene top-4; Focus clears alerts, bank/timer & chat) -->
     <header class="relative z-20 flex min-h-11 items-center justify-between gap-4 px-10 pt-4">
