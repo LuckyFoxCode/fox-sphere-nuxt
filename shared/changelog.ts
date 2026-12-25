@@ -19,6 +19,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.34.0',
+    date: '2026-12-25',
+    title: {
+      ru: 'Живой мир оверлея: 4 времени года и смена суток',
+      en: 'Living stream world: 4 seasons and day/night cycle',
+      uk: 'Живий світ оверлею: 4 пори року та зміна доби',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'На оверлее появился базовый слой «Живой мир»: зима, весна, лето и осень со своей землёй под героями, сезонным деревом, частицами по краям и круглогодичным костром.',
+          en: 'Added a living world base layer to stream overlays with winter, spring, summer, and autumn ground under heroes, seasonal trees, side-edge particles, and a year-round campfire.',
+          uk: 'На оверлеї з’явився базовий шар «Живий світ»: зима, весна, літо й осінь зі своєю землею під героями, сезонним деревом, частинками по краях і цілорічним багаттям.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлена плавная смена времени суток (утро, день, закат и ночь) с сезонной длиной дня: костёр разгорается к вечеру, летом ночью появляются светлячки, а на сценах Just Chatting и BRB — мягкий звёздный свет.',
+          en: 'Added smooth day/night phases (morning, day, sunset, night) with seasonal daylight schedules: the campfire brightens toward evening, summer nights bring fireflies, and Just Chatting / BRB scenes gain subtle night stars.',
+          uk: 'Додано плавну зміну часу доби (ранок, день, захід і ніч) із сезонною тривалістю дня: багаття розгоряється надвечір, влітку вночі з’являються світлячки, а на сценах Just Chatting і BRB — м’яке зоряне світло.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.33.0',
     date: '2026-12-25',
     title: {
