@@ -1,6 +1,7 @@
 import type { ChatMessage, UserNotice } from '@twurple/chat';
 import type { createRegistry } from '../commands';
 import type { createBadgeResolver } from '../twitch/badges';
+import type { createChatReactions } from '../twitch/reactions';
 import type { createFollowerChecker } from '../twitch/followers';
 import { config } from '../core/config';
 import { logError } from '../core/errorLog';
@@ -16,6 +17,7 @@ import type { XpHelpers } from './xp';
 type ChatHandlersDeps = LiveBase & {
   isFollower: ReturnType<typeof createFollowerChecker>;
   badges: ReturnType<typeof createBadgeResolver>;
+  reactions: ReturnType<typeof createChatReactions>;
   registry: ReturnType<typeof createRegistry>;
   noXpIds: Set<string>;
   // Цвет ника из последнего сообщения зрителя: нужен карточкам по наградам (live/alerts.ts)
@@ -30,6 +32,7 @@ export const registerChatHandlers = ({
   showBotMessage,
   isFollower,
   badges,
+  reactions,
   registry,
   noXpIds,
   lastColor,
@@ -94,7 +97,7 @@ export const registerChatHandlers = ({
       });
 
       // В чат оверлея сообщение уходит до команд, чтобы ответ бота шёл следом, а не раньше
-      emitEvent('chat:message', {
+      const payload = {
         ...baseChatPayload(msg, text),
         badges: badges.urls(info.badges),
         userLvl: viewer.lvl,
@@ -111,7 +114,18 @@ export const registerChatHandlers = ({
           heroId: activeHero.heroId,
           skin: activeHero.skin,
         },
-      });
+      };
+      emitEvent('chat:message', payload);
+      void reactions
+        .handleMessage({
+          id: payload.id,
+          userId: payload.userId,
+          text: payload.text,
+          emotes: payload.emotes,
+          isBot,
+          prefix: config.prefix,
+        })
+        .catch((error: unknown) => console.error('[reactions] ошибка обработки реакции:', error));
       const reply = async (answer: string) => {
         console.log(`[bot] ответ: ${answer}`);
         await chat.say(channel, answer, { replyTo: msg });

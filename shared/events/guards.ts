@@ -1,8 +1,9 @@
 import { isKnownHeroId, isValidHeroSkinKey } from '../heroes';
+import { isReactionCategoryId, isReactionIntensity } from '../reactions';
 import { LANGS } from '../i18n';
 import { LOTTERY_CONFIG, LOTTERY_ENTRIES_MAX } from '../lottery';
 import { PIVO_TIER_THRESHOLDS } from '../pivo';
-import type { ChatMessagePayload, HeroChangedPayload } from './chat';
+import type { ChatMessagePayload, ChatReactionPayload, HeroChangedPayload } from './chat';
 import type {
   FollowPayload,
   RaidPayload,
@@ -154,6 +155,16 @@ export const isHeroChangedPayload = (value: unknown): value is HeroChangedPayloa
   typeof value.heroId === 'string' &&
   isKnownHeroId(value.heroId) &&
   (value.skin === undefined || (typeof value.skin === 'string' && isValidHeroSkinKey(value.skin)));
+
+export const isChatReactionPayload = (value: unknown): value is ChatReactionPayload =>
+  isRecord(value) &&
+  isNonEmptyString(value.id) &&
+  isReactionCategoryId(value.category) &&
+  isNonEmptyString(value.emoteId) &&
+  isNonEmptyString(value.emoteName) &&
+  isReactionIntensity(value.intensity) &&
+  isInt(value.uniqueUsers, 1, 10_000) &&
+  isInt(value.timestamp, 0, Number.MAX_SAFE_INTEGER);
 
 export const isFollowPayload = (value: unknown): value is FollowPayload =>
   isRecord(value) && isNonEmptyString(value.userId) && isNonEmptyString(value.username);

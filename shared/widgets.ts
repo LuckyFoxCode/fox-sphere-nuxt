@@ -54,6 +54,13 @@ export const WIDGETS = [
   },
   { id: 'heroes', group: 'games', title: 'Герои', description: 'Герои зрителей ходят по нижнему краю.', enabled: true },
   { id: 'alerts', group: 'events', title: 'Алерты', description: 'Follow, рейды, награды и подписки снизу по центру.', enabled: true },
+  {
+    id: 'reactions',
+    group: 'events',
+    title: 'Реакции чата',
+    description: 'Всплывающие Twitch-эмоуты по эмоциям в чате и эмоутам канала (со звуком при комбо).',
+    enabled: true,
+  },
   { id: 'roulette', group: 'games', title: 'Рулетка', description: 'Лента призов и экран джекпота по команде !spin.', enabled: true },
   { id: 'lottery', group: 'events', title: 'Лотерея VIP', description: 'Розыгрыш недельных VIP по центру.', enabled: true },
   { id: 'profile', group: 'profile', title: 'Карточка профиля', description: 'Карточка по команде !profile.', enabled: true },

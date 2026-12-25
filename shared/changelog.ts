@@ -19,6 +19,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.33.0',
+    date: '2026-12-25',
+    title: {
+      ru: 'Интерактивные реакции чата на экране',
+      en: 'Interactive on-screen chat reactions',
+      uk: 'Інтерактивні реакції чату на екрані',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Сообщения с эмоциями (смех, хайп, GG, F, поддержка, музыкальный вайб) и эмоуты канала теперь запускают плавный вылет Twitch-эмоутов на экране стрима.',
+          en: 'Emotional chat messages (laugh, hype, GG, F, love, music vibe) and channel emotes now trigger floating Twitch emotes on the stream overlay.',
+          uk: 'Повідомлення з емоціями (сміх, хайп, GG, F, підтримка, музичний вайб) та емоути каналу тепер запускають плавний виліт Twitch-емоутів на екрані стріму.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Если эмоцию одновременно поддерживают несколько зрителей, накал растёт — появляется больше эмоутов, латунные искры и мягкий звуковой акцент.',
+          en: 'When multiple viewers react together within a short window, the intensity scales up with larger bursts, brass sparks, and a subtle audio accent.',
+          uk: 'Якщо емоцію одночасно підтримують кілька глядачів, інтенсивність зростає — з’являється більше емоутів, латунні іскри та м’який звуковий акцент.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.32.0',
     date: '2026-12-25',
     title: {

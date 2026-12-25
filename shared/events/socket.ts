@@ -1,4 +1,4 @@
-import type { ChatMessagePayload, HeroChangedPayload } from './chat';
+import type { ChatMessagePayload, ChatReactionPayload, HeroChangedPayload } from './chat';
 import type {
   FollowPayload,
   RaidPayload,
@@ -44,6 +44,7 @@ export type ServerToClientEvents = {
   'roulette:spin-result': (payload: RouletteSpinResultPayload) => void;
   'stream:jackpot-updated': (payload: JackpotPayload) => void;
   'chat:message': (payload: ChatMessagePayload) => void;
+  'chat:reaction': (payload: ChatReactionPayload) => void;
   'stream:xp-updated': (payload: StreamStatePayload) => void;
   'stream:xp-boost': (payload: XpBoostPayload | null) => void;
   'twitch:timer': (payload: TimerPayload) => void;
@@ -105,6 +106,7 @@ export type ClientToServerEvents = {
   'dev:jackpot': (payload: unknown, ack?: DevAck) => void;
   'dev:jackpot-reset': (ack?: DevAck) => void;
   'dev:chat-message': (payload: unknown, ack?: DevAck) => void;
+  'dev:chat-reaction': (payload: unknown, ack?: DevAck) => void;
   'dev:hero-changed': (payload: unknown, ack?: DevAck) => void;
   'dev:stream-state': (payload: unknown, ack?: DevAck) => void;
   'dev:stream-reset': (ack?: DevAck) => void;

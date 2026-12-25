@@ -92,6 +92,13 @@ onBeforeUnmount(() => {
       <ChatWidget :messages="chat.messages" />
     </div>
 
+    <ChatReactionsLayer
+      v-if="widgets.on('reactions')"
+      zone="scene"
+      :sound-enabled="widgets.reactionSettings.value.soundEnabled"
+      :sound-volume="widgets.reactionSettings.value.soundVolume"
+    />
+
     <RouletteWidget v-if="widgets.on('roulette')" />
     <LotteryWidget v-if="widgets.on('lottery')" />
     <ProfileWidget v-if="widgets.on('profile')" />

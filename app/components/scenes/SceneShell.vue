@@ -24,6 +24,8 @@ onBeforeUnmount(() => {
       :follow-goal-mode="widgets.followGoalMode.value"
       :show-task="widgets.on('task')"
       :show-counter="widgets.on('counter')"
+      :show-reactions="widgets.on('reactions')"
+      :reaction-settings="widgets.reactionSettings.value"
     />
   </OverlayStage>
 </template>

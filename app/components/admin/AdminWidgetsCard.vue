@@ -76,7 +76,7 @@ const toggle = async (id: WidgetId, enabled: boolean) => {
         </section>
       </div>
       <p class="text-sm text-muted">
-        Действует на общую сцену <code>/overlay/scene</code> («Задачи эфира» — также на <code>chatting</code> и <code>brb</code>, «Счётчик эфира» — также на <code>chatting</code>).
+        Действует на общую сцену <code>/overlay/scene</code> («Задачи эфира» — также на <code>chatting</code> и <code>brb</code>, «Счётчик эфира» и «Реакции чата» — также на <code>chatting</code>).
       </p>
     </div>
   </UCard>

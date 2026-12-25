@@ -3,6 +3,7 @@ import { createAdminActions, type LiveBot } from './admin/admin';
 import { createAnnouncer } from './twitch/announcements';
 import { createAuth } from './twitch/auth';
 import { createBadgeResolver } from './twitch/badges';
+import { createChatReactions } from './twitch/reactions';
 import { getJackpot } from './economy/bank';
 import { createBotOverlayChat } from './twitch/botMessages';
 import { createRegistry } from './commands';
@@ -93,6 +94,8 @@ if (!config.enabled) {
   const isFollower = createFollowerChecker(api, ensureBroadcaster);
   const badges = createBadgeResolver(api, config.streamerId);
   void badges.load();
+  const reactions = createChatReactions(api, config.streamerId);
+  reactions.start();
   const chat = new ChatClient({ authProvider, channels: [channel] });
 
   const showBotMessage = createBotOverlayChat({
@@ -194,6 +197,7 @@ if (!config.enabled) {
     showBotMessage,
     isFollower,
     badges,
+    reactions,
     registry,
     noXpIds,
     lastColor,
@@ -218,6 +222,7 @@ if (!config.enabled) {
 
   const shutdown = async () => {
     eventSub.stop();
+    reactions.stop();
     followerSync.stop();
     followGoal.stop();
     raidBossTimer?.stop();
