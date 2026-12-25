@@ -122,8 +122,8 @@ const TREE_STAR = buildStarPath(16, 9.2, 4.1);
 // Крючки стыков дуг (между краями)
 const hollyX = Array.from({ length: WIDTH / SEGMENT - 1 }, (_, i) => (i + 1) * SEGMENT);
 
-// Ёлочка справа внизу (viewBox 148×196, ось x = 74): 4 яруса с заснеженными фестонами
-const TREE_AXIS = 74;
+// Ёлочка справа внизу (viewBox 176×196, ось x = 88): 4 яруса с заснеженными фестонами + подарки у основания
+const TREE_AXIS = 88;
 const TREE_LED = ['#f7ebd2', '#e6b566', '#d4626a', '#6db396', '#94b9d1'];
 
 const tiers = [
@@ -181,15 +181,15 @@ const treeBulbs = swags.flatMap((swag, row) =>
 const treeOrnaments = computed(() =>
   full.value
     ? [
-        { x: 64, y: 74, r: 4.2, color: '#cf5f67' },
-        { x: 86, y: 78, r: 3.8, color: '#e6b566' },
-        { x: 54, y: 108, r: 4.6, color: '#f2dfb6' },
-        { x: 79, y: 104, r: 4.4, color: '#cf5f67' },
-        { x: 96, y: 112, r: 4.0, color: '#94b9d1' },
-        { x: 46, y: 142, r: 4.8, color: '#e6b566' },
-        { x: 69, y: 138, r: 4.2, color: '#cf5f67' },
-        { x: 89, y: 144, r: 4.8, color: '#f2dfb6' },
-        { x: 109, y: 146, r: 4.0, color: '#cf5f67' },
+        { x: 78, y: 74, r: 4.2, color: '#cf5f67' },
+        { x: 100, y: 78, r: 3.8, color: '#e6b566' },
+        { x: 68, y: 108, r: 4.6, color: '#f2dfb6' },
+        { x: 93, y: 104, r: 4.4, color: '#cf5f67' },
+        { x: 110, y: 112, r: 4.0, color: '#94b9d1' },
+        { x: 60, y: 142, r: 4.8, color: '#e6b566' },
+        { x: 83, y: 138, r: 4.2, color: '#cf5f67' },
+        { x: 103, y: 144, r: 4.8, color: '#f2dfb6' },
+        { x: 123, y: 146, r: 4.0, color: '#cf5f67' },
       ]
     : [],
 );
@@ -454,8 +454,8 @@ const flakes = computed<Flake[]>(() => {
       </g>
     </svg>
 
-    <!-- Ёлочка в правом нижнем углу -->
-    <svg class="tree absolute right-4 bottom-1" width="148" height="196" viewBox="0 0 148 196">
+    <!-- Ёлочка и подарки в правом нижнем углу (сидит между задним и передним слоем снега в Phaser) -->
+    <svg class="tree absolute right-2 bottom-1" width="176" height="196" viewBox="0 0 176 196">
       <defs>
         <linearGradient id="xmas-tree-needles" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" :stop-color="PINE_LIGHT" />
@@ -484,9 +484,9 @@ const flakes = computed<Flake[]>(() => {
       </defs>
 
       <!-- Тень основания, снежный сугроб и ствол -->
-      <ellipse cx="74" cy="186" rx="60" ry="7.5" fill="#000000" fill-opacity="0.45" />
-      <ellipse cx="74" cy="183" rx="56" ry="6.5" fill="url(#xmas-tree-snow)" fill-opacity="0.9" />
-      <rect x="66" y="168" width="16" height="15" rx="2" fill="url(#xmas-tree-trunk)" />
+      <ellipse cx="88" cy="186" rx="64" ry="7.5" fill="#000000" fill-opacity="0.45" />
+      <ellipse cx="88" cy="183" rx="60" ry="6.5" fill="url(#xmas-tree-snow)" fill-opacity="0.9" />
+      <rect x="80" y="168" width="16" height="15" rx="2" fill="url(#xmas-tree-trunk)" />
 
       <!-- Четыре яруса хвои снизу вверх: градиент, тень справа, снежная кромка -->
       <g v-for="tier in [...tiers].reverse()" :key="tier.apex">
@@ -535,10 +535,10 @@ const flakes = computed<Flake[]>(() => {
       </g>
 
       <!-- Гранёная латунная звезда-макушка -->
-      <circle cx="74" cy="20" r="21" fill="url(#xmas-tree-halo)" class="star" />
+      <circle cx="88" cy="20" r="21" fill="url(#xmas-tree-halo)" class="star" />
       <polygon
         :points="TREE_STAR"
-        transform="translate(74 20)"
+        transform="translate(88 20)"
         fill="url(#xmas-tree-star)"
         :stroke="BRASS_SOFT"
         stroke-opacity="0.7"
@@ -546,7 +546,59 @@ const flakes = computed<Flake[]>(() => {
         stroke-linejoin="round"
         class="star"
       />
-      <circle cx="74" cy="20" r="2.6" fill="#fff9e8" opacity="0.9" />
+      <circle cx="88" cy="20" r="2.6" fill="#fff9e8" opacity="0.9" />
+
+      <!-- Подарки под ёлкой в палитре Fox Glass (гранат, латунь, морозный сапфир) -->
+      <g class="tree-gifts">
+        <!-- Левый подарок: глубокий гранат с латунной лентой -->
+        <g transform="translate(30 163)">
+          <rect x="0" y="4" width="26" height="20" rx="2.2" fill="#8e2c38" stroke="#4f1720" stroke-width="0.8" />
+          <rect x="-1.5" y="1.5" width="29" height="5" rx="1.4" fill="#a83846" stroke="#4f1720" stroke-width="0.7" />
+          <rect x="10.8" y="1.5" width="4.4" height="22.5" fill="#e6b566" />
+          <rect x="0" y="11.5" width="26" height="3.6" fill="#d4aa63" fill-opacity="0.86" />
+          <path d="M13 1.5 C9 -3.2 4 -1.6 7 1.5 Z M13 1.5 C17 -3.2 22 -1.6 19 1.5 Z" fill="#f0d7a6" />
+        </g>
+
+        <!-- Правый подарок: морозный сапфир с лентой шампанского -->
+        <g transform="translate(114 166)">
+          <rect x="0" y="3.5" width="24" height="17.5" rx="2" fill="#3a5d78" stroke="#1e3547" stroke-width="0.8" />
+          <rect x="-1.2" y="1" width="26.4" height="4.5" rx="1.2" fill="#4b7391" stroke="#1e3547" stroke-width="0.7" />
+          <rect x="10" y="1" width="4" height="20" fill="#f2dfb6" />
+          <rect x="0" y="10" width="24" height="3.2" fill="#e6cf9e" fill-opacity="0.85" />
+          <path d="M12 1 C8.5 -3 4.2 -1.4 7 1 Z M12 1 C15.5 -3 19.8 -1.4 17 1 Z" fill="#fff2cf" />
+        </g>
+
+        <!-- Дополнительный декор в полной теме: золотисто-латунная коробочка впереди и леденец-трость -->
+        <template v-if="full">
+          <g transform="translate(56 171)">
+            <rect x="0" y="3" width="19" height="14" rx="1.8" fill="#c99b50" stroke="#70511e" stroke-width="0.7" />
+            <rect x="-1" y="0.8" width="21" height="3.8" rx="1" fill="#deb46a" stroke="#70511e" stroke-width="0.7" />
+            <rect x="7.8" y="0.8" width="3.4" height="16.2" fill="#b83b4a" />
+            <path d="M9.5 0.8 C6.8 -2.5 3.6 -1.2 5.6 0.8 Z M9.5 0.8 C12.2 -2.5 15.4 -1.2 13.4 0.8 Z" fill="#cf5f67" />
+          </g>
+          <!-- Леденец-трость (candy cane) у правого подарка -->
+          <g transform="translate(141 168) rotate(14)">
+            <path
+              d="M4 17 L4 5 C4 1.5 9.5 1.5 9.5 5"
+              fill="none"
+              stroke="#f4f7fa"
+              stroke-width="3.2"
+              stroke-linecap="round"
+            />
+            <path
+              d="M4 17 L4 5 C4 1.5 9.5 1.5 9.5 5"
+              fill="none"
+              stroke="#cf4e5a"
+              stroke-width="3.2"
+              stroke-dasharray="2.5 3.2"
+              stroke-linecap="round"
+            />
+          </g>
+          <!-- Упавший золотой шарик у подножия -->
+          <circle cx="105" cy="182" r="4" fill="#cf5f67" />
+          <circle cx="103.8" cy="180.8" r="1.2" fill="#ffffff" fill-opacity="0.55" />
+        </template>
+      </g>
     </svg>
 
     <!-- Костёр по центру нижней полосы (только украшение, мягкий тёплый огонь) -->

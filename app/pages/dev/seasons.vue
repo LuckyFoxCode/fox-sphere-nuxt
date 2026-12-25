@@ -2,7 +2,8 @@
 // Превью сезонных тем в стиле Fox Glass: все 4 темы поверх точного макета сцены `/overlay/scene` (1920×1080).
 // Позволяет проверить перекрытия с плеером музыки (full/minimal), шапкой, чатом и контраст на тёмном и светлом фоне.
 // К серверу и сокету не подключается.
-import type { SeasonId, SeasonIntensity } from '#shared/seasons';
+import type { ChatMessagePayload } from '#shared/events';
+import type { ActiveSeason, SeasonId, SeasonIntensity } from '#shared/seasons';
 
 useHead({ title: 'События: превью Fox Glass' });
 
@@ -47,6 +48,91 @@ onMounted(() => {
 onBeforeUnmount(() => observer?.disconnect());
 
 const activeThemeLabel = computed(() => themes.find((t) => t.id === theme.value)?.label ?? '');
+const previewSeason = computed<ActiveSeason | null>(() =>
+  decor.value ? { id: theme.value, intensity: intensity.value } : null,
+);
+const previewSnow = computed<SeasonIntensity | null>(() =>
+  decor.value && theme.value === 'christmas' ? intensity.value : null,
+);
+const previewBubblePadding = computed(() => {
+  const s = previewSeason.value;
+  if (!s) return null;
+  if (s.id === 'christmas' && s.intensity === 'full') return 'pt-[22px]';
+  if (s.id === 'birthday') return 'pt-3.5';
+  return 'pt-2.5';
+});
+
+const sampleChatMessages: ChatMessagePayload[] = [
+  {
+    id: 'preview-regular',
+    userId: '1',
+    username: 'luckyfox_fan',
+    displayName: 'LuckyFoxFan',
+    color: '#7dd3fc',
+    text: 'Всем привет! Снег на оверлее и уютная атмосфера выглядят супер',
+    badges: [],
+    emotes: {},
+    timestamp: Date.now(),
+    userLvl: 14,
+    isMod: false,
+    isFollower: true,
+    isFounder: false,
+    isSubscriber: true,
+    isVip: false,
+    isPermanentVip: false,
+    isBroadcaster: false,
+    isBot: false,
+    isHighlight: false,
+    isAction: false,
+  },
+  {
+    id: 'preview-highlight',
+    userId: '2',
+    username: 'night_coder',
+    displayName: 'NightCoder',
+    color: '#f9a8d4',
+    text: 'Выделенное сообщение: проверяем праздничную шапочку на Highlight!',
+    badges: [],
+    emotes: {},
+    timestamp: Date.now(),
+    userLvl: 28,
+    isMod: false,
+    isFollower: true,
+    isFounder: false,
+    isSubscriber: true,
+    isVip: true,
+    isPermanentVip: false,
+    isBroadcaster: false,
+    isBot: false,
+    isHighlight: true,
+    isAction: false,
+  },
+  {
+    id: 'preview-announce',
+    userId: '3',
+    username: 'luckyfoxcode',
+    displayName: 'LuckyFoxCode',
+    color: '#fda4af',
+    text: 'Праздничный стрим стартовал — пишите в чат, герои гуляют по снегу!',
+    badges: [],
+    emotes: {},
+    timestamp: Date.now(),
+    userLvl: 45,
+    isMod: false,
+    isFollower: true,
+    isFounder: false,
+    isSubscriber: true,
+    isVip: false,
+    isPermanentVip: false,
+    isBroadcaster: true,
+    isBot: false,
+    isHighlight: false,
+    isAction: false,
+    isAnnouncement: true,
+    announceColor: 'orange',
+  },
+];
+
 const btnClass = (active: boolean) =>
   active
     ? 'border-glass-brass/65 bg-amber-200/16 text-glass-brass-text'
@@ -163,6 +249,9 @@ const btnClass = (active: boolean) =>
           <SeasonValentine v-else-if="theme === 'valentine'" :key="`val-${intensity}`" :intensity="intensity" />
         </template>
 
+        <!-- Настоящий Phaser-холст полосы героев для превью снежного пола (christmas light/full) -->
+        <HeroLane :snow-intensity="previewSnow" />
+
         <!-- Точный макет виджетов Fox Glass из app/pages/overlay/scene.vue -->
         <template v-if="showWidgets">
           <!-- OverlayHeader full (top-4 right-5) -->
@@ -225,14 +314,17 @@ const btnClass = (active: boolean) =>
             </GlassFrame>
           </div>
 
-          <!-- ChatWidget (bottom-44 left-5 w-[420px], макс. высота h-181.25 = 725px) -->
-          <div class="pointer-events-none absolute bottom-44 left-5 flex h-[725px] w-[420px] flex-col justify-end rounded-2xl border border-dashed border-amber-200/18 opacity-70">
+          <!-- ChatWidget (bottom-44 left-5 w-[420px], реальные карточки: обычная, Highlight, Announcement) -->
+          <div class="pointer-events-none absolute bottom-44 left-5 flex h-[725px] w-[420px] flex-col justify-end rounded-2xl border border-dashed border-amber-200/18">
             <div class="px-3 pt-2 text-[10px] tracking-[0.14em] text-zinc-500 uppercase">Chat max top (y=179px)</div>
-            <div class="mt-auto flex flex-col gap-2.5 p-3">
-              <div v-for="i in 3" :key="i" class="fox-glass-row rounded-xl px-3 py-2.5 text-xs text-zinc-400">
-                Chat message placeholder {{ i }}
-              </div>
-            </div>
+            <ul class="mt-auto flex flex-col gap-2.5 p-2">
+              <ChatMessageItem
+                v-for="msg in sampleChatMessages"
+                :key="msg.id"
+                :message="msg"
+                :season="previewSeason"
+              />
+            </ul>
           </div>
 
           <!-- AlertWidget (bottom-48 left-1/2 -translate-x-1/2) -->
@@ -242,8 +334,29 @@ const btnClass = (active: boolean) =>
             </GlassFrame>
           </div>
 
+          <!-- Превью облачка героя над нижней полосой -->
+          <div class="pointer-events-none absolute bottom-24 left-[680px] flex flex-col items-center font-rubik">
+            <div
+              class="preview-hero-bubble relative mb-2.5 w-max max-w-60 rounded-xl px-3 py-1.5 text-center text-[14px] leading-snug font-medium text-[#f3f4f8]"
+              :class="[previewSeason && `preview-hero-bubble--${previewSeason.id}`, previewBubblePadding]"
+            >
+              <SeasonAccentCap
+                v-if="previewSeason"
+                :season="previewSeason.id"
+                :intensity="previewSeason.intensity"
+                variant="bubble"
+              />
+              Уютный зимний стрим!
+              <span aria-hidden="true" class="preview-hero-bubble-tail" />
+            </div>
+            <div class="rounded-lg border border-amber-200/35 bg-[#12151f]/95 px-2.5 py-1 text-center leading-none shadow-lg">
+              <div class="text-[15px] font-semibold text-sky-300">LuckyFoxFan</div>
+              <div class="text-[11px] font-semibold tracking-[0.06em] text-glass-brass-soft uppercase">Fox Guard</div>
+            </div>
+          </div>
+
           <!-- HeroLane guide -->
-          <div class="pointer-events-none absolute bottom-0 left-0 flex h-20 w-full items-center justify-center border-t border-dashed border-amber-200/18 bg-black/20 text-[11px] tracking-[0.2em] text-zinc-500 uppercase">
+          <div class="pointer-events-none absolute bottom-0 left-0 flex h-20 w-full items-center justify-center border-t border-dashed border-amber-200/18 text-[11px] tracking-[0.2em] text-zinc-500 uppercase">
             HeroLane
           </div>
         </template>
@@ -274,5 +387,35 @@ const btnClass = (active: boolean) =>
     linear-gradient(-45deg, transparent 75%, #252933 75%);
   background-size: 28px 28px;
   background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+}
+
+.preview-hero-bubble {
+  background: linear-gradient(180deg, rgba(24, 27, 38, 0.95) 0%, rgba(13, 15, 22, 0.96) 100%);
+  border: 1px solid rgba(235, 204, 148, 0.34);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 246, 228, 0.14),
+    0 8px 20px rgba(0, 0, 0, 0.48);
+}
+.preview-hero-bubble--christmas {
+  border-color: rgba(214, 232, 248, 0.46);
+}
+.preview-hero-bubble--valentine {
+  border-color: rgba(232, 121, 168, 0.46);
+}
+.preview-hero-bubble--affiliate,
+.preview-hero-bubble--birthday {
+  border-color: rgba(235, 204, 148, 0.5);
+}
+.preview-hero-bubble-tail {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  background: rgba(13, 15, 22, 0.96);
+  border-right: 1px solid rgba(235, 204, 148, 0.34);
+  border-bottom: 1px solid rgba(235, 204, 148, 0.34);
+  transform: translateX(-50%) rotate(45deg);
 }
 </style>

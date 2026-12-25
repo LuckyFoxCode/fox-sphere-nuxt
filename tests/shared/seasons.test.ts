@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   SEASONS,
   defaultSeasons,
+  getPrimarySeason,
   isInSeasonWindow,
   isSeasonId,
   isSeasonIntensity,
@@ -111,5 +112,31 @@ describe('сезон «Валентин»', () => {
     expect(isInSeasonWindow(valentine, new Date(2027, 1, 14))).toBe(true);
     expect(isInSeasonWindow(valentine, new Date(2027, 1, 15))).toBe(true);
     expect(isInSeasonWindow(valentine, new Date(2027, 1, 16))).toBe(false);
+  });
+});
+
+describe('сезоны: главная активная тема (getPrimarySeason)', () => {
+  it('возвращает null, когда всё выключено', () => {
+    expect(getPrimarySeason(defaultSeasons(), new Date(2026, 11, 25))).toBeNull();
+  });
+
+  it('выбирает активную тему и её интенсивность', () => {
+    const states = defaultSeasons();
+    states.valentine = { mode: 'on', intensity: 'full' };
+    expect(getPrimarySeason(states, new Date(2026, 6, 1))).toEqual({ id: 'valentine', intensity: 'full' });
+  });
+
+  it('при нескольких активных темах берёт первую по порядку SEASONS', () => {
+    const states = defaultSeasons();
+    states.christmas = { mode: 'on', intensity: 'light' };
+    states.birthday = { mode: 'on', intensity: 'full' };
+    expect(getPrimarySeason(states, new Date(2026, 6, 1))).toEqual({ id: 'christmas', intensity: 'light' });
+  });
+
+  it('учитывает режим auto и переданную дату', () => {
+    const states = defaultSeasons();
+    states.affiliate = { mode: 'auto', intensity: 'full' };
+    expect(getPrimarySeason(states, new Date(2027, 0, 12))).toEqual({ id: 'affiliate', intensity: 'full' });
+    expect(getPrimarySeason(states, new Date(2027, 5, 12))).toBeNull();
   });
 });

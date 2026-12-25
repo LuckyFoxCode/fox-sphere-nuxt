@@ -18,8 +18,8 @@ export const SEASONS = [
     id: 'christmas',
     title: 'Рождество и Новый год',
     description:
-      'Оверлей: гирлянда по верхней кромке, снег по краям, ёлочка справа и костёр по центру внизу. Сайт: гирлянда под шапкой, ёлочка в подвале, шапка на логотипе и плашка Happy New Year; снег — в полной теме.',
-    intensityHint: '«Лёгкая»: гирлянда и немного снега. «Полная»: ярче, больше снега и ёлочные шары на гирлянде.',
+      'Оверлей: гирлянда по верхней кромке, снег по краям и на полу под героями, ёлочка справа, костёр по центру внизу, зимний декор облачков героев и карточек чата. Сайт: гирлянда под шапкой, ёлочка в подвале, шапка на логотипе и плашка Happy New Year; снег — в полной теме.',
+    intensityHint: '«Лёгкая»: гирлянда, мягкий снег и зимняя кромка. «Полная»: ярче, больше снега, следы героев на снегу, мини-огоньки и ёлочные шары.',
     from: { month: 12, day: 1 },
     to: { month: 1, day: 9 },
   },
@@ -120,4 +120,16 @@ export const resolveSeason = (season: SeasonInfo, state: SeasonState, date: Date
   if (state.mode === 'off') return null;
   if (state.mode === 'auto' && !isInSeasonWindow(season, date)) return null;
   return state.intensity;
+};
+
+export type ActiveSeason = { id: SeasonId; intensity: SeasonIntensity };
+
+// Главная активная тема для слотов декора, где показывается один акцент (облачка героев, карточки чата).
+// При нескольких одновременно включённых темах берётся первая по порядку в SEASONS.
+export const getPrimarySeason = (states: SeasonStates, date: Date = new Date()): ActiveSeason | null => {
+  for (const season of SEASONS) {
+    const intensity = resolveSeason(season, states[season.id], date);
+    if (intensity) return { id: season.id, intensity };
+  }
+  return null;
 };

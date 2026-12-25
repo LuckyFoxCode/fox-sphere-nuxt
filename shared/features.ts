@@ -46,6 +46,7 @@ export const FEATURES = {
   'site-guide': { stage: 'beta', since: '0.29.0' },
   'widget:tips': { stage: 'beta', since: '0.30.0' },
   'hero-roster': { stage: 'beta', since: '0.31.0' },
+  'season-overlay-decor': { stage: 'beta', since: '0.32.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;

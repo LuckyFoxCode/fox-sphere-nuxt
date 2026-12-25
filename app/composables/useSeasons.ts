@@ -1,4 +1,13 @@
-import { defaultSeasons, resolveSeason, SEASONS, type SeasonId, type SeasonIntensity, type SeasonStates } from '#shared/seasons';
+import {
+  defaultSeasons,
+  getPrimarySeason,
+  resolveSeason,
+  SEASONS,
+  type ActiveSeason,
+  type SeasonId,
+  type SeasonIntensity,
+  type SeasonStates,
+} from '#shared/seasons';
 
 // Сезонные темы сцены. Как и виджеты: оверлей без доступа к боту перечитывает состояние с сервера раз в POLL_MS,
 // а пока ответа нет, действует последнее известное.
@@ -32,7 +41,9 @@ export const useSeasons = () => {
     const season = SEASONS.find((item) => item.id === id);
     return season ? resolveSeason(season, states.value[id], date) : null;
   };
+  // Главная активная тема (для облачков героев и карточек чата, где нужен один декор)
+  const primary = (date: Date = new Date()): ActiveSeason | null => getPrimarySeason(states.value, date);
   // Один раз прочитать состояние без опроса: сайту для зрителей хватает, украшения не должны ждать секунды
   const refresh = load;
-  return { states, active, start, stop, refresh };
+  return { states, active, primary, start, stop, refresh };
 };
