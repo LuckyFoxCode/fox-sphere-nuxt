@@ -2,6 +2,7 @@
 // Just Chatting OBS scene in Fox Glass style with a truly transparent 16:9 camera cutout.
 // Place your webcam capture source BELOW this Browser Source in OBS.
 import type { ChatMessagePayload } from '#shared/events';
+import type { ReactionSettings } from '#shared/reactions';
 import type { HeaderMode, MusicMode } from '#shared/widgets';
 import type { ScenePreviewHero } from '~/utils/scenePreview';
 import type { SceneSeasonOverride } from '~/components/scenes/SceneSeason.vue';
@@ -12,6 +13,8 @@ const props = withDefaults(
     musicMode?: MusicMode;
     showTask?: boolean;
     showCounter?: boolean;
+    showReactions?: boolean;
+    reactionSettings?: ReactionSettings;
     preview?: boolean;
     showCamPlaceholder?: boolean;
     seasonOverride?: SceneSeasonOverride | null;
@@ -23,6 +26,7 @@ const props = withDefaults(
     musicMode: 'full',
     showTask: true,
     showCounter: true,
+    showReactions: true,
     preview: false,
     showCamPlaceholder: false,
   },
@@ -113,6 +117,13 @@ const messages = computed(() => props.previewMessages ?? chat.messages);
     </div>
 
     <SceneGameLayer v-if="!preview" />
+
+    <ChatReactionsLayer
+      v-if="!preview && showReactions"
+      zone="chatting"
+      :sound-enabled="reactionSettings?.soundEnabled ?? true"
+      :sound-volume="reactionSettings?.soundVolume ?? 50"
+    />
   </div>
 </template>
 

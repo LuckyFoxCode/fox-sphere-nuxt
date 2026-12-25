@@ -5,6 +5,7 @@ import { INTERNAL_PREFIX } from '../../../shared/admin';
 import {
   isAddVipPayload,
   isChatMessagePayload,
+  isChatReactionPayload,
   isCounterOrNull,
   isFishingChestPayload,
   isFollowGoalOrNull,
@@ -151,6 +152,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('dev:hero-changed', relayDev(isHeroChangedPayload, (payload) => emitEvent('hero:changed', payload)));
+  socket.on('dev:chat-reaction', relayDev(isChatReactionPayload, (payload) => emitEvent('chat:reaction', payload)));
 
   // Ack ждёт оверлей: отвечаем всегда, при ошибке — null
   socket.on('stream:get-system-state', async (ack) => {

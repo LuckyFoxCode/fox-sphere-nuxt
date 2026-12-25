@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Настройки по вкладкам: сцена (виджеты), бот (язык, подключения), панель и данные (цвета, копия базы). Состояние бота и входы обновляются раз в 5 с.
 import type { AdminStreamState } from '#shared/admin';
+import type { ReactionSettings } from '#shared/reactions';
 import type { AdminSettings } from '#shared/settings';
 import type { FollowGoalMode, HeaderMode, MusicMode, WidgetStates } from '#shared/widgets';
 
@@ -12,6 +13,7 @@ const widgets = ref<WidgetStates | null>(null);
 const headerMode = ref<HeaderMode | null>(null);
 const musicMode = ref<MusicMode | null>(null);
 const followGoalMode = ref<FollowGoalMode | null>(null);
+const reactions = ref<ReactionSettings | null>(null);
 const problem = ref('');
 const state = ref<AdminStreamState | null>(null);
 const botProblem = ref('');
@@ -30,18 +32,20 @@ const tab = computed({
 
 const loadSettings = async () => {
   try {
-    const [adminSettings, widgetStates, header, music, followGoal] = await Promise.all([
+    const [adminSettings, widgetStates, header, music, followGoal, reactionSettings] = await Promise.all([
       $fetch<AdminSettings>('/api/admin/settings'),
       $fetch<WidgetStates>('/api/widgets'),
       $fetch<{ mode: HeaderMode }>('/api/header-mode'),
       $fetch<{ mode: MusicMode }>('/api/music-mode'),
       $fetch<{ mode: FollowGoalMode }>('/api/follow-goal-mode'),
+      $fetch<ReactionSettings>('/api/reactions'),
     ]);
     settings.value = adminSettings;
     widgets.value = widgetStates;
     headerMode.value = header.mode;
     musicMode.value = music.mode;
     followGoalMode.value = followGoal.mode;
+    reactions.value = reactionSettings;
     problem.value = '';
   } catch (error) {
     if (!(await leaveIfSignedOut(error))) problem.value = adminErrorText(error);
@@ -94,6 +98,7 @@ onBeforeUnmount(() => {
         @changed="loadSettings"
       />
       <AdminWidgetsCard :states="widgets" @changed="loadSettings" />
+      <AdminReactionsCard :settings="reactions" @changed="loadSettings" />
     </div>
     <div v-else-if="tab === 'bot'" class="grid gap-4 lg:grid-cols-2 *:h-full">
       <AdminLanguageCard :current="settings?.botLang ?? null" @changed="loadSettings" />
