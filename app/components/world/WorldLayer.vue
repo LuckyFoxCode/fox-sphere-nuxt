@@ -40,15 +40,16 @@ const treeFilter = computed(() => {
   return `brightness(${brightness.toFixed(3)}) saturate(${saturate.toFixed(3)}) sepia(${sepia.toFixed(3)})`;
 });
 
-// Едва заметная атмосферная подсветка самой нижней кромки (не трогает центр кадра)
+// Едва заметная атмосферная подсветка самой нижней кромки (не трогает центр кадра и не красит снег в оранжевый)
 const bottomGlowStyle = computed(() => {
   if (!active.value) return {};
   const w = active.value.weights;
-  const sunsetAlpha = (w.sunset * 0.16).toFixed(3);
-  const nightAlpha = (w.night * 0.22).toFixed(3);
-  const morningAlpha = (w.morning * 0.1).toFixed(3);
+  const isWinter = active.value.season === 'winter';
+  const sunsetAlpha = (w.sunset * (isWinter ? 0.06 : 0.11)).toFixed(3);
+  const nightAlpha = (w.night * (isWinter ? 0.14 : 0.18)).toFixed(3);
+  const morningAlpha = (w.morning * 0.08).toFixed(3);
   return {
-    background: `linear-gradient(to top, rgba(212, 134, 62, ${sunsetAlpha}) 0%, transparent 100%), linear-gradient(to top, rgba(16, 28, 54, ${nightAlpha}) 0%, transparent 100%), linear-gradient(to top, rgba(168, 206, 232, ${morningAlpha}) 0%, transparent 100%)`,
+    background: `linear-gradient(to top, rgba(218, 146, 84, ${sunsetAlpha}) 0%, transparent 100%), linear-gradient(to top, rgba(16, 28, 54, ${nightAlpha}) 0%, transparent 100%), linear-gradient(to top, rgba(168, 206, 232, ${morningAlpha}) 0%, transparent 100%)`,
   };
 });
 
@@ -100,6 +101,9 @@ onBeforeUnmount(() => {
         :style="{ animationDelay: `${star.delay}s`, animationDuration: `${star.duration}s` }"
       />
     </svg>
+
+    <!-- Сплошной задний слой земли (снег/трава/листья) — лежит ЗА деревом, ёлкой и героями -->
+    <WorldBackFloor :world="active" />
 
     <!-- Сезонное дерево справа внизу (скрывается, когда Рождество ставит нарядную ёлку) -->
     <div v-if="!shouldHideTree" class="tree-light absolute inset-0" :style="{ filter: treeFilter }">

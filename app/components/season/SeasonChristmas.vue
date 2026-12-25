@@ -402,7 +402,7 @@ const treeOrnaments = computed(() =>
       </g>
     </svg>
 
-    <!-- Ёлочка и подарки в правом нижнем углу (сидит между задним и передним слоем снега в Phaser) -->
+    <!-- Ёлочка и подарки в правом нижнем углу (сидит между задним и передним слоями снега) -->
     <svg class="tree absolute right-2 bottom-1" width="176" height="196" viewBox="0 0 176 196">
       <defs>
         <linearGradient id="xmas-tree-needles" x1="0" y1="0" x2="0" y2="1">
