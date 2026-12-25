@@ -19,6 +19,49 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.31.0',
+    date: '2026-12-25',
+    title: {
+      ru: 'Новые герои, классы и эволюция скинов',
+      en: 'New heroes, classes & evolution skins',
+      uk: 'Нові герої, класи та еволюція скінів',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'В магазине появились три новых базовых героя-гоблина (Goblin Male, Goblin Female, Chief Goblin), три особых героя Fallen Angels для подписчиков Twitch и ролевые герои для модераторов и бота.',
+          en: 'Added three new goblin heroes to the shop (Goblin Male, Goblin Female, Chief Goblin), three exclusive Fallen Angels for Twitch subscribers, and role heroes for moderators and the channel bot.',
+          uk: 'У магазині з’явилися три нові базові герої-гобліни (Goblin Male, Goblin Female, Chief Goblin), три особливі герої Fallen Angels для підписників Twitch і рольові герої для модераторів та бота.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'У каждого героя теперь указан класс (Танк, Убийца, Боец, Маг, Стрелок) и краткое описание роли на сайте, в профиле и в магазине !shop.',
+          en: 'Every hero now displays its class (Tank, Assassin, Fighter, Mage, Ranger) and a short role description on the site, in profiles, and in !shop.',
+          uk: 'У кожного героя тепер вказано клас (Танк, Убивця, Боєць, Маг, Стрілець) і короткий опис ролі на сайті, у профілі та в магазині !shop.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлена система эволюции скинов (1 / 15 / 50 уровень), команда !use skin <1|2|3|auto> и тизер-блок «Скоро в магазине» на странице /heroes с будущими героями.',
+          en: 'Added hero evolution skins (levels 1 / 15 / 50), the !use skin <1|2|3|auto> command, and a “Coming soon” teaser section on /heroes for upcoming heroes.',
+          uk: 'Додано систему еволюції скінів (1 / 15 / 50 рівень), команду !use skin <1|2|3|auto> і тизер-блок «Скоро в магазині» на сторінці /heroes із майбутніми героями.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Полоса героев на оверлее переведена на ленивую загрузку и автоматическую очистку памяти, а витрина !shop теперь листается ровно один круг без лишней задержки.',
+          en: 'Switched the overlay hero lane to lazy texture loading with automatic memory cleanup, and tuned !shop duration to a single clean pass through open pages.',
+          uk: 'Смугу героїв на оверлеї переведено на ліниве завантаження й автоматичне очищення пам’яті, а вітрина !shop тепер гортається рівно одне коло без зайвої затримки.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.30.0',
     date: '2026-12-24',
     title: {
