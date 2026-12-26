@@ -1,4 +1,4 @@
-import type { ChatMessagePayload, ChatReactionPayload, HeroChangedPayload } from './chat';
+import type { ChatMessagePayload, ChatReactionPayload, HeroChangedPayload, HeroXpGainPayload } from './chat';
 import type {
   FollowPayload,
   RaidPayload,
@@ -68,6 +68,7 @@ export type ServerToClientEvents = {
   'leaderboard:show': (payload: LeaderboardShowPayload) => void;
   'shop:show': (payload: ShopShowPayload) => void;
   'hero:changed': (payload: HeroChangedPayload) => void;
+  'hero:xp-gain': (payload: HeroXpGainPayload) => void;
   'tower:fight': (payload: TowerFightPayload) => void;
   'raid-boss:start': (payload: RaidBossStartPayload) => void;
   'raid-boss:join': (payload: RaidBossJoinPayload) => void;
@@ -108,6 +109,7 @@ export type ClientToServerEvents = {
   'dev:chat-message': (payload: unknown, ack?: DevAck) => void;
   'dev:chat-reaction': (payload: unknown, ack?: DevAck) => void;
   'dev:hero-changed': (payload: unknown, ack?: DevAck) => void;
+  'dev:hero-xp-gain': (payload: unknown, ack?: DevAck) => void;
   'dev:stream-state': (payload: unknown, ack?: DevAck) => void;
   'dev:stream-reset': (ack?: DevAck) => void;
   'dev:xp-boost': (payload: unknown, ack?: DevAck) => void;

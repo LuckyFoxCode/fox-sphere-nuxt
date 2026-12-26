@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { animDurationMs, combatSheet, COMBAT_ANIMS, type CombatAnim } from '#shared/combat';
+import type { PassiveProcKind } from '#shared/passives';
 import type { TowerFightPayload } from '#shared/events';
 import { getHeroById } from '#shared/heroes';
 import { getBossById } from '#shared/bosses';
@@ -125,14 +126,37 @@ export class TowerScene extends Phaser.Scene {
     if (then) side.sprite.chain(textureKey(side.folder, side.id, then));
   }
 
-  // Цифра урона всплывает над целью и тает; цвет отличает удар героя от удара по герою
-  private floatDamage(target: Side, damage: number, byHero: boolean, lethal: boolean): void {
+  // Цифра урона всплывает над целью и тает; цвет отличает удар героя, врага и прок пассивки
+  private floatDamage(target: Side, damage: number, byHero: boolean, lethal: boolean, proc?: PassiveProcKind): void {
+    const val = Math.max(1, Math.round(damage));
+    let label = `-${val}`;
+    let color = byHero ? '#ffd166' : '#ff6b6b';
+    let fontSize = lethal ? '26px' : '20px';
+
+    if (proc === 'crit') {
+      label = `-${val}!`;
+      color = '#ffd166';
+      fontSize = lethal ? '28px' : '24px';
+    } else if (proc === 'thorns') {
+      label = `🛡 -${val}`;
+      color = '#38bdf8';
+    } else if (proc === 'fury') {
+      label = `🔥 -${val}`;
+      color = '#fb923c';
+    } else if (proc === 'pierce') {
+      label = `✦ -${val}`;
+      color = '#c084fc';
+    } else if (proc === 'double') {
+      label = `×2 -${val}`;
+      color = '#4ade80';
+    }
+
     const text = this.add
-      .text(target.baseX, GROUND_Y - 70, `-${Math.max(1, Math.round(damage))}`, {
+      .text(target.baseX, GROUND_Y - 70, label, {
         fontFamily: 'sans-serif',
         fontStyle: 'bold',
-        fontSize: lethal ? '26px' : '20px',
-        color: byHero ? '#ffd166' : '#ff6b6b',
+        fontSize,
+        color,
         stroke: '#1b1b1f',
         strokeThickness: 4,
         resolution: this.renderScale,
@@ -197,6 +221,7 @@ export class TowerScene extends Phaser.Scene {
       const lethal = index === lastIndex;
 
       this.later(start, () => {
+        if (turn.proc === 'thorns') return;
         this.anim(attacker, 'attacking', 'idle');
         this.tweens.add({
           targets: attacker.sprite,
@@ -209,7 +234,7 @@ export class TowerScene extends Phaser.Scene {
 
       this.later(start + HIT_AT_MS, () => {
         hooks.onTurn(turn);
-        this.floatDamage(defender, turn.damage, turn.by === 'hero', lethal);
+        this.floatDamage(defender, turn.damage, turn.by === 'hero', lethal, turn.proc);
         if (lethal) {
           this.anim(defender, 'dying');
           hooks.onResult(fight.won);

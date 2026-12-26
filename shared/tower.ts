@@ -1,8 +1,15 @@
 // Башня героев: правила, этажи, противники и сам бой. Чистые функции без базы и сети: бот считает
 // по ним результат, оверлей проигрывает те же ходы, а баланс можно прогнать скриптом.
 // Числа - первая версия из docs/IDEAS.md; урон и защита врага в IDEAS не заданы, это допущение.
-import { getHeroById, getHeroStats, HEROES, type HeroStats } from './heroes';
+import { getHeroById, getHeroStats, HEROES, type HeroRole, type HeroStats } from './heroes';
 import { getBossById } from './bosses';
+import {
+  getPassiveTier,
+  PASSIVE_COMBAT_1V1,
+  tierIndex,
+  type PassiveProcKind,
+  type PassiveTier,
+} from './passives';
 import { currentBonus, type TowerBonus } from './towerBonus';
 
 export const TOWER_CONFIG = {
@@ -81,6 +88,8 @@ export type TowerTurn = {
   // Здоровье обеих сторон ПОСЛЕ удара
   heroHp: number;
   enemyHp: number;
+  // Прок классовой пассивки на этом ударе (если сработал)
+  proc?: PassiveProcKind;
 };
 
 export type TowerFight = {
@@ -102,7 +111,18 @@ export const DAMAGE_SPREAD = 0.1;
 const rollDamage = (damage: number, rng: () => number): number =>
   Math.max(1, Math.round(damage * (1 - DAMAGE_SPREAD + rng() * 2 * DAMAGE_SPREAD) * 100) / 100);
 
-export type BattleSide = { health: number; attack: number; defense: number; speed: number };
+export type BattlePassive = {
+  role: HeroRole;
+  tier: PassiveTier;
+};
+
+export type BattleSide = {
+  health: number;
+  attack: number;
+  defense: number;
+  speed: number;
+  passive?: BattlePassive;
+};
 
 export type Battle = {
   won: boolean;
@@ -113,11 +133,60 @@ export type Battle = {
   turns: TowerTurn[];
 };
 
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+const resolveStrike = (
+  attacker: BattleSide,
+  defender: BattleSide,
+  attackerHp: number,
+  rng: () => number,
+): { damage: number; proc?: PassiveProcKind; doubleDamage?: number } => {
+  const passive = attacker.passive;
+  let targetDefense = defender.defense;
+  let proc: PassiveProcKind | undefined;
+
+  if (passive?.role === 'mage') {
+    const pierce = PASSIVE_COMBAT_1V1.mage.armorPierce[tierIndex(passive.tier)];
+    targetDefense = defender.defense * (1 - pierce);
+    if (defender.defense > 0) proc = 'pierce';
+  }
+
+  let baseDamage = damageOf(attacker.attack, targetDefense);
+
+  if (passive?.role === 'fighter') {
+    const missingRatio = attacker.health > 0 ? Math.max(0, 1 - attackerHp / attacker.health) : 0;
+    const furyBonus = missingRatio * PASSIVE_COMBAT_1V1.fighter.maxFuryBonus[tierIndex(passive.tier)];
+    baseDamage *= 1 + furyBonus;
+    if (furyBonus >= PASSIVE_COMBAT_1V1.fighter.visualThreshold) proc = 'fury';
+  }
+
+  let damage = rollDamage(baseDamage, rng);
+
+  if (passive?.role === 'assassin') {
+    const critChance = PASSIVE_COMBAT_1V1.assassin.critChance[tierIndex(passive.tier)];
+    if (rng() < critChance) {
+      damage = Math.max(1, round2(damage * PASSIVE_COMBAT_1V1.assassin.critMultiplier));
+      proc = 'crit';
+    }
+  }
+
+  let doubleDamage: number | undefined;
+  if (passive?.role === 'ranger') {
+    const doubleChance = PASSIVE_COMBAT_1V1.ranger.doubleChance[tierIndex(passive.tier)];
+    if (rng() < doubleChance) {
+      doubleDamage = rollDamage(baseDamage * PASSIVE_COMBAT_1V1.ranger.doubleMultiplier, rng);
+    }
+  }
+
+  return {
+    damage,
+    ...(proc ? { proc } : {}),
+    ...(doubleDamage !== undefined ? { doubleDamage } : {}),
+  };
+};
+
 // Сам бой по готовым статам: им пользуются башня и дуэли, чтобы формулы не разошлись
 export const runBattle = (hero: BattleSide, enemy: BattleSide, rng: () => number = Math.random): Battle => {
-  const heroBaseDamage = damageOf(hero.attack, enemy.defense);
-  const enemyBaseDamage = damageOf(enemy.attack, hero.defense);
-
   let heroHp = hero.health;
   let enemyHp = enemy.health;
   let heroCharge = 0;
@@ -131,24 +200,65 @@ export const runBattle = (hero: BattleSide, enemy: BattleSide, rng: () => number
     turns,
   });
 
+  const applyThorns = (by: 'hero' | 'enemy', defender: BattleSide, incomingDamage: number): boolean => {
+    if (defender.passive?.role !== 'tank') return false;
+    const reflect = PASSIVE_COMBAT_1V1.tank.thornsReflect[tierIndex(defender.passive.tier)];
+    const thornsDamage = Math.max(1, round2(incomingDamage * reflect));
+    if (by === 'hero') {
+      enemyHp = Math.max(0, round2(enemyHp - thornsDamage));
+      turns.push({ by: 'hero', damage: thornsDamage, heroHp, enemyHp, proc: 'thorns' });
+      return enemyHp <= 0;
+    }
+    heroHp = Math.max(0, round2(heroHp - thornsDamage));
+    turns.push({ by: 'enemy', damage: thornsDamage, heroHp, enemyHp, proc: 'thorns' });
+    return heroHp <= 0;
+  };
+
   // Заряд копится со скоростью; кто набрал единицу, бьёт. Герой ходит первым при равенстве
   while (turns.length < MAX_TURNS) {
     heroCharge += hero.speed;
     enemyCharge += enemy.speed;
     while (heroCharge >= 1 || enemyCharge >= 1) {
+      if (turns.length >= MAX_TURNS) return result(false, true);
       const heroActs = heroCharge >= 1 && heroCharge >= enemyCharge;
       if (heroActs) {
         heroCharge -= 1;
-        const heroDamage = rollDamage(heroBaseDamage, rng);
-        enemyHp = Math.max(0, Math.round((enemyHp - heroDamage) * 100) / 100);
-        turns.push({ by: 'hero', damage: heroDamage, heroHp, enemyHp });
+        const strike = resolveStrike(hero, enemy, heroHp, rng);
+        enemyHp = Math.max(0, round2(enemyHp - strike.damage));
+        turns.push({
+          by: 'hero',
+          damage: strike.damage,
+          heroHp,
+          enemyHp,
+          ...(strike.proc ? { proc: strike.proc } : {}),
+        });
         if (enemyHp <= 0) return result(true, false);
+        if (applyThorns('enemy', enemy, strike.damage)) return result(false, false);
+        if (strike.doubleDamage !== undefined && turns.length < MAX_TURNS) {
+          enemyHp = Math.max(0, round2(enemyHp - strike.doubleDamage));
+          turns.push({ by: 'hero', damage: strike.doubleDamage, heroHp, enemyHp, proc: 'double' });
+          if (enemyHp <= 0) return result(true, false);
+          if (applyThorns('enemy', enemy, strike.doubleDamage)) return result(false, false);
+        }
       } else {
         enemyCharge -= 1;
-        const enemyDamage = rollDamage(enemyBaseDamage, rng);
-        heroHp = Math.max(0, Math.round((heroHp - enemyDamage) * 100) / 100);
-        turns.push({ by: 'enemy', damage: enemyDamage, heroHp, enemyHp });
+        const strike = resolveStrike(enemy, hero, enemyHp, rng);
+        heroHp = Math.max(0, round2(heroHp - strike.damage));
+        turns.push({
+          by: 'enemy',
+          damage: strike.damage,
+          heroHp,
+          enemyHp,
+          ...(strike.proc ? { proc: strike.proc } : {}),
+        });
         if (heroHp <= 0) return result(false, false);
+        if (applyThorns('hero', hero, strike.damage)) return result(true, false);
+        if (strike.doubleDamage !== undefined && turns.length < MAX_TURNS) {
+          heroHp = Math.max(0, round2(heroHp - strike.doubleDamage));
+          turns.push({ by: 'enemy', damage: strike.doubleDamage, heroHp, enemyHp, proc: 'double' });
+          if (heroHp <= 0) return result(false, false);
+          if (applyThorns('hero', hero, strike.doubleDamage)) return result(true, false);
+        }
       }
     }
   }
@@ -163,15 +273,18 @@ export const simulateFight = (
   // Источник случайности; тесты и баланс-скрипты подставляют свой, чтобы бой был повторяем
   rng: () => number = Math.random,
 ): TowerFight => {
+  const heroDef = getHeroById(heroId);
   const base: HeroStats = getHeroStats(heroId, level);
-  const hero = {
+  const hero: BattleSide = {
     health: Math.round(base.health * (bonus.hero.health ?? 1)),
     attack: base.attack * (bonus.hero.attack ?? 1),
     defense: base.defense * (bonus.hero.defense ?? 1),
     speed: base.speed * (bonus.hero.speed ?? 1),
+    passive: { role: heroDef.role, tier: getPassiveTier(heroDef, level) },
   };
   const raw = enemyStats(floor);
-  const enemy = {
+  // Враги башни на этажах 1-45 без пассивок (пассивки врагов планируются во 2-м акте, этажи 46-100)
+  const enemy: BattleSide = {
     ...raw,
     health: Math.round(raw.health * (bonus.enemy.health ?? 1)),
     defense: raw.defense * (bonus.enemy.defense ?? 1),

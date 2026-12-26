@@ -27,6 +27,7 @@ export default defineNuxtPlugin(() => {
   const heroes = useHeroesStore();
   socket.on('chat:message', heroes.onMessage);
   socket.on('hero:changed', heroes.onHeroChanged);
+  socket.on('hero:xp-gain', heroes.onXpGain);
   const stream = useStreamStore();
   socket.on('connect', () => stream.sync(socket));
   socket.on('stream:xp-updated', stream.onUpdate);

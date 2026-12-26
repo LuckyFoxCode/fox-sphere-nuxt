@@ -2,6 +2,7 @@
 // состояние в памяти (босс за раз), пачки ударов на оверлей по таймеру и запись наград. Если бот
 // перезапустится посреди боя, награды не выплачиваются: бой просто пропадает.
 import { getHeroById, HEROES } from '../../../shared/heroes';
+import { applyBattleCoinsBonus, applyHeroXpBonus } from '../../../shared/passives';
 import {
   batchRaidBossHits,
   getRaidBossModifier,
@@ -34,7 +35,7 @@ import { collectAchievements, showAchievement } from '../economy/achievements';
 import { getActiveHero, invalidateActiveHeroCache } from '../economy/heroes';
 import { awardBonusXp } from '../economy/viewers';
 
-type Participant = { viewerId: number; twitchId: string; name: string; heroId: string; skin?: string };
+type Participant = { viewerId: number; twitchId: string; name: string; heroId: string; level: number; skin?: string };
 
 type Session = {
   id: number;
@@ -62,6 +63,8 @@ type Session = {
   modifier: RaidBossModifierId;
   // Включился ли авто-бафф малого отряда (известен после закрытия окна вступления)
   smallSquad: boolean;
+  // Аура танков в отряде (0..0.15)
+  tankAura: number;
   // Проверка: ни чата, ни выплат, бойцы придуманные
   test: boolean;
 };
@@ -106,6 +109,7 @@ export const getRaidBossState = (): RaidBossSyncPayload => {
     lang: session.lang,
     ...(session.modifier !== 'none' ? { modifier: session.modifier } : {}),
     ...(session.phase === 'fighting' && session.smallSquad ? { smallSquad: true } : {}),
+    ...(session.phase === 'fighting' && session.tankAura > 0 ? { tankAura: session.tankAura } : {}),
   };
 };
 
@@ -157,6 +161,7 @@ export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResul
     power: rollRaidBossPower(),
     modifier,
     smallSquad: false,
+    tankAura: 0,
     ...(options.onCancelled ? { onCancelled: options.onCancelled } : {}),
     ...(options.onFought ? { onFought: options.onFought } : {}),
     ...(options.summoner ? { summoner: options.summoner } : {}),
@@ -210,7 +215,7 @@ const scheduleTestFighters = (session: Session, fighters: number): void => {
       const name = `${TEST_NAMES[index % TEST_NAMES.length] ?? 'Test'}${index >= TEST_NAMES.length ? index : ''}`;
       const hero = HEROES[index % HEROES.length];
       if (!hero) return;
-      session.participants.push({ viewerId: -1, twitchId: `test-${index}`, name, heroId: hero.id });
+      session.participants.push({ viewerId: -1, twitchId: `test-${index}`, name, heroId: hero.id, level: 1 });
       session.joined.add(`test-${index}`);
       emitEvent('raid-boss:join', {
         id: session.id,
@@ -246,6 +251,7 @@ export const joinRaidBoss = async (
       twitchId: viewer.twitchId,
       name: displayName,
       heroId: active.heroId,
+      level: active.level,
       skin: active.skin,
     });
     emitEvent('raid-boss:join', {
@@ -311,7 +317,7 @@ const closeWindow = async (session: Session): Promise<void> => {
     console.error('[raid-boss] подтверждение награды не удалось:', error);
   }
   const fight = simulateRaidBoss(
-    session.participants.map((p) => ({ id: p.twitchId, heroId: p.heroId })),
+    session.participants.map((p) => ({ id: p.twitchId, heroId: p.heroId, level: p.level })),
     Math.random,
     session.power,
     session.modifier,
@@ -320,6 +326,7 @@ const closeWindow = async (session: Session): Promise<void> => {
   session.maxHp = fight.maxHp;
   session.bossHp = fight.maxHp;
   session.smallSquad = isSmallSquadCount(count);
+  session.tankAura = fight.tankAura;
   // Таймер на экране всегда полный: по укороченному времени зрители поняли бы исход заранее
   emitEvent('raid-boss:fight', {
     id: session.id,
@@ -328,6 +335,7 @@ const closeWindow = async (session: Session): Promise<void> => {
     count,
     ...(session.modifier !== 'none' ? { modifier: session.modifier } : {}),
     ...(session.smallSquad ? { smallSquad: true } : {}),
+    ...(session.tankAura > 0 ? { tankAura: session.tankAura } : {}),
   });
   console.log(
     `[raid-boss] ${session.bossName}: ${count} бойцов, HP ${fight.maxHp}, ${fight.won ? 'победа' : 'поражение'}${session.smallSquad ? ' [small-squad]' : ''}${session.modifier !== 'none' ? ` [${session.modifier}]` : ''}`,
@@ -354,14 +362,20 @@ const playHits = async (session: Session, fight: RaidBossFight): Promise<void> =
   for (const batch of batchRaidBossHits(fight)) {
     if (session.cancelled) return;
     await wait(Math.max(0, startedAt + batch.atMs - Date.now()));
-    const hits: { userId: string; damage: number; crit: boolean; at: number }[] = [];
+    const hits: { userId: string; damage: number; crit: boolean; at: number; proc?: NonNullable<typeof batch.hits[number]['proc']> }[] = [];
     let crowdHits = 0;
     let crowdDamage = 0;
     for (const hit of batch.hits) {
       const fighter = session.participants[hit.fighter];
       if (!fighter) continue;
       if (hit.fighter < RAID_BOSS_CONFIG.SHOWN_HEROES) {
-        hits.push({ userId: fighter.twitchId, damage: hit.damage, crit: hit.crit, at: hit.at });
+        hits.push({
+          userId: fighter.twitchId,
+          damage: hit.damage,
+          crit: hit.crit,
+          at: hit.at,
+          ...(hit.proc ? { proc: hit.proc } : {}),
+        });
       } else {
         crowdHits += 1;
         crowdDamage += hit.damage;
@@ -398,12 +412,13 @@ const pay = async (
         bossSmallWins: { increment: gain.smallWins },
       },
     });
-    if (reward.coins > 0) {
-      await tx.viewer.update({ where: { id: participant.viewerId }, data: { coins: { increment: reward.coins } } });
+    const finalCoins = applyBattleCoinsBonus(participant.heroId, reward.coins);
+    if (finalCoins > 0) {
+      await tx.viewer.update({ where: { id: participant.viewerId }, data: { coins: { increment: finalCoins } } });
       await tx.coinHistory.create({
         data: {
           viewerId: participant.viewerId,
-          amount: reward.coins,
+          amount: finalCoins,
           reason: 'RAID_BOSS',
           details: `${session.bossId} ${won ? 'win' : 'loss'}`,
         },
@@ -414,7 +429,8 @@ const pay = async (
       where: { viewerId_heroId: { viewerId: participant.viewerId, heroId: participant.heroId } },
     });
     if (!row) return null;
-    const grown = applyHeroXp(row.level, row.xp, reward.heroXp, getHeroById(participant.heroId).maxLevel);
+    const finalHeroXp = applyHeroXpBonus(participant.heroId, reward.heroXp);
+    const grown = applyHeroXp(row.level, row.xp, finalHeroXp, getHeroById(participant.heroId).maxLevel);
     await tx.viewerHero.update({ where: { id: row.id }, data: { level: grown.level, xp: grown.xp } });
     if (grown.levelsGained > 0) invalidateActiveHeroCache(participant.viewerId);
     return { from: row.level, to: grown.level };

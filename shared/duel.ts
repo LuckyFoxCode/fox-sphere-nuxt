@@ -1,8 +1,9 @@
 // Дуэли: бой героя с героем другого зрителя и бой с ботом. Чистые функции без базы и сети: бот
 // считает по ним результат и деньги, оверлей проигрывает те же ходы. Формулы боя общие с башней
 // (`runBattle` в tower.ts), здесь только правила дуэли: ставка, соперник, ничья, лестница бота.
-import { getHeroById, getHeroStats, type HeroStats } from './heroes';
+import { getHeroById, getHeroStats } from './heroes';
 import type { EarnedAchievement } from './achievements';
+import { getPassiveTier } from './passives';
 import { runBattle, dayKey, type BattleSide, type TowerTurn } from './tower';
 
 export const DUEL_CONFIG = {
@@ -66,18 +67,24 @@ export type DuelFight = {
   turns: TowerTurn[];
 };
 
-const toSide = (stats: HeroStats): BattleSide => ({
-  health: Math.round(stats.health),
-  attack: stats.attack,
-  defense: stats.defense,
-  speed: stats.speed,
-});
+const toSide = (heroId: string, level: number): BattleSide => {
+  const hero = getHeroById(heroId);
+  const stats = getHeroStats(heroId, level);
+  return {
+    health: Math.round(stats.health),
+    attack: stats.attack,
+    defense: stats.defense,
+    speed: stats.speed,
+    passive: { role: hero.role, tier: getPassiveTier(hero, level) },
+  };
+};
 
 const flipTurn = (turn: TowerTurn): TowerTurn => ({
   by: turn.by === 'hero' ? 'enemy' : 'hero',
   damage: turn.damage,
   heroHp: turn.enemyHp,
   enemyHp: turn.heroHp,
+  ...(turn.proc ? { proc: turn.proc } : {}),
 });
 
 // Общий бой двух сторон. Первый удар при равной скорости достаётся жребием, а не вызывающему:
@@ -123,15 +130,15 @@ export const fightSides = (challenger: BattleSide, opponent: BattleSide, rng: ()
   };
 };
 
-// Дуэль двух зрителей: статы героев с их уровнями, без бонусов дня и без оттенков
+// Дуэль двух зрителей: статы героев с их уровнями и классовыми пассивками, без бонусов дня и оттенков
 export const simulateDuel = (
   challenger: Duelist,
   opponent: Duelist,
   rng: () => number = Math.random,
 ): DuelFight =>
   fightSides(
-    toSide(getHeroStats(challenger.heroId, challenger.level)),
-    toSide(getHeroStats(opponent.heroId, opponent.level)),
+    toSide(challenger.heroId, challenger.level),
+    toSide(opponent.heroId, opponent.level),
     rng,
   );
 
@@ -148,8 +155,8 @@ export const simulateBotDuel = (
   rng: () => number = Math.random,
 ): DuelFight =>
   fightSides(
-    toSide(getHeroStats(player.heroId, player.level)),
-    toSide(getHeroStats(player.heroId, botLevel(player.heroId, streak))),
+    toSide(player.heroId, player.level),
+    toSide(player.heroId, botLevel(player.heroId, streak)),
     rng,
   );
 

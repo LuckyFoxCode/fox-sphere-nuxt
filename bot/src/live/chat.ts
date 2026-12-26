@@ -152,15 +152,20 @@ export const registerChatHandlers = ({
       // Недельный XP лотереи считается отдельно от обычного: свой кулдаун, без ролей и буста
       await countLotteryTicket(info.displayName, info.userId, viewer);
 
-      const result = await awardMessageXp(viewer, roles);
+      const result = await awardMessageXp(viewer, roles, activeHero.heroId);
       if (result.status === 'cooldown') {
         console.log(`[xp] ${info.displayName}: кулдаун, ещё ${Math.ceil(result.waitMs / 1000)} с`);
       } else {
         console.log(
-          `[xp] ${info.displayName}: +${result.xp} XP ` +
+          `[xp] ${info.displayName}: +${result.xp} XP${result.passiveBonus > 0 ? ' (+1 маг)' : ''} ` +
             `(${roles.isBroadcaster ? 'стример' : roles.isSubscriber ? 'саб' : roles.isFollower ? 'фолловер' : 'зритель'}${roles.isVip ? ', VIP' : ''}) ` +
             `(всего XP ${result.totalXp}, уровень ${result.lvl})`,
         );
+        emitEvent('hero:xp-gain', {
+          userId: info.userId,
+          amount: result.xp,
+          ...(result.passiveBonus > 0 ? { bonus: true } : {}),
+        });
         // Тот же XP идёт стриму
         await showXpAward({ viewer, username: info.displayName }, result, reply, await tryAddStreamXp(result.xp));
       }

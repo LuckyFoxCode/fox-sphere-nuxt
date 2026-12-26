@@ -9,7 +9,16 @@ import {
   findCategory,
   PROFILE_BADGE_SLOTS,
 } from '#shared/achievements';
-import { getHeroById, getHeroStats, type HeroStats } from '#shared/heroes';
+import { getHeroById, getHeroStats, type HeroRole, type HeroStats } from '#shared/heroes';
+import {
+  formatPassiveTierLabel,
+  getPassiveTier,
+  PASSIVE_COMBAT_1V1,
+  PASSIVE_NON_COMBAT,
+  ROLE_PASSIVES,
+  tierIndex,
+  type PassiveTier,
+} from '#shared/passives';
 import { heroXpToNext } from '#shared/tower';
 import type { ProfileShowPayload } from '#shared/events';
 import type { Component } from 'vue';
@@ -102,6 +111,36 @@ const heroStats = computed(() => {
   }));
 });
 
+const shortCombatTag = (role: HeroRole, tier: PassiveTier): string => {
+  const idx = tierIndex(tier);
+  if (role === 'tank') return `Thorns ${Math.round(PASSIVE_COMBAT_1V1.tank.thornsReflect[idx] * 100)}%`;
+  if (role === 'assassin') return `Crit ${Math.round(PASSIVE_COMBAT_1V1.assassin.critChance[idx] * 100)}%`;
+  if (role === 'fighter') return `Fury +${Math.round(PASSIVE_COMBAT_1V1.fighter.maxFuryBonus[idx] * 100)}%`;
+  if (role === 'mage') return `Pierce ${Math.round(PASSIVE_COMBAT_1V1.mage.armorPierce[idx] * 100)}%`;
+  return `Double ${Math.round(PASSIVE_COMBAT_1V1.ranger.doubleChance[idx] * 100)}%`;
+};
+
+const shortBonusTag = (role: HeroRole): string => {
+  if (role === 'tank') return `+${PASSIVE_NON_COMBAT.tank.percent}% battle coins`;
+  if (role === 'assassin') return `+${PASSIVE_NON_COMBAT.assassin.percent}% spin coins`;
+  if (role === 'fighter') return `+${PASSIVE_NON_COMBAT.fighter.percent}% hero XP`;
+  if (role === 'mage') return `+${Math.round(PASSIVE_NON_COMBAT.mage.chatChance * 100)}% chat XP`;
+  return `+${PASSIVE_NON_COMBAT.ranger.percent}% fishing`;
+};
+
+const heroPassive = computed(() => {
+  if (!hero.value) return null;
+  const tier = getPassiveTier(hero.value, props.profile.heroLevel ?? 1);
+  const meta = ROLE_PASSIVES[hero.value.role];
+  return {
+    name: meta.name.en,
+    role: hero.value.role,
+    tier: hero.value.evolutions?.length ? formatPassiveTierLabel(tier) : null,
+    combat: shortCombatTag(hero.value.role, tier),
+    bonus: shortBonusTag(hero.value.role),
+  };
+});
+
 /** Полоса — один уровень: `xp`, `startXp` и `maxXp` накопительные, заливка — пройденная часть между порогами. */
 const xpProgress = computed(() => {
   const range = props.profile.maxXp - props.profile.startXp;
@@ -164,7 +203,7 @@ const achievementSlots = computed(() =>
   <GlassFrame
     corners
     surface="strong"
-    class="w-96 overflow-hidden rounded-2xl"
+    class="w-[432px] overflow-hidden rounded-2xl"
     :style="{ borderColor: roleAccent.border }"
   >
     <div
@@ -220,7 +259,7 @@ const achievementSlots = computed(() =>
 
         <div class="flex min-w-0 flex-1 flex-col gap-y-1.5 pt-1">
           <span
-            class="fox-text-shadow truncate text-lg leading-tight font-bold"
+            class="fox-text-shadow truncate text-xl leading-tight font-bold"
             :style="{ color: nickColor }"
           >
             {{ profile.displayName }}
@@ -228,7 +267,7 @@ const achievementSlots = computed(() =>
 
           <div
             v-if="profile.duel && (profile.duel.title || profile.duel.wins > 0)"
-            class="truncate text-[12px] leading-none font-semibold tracking-[0.06em] text-glass-brass-soft uppercase"
+            class="truncate text-[12.5px] leading-none font-semibold tracking-[0.06em] text-glass-brass-soft uppercase"
           >
             ⚔ {{ profile.duel.title ?? 'Duels' }} · {{ profile.duel.wins }} wins
           </div>
@@ -240,19 +279,19 @@ const achievementSlots = computed(() =>
             <span
               v-for="flag in roleFlags"
               :key="flag.key"
-              class="rounded-md border px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-[0.08em] uppercase"
+              class="rounded-md border px-1.5 py-0.5 text-[10.5px] leading-none font-bold tracking-[0.08em] uppercase"
               :class="flag.classes"
             >
               {{ flag.label }}
             </span>
           </div>
 
-          <div class="mt-auto flex flex-col gap-y-1.5 rounded-lg bg-white/[0.045] px-2.5 py-2">
+          <div class="mt-auto flex flex-col gap-y-1.5 rounded-lg bg-white/[0.045] px-3 py-2">
             <div class="flex items-baseline justify-between gap-x-2">
-              <span class="truncate text-lg leading-none font-bold text-white">{{ hero?.name ?? 'No hero yet' }}</span>
+              <span class="truncate text-xl leading-none font-bold text-white">{{ hero?.name ?? 'No hero yet' }}</span>
               <span
                 v-if="hero"
-                class="fox-mono shrink-0 text-xs leading-none font-semibold tracking-[0.06em] text-glass-brass-soft uppercase"
+                class="fox-mono shrink-0 text-[13px] leading-none font-semibold tracking-[0.06em] text-glass-brass-soft uppercase"
               >
                 lvl {{ profile.heroLevel ?? 1 }}
               </span>
@@ -271,7 +310,7 @@ const achievementSlots = computed(() =>
                   :style="{ width: `${heroXp.progress}%` }"
                 />
               </div>
-              <span class="fox-mono text-[11px] leading-none font-medium text-zinc-300/85">hero xp {{ heroXp.figures }}</span>
+              <span class="fox-mono text-xs leading-none font-medium text-zinc-300/90">hero xp {{ heroXp.figures }}</span>
             </template>
           </div>
         </div>
@@ -279,14 +318,14 @@ const achievementSlots = computed(() =>
 
       <div class="fox-row-rise flex flex-col gap-y-1.5" style="animation-delay: 80ms">
         <div class="flex items-baseline justify-between">
-          <span class="flex items-center gap-x-1 text-[10px] font-bold tracking-[0.17em] text-zinc-400 uppercase">
+          <span class="flex items-center gap-x-1 text-[11px] font-bold tracking-[0.16em] text-zinc-300 uppercase">
             <IconLightning
               aria-hidden="true"
-              class="size-3 text-glass-brass"
+              class="size-3.5 text-glass-brass"
             />
             xp
           </span>
-          <span class="fox-mono text-[11px] leading-none font-semibold text-glass-brass-soft">{{ xpFigures }}</span>
+          <span class="fox-mono text-xs leading-none font-semibold text-glass-brass-soft">{{ xpFigures }}</span>
         </div>
 
         <div
@@ -304,12 +343,12 @@ const achievementSlots = computed(() =>
         </div>
       </div>
 
-      <div class="fox-row-rise grid grid-cols-4 gap-1.5" style="animation-delay: 130ms">
+      <div class="fox-row-rise grid grid-cols-4 gap-2" style="animation-delay: 130ms">
         <div
           v-for="stat in heroStats"
           :key="stat.key"
           :data-stat="stat.key"
-          class="flex items-center justify-between gap-x-1 rounded-lg bg-white/[0.045] px-2 py-2"
+          class="flex items-center justify-between gap-x-1 rounded-lg bg-white/[0.045] px-2.5 py-2"
         >
           <component
             :is="stat.icon"
@@ -318,27 +357,55 @@ const achievementSlots = computed(() =>
             :class="stat.iconClass"
           />
           <div class="flex flex-col items-end gap-y-0.5">
-            <span class="text-[10.5px] leading-none font-semibold tracking-[0.14em] text-zinc-400 uppercase">{{ stat.label }}</span>
-            <span class="fox-mono text-sm leading-none font-bold text-white">{{ stat.value }}</span>
+            <span class="text-[11px] leading-none font-semibold tracking-[0.12em] text-zinc-400 uppercase">{{ stat.label }}</span>
+            <span class="fox-mono text-base leading-none font-bold text-white">{{ stat.value }}</span>
           </div>
         </div>
       </div>
 
-      <div class="fox-row-rise grid grid-cols-3 gap-1.5" style="animation-delay: 175ms">
+      <div
+        v-if="heroPassive"
+        class="fox-row-rise my-1 flex flex-col gap-y-2 rounded-xl border border-amber-200/18 bg-white/[0.05] px-3 py-2.5"
+        style="animation-delay: 150ms"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-[0.12em] text-glass-brass-text uppercase">
+            ✦ {{ heroPassive.name }}<template v-if="heroPassive.tier"> · {{ heroPassive.tier }}</template>
+          </span>
+          <span class="rounded-md border border-white/12 bg-zinc-950/55 px-1.5 py-0.5 text-[10.5px] leading-none font-bold tracking-[0.1em] text-zinc-300 uppercase">
+            {{ heroPassive.role }}
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="flex items-center gap-1.5 rounded-lg bg-zinc-950/45 px-2.5 py-1.5 text-[13px] leading-none font-semibold text-zinc-100">
+            <span aria-hidden="true" class="shrink-0 text-glass-brass-soft">⚔</span>
+            <span class="truncate">{{ heroPassive.combat }}</span>
+          </div>
+          <div class="flex items-center gap-1.5 rounded-lg bg-zinc-950/45 px-2.5 py-1.5 text-[13px] leading-none font-semibold text-emerald-200">
+            <span aria-hidden="true" class="shrink-0 text-emerald-300">★</span>
+            <span class="truncate">{{ heroPassive.bonus }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="fox-row-rise grid grid-cols-3 gap-2 border-t pt-3"
+        style="animation-delay: 175ms; border-color: var(--glass-divider)"
+      >
         <div
           v-for="stat in numbers"
           :key="stat.key"
-          class="flex flex-col items-center gap-y-1 rounded-lg bg-white/[0.045] py-1.5"
+          class="flex flex-col items-center gap-y-1 rounded-lg bg-white/[0.045] py-2"
         >
-          <span class="text-[10.5px] leading-none font-semibold tracking-[0.12em] text-zinc-400 uppercase">{{ stat.label }}</span>
-          <span class="fox-mono text-sm leading-none font-bold" :class="stat.valueClass">{{ stat.value }}</span>
+          <span class="text-[11px] leading-none font-semibold tracking-[0.12em] text-zinc-400 uppercase">{{ stat.label }}</span>
+          <span class="fox-mono text-base leading-none font-bold" :class="stat.valueClass">{{ stat.value }}</span>
         </div>
       </div>
 
       <div class="fox-row-rise flex flex-col gap-y-1.5" style="animation-delay: 220ms">
         <span class="flex items-center justify-between">
-          <span class="text-[10.5px] font-bold tracking-[0.16em] text-zinc-400 uppercase">achievements</span>
-          <span class="fox-mono rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[11px] leading-none font-bold text-glass-brass-text">
+          <span class="text-xs font-bold tracking-[0.15em] text-zinc-300 uppercase">achievements</span>
+          <span class="fox-mono rounded-md bg-white/[0.06] px-2 py-0.5 text-xs leading-none font-bold text-glass-brass-text">
             {{ profile.earned }} / {{ ACHIEVEMENT_TOTAL }}
           </span>
         </span>

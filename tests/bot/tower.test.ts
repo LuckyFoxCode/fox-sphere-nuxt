@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../bot/src/core/db';
 import { hasTowerAttempts, runTowerFight } from '../../bot/src/games/tower';
 import { dayKey, floorCoins, floorXp, lossXp, TOWER_CONFIG, TOWER_FLOORS } from '../../shared/tower';
+import { applyBattleCoinsBonus, applyHeroXpBonus } from '../../shared/passives';
 import { coinsOf, createViewer, giveHero, resetDb } from './helpers';
 
 beforeEach(async () => {
@@ -21,7 +22,8 @@ describe('runTowerFight и hasTowerAttempts', () => {
     expect(outcome.floor).toBe(1);
     expect(outcome.fight.won).toBe(true);
     expect(outcome.coins).toBe(floorCoins(1));
-    expect(outcome.xp).toBe(floorXp(1));
+    const expectedXp = applyHeroXpBonus('assassin', floorXp(1));
+    expect(outcome.xp).toBe(expectedXp);
     expect(outcome.left).toBe(TOWER_CONFIG.ATTEMPTS_PER_DAY - 1);
 
     expect(await coinsOf(viewer.id)).toBe(floorCoins(1));
@@ -59,11 +61,14 @@ describe('runTowerFight и hasTowerAttempts', () => {
 
     expect(outcome.fight.won).toBe(false);
     expect(outcome.coins).toBe(0);
-    expect(outcome.xp).toBe(lossXp(TOWER_FLOORS));
+    const expectedLossXp = applyHeroXpBonus('assassin', lossXp(TOWER_FLOORS));
+    expect(outcome.xp).toBe(expectedLossXp);
 
     const hero = await prisma.viewerHero.findUniqueOrThrow({ where: { viewerId_heroId: { viewerId: viewer.id, heroId: 'assassin' } } });
     expect(hero.towerFloor).toBe(TOWER_FLOORS - 1);
-    expect(hero.xp).toBe(lossXp(TOWER_FLOORS));
+    // 55 XP на 1-м уровне (порог 50) поднимает героя до 2-го уровня с остатком 5 XP
+    expect(hero.level).toBe(2);
+    expect(hero.xp).toBe(expectedLossXp - 50);
   });
 
   it('учитывает дневной лимит попыток и сбрасывает его на следующий день', async () => {
@@ -89,5 +94,17 @@ describe('runTowerFight и hasTowerAttempts', () => {
     expect(await runTowerFight(viewer.id)).toEqual({ status: 'complete' });
     const viewerDb = await prisma.viewer.findUniqueOrThrow({ where: { id: viewer.id } });
     expect(viewerDb.towerAttemptsUsed).toBe(0);
+  });
+
+  it('танк получает +10% монет за первый проход этажа', async () => {
+    const viewer = await createViewer(0);
+    await giveHero(viewer.id, 'robber', { level: 5 });
+
+    const outcome = await runTowerFight(viewer.id);
+    expect(outcome.status).toBe('fought');
+    if (outcome.status !== 'fought') return;
+
+    expect(outcome.fight.won).toBe(true);
+    expect(outcome.coins).toBe(applyBattleCoinsBonus('robber', floorCoins(1)));
   });
 });

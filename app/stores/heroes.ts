@@ -1,5 +1,11 @@
 import { defineStore } from 'pinia';
-import type { ChatMessagePayload, HeroChangedPayload } from '#shared/events';
+import type { ChatMessagePayload, HeroChangedPayload, HeroXpGainPayload } from '#shared/events';
+
+export type HeroXpFloat = {
+  id: number;
+  amount: number;
+  bonus?: boolean;
+};
 
 // Зритель на полосе героев: данные для подписи над спрайтом и пузырь с его последним сообщением
 export type ActiveHero = {
@@ -19,11 +25,13 @@ export type ActiveHero = {
   isFollower: boolean;
   message?: string;
   emotes?: Record<string, string[]>;
+  xpFloat?: HeroXpFloat;
 };
 
 // Как в старом fox-sphere: герой стоит на полосе 5 минут после последнего сообщения, пузырь — 8 секунд
 export const HERO_TTL_MS = 5 * 60 * 1000;
 export const HERO_MESSAGE_TTL_MS = 8000;
+const HERO_XP_FLOAT_TTL_MS = 1450;
 
 export const useHeroesStore = defineStore('heroes', () => {
   const heroes = ref(new Map<string, ActiveHero>());
@@ -31,12 +39,16 @@ export const useHeroesStore = defineStore('heroes', () => {
   // реактивного прокси, и пузырь не пропал бы. Поэтому в колбэке запись берётся из Map заново.
   const ttlTimers = new Map<string, ReturnType<typeof setTimeout>>();
   const messageTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  const xpTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  let xpSeq = 0;
 
   const remove = (userId: string) => {
     clearTimeout(ttlTimers.get(userId));
     clearTimeout(messageTimers.get(userId));
+    clearTimeout(xpTimers.get(userId));
     ttlTimers.delete(userId);
     messageTimers.delete(userId);
+    xpTimers.delete(userId);
     heroes.value.delete(userId);
   };
 
@@ -92,7 +104,23 @@ export const useHeroesStore = defineStore('heroes', () => {
     }
   };
 
+  // Маленькое всплывающее «+N XP» рядом с табличкой героя, когда прошёл кулдаун XP за чат
+  const onXpGain = (payload: HeroXpGainPayload) => {
+    const entry = heroes.value.get(payload.userId);
+    if (!entry) return;
+    const id = ++xpSeq;
+    entry.xpFloat = { id, amount: payload.amount, ...(payload.bonus ? { bonus: true } : {}) };
+    clearTimeout(xpTimers.get(payload.userId));
+    xpTimers.set(
+      payload.userId,
+      setTimeout(() => {
+        const current = heroes.value.get(payload.userId);
+        if (current?.xpFloat?.id === id) current.xpFloat = undefined;
+      }, HERO_XP_FLOAT_TTL_MS),
+    );
+  };
+
   const list = computed(() => [...heroes.value.values()]);
 
-  return { list, onMessage, onHeroChanged };
+  return { list, onMessage, onHeroChanged, onXpGain };
 });
