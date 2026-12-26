@@ -146,6 +146,38 @@ export const en: SiteText = {
     passiveBattle: 'Tower & duels',
     passiveRaid: 'Raid boss',
     passiveBonus: 'Bonus',
+    passiveMore: 'Details',
+    tabs: {
+      heroes: 'Heroes',
+      classes: 'Classes & buffs',
+    },
+    classesGuide: {
+      intro: 'Passives belong to the hero class and scale across tiers (I → II → III). Here are all numbers side by side plus practical squad tips.',
+      tiersTitle: 'How passive tiers grow',
+      tiersItems: [
+        'Basic heroes (starters & goblins): via {cmd} at Lv 50 — ★ unlocks Tier II, ★★ unlocks Tier III.',
+        'Evolution heroes: automatically by level — Tier II at Lv 15, Tier III at Lv 50.',
+        'Subscriber & role heroes: also by level — Tier II at Lv 15, Tier III at Lv 50.',
+      ],
+      synergiesTitle: 'Synergies & tips',
+      synergies: [
+        {
+          id: 'raid',
+          title: 'Raid Boss squad',
+          text: '2–3 Tanks push the squad aura to its cap (+15% DMG for everyone). Under that aura, Fighters and Assassins shred boss phases 2 and 3, while Mages add steady burst hits.',
+        },
+        {
+          id: 'tower',
+          title: 'Tower & duels',
+          text: 'Tanks with Thorns outlast fast attackers, Mages pierce heavy boss armor, Assassins and Rangers burst with crits and double shots, and Fighters hit hardest as their HP drops.',
+        },
+        {
+          id: 'farm',
+          title: 'Farming coins & XP',
+          text: 'Swap your active hero for the activity: Tank gives +10% battle coins, Fighter speeds up hero leveling (+15% XP), Mage boosts chat & account XP, Ranger buffs fishing, and Assassin boosts roulette.',
+        },
+      ],
+    },
     soonTitle: 'Coming soon',
     soonLead: 'Upcoming heroes with visual evolutions at levels 15 and 50 — unlocking gradually in future updates.',
     soonBadge: 'Soon',

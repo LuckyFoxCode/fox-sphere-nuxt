@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { COMBAT_ANIMS } from '../../shared/combat';
 import { FEATURES, NEW_MINOR_STEPS, STAGE_LABELS, isNewFeature } from '../../shared/features';
+import { ROLE_PASSIVES, type PassiveTier } from '../../shared/passives';
 import {
   DEFAULT_HERO_ID,
   HERO_ASCENSION_COSTS,
@@ -269,6 +270,22 @@ describe('функции и ярлыки', () => {
   it('у каждой нестабильной стадии есть ярлык', () => {
     for (const info of Object.values(FEATURES)) {
       if (info.stage !== 'stable') expect(STAGE_LABELS[info.stage]).toBeTruthy();
+    }
+  });
+});
+
+describe('короткие описания пассивок классов', () => {
+  it('отдают непустые строки для всех классов, ступеней и локалей', () => {
+    const locales = ['ru', 'en', 'uk'] as const;
+    const tiers: readonly PassiveTier[] = [1, 2, 3];
+    for (const passive of Object.values(ROLE_PASSIVES)) {
+      for (const loc of locales) {
+        expect(passive.shortNonCombat[loc].length).toBeGreaterThan(0);
+        for (const tier of tiers) {
+          expect(passive.short1v1(tier, loc).length).toBeGreaterThan(0);
+          expect(passive.shortRaid(tier, loc).length).toBeGreaterThan(0);
+        }
+      }
     }
   });
 });
