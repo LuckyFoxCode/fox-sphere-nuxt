@@ -76,4 +76,6 @@ export type ProfileShowPayload = {
   earned: number;
   // Дуэли: титул за самую редкую дуэльную ачивку (null - пока нет), победы над зрителями и лучшая серия над ботом
   duel?: { title: string | null; wins: number; botBestStreak: number };
+  // Покоритель Башни (towerBest >= 100): корона и титул Tower Conqueror
+  towerConqueror?: boolean;
 };

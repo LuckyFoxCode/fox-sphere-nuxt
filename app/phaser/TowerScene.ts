@@ -40,7 +40,7 @@ const textureKey = (folder: string, id: string, anim: CombatAnim): string => `${
 export class TowerScene extends Phaser.Scene {
   private sides: Side[] = [];
   private timers: Phaser.Time.TimerEvent[] = [];
-  private floaters: Phaser.GameObjects.Text[] = [];
+  private floaters: Phaser.GameObjects.GameObject[] = [];
   private renderScale: number;
 
   constructor(
@@ -187,7 +187,7 @@ export class TowerScene extends Phaser.Scene {
     for (const timer of this.timers) timer.remove();
     this.timers = [];
     this.tweens.killAll();
-    for (const text of this.floaters) text.destroy();
+    for (const item of this.floaters) item.destroy();
     this.floaters = [];
     for (const side of this.sides) side.sprite.destroy();
     this.sides = [];
@@ -196,20 +196,22 @@ export class TowerScene extends Phaser.Scene {
   async play(fight: TowerFightPayload, hooks: TowerHooks): Promise<void> {
     this.clear();
     const hero = getHeroById(fight.heroId);
+    const heroSkin = fight.heroSkin || hero.id;
     const enemyFolder = fight.enemy.kind === 'boss' ? 'bosses' : 'heroes';
-    const enemyDef = enemyFolder === 'bosses' ? getBossById(fight.enemy.spriteId) : getHeroById(fight.enemy.spriteId);
+    const enemyBaseId = enemyFolder === 'heroes' ? (fight.enemy.spriteId.split('/')[0] ?? fight.enemy.spriteId) : fight.enemy.spriteId;
+    const enemyDef = enemyFolder === 'bosses' ? getBossById(fight.enemy.spriteId) : getHeroById(enemyBaseId);
     if (!enemyDef) {
       hooks.onEnd();
       return;
     }
 
-    await this.ensure('heroes', hero.id, hero.frameWidth, hero.frameHeight);
-    await this.ensure(enemyFolder, enemyDef.id, enemyDef.frameWidth, enemyDef.frameHeight);
+    await this.ensure('heroes', heroSkin, hero.frameWidth, hero.frameHeight);
+    await this.ensure(enemyFolder, fight.enemy.spriteId, enemyDef.frameWidth, enemyDef.frameHeight);
     // Пока грузились листы, мог прийти другой бой: тогда этот уже не нужен
     this.clear();
 
-    const heroSide = this.makeSide('heroes', hero.id, HERO_X, 'right', null);
-    const enemySide = this.makeSide(enemyFolder, enemyDef.id, ENEMY_X, 'left', fight.enemy.tint);
+    const heroSide = this.makeSide('heroes', heroSkin, HERO_X, 'right', null);
+    const enemySide = this.makeSide(enemyFolder, fight.enemy.spriteId, ENEMY_X, 'left', fight.enemy.tint);
     this.sides = [heroSide, enemySide];
 
     const lastIndex = fight.turns.length - 1;
@@ -251,10 +253,11 @@ export class TowerScene extends Phaser.Scene {
       });
     });
 
-    this.later(fightDurationMs(fight.turns.length) - 400, () => {
+    const totalMs = fightDurationMs(fight.turns.length, Boolean(fight.won && fight.firstConquer));
+    this.later(totalMs - 400, () => {
       this.tweens.add({ targets: [heroSide.sprite, enemySide.sprite], alpha: 0, duration: 380 });
     });
-    this.later(fightDurationMs(fight.turns.length), () => hooks.onEnd());
+    this.later(totalMs, () => hooks.onEnd());
   }
 }
 

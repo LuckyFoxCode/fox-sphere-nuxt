@@ -1,5 +1,6 @@
 import { pickProfileBadges, resolveAchievements } from '../../../shared/achievements';
 import { duelTitleOf } from '../../../shared/duel';
+import { isTowerConqueror } from '../../../shared/tower';
 import type { ProfileShowPayload } from '../../../shared/events';
 import { getLevelRange } from '../../../shared/xp';
 import type { Viewer } from '../../../generated/prisma/client';
@@ -52,5 +53,6 @@ export const buildProfilePayload = async (
     badges: pickProfileBadges(earned),
     earned: earned.length,
     duel: { title: duelTitleOf(earned), wins: counters.duelWins, botBestStreak: counters.botBestStreak },
+    towerConqueror: isTowerConqueror(viewer.towerBest),
   };
 };

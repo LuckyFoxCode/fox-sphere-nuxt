@@ -25,6 +25,7 @@ import {
   isStreamStatePayload,
   isSubPayload,
   isTimerPayload,
+  isTowerFightPayload,
   isUserLevelUpPayload,
   isAchievementUnlockedPayload,
   isWatchStreakPayload,
@@ -277,6 +278,28 @@ describe('лотерея, рулетка, банк', () => {
   it('банк', () => {
     expectGuard(isJackpotPayload, { jackpotTotal: 100 }, ['jackpotTotal']);
     expect(isJackpotPayload({ jackpotTotal: -1 })).toBe(false);
+  });
+
+  it('бой башни (dev:tower-fight)', () => {
+    const sample = {
+      id: 1,
+      userId: 'u1',
+      displayName: 'Fox',
+      heroId: 'valkyrie',
+      heroSkin: 'valkyrie/lv15',
+      level: 25,
+      floor: 48,
+      won: true,
+      firstConquer: false,
+      hero: { name: 'Valkyrie', maxHp: 450 },
+      enemy: { kind: 'hero', spriteId: 'seer/lv15', name: 'Seer', maxHp: 220, tint: null },
+      turns: [],
+      bonus: 'fury',
+      queued: [],
+    };
+    expect(isTowerFightPayload(sample)).toBe(true);
+    expect(isTowerFightPayload({ ...sample, heroSkin: 'valkyrie/lv99' })).toBe(false);
+    expect(isTowerFightPayload({ ...sample, enemy: { ...sample.enemy, kind: 'other' } })).toBe(false);
   });
 });
 

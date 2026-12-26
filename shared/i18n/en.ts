@@ -43,10 +43,26 @@ export const en: BotMessages = {
     alreadyQueued: (name) => `@${name}, you are already in the tower queue`,
     noAttempts: (name, max) => `@${name}, no tower attempts left today (${max} per day). Come back tomorrow!`,
     complete: (name) => `🏆 @${name}, your hero has cleared the whole tower. New floors are coming!`,
-    won: (name, hero, floor, enemy, coins, xp, levelUp, left) =>
-      `🗼 @${name}: ${hero} beat ${enemy} on floor ${floor}! +${coins} coins, +${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}. Attempts left: ${left}`,
-    lost: (name, hero, floor, enemy, xp, levelUp, left) =>
-      `💀 @${name}: ${hero} lost to ${enemy} on floor ${floor}. +${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}. Attempts left: ${left}`,
+    won: (name, hero, floor, enemy, coins, xp, levelUp, left, accountXp = 0) => {
+      const xpPart =
+        xp > 0
+          ? `+${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}${accountXp > 0 ? `, +${accountXp} XP` : ''}`
+          : accountXp > 0
+            ? `+${accountXp} XP`
+            : '';
+      return `🗼 @${name}: ${hero} beat ${enemy} on floor ${floor}! +${coins} coins${xpPart ? `, ${xpPart}` : ''}. Attempts left: ${left}`;
+    },
+    lost: (name, hero, floor, enemy, xp, levelUp, left, accountXp = 0) => {
+      const xpPart =
+        xp > 0
+          ? `+${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}${accountXp > 0 ? `, +${accountXp} XP` : ''}`
+          : accountXp > 0
+            ? `+${accountXp} XP`
+            : '';
+      return `💀 @${name}: ${hero} lost to ${enemy} on floor ${floor}.${xpPart ? ` ${xpPart}.` : ''} Attempts left: ${left}`;
+    },
+    conquered: (name, hero, coins, accountXp) =>
+      `👑 TOWER CONQUEROR! @${name} (${hero}) cleared Floor 100 and earned ${coins} coins and +${accountXp} XP! 🏆`,
   },
   raidBoss: {
     appeared: (kind, by, boss, seconds, prefix, modifier) =>

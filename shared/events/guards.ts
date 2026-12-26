@@ -30,6 +30,7 @@ import type {
   LotteryTicketPayload,
   RouletteSpinResultPayload,
   JackpotPayload,
+  TowerFightPayload,
 } from './games';
 import { FOLLOW_GOAL_DESCRIPTION_MAX } from '../followers';
 export { isCounterOrNull, isCounterPayload } from '../counter';
@@ -334,6 +335,7 @@ export const isProfileShowPayload = (value: unknown): value is ProfileShowPayloa
       (value.duel.title === null || isNonEmptyString(value.duel.title)) &&
       isInt(value.duel.wins, 0) &&
       isInt(value.duel.botBestStreak, 0))) &&
+  (value.towerConqueror === undefined || typeof value.towerConqueror === 'boolean') &&
   Array.isArray(value.badges) &&
   value.badges.length <= 8 &&
   value.badges.every(
@@ -379,3 +381,27 @@ export const RAID_BOSS_TEST_FIGHTERS_MAX = 300;
 export type RaidBossTestPayload = { fighters: number };
 export const isRaidBossTestPayload = (value: unknown): value is RaidBossTestPayload =>
   isRecord(value) && isInt(value.fighters, 1, RAID_BOSS_TEST_FIGHTERS_MAX);
+
+export const isTowerFightPayload = (value: unknown): value is TowerFightPayload =>
+  isRecord(value) &&
+  isInt(value.id, 1) &&
+  isNonEmptyString(value.userId) &&
+  isNonEmptyString(value.displayName) &&
+  typeof value.heroId === 'string' &&
+  isKnownHeroId(value.heroId) &&
+  (value.heroSkin === undefined || (typeof value.heroSkin === 'string' && isValidHeroSkinKey(value.heroSkin))) &&
+  isInt(value.level, 1, 1000) &&
+  isInt(value.floor, 0, 1000) &&
+  typeof value.won === 'boolean' &&
+  (value.firstConquer === undefined || typeof value.firstConquer === 'boolean') &&
+  isRecord(value.hero) &&
+  isNonEmptyString(value.hero.name) &&
+  isInt(value.hero.maxHp, 1) &&
+  isRecord(value.enemy) &&
+  (value.enemy.kind === 'hero' || value.enemy.kind === 'boss') &&
+  isNonEmptyString(value.enemy.spriteId) &&
+  isNonEmptyString(value.enemy.name) &&
+  isInt(value.enemy.maxHp, 1) &&
+  Array.isArray(value.turns) &&
+  typeof value.bonus === 'string' &&
+  Array.isArray(value.queued);

@@ -19,6 +19,41 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.37.0',
+    date: '2026-12-26',
+    title: {
+      ru: 'Башня героев до 100 этажей (2-й акт), скины эволюций на арене и корона Покорителя',
+      en: 'Hero Tower expanded to 100 floors (Act 2), evolution skins in arena, and Conqueror crown',
+      uk: 'Вежа героїв до 100 поверхів (2-й акт), скіни еволюцій на арені та корона Підкорювача',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Открыт 2-й акт Башни (этажи 46–100): элитные враги-эволюции в скинах Lv 15 и Lv 50 с классовыми пассивками II–III ступени, 2-й круг усиленных боссов, мини-финал Nordic Leader на 95-м и Nightmare Devil Leader на 100-м этаже.',
+          en: 'Added Tower Act 2 (floors 46–100): elite evolutionary enemies in Lv 15 and Lv 50 skins with tier II–III passives, a second round of tougher bosses, Elite Nordic Leader on floor 95, and Nightmare Devil Leader on floor 100.',
+          uk: 'Відкрито 2-й акт Вежі (поверхи 46–100): елітні вороги-еволюції у скінах Lv 15 та Lv 50 із класовими пасивками II–III ступеня, 2-ге коло посилених босів, міні-фінал Nordic Leader на 95-му та Nightmare Devil Leader на 100-му поверсі.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'За первое покорение 100-го этажа выдаётся куш 2 000 монет, +200 XP аккаунта, праздничный анонс, конфетти на арене и титул 👑 Tower Conqueror в профиле и на сайте. На Lv 50 часть опыта героя в Башне теперь конвертируется в XP аккаунта.',
+          en: 'First clear of Floor 100 grants a 2,000-coin jackpot, +200 account XP, a celebratory announcement, arena confetti, and the 👑 Tower Conqueror title on !profile and the website. At Lv 50, excess hero XP in the Tower now converts into account XP.',
+          uk: 'За перше підкорення 100-го поверху видається куш 2 000 монет, +200 XP акаунту, святковий анонс, конфеті на арені та титул 👑 Tower Conqueror у профілі й на сайті. На Lv 50 частина досвіду героя у Вежі тепер конвертується в XP акаунту.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Эволюционные скины Lv 15 / Lv 50 теперь отображаются на арене Башни и дуэлей, а пассивки сабских и модерских героев автоматически растут на 15-м и 50-м уровнях. Ачивки «Башня» и «Охотник на боссов» расширены до 100 этажей и 20 боссов.',
+          en: 'Evolution skins (Lv 15 / Lv 50) now appear in Tower and Duel arenas, and subscriber/mod hero passives scale automatically at Lv 15 and Lv 50. Tower and Boss Hunter achievements now go up to 100 floors and 20 bosses.',
+          uk: 'Скіни еволюцій Lv 15 / Lv 50 тепер відображаються на арені Вежі й дуелей, а пасивки сабських і модерських героїв автоматично ростуть на 15-му та 50-му рівнях. Ачівки «Вежа» та «Мисливець на босів» розширено до 100 поверхів і 20 босів.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.36.0',
     date: '2026-12-26',
     title: {

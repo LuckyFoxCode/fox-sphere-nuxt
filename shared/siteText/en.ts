@@ -308,6 +308,8 @@ export const en: SiteText = {
     levelFrom: 'Lvl {min}+',
     specialBroadcaster: 'Channel broadcaster',
     specialBot: 'Channel bot',
+    titlesTitle: 'Special titles',
+    towerConquerorDesc: 'Cleared Floor 100 of the Hero Tower',
   },
   heroCards: {
     title: 'Heroes',
@@ -430,7 +432,7 @@ export const en: SiteText = {
       tower: {
         short: 'Tower',
         title: 'The Tower & 9 bosses',
-        lead: '45 floors with escalating difficulty. Every 5th floor guards a unique boss — from Pirate Zombie to Devil Leader.',
+        lead: '100 floors across two acts (1–45 and an elite Act 2 on 46–100). Every 5th floor guards a boss — 9 unique types from Pirate Zombie to Devil Leader.',
         points: [
           '7 attempts per day; victories grant coins (first clear) and hero XP.',
           '9 tower bosses with dedicated sprites, stats and daily modifiers.',

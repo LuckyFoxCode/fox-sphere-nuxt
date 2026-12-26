@@ -19,7 +19,7 @@ import {
   tierIndex,
   type PassiveTier,
 } from '#shared/passives';
-import { heroXpToNext } from '#shared/tower';
+import { heroXpToNext, TOWER_CONQUEROR_TITLE } from '#shared/tower';
 import type { ProfileShowPayload } from '#shared/events';
 import type { Component } from 'vue';
 import { CHAT_ROLE_STYLES, resolveChatRole, type ChatRole } from '~/utils/chat/chatRoles';
@@ -264,6 +264,13 @@ const achievementSlots = computed(() =>
           >
             {{ profile.displayName }}
           </span>
+
+          <div
+            v-if="profile.towerConqueror"
+            class="truncate text-[12.5px] leading-none font-semibold tracking-[0.06em] text-amber-300 uppercase"
+          >
+            👑 {{ TOWER_CONQUEROR_TITLE }}
+          </div>
 
           <div
             v-if="profile.duel && (profile.duel.title || profile.duel.wins > 0)"

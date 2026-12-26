@@ -2,7 +2,7 @@
 // вызовы в памяти, перевод монет одной транзакцией и запись статистики. Открытые вызовы при перезапуске
 // пропадают, монеты в них ещё не списаны, поэтому терять нечего.
 import type { TowerFightPayload } from '../../../shared/events';
-import { getHeroById } from '../../../shared/heroes';
+import { getHeroById, resolveHeroSkinKey } from '../../../shared/heroes';
 import {
   botFightMoney,
   botFightXp,
@@ -23,12 +23,12 @@ import { prisma } from '../core/db';
 import { nextFightId } from '../core/fightId';
 import { emitEvent } from '../core/socket';
 import { bumpBank, showBank } from '../economy/bank';
-import { getActiveHeroId } from '../economy/heroes';
+import { getActiveHero } from '../economy/heroes';
 
 type Side = { viewerId: number; twitchId: string; name: string };
 
 type Challenge = {
-  challenger: Side & { heroId: string; level: number };
+  challenger: Side & { heroId: string; level: number; skin: string };
   opponent: Side;
   // Сообщение в чат, когда вызов сгорел
   onExpire: (opponentName: string) => Promise<void>;
@@ -38,10 +38,9 @@ type Challenge = {
 const byChallenger = new Map<string, Challenge>();
 const byOpponent = new Map<string, Challenge>();
 
-const heroOf = async (viewerId: number): Promise<{ heroId: string; level: number }> => {
-  const heroId = await getActiveHeroId(viewerId);
-  const row = await prisma.viewerHero.findUniqueOrThrow({ where: { viewerId_heroId: { viewerId, heroId } } });
-  return { heroId, level: row.level };
+const heroOf = async (viewerId: number): Promise<{ heroId: string; level: number; skin: string }> => {
+  const active = await getActiveHero(viewerId);
+  return { heroId: active.heroId, level: active.level, skin: active.skin };
 };
 
 // Ник зрителя без регистра: SQLite ищет `contains` без учёта регистра для ASCII, точное совпадение досчитываем здесь
@@ -120,10 +119,10 @@ export const declineChallenge = (opponentTwitchId: string): { challenger: string
 
 export type DuelResult = {
   // Кто вызывал и кто принял: нужны оверлею, победитель и проигравший - для текста в чат
-  challenger: Side & { heroId: string; level: number };
-  opponent: Side & { heroId: string; level: number };
-  winner: Side & { heroId: string; level: number };
-  loser: Side & { heroId: string; level: number };
+  challenger: Side & { heroId: string; level: number; skin: string };
+  opponent: Side & { heroId: string; level: number; skin: string };
+  winner: Side & { heroId: string; level: number; skin: string };
+  loser: Side & { heroId: string; level: number; skin: string };
   pot: number;
   fight: DuelFight;
   // Бой пошёл в ачивки и серию (лимит на одну пару в сутки не выбран)
@@ -226,6 +225,7 @@ export type BotOutcome =
   | {
       status: 'fought';
       heroId: string;
+      heroSkin: string;
       level: number;
       botHeroId: string;
       botLevel: number;
@@ -240,7 +240,7 @@ export type BotOutcome =
 
 // Бой с ботом: ставка списывается сразу, победа возвращает её, проигрыш уходит в банк рулетки
 export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
-  const { heroId, level } = await heroOf(viewerId);
+  const { heroId, level, skin: heroSkin } = await heroOf(viewerId);
   const today = dayKey();
   const stake = DUEL_CONFIG.STAKE;
 
@@ -290,6 +290,7 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
     return {
       status: 'fought',
       heroId,
+      heroSkin,
       level,
       botHeroId,
       botLevel: botLvl,
@@ -310,7 +311,7 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
 // Оттенок бота: копия героя зрителя должна отличаться от оригинала
 const BOT_TINT = 0xff9a9a;
 
-type Fighter = { twitchId?: string; name: string; heroId: string; level: number };
+type Fighter = { twitchId?: string; name: string; heroId: string; level: number; skin?: string };
 
 // Бой на оверлее: то же событие и тот же виджет, что у башни. Возвращает, сколько играет анимация,
 // чтобы итог в чат пришёл после неё, а не поверх
@@ -321,13 +322,14 @@ export const showDuelFight = (mode: 'duel' | 'bot', challenger: Fighter & { twit
     userId: challenger.twitchId,
     displayName: `${challenger.name} vs ${opponent.name}`,
     heroId: challenger.heroId,
+    heroSkin: challenger.skin ?? resolveHeroSkinKey(challenger.heroId, challenger.level),
     level: challenger.level,
     floor: 0,
     won: fight.winner === 'challenger',
     hero: { name: challenger.name, maxHp: fight.challengerMaxHp },
     enemy: {
       kind: 'hero',
-      spriteId: opponent.heroId,
+      spriteId: opponent.skin ?? resolveHeroSkinKey(opponent.heroId, opponent.level),
       name: opponent.name,
       maxHp: fight.opponentMaxHp,
       tint: mode === 'bot' ? BOT_TINT : null,

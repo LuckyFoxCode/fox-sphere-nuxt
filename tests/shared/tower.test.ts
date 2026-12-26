@@ -19,8 +19,11 @@ import {
   getEnemy,
   heroName,
   heroXpToNext,
+  isAct2Floor,
   isBossFloor,
+  isTowerConqueror,
   lossXp,
+  overflowAccountXp,
   simulateFight,
 } from '../../shared/tower';
 import { BONUS_PERIOD_DAYS, TOWER_BONUSES, currentBonus, getBonusById, nextBonusChange } from '../../shared/towerBonus';
@@ -31,8 +34,15 @@ const neutral = { id: 'fury' as const, title: '-', description: '-', hero: {}, e
 const mid = () => 0.5;
 
 describe('башня: этажи и боссы', () => {
-  it('башня кончается на последнем боссе', () => {
-    expect(TOWER_FLOORS).toBe(45);
+  it('башня кончается на последнем боссе (100 этажей, 20 боссов)', () => {
+    expect(TOWER_FLOORS).toBe(100);
+    expect(Object.keys(BOSS_FLOORS)).toHaveLength(20);
+    expect(BOSS_FLOORS[95]).toBe('nordic_leader');
+    expect(BOSS_FLOORS[100]).toBe('devil_leader');
+    expect(isAct2Floor(45)).toBe(false);
+    expect(isAct2Floor(46)).toBe(true);
+    expect(isTowerConqueror(99)).toBe(false);
+    expect(isTowerConqueror(100)).toBe(true);
   });
 
   it('босс-этажи считаются через каждые BOSS_EVERY этажей', () => {
@@ -69,6 +79,27 @@ describe('башня: этажи и боссы', () => {
 
   it('этаж, которого нет в таблице боссов, получает обычного соперника', () => {
     expect(getEnemy(7).kind).toBe('hero');
+    expect(getEnemy(7).passive).toBeUndefined();
+  });
+
+  it('2-й акт (46–100): эволюционные враги в lv15/lv50 с пассивками II/III и усиленные боссы', () => {
+    const act1 = getEnemy(12);
+    expect(act1.kind).toBe('hero');
+    expect(act1.spriteId).not.toContain('/');
+
+    const act2Early = getEnemy(46);
+    expect(act2Early.kind).toBe('hero');
+    expect(act2Early.spriteId).toMatch(/\/lv15$/);
+    expect(act2Early.passive?.tier).toBe(2);
+
+    const act2Late = getEnemy(76);
+    expect(act2Late.kind).toBe('hero');
+    expect(act2Late.spriteId).toMatch(/\/lv50$/);
+    expect(act2Late.passive?.tier).toBe(3);
+
+    expect(getEnemy(50).name).toBe('Elite Pirate Zombie');
+    expect(getEnemy(95).name).toBe('Elite Nordic Leader');
+    expect(getEnemy(100).name).toBe('Nightmare Devil Leader');
   });
 });
 
@@ -156,11 +187,20 @@ describe('башня: бой', () => {
 });
 
 describe('башня: награды и опыт', () => {
-  it('награда и цены считаются по формулам', () => {
+  it('награда и цены считаются по формулам, а 100-й этаж даёт финальный куш', () => {
     expect(floorCoins(1)).toBe(28);
+    expect(floorCoins(99)).toBe(20 + 8 * 99);
+    expect(floorCoins(100)).toBe(TOWER_CONFIG.FINAL_FLOOR_COINS);
     expect(floorXp(1)).toBe(13);
     expect(fruitPrice(3)).toBe(600);
     expect(heroXpToNext(2)).toBe(100);
+  });
+
+  it('overflowAccountXp конвертирует 25% опыта героя на Lv 50 в XP аккаунта', () => {
+    expect(overflowAccountXp(200, false)).toBe(0);
+    expect(overflowAccountXp(0, true)).toBe(0);
+    expect(overflowAccountXp(200, true)).toBe(50);
+    expect(overflowAccountXp(1, true)).toBe(1);
   });
 
   it('за поражение треть опыта, но не меньше 1', () => {

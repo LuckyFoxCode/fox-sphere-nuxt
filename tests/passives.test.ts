@@ -32,12 +32,15 @@ describe('shared/passives', () => {
   });
 
   it('resolves passive tier from evolution thresholds without pay-to-win', () => {
-    // Базовый герой без эволюций — всегда ступень I даже на 50 уровне
+    // Базовый герой без эволюций — всегда ступень I даже на 50 уровне (до Возвышения)
     expect(getHeroPassiveTier('assassin', 1)).toBe(1);
     expect(getHeroPassiveTier('assassin', 50)).toBe(1);
-    // Сабский / модовский герой — всегда ступень I
-    expect(getHeroPassiveTier('fallen-king', 50)).toBe(1);
-    expect(getHeroPassiveTier('orc', 50)).toBe(1);
+    // Сабский / модовский герой — растёт по тем же порогам уровня (15 -> II, 50 -> III)
+    expect(getHeroPassiveTier('fallen-king', 1)).toBe(1);
+    expect(getHeroPassiveTier('fallen-king', 15)).toBe(2);
+    expect(getHeroPassiveTier('fallen-king', 50)).toBe(3);
+    expect(getHeroPassiveTier('orc', 15)).toBe(2);
+    expect(getHeroPassiveTier('orc', 50)).toBe(3);
 
     // Эволюционный герой — I -> II (Lv 15) -> III (Lv 50)
     expect(getHeroPassiveTier('valkyrie', 1)).toBe(1);

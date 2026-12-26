@@ -35,7 +35,7 @@ export const createRegistry = (deps: SpinDeps & Omit<VipDeps, 'prefix'> & { lott
   registerTimerCommands(registry, deps.prefix);
   registerTaskCommands(registry, deps.prefix);
   registerCounterCommands(registry, deps.prefix);
-  registerTowerCommand(registry);
+  registerTowerCommand(registry, deps);
   registerDuelCommands(registry, deps.prefix);
   registerRaidBossCommands(registry);
   registerMusicCommands(registry);

@@ -9,6 +9,7 @@ import {
   type AchievementCategory,
 } from '#shared/achievements';
 import { HEROES } from '#shared/heroes';
+import { TOWER_CONQUEROR_TITLE } from '#shared/tower';
 import {
   achievementAccent,
   achievementRarityLabel,
@@ -59,7 +60,9 @@ const tierItems = (category: AchievementCategory) =>
       art: achievementArtPath(category, level),
       accent: achievementAccent(rarity),
       rarityLabel: achievementRarityLabel(rarity),
-      reqLabel: req ? fill(t.value.achievements.squadTier, { heroes: req.heroes, floor: req.floor }) : null,
+      reqParts: req
+        ? fill(t.value.achievements.squadTier, { heroes: req.heroes, floor: req.floor }).split(', ')
+        : null,
       future: req ? req.heroes > HEROES.length : false,
     };
   });
@@ -205,13 +208,13 @@ const specialRanks = computed(() => [
                   />
                 </div>
                 <span class="font-mono text-sm leading-tight font-semibold text-highlighted tabular-nums">
-                  {{ tier.reqLabel ? `#${tier.level}` : num(tier.threshold) }}
+                  {{ tier.reqParts ? `#${tier.level}` : num(tier.threshold) }}
                 </span>
                 <span
-                  v-if="tier.reqLabel"
-                  class="text-xs leading-snug text-default"
+                  v-if="tier.reqParts"
+                  class="flex flex-col items-center text-xs leading-tight text-default"
                 >
-                  {{ tier.reqLabel }}
+                  <span v-for="part in tier.reqParts" :key="part" class="whitespace-nowrap">{{ part }}</span>
                 </span>
                 <span
                   class="text-xs leading-none font-medium capitalize"
@@ -284,6 +287,23 @@ const specialRanks = computed(() => [
                   {{ rank.rankTitle }}
                 </div>
                 <div class="mt-0.5 text-xs text-muted">{{ rank.role }}</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-6 border-t border-default pt-5">
+          <h3 class="mb-3 text-base font-semibold text-highlighted">{{ copy.titlesTitle }}</h3>
+          <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <li class="flex items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3.5 py-3">
+              <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-2xl" aria-hidden="true">
+                👑
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="truncate text-sm font-bold tracking-wide text-amber-400 uppercase">
+                  {{ TOWER_CONQUEROR_TITLE }}
+                </div>
+                <div class="mt-0.5 text-xs text-muted">{{ copy.towerConquerorDesc }}</div>
               </div>
             </li>
           </ul>

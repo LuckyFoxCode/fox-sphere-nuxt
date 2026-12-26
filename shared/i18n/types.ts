@@ -32,8 +32,28 @@ export type TowerMessages = {
   alreadyQueued: NameMessage;
   noAttempts: (name: string, max: number) => string;
   complete: NameMessage;
-  won: (name: string, hero: string, floor: number, enemy: string, coins: number, xp: number, levelUp: number | null, left: number) => string;
-  lost: (name: string, hero: string, floor: number, enemy: string, xp: number, levelUp: number | null, left: number) => string;
+  won: (
+    name: string,
+    hero: string,
+    floor: number,
+    enemy: string,
+    coins: number,
+    xp: number,
+    levelUp: number | null,
+    left: number,
+    accountXp?: number,
+  ) => string;
+  lost: (
+    name: string,
+    hero: string,
+    floor: number,
+    enemy: string,
+    xp: number,
+    levelUp: number | null,
+    left: number,
+    accountXp?: number,
+  ) => string;
+  conquered: (name: string, hero: string, coins: number, accountXp: number) => string;
 };
 
 export type RaidBossMessages = {

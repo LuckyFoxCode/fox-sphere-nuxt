@@ -13,9 +13,13 @@ export type TowerFightPayload = {
   userId: string;
   displayName: string;
   heroId: string;
+  // Ключ скина героя игрока (например, `valkyrie/lv15` или `valkyrie/lv50`); без него — базовый `heroId`
+  heroSkin?: string;
   level: number;
   floor: number;
   won: boolean;
+  // Первое покорение 100-го этажа этим зрителем — арена запускает праздничное конфетти
+  firstConquer?: boolean;
   hero: { name: string; maxHp: number };
   enemy: {
     kind: 'hero' | 'boss';

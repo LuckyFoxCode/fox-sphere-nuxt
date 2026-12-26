@@ -12,6 +12,7 @@ import {
   floorXp,
   lossXp,
   getEnemy,
+  overflowAccountXp,
   simulateFight,
   TOWER_CONFIG,
   TOWER_FLOORS,
@@ -19,7 +20,7 @@ import {
 } from '../../../shared/tower';
 import { watchAchievements } from '../economy/achievements';
 import { prisma } from '../core/db';
-import { getActiveHeroId, invalidateActiveHeroCache } from '../economy/heroes';
+import { getActiveHero, invalidateActiveHeroCache } from '../economy/heroes';
 import { nextFightId } from '../core/fightId';
 import { emitEvent } from '../core/socket';
 
@@ -29,11 +30,15 @@ export type TowerOutcome =
   | {
       status: 'fought';
       heroId: string;
+      heroSkin: string;
       level: number;
       floor: number;
       fight: TowerFight;
       coins: number;
       xp: number;
+      // XP аккаунта: конвертация «сгоревшего» опыта на Lv 50 + бонус за первое покорение 100-го этажа
+      accountXp: number;
+      firstConquer: boolean;
       // Новый уровень героя, если он вырос
       levelUp: number | null;
       left: number;
@@ -41,7 +46,8 @@ export type TowerOutcome =
 
 // Одной транзакцией: попытка тратится, при победе героя двигаем этаж, опыт и (раз на зрителя) монеты
 export const runTowerFight = async (viewerId: number): Promise<TowerOutcome> => {
-  const heroId = await getActiveHeroId(viewerId);
+  const activeHero = await getActiveHero(viewerId);
+  const heroId = activeHero.heroId;
   const today = dayKey();
 
   return prisma.$transaction(async (tx): Promise<TowerOutcome> => {
@@ -54,20 +60,38 @@ export const runTowerFight = async (viewerId: number): Promise<TowerOutcome> => 
 
     const fight = simulateFight(heroId, row.level, floor);
     const usedToday = (viewer.towerAttemptsDay === today ? viewer.towerAttemptsUsed : 0) + 1;
+    const heroDef = getHeroById(heroId);
+    const wasMaxLevel = row.level >= heroDef.maxLevel;
+    const firstConquer = fight.won && floor === TOWER_FLOORS && floor > viewer.towerBest;
+
     let coins = 0;
     let xp = 0;
+    let accountXp = 0;
     let levelUp: number | null = null;
 
-    // Опыт героя идёт и за поражение (меньше): иначе упёршийся в босса герой никогда не вырастет
-    xp = applyHeroXpBonus(heroId, fight.won ? floorXp(floor) : lossXp(floor));
-    const grown = applyHeroXp(row.level, row.xp, xp, getHeroById(heroId).maxLevel);
-    await tx.viewerHero.update({
-      where: { id: row.id },
-      data: { ...(fight.won ? { towerFloor: floor } : {}), level: grown.level, xp: grown.xp },
-    });
-    if (grown.levelsGained > 0) {
-      levelUp = grown.level;
-      invalidateActiveHeroCache(viewerId);
+    // Опыт героя идёт и за поражение (меньше): иначе упёршийся в босса герой никогда не вырастет.
+    // На максимальном уровне (Lv 50) часть опыта конвертируется в XP аккаунта зрителя.
+    const rawHeroXp = applyHeroXpBonus(heroId, fight.won ? floorXp(floor) : lossXp(floor));
+    if (wasMaxLevel) {
+      accountXp += overflowAccountXp(rawHeroXp, true);
+      if (fight.won) {
+        await tx.viewerHero.update({ where: { id: row.id }, data: { towerFloor: floor } });
+      }
+    } else {
+      xp = rawHeroXp;
+      const grown = applyHeroXp(row.level, row.xp, xp, heroDef.maxLevel);
+      await tx.viewerHero.update({
+        where: { id: row.id },
+        data: { ...(fight.won ? { towerFloor: floor } : {}), level: grown.level, xp: grown.xp },
+      });
+      if (grown.levelsGained > 0) {
+        levelUp = grown.level;
+        invalidateActiveHeroCache(viewerId);
+      }
+    }
+
+    if (firstConquer) {
+      accountXp += TOWER_CONFIG.FINAL_FLOOR_ACCOUNT_XP;
     }
 
     if (fight.won) {
@@ -92,11 +116,14 @@ export const runTowerFight = async (viewerId: number): Promise<TowerOutcome> => 
     return {
       status: 'fought',
       heroId,
+      heroSkin: activeHero.skin,
       level: row.level,
       floor,
       fight,
       coins,
       xp,
+      accountXp,
+      firstConquer,
       levelUp,
       left: attemptsLeft(usedToday, today, today),
     };
@@ -145,9 +172,11 @@ const toPayload = (entry: QueueEntry, outcome: Extract<TowerOutcome, { status: '
     userId: entry.twitchId,
     displayName: entry.displayName,
     heroId: outcome.heroId,
+    heroSkin: outcome.heroSkin,
     level: outcome.level,
     floor: outcome.floor,
     won: outcome.fight.won,
+    ...(outcome.firstConquer ? { firstConquer: true } : {}),
     hero: { name: hero.name, maxHp: outcome.fight.heroMaxHp },
     enemy: { kind: enemy.kind, spriteId: enemy.spriteId, name: enemy.name, maxHp: outcome.fight.enemyMaxHp, tint: enemy.tint },
     turns: outcome.fight.turns,
@@ -174,7 +203,7 @@ const drain = async (): Promise<void> => {
           console.log(
             `[tower] ${entry.displayName}: ${outcome.heroId} L${outcome.level}, этаж ${outcome.floor}, ${outcome.fight.won ? 'победа' : 'поражение'}`,
           );
-          await wait(fightDurationMs(outcome.fight.turns.length));
+          await wait(fightDurationMs(outcome.fight.turns.length, outcome.firstConquer));
           // Алерт после боя, когда арена уже ушла: повышение героя не должно лечь поверх неё
           if (outcome.levelUp) {
             emitEvent('hero:level-up', {

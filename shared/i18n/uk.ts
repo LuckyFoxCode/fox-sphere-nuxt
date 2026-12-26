@@ -48,10 +48,26 @@ export const uk: BotMessages = {
     alreadyQueued: (name) => `@${name}, ти вже в черзі на вежу`,
     noAttempts: (name, max) => `@${name}, спроби вежі на сьогодні закінчилися (${max} на день). Приходь завтра!`,
     complete: (name) => `🏆 @${name}, твій герой пройшов усю вежу. Нові поверхи вже в дорозі!`,
-    won: (name, hero, floor, enemy, coins, xp, levelUp, left) =>
-      `🗼 @${name}: ${hero} переміг ${enemy} на поверсі ${floor}! +${coins} монет, +${xp} досвіду героя${levelUp ? `, рівень ${levelUp}!` : ''}. Спроб залишилось: ${left}`,
-    lost: (name, hero, floor, enemy, xp, levelUp, left) =>
-      `💀 @${name}: ${hero} програв ${enemy} на поверсі ${floor}. +${xp} досвіду героя${levelUp ? `, рівень ${levelUp}!` : ''}. Спроб залишилось: ${left}`,
+    won: (name, hero, floor, enemy, coins, xp, levelUp, left, accountXp = 0) => {
+      const xpPart =
+        xp > 0
+          ? `+${xp} досвіду героя${levelUp ? `, рівень ${levelUp}!` : ''}${accountXp > 0 ? `, +${accountXp} XP` : ''}`
+          : accountXp > 0
+            ? `+${accountXp} XP`
+            : '';
+      return `🗼 @${name}: ${hero} переміг ${enemy} на поверсі ${floor}! +${coins} монет${xpPart ? `, ${xpPart}` : ''}. Спроб залишилось: ${left}`;
+    },
+    lost: (name, hero, floor, enemy, xp, levelUp, left, accountXp = 0) => {
+      const xpPart =
+        xp > 0
+          ? `+${xp} досвіду героя${levelUp ? `, рівень ${levelUp}!` : ''}${accountXp > 0 ? `, +${accountXp} XP` : ''}`
+          : accountXp > 0
+            ? `+${accountXp} XP`
+            : '';
+      return `💀 @${name}: ${hero} програв ${enemy} на поверсі ${floor}.${xpPart ? ` ${xpPart}.` : ''} Спроб залишилось: ${left}`;
+    },
+    conquered: (name, hero, coins, accountXp) =>
+      `👑 ПІДКОРЮВАЧ ВЕЖІ! @${name} (${hero}) здолав 100-й поверх і отримав ${coins} монет та +${accountXp} XP! 🏆`,
   },
   raidBoss: {
     appeared: (kind, by, boss, seconds, prefix, modifier) =>

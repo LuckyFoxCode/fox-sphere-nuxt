@@ -27,6 +27,7 @@ import {
   isStreamStatePayload,
   isTaskOrNull,
   isTimerPayload,
+  isTowerFightPayload,
   isXpBoostOrNull,
   isSubPayload,
   isBitsPayload,
@@ -292,6 +293,7 @@ io.on('connection', (socket) => {
     ack(await loadJackpot());
   });
   socket.on('dev:roulette-spin', relayDev(isRouletteSpinPayload, (payload) => sources.playDevSpin(payload)));
+  socket.on('dev:tower-fight', relayDev(isTowerFightPayload, (payload) => emitEvent('tower:fight', payload)));
   socket.on('dev:raid-boss', (payload, ack) => {
     if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
     if (!isRaidBossTestPayload(payload)) return ack?.({ ok: false, reason: 'неверный payload' });

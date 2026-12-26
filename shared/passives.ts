@@ -80,17 +80,27 @@ export const PASSIVE_NON_COMBAT = {
 
 export const tierIndex = (tier: PassiveTier): 0 | 1 | 2 => (tier - 1) as 0 | 1 | 2;
 
-// Ступень пассивки героя: у обычных и ролевых героев всегда I (без pay-to-win),
-// у эволюционных растёт на порогах эволюции (Lv 15 -> II, Lv 50 -> III).
-export const getPassiveTier = (hero: Pick<HeroDefinition, 'evolutions'>, level = 1): PassiveTier => {
+// Ступень пассивки героя: у базовых героев (access === 'all' без эволюций) всегда I до Возвышения,
+// у эволюционных растёт на порогах эволюции (Lv 15 -> II, Lv 50 -> III),
+// у сабских и модерских (access !== 'all') — по тем же порогам уровня (Lv 15 -> II, Lv 50 -> III).
+export const getPassiveTier = (
+  hero: Pick<HeroDefinition, 'evolutions'> & Partial<Pick<HeroDefinition, 'access'>>,
+  level = 1,
+): PassiveTier => {
   const evolutions = hero.evolutions;
-  if (!evolutions?.length) return 1;
-  let unlocked = 0;
-  for (const evo of evolutions) {
-    if (level >= evo.minLevel) unlocked += 1;
+  if (evolutions?.length) {
+    let unlocked = 0;
+    for (const evo of evolutions) {
+      if (level >= evo.minLevel) unlocked += 1;
+    }
+    if (unlocked >= 2) return 3;
+    if (unlocked === 1) return 2;
+    return 1;
   }
-  if (unlocked >= 2) return 3;
-  if (unlocked === 1) return 2;
+  if (hero.access && hero.access !== 'all') {
+    if (level >= 50) return 3;
+    if (level >= 15) return 2;
+  }
   return 1;
 };
 

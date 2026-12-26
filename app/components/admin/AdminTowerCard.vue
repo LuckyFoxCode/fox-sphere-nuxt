@@ -1,9 +1,8 @@
 <script setup lang="ts">
 // Башня героев на странице «Игры»: только показ. Бонус меняется сам по календарю, все числа берутся
 // из shared/tower.ts и shared/towerBonus.ts, поэтому после правки баланса здесь ничего менять не надо.
-import { getBossById } from '#shared/bosses';
 import type { CodeCommandName } from '#shared/commands';
-import { BOSS_FLOORS, floorCoins, floorXp, lossXp, TOWER_CONFIG, TOWER_FLOORS } from '#shared/tower';
+import { BOSS_FLOORS, floorCoins, floorXp, getEnemy, lossXp, TOWER_CONFIG, TOWER_FLOORS } from '#shared/tower';
 import { BONUS_PERIOD_DAYS, currentBonus, nextBonusChange, TOWER_BONUSES } from '#shared/towerBonus';
 import { fill, INTL_LOCALES, type SiteLocale } from '#shared/siteLocale';
 import { TOWER_TEXT } from '#shared/siteText/games';
@@ -46,7 +45,7 @@ const changesIn = computed(() => {
   return days <= 1 ? t.value.tomorrow : fill(t.value.inDays, { n: days });
 });
 
-const bosses = Object.entries(BOSS_FLOORS).map(([floor, id]) => ({ floor, name: getBossById(id)?.name ?? id }));
+const bosses = Object.keys(BOSS_FLOORS).map((floor) => ({ floor, name: getEnemy(Number(floor)).name }));
 
 const numbers = computed(() => [
   { label: t.value.floors, value: TOWER_FLOORS },
