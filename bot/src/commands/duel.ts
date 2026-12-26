@@ -2,7 +2,7 @@
 // Правила и деньги в games/duel.ts, здесь только разбор аргументов и тексты в чат.
 import { codeCommand } from '../../../shared/commands';
 import { DUEL_CONFIG, parseDuelTarget } from '../../../shared/duel';
-import { getHeroById } from '../../../shared/heroes';
+import { formatHeroNameWithAscension, getHeroById } from '../../../shared/heroes';
 import { messages } from '../core/language';
 import { watchAchievements } from '../economy/achievements';
 import { acceptChallenge, declineChallenge, fightBot, openChallenge, peekChallenger, sayAfter, showDuelFight } from '../games/duel';
@@ -34,11 +34,18 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
           await reply(t.notEnough(displayName, DUEL_CONFIG.STAKE, outcome.have));
           return;
         }
-        const hero = getHeroById(outcome.heroId).name;
+        const hero = formatHeroNameWithAscension(getHeroById(outcome.heroId).name, outcome.ascension);
         const bot = `${getHeroById(outcome.botHeroId).name}, ур. ${outcome.botLevel}`;
         const ms = showDuelFight(
           'bot',
-          { twitchId: viewer.twitchId, name: displayName, heroId: outcome.heroId, level: outcome.level, skin: outcome.heroSkin },
+          {
+            twitchId: viewer.twitchId,
+            name: displayName,
+            heroId: outcome.heroId,
+            level: outcome.level,
+            skin: outcome.heroSkin,
+            ascension: outcome.ascension,
+          },
           { name: 'Bot', heroId: outcome.botHeroId, level: outcome.botLevel },
           outcome.fight,
         );
@@ -75,7 +82,7 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
           return reply(
             t.challenge(
               displayName,
-              result.hero,
+              formatHeroNameWithAscension(result.hero, result.ascension),
               result.level,
               result.opponent,
               DUEL_CONFIG.STAKE,
@@ -113,10 +120,10 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
         await reply(
           t.fought(
             winner.name,
-            getHeroById(winner.heroId).name,
+            formatHeroNameWithAscension(getHeroById(winner.heroId).name, winner.ascension),
             winner.level,
             loser.name,
-            getHeroById(loser.heroId).name,
+            formatHeroNameWithAscension(getHeroById(loser.heroId).name, loser.ascension),
             loser.level,
             pot,
           ),

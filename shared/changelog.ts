@@ -19,6 +19,41 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.38.0',
+    date: '2026-12-26',
+    title: {
+      ru: 'Возвышение базовых героев (★ / ★★) на 50 уровне и баланс финальных боссов',
+      en: 'Basic hero Ascension (★ / ★★) at Lv 50 & final boss balance',
+      uk: 'Піднесення базових героїв (★ / ★★) на 50 рівні та баланс фінальних босів',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлена команда !ascend для 6 базовых героев на 50 уровне: ★ за 1 500 монет (статы до уровня редких + пассивка II) и ★★ за 2 000 монет (статы до уровня эпических + пассивка III).',
+          en: 'Added !ascend for the 6 basic heroes at Lv 50: ★ for 1,500 coins (rare-tier stats + Passive II) and ★★ for 2,000 coins (epic-tier stats + Passive III).',
+          uk: 'Додано команду !ascend для 6 базових героїв на 50 рівні: ★ за 1 500 монет (стати до рівня рідкісних + пасивка II) і ★★ за 2 000 монет (стати до рівня епічних + пасивка III).',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Звёзды Возвышения (★ / ★★) теперь отображаются в карточке !profile, на сайте (/heroes, профили зрителей), в тексте вызова перед дуэлью и на полосках HP арены.',
+          en: 'Ascension stars (★ / ★★) now show up on !profile cards, on the website (/heroes and viewer profiles), in duel challenge messages, and on arena HP bars.',
+          uk: 'Зірки Піднесення (★ / ★★) тепер відображаються в картці !profile, на сайті (/heroes, профілі глядачів), у тексті виклику перед дуеллю та на смужках HP арени.',
+        },
+      },
+      {
+        kind: 'improved',
+        text: {
+          ru: 'Усилены боссы 95-го и 100-го этажей Башни, чтобы финал оставался настоящим испытанием даже для сильнейших героев 50-го уровня.',
+          en: 'Slightly buffed Floor 95 and Floor 100 Tower bosses so the finale remains a real challenge even for the strongest Lv 50 heroes.',
+          uk: 'Трохи посилено босів 95-го та 100-го поверхів Вежі, щоб фінал лишався справжнім випробуванням навіть для найсильніших героїв 50-го рівня.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.37.0',
     date: '2026-12-26',
     title: {

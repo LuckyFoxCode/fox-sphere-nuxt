@@ -184,6 +184,14 @@ describe('башня: бой', () => {
   it('без заданного бонуса берётся бонус дня', () => {
     expect(TOWER_BONUSES.map((b) => b.id)).toContain(simulateFight(heroId, 10, 1).bonus);
   });
+
+  it('возвышение базового героя повышает его HP и боеспособность в башне', () => {
+    const plain = simulateFight('assassin', 50, 80, neutral, mid, 0);
+    const ascended = simulateFight('assassin', 50, 80, neutral, mid, 2);
+    expect(ascended.heroMaxHp).toBeGreaterThan(plain.heroMaxHp);
+    expect(plain.won).toBe(false);
+    expect(ascended.won).toBe(true);
+  });
 });
 
 describe('башня: награды и опыт', () => {

@@ -2,6 +2,7 @@
 import type Phaser from 'phaser';
 import type { TowerScene } from '~/phaser/TowerScene';
 import { ARENA_HEIGHT, ARENA_WIDTH } from '~/phaser/TowerScene';
+import { formatHeroNameWithAscension } from '#shared/heroes';
 import { isBossFloor } from '#shared/tower';
 
 // Арена башни: справа внизу, над полосой героев (bottom-64, 256 px: ник, титул и облачко над ходящим героем
@@ -59,16 +60,16 @@ const title = computed(() => {
   if (f.mode === 'bot') return 'Bot duel';
   return isBossFloor(f.floor) ? `BOSS · Floor ${f.floor}` : `Floor ${f.floor}`;
 });
-// Подпись над полоской: в башне имя героя, в дуэли ник зрителя (героя видно на арене); уровень у соперника только в дуэли
+// Подпись над полоской: в башне имя героя, в дуэли ник зрителя (героя видно на арене); уровень и ★ у соперника только в дуэли
 const heroLabel = computed(() => {
   const f = fight.value;
   if (!f) return '';
-  return `${f.hero.name} · lvl ${f.level}`;
+  return `${formatHeroNameWithAscension(f.hero.name, f.heroAscension)} · lvl ${f.level}`;
 });
 const enemyLabel = computed(() => {
   const f = fight.value;
   if (!f) return '';
-  return f.enemy.level ? `${f.enemy.name} · lvl ${f.enemy.level}` : f.enemy.name;
+  return f.enemy.level ? `${formatHeroNameWithAscension(f.enemy.name, f.enemy.ascension)} · lvl ${f.enemy.level}` : f.enemy.name;
 });
 
 const ensureScene = async (): Promise<TowerScene | null> => {

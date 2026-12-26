@@ -318,6 +318,7 @@ export const isProfileShowPayload = (value: unknown): value is ProfileShowPayloa
   isInt(value.coins, 0) &&
   (value.heroId === null || isNonEmptyString(value.heroId)) &&
   (value.heroLevel === null || isInt(value.heroLevel, 1, 1000)) &&
+  (value.heroAscension === undefined || isInt(value.heroAscension, 0, 2)) &&
   (value.heroXp === undefined || value.heroXp === null || isInt(value.heroXp, 0)) &&
   (value.bestStreak === null || isInt(value.bestStreak, 0)) &&
   isInt(value.goldenBeers, 0) &&
@@ -390,6 +391,7 @@ export const isTowerFightPayload = (value: unknown): value is TowerFightPayload 
   typeof value.heroId === 'string' &&
   isKnownHeroId(value.heroId) &&
   (value.heroSkin === undefined || (typeof value.heroSkin === 'string' && isValidHeroSkinKey(value.heroSkin))) &&
+  (value.heroAscension === undefined || isInt(value.heroAscension, 0, 2)) &&
   isInt(value.level, 1, 1000) &&
   isInt(value.floor, 0, 1000) &&
   typeof value.won === 'boolean' &&
@@ -402,6 +404,7 @@ export const isTowerFightPayload = (value: unknown): value is TowerFightPayload 
   isNonEmptyString(value.enemy.spriteId) &&
   isNonEmptyString(value.enemy.name) &&
   isInt(value.enemy.maxHp, 1) &&
+  (value.enemy.ascension === undefined || isInt(value.enemy.ascension, 0, 2)) &&
   Array.isArray(value.turns) &&
   typeof value.bonus === 'string' &&
   Array.isArray(value.queued);

@@ -83,6 +83,8 @@ model ViewerHero {
   xp        Int      @default(0)
   // Выбранная стадия скина эволюции (1, 15, 50); null — авто (максимальный открытый)
   skinTier  Int?
+  // Возвышение базового героя на Lv 50: 0 — нет, 1 — ★ (редкий), 2 — ★★ (эпический)
+  ascension Int      @default(0)
   // Сколько этажей башни прошёл именно этот герой
   towerFloor Int     @default(0)
   createdAt DateTime @default(now())

@@ -15,6 +15,8 @@ export type TowerFightPayload = {
   heroId: string;
   // Ключ скина героя игрока (например, `valkyrie/lv15` или `valkyrie/lv50`); без него — базовый `heroId`
   heroSkin?: string;
+  // Возвышение героя игрока (0 — нет, 1 — ★, 2 — ★★)
+  heroAscension?: number;
   level: number;
   floor: number;
   won: boolean;
@@ -28,8 +30,9 @@ export type TowerFightPayload = {
     maxHp: number;
     // Оттенок вражеского героя (0xRRGGBB) или null
     tint: number | null;
-    // Уровень соперника в дуэли; у врагов башни не задан
+    // Уровень и возвышение соперника в дуэли; у врагов башни не заданы
     level?: number;
+    ascension?: number;
   };
   turns: {
     by: 'hero' | 'enemy';

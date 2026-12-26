@@ -52,6 +52,7 @@ export const FEATURES = {
   'raid-boss-modifiers': { stage: 'beta', since: '0.35.0' },
   'hero-passives': { stage: 'beta', since: '0.36.0' },
   'tower-act2': { stage: 'beta', since: '0.37.0' },
+  'hero-ascension': { stage: 'beta', since: '0.38.0' },
 } as const satisfies Record<string, FeatureInfo>;
 
 export type FeatureId = keyof typeof FEATURES;

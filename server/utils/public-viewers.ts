@@ -62,6 +62,7 @@ export const publicProfile = async (viewerId: number): Promise<PublicViewerProfi
       id: hero.heroId,
       name: HEROES.find((item) => item.id === hero.heroId)?.name ?? hero.heroId,
       level: hero.level,
+      ascension: hero.ascension,
       active: hero.isActive,
       towerFloor: hero.towerFloor,
       since: hero.createdAt.toISOString(),

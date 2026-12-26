@@ -32,6 +32,7 @@ export type TowerOutcome =
       heroId: string;
       heroSkin: string;
       level: number;
+      ascension: number;
       floor: number;
       fight: TowerFight;
       coins: number;
@@ -58,7 +59,7 @@ export const runTowerFight = async (viewerId: number): Promise<TowerOutcome> => 
     const floor = row.towerFloor + 1;
     if (floor > TOWER_FLOORS) return { status: 'complete' };
 
-    const fight = simulateFight(heroId, row.level, floor);
+    const fight = simulateFight(heroId, row.level, floor, undefined, undefined, row.ascension);
     const usedToday = (viewer.towerAttemptsDay === today ? viewer.towerAttemptsUsed : 0) + 1;
     const heroDef = getHeroById(heroId);
     const wasMaxLevel = row.level >= heroDef.maxLevel;
@@ -118,6 +119,7 @@ export const runTowerFight = async (viewerId: number): Promise<TowerOutcome> => 
       heroId,
       heroSkin: activeHero.skin,
       level: row.level,
+      ascension: row.ascension,
       floor,
       fight,
       coins,
@@ -173,6 +175,7 @@ const toPayload = (entry: QueueEntry, outcome: Extract<TowerOutcome, { status: '
     displayName: entry.displayName,
     heroId: outcome.heroId,
     heroSkin: outcome.heroSkin,
+    ...(outcome.ascension > 0 ? { heroAscension: outcome.ascension } : {}),
     level: outcome.level,
     floor: outcome.floor,
     won: outcome.fight.won,

@@ -2,7 +2,7 @@
 // он один за раз, остальные встают в очередь; итог бот пишет в чат, когда бой доигран.
 import { codeCommand } from '../../../shared/commands';
 import { getEnemy, TOWER_CONFIG } from '../../../shared/tower';
-import { getHeroById } from '../../../shared/heroes';
+import { formatHeroNameWithAscension, getHeroById } from '../../../shared/heroes';
 import { messages } from '../core/language';
 import { enqueueTower, hasTowerAttempts, isQueued, type TowerOutcome } from '../games/tower';
 import type { CommandRegistry } from './registry';
@@ -34,7 +34,7 @@ export const registerTowerCommand = (registry: CommandRegistry, deps: TowerDeps)
       const announce = async (outcome: TowerOutcome): Promise<void> => {
         if (outcome.status === 'no-attempts') return reply(t.noAttempts(displayName, TOWER_CONFIG.ATTEMPTS_PER_DAY));
         if (outcome.status === 'complete') return reply(t.complete(displayName));
-        const hero = getHeroById(outcome.heroId).name;
+        const hero = formatHeroNameWithAscension(getHeroById(outcome.heroId).name, outcome.ascension);
         const enemy = getEnemy(outcome.floor).name;
         if (outcome.accountXp > 0) {
           const showXp = await deps.awardPrizeXp(ctx, outcome.accountXp);

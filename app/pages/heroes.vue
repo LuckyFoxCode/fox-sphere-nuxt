@@ -1,11 +1,14 @@
 <script setup lang="ts">
 // Герои и магазин: открытые герои с классами, ценами/доступом, переключателем скинов эволюции и тизером будущих.
 import {
+  canHeroAscend,
   getHeroStats,
   getReleasedHeroes,
+  HERO_ASCENSION_COSTS,
   HEROES,
   isHeroReleased,
   resolveHeroSkinKey,
+  type HeroAscension,
   type HeroDefinition,
   type HeroReleaseOverrides,
   type HeroRole,
@@ -31,11 +34,15 @@ const { data: releases } = await useFetch<HeroReleaseOverrides>('/api/heroes-rel
 });
 
 const heroes = computed(() =>
-  getReleasedHeroes(releases.value).map((hero) => ({
-    ...hero,
-    first: getHeroStats(hero.id, 1),
-    last: getHeroStats(hero.id, hero.maxLevel),
-  })),
+  getReleasedHeroes(releases.value).map((hero) => {
+    const asc = ascensionOf(hero);
+    return {
+      ...hero,
+      canAscend: canHeroAscend(hero),
+      first: getHeroStats(hero.id, 1),
+      last: getHeroStats(hero.id, hero.maxLevel, asc),
+    };
+  }),
 );
 
 const upcomingHeroes = computed(() => HEROES.filter((hero) => !isHeroReleased(hero, releases.value)));
@@ -43,6 +50,11 @@ const upcomingHeroes = computed(() => HEROES.filter((hero) => !isHeroReleased(he
 // Выбранная стадия просмотра скина на карточке (1 — базовый, 2 — 15 ур., 3 — 50 ур.)
 const previewStage = reactive<Record<string, number>>({});
 const stageOf = (heroId: string): number => previewStage[heroId] ?? 1;
+
+// Выбранная ступень Возвышения для предпросмотра статов у 6 базовых героев (0 — без звёзд, 1 — ★, 2 — ★★)
+const previewAscension = reactive<Record<string, HeroAscension>>({});
+const ascensionOf = (hero: HeroDefinition): HeroAscension =>
+  canHeroAscend(hero) ? (previewAscension[hero.id] ?? 0) : 0;
 
 const skinKeyForStage = (hero: HeroDefinition, stage: number): string => {
   if (!hero.evolutions?.length || stage <= 1) return hero.id;
@@ -53,9 +65,17 @@ const skinKeyForStage = (hero: HeroDefinition, stage: number): string => {
 const stageLevelsOf = (hero: HeroDefinition): number[] => [1, ...(hero.evolutions?.map((evo) => evo.minLevel) ?? [])];
 
 const passiveTierForStage = (hero: HeroDefinition, stage: number): PassiveTier => {
-  if (!hero.evolutions?.length) return 1;
-  if (stage >= 3) return 3;
-  if (stage === 2) return 2;
+  if (hero.evolutions?.length) {
+    if (stage >= 3) return 3;
+    if (stage === 2) return 2;
+    return 1;
+  }
+  if (canHeroAscend(hero)) {
+    const asc = ascensionOf(hero);
+    if (asc === 2) return 3;
+    if (asc === 1) return 2;
+    return 1;
+  }
   return 1;
 };
 
@@ -97,6 +117,9 @@ const stats = [
         </li>
         <li>
           <code>{{ prefix }}use skin &lt;1|2|3|auto&gt;</code> {{ t.heroes.skin }}
+        </li>
+        <li>
+          <code>{{ prefix }}ascend</code> {{ fill(t.heroes.ascend, { c1: HERO_ASCENSION_COSTS[1], c2: HERO_ASCENSION_COSTS[2] }) }}
         </li>
         <li>{{ t.heroes.xp }}</li>
       </ul>
@@ -140,6 +163,29 @@ const stats = [
                   {{ idx + 1 }}
                 </button>
               </div>
+              <div
+                v-else-if="hero.canAscend"
+                class="flex items-center gap-1"
+                role="group"
+                :aria-label="hero.name"
+              >
+                <button
+                  v-for="tier in ([0, 1, 2] as const)"
+                  :key="tier"
+                  type="button"
+                  class="flex h-6 min-w-6 items-center justify-center rounded border px-1 text-xs font-semibold transition-colors"
+                  :class="
+                    ascensionOf(hero) === tier
+                      ? 'border-warning bg-warning/15 text-warning'
+                      : 'border-default bg-elevated/50 text-muted hover:text-highlighted'
+                  "
+                  :aria-pressed="ascensionOf(hero) === tier"
+                  :title="tier === 0 ? 'Lv 50' : tier === 1 ? `★ (${HERO_ASCENSION_COSTS[1]})` : `★★ (${HERO_ASCENSION_COSTS[2]})`"
+                  @click="previewAscension[hero.id] = tier"
+                >
+                  {{ tier === 0 ? '50' : '★'.repeat(tier) }}
+                </button>
+              </div>
             </div>
             <div class="min-w-0">
               <h3 class="truncate text-lg font-semibold text-highlighted">{{ hero.name }}</h3>
@@ -171,6 +217,7 @@ const stats = [
               <div class="mt-1 text-xs text-muted">
                 {{ fill(t.heroes.levels, { n: hero.maxLevel }) }}
                 <template v-if="hero.evolutions?.length"> · {{ t.heroes.evolutions }}</template>
+                <template v-else-if="hero.canAscend"> · {{ t.heroes.ascensionBadge }}</template>
               </div>
             </div>
           </div>
@@ -191,7 +238,7 @@ const stats = [
                 {{ ROLE_PASSIVES[hero.role].name[locale] }}
               </span>
               <UBadge
-                v-if="hero.evolutions?.length"
+                v-if="hero.evolutions?.length || hero.canAscend"
                 size="xs"
                 :color="ROLE_META[hero.role].color"
                 variant="soft"

@@ -38,6 +38,7 @@ export const buildProfilePayload = async (
     heroId: activeHero.heroId,
     heroLevel: hero?.level ?? activeHero.level,
     heroSkin: activeHero.skin,
+    heroAscension: hero?.ascension ?? activeHero.ascension,
     heroXp: hero?.xp ?? 0,
     bestStreak: counters.bestStreak > 0 ? counters.bestStreak : null,
     goldenBeers: viewer.goldenBeers,

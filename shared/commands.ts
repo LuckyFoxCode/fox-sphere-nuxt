@@ -68,6 +68,12 @@ export const CODE_COMMANDS = {
     category: 'hero',
     description: 'Сменить активного героя: use hero <имя>.',
   },
+  ascend: {
+    aliases: ['возвысить', 'возвышение', 'піднести', 'піднесення'],
+    role: 'viewer',
+    category: 'hero',
+    description: 'Возвысить базового героя на 50 уровне: ★ за 1 500 монет, ★★ за 2 000 монет.',
+  },
   tower: { aliases: ['башня'], role: 'viewer', category: 'tower', description: 'Отправить героя на следующий этаж башни. Попытки в день ограничены.' },
   duel: {
     aliases: ['дуэль', 'дуель'],

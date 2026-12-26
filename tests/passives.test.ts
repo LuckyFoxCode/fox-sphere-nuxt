@@ -32,9 +32,11 @@ describe('shared/passives', () => {
   });
 
   it('resolves passive tier from evolution thresholds without pay-to-win', () => {
-    // Базовый герой без эволюций — всегда ступень I даже на 50 уровне (до Возвышения)
+    // Базовый герой без эволюций — ступень I до Возвышения, ★ -> II, ★★ -> III
     expect(getHeroPassiveTier('assassin', 1)).toBe(1);
     expect(getHeroPassiveTier('assassin', 50)).toBe(1);
+    expect(getHeroPassiveTier('assassin', 50, 1)).toBe(2);
+    expect(getHeroPassiveTier('assassin', 50, 2)).toBe(3);
     // Сабский / модовский герой — растёт по тем же порогам уровня (15 -> II, 50 -> III)
     expect(getHeroPassiveTier('fallen-king', 1)).toBe(1);
     expect(getHeroPassiveTier('fallen-king', 15)).toBe(2);
@@ -61,6 +63,8 @@ describe('shared/passives', () => {
   it('calculates tank squad aura with cap', () => {
     expect(calcTankRaidAura([{ heroId: 'thug' }, { heroId: 'assassin' }])).toBe(0);
     expect(calcTankRaidAura([{ heroId: 'robber' }])).toBe(0.05);
+    expect(calcTankRaidAura([{ heroId: 'robber', level: 50, ascension: 1 }])).toBe(0.065);
+    expect(calcTankRaidAura([{ heroId: 'robber', level: 50, ascension: 2 }])).toBe(0.08);
     expect(calcTankRaidAura([{ heroId: 'golem', level: 15 }])).toBe(0.065);
     expect(calcTankRaidAura([{ heroId: 'golem', level: 50 }])).toBe(0.08);
     // Два танка III ступени упираются в потолок 0.15 (0.08 + 0.08 = 0.16 -> 0.15)

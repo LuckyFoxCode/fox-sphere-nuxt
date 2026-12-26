@@ -9,7 +9,7 @@ import {
   findCategory,
   PROFILE_BADGE_SLOTS,
 } from '#shared/achievements';
-import { getHeroById, getHeroStats, type HeroRole, type HeroStats } from '#shared/heroes';
+import { ascensionStars, getHeroById, getHeroStats, type HeroRole, type HeroStats } from '#shared/heroes';
 import {
   formatPassiveTierLabel,
   getPassiveTier,
@@ -87,6 +87,8 @@ const roleAccent = computed(() => ROLE_ACCENT[role.value]);
 
 const nickColor = computed(() => ensureReadableNickColor(props.profile.color));
 const hero = computed(() => (props.profile.heroId ? getHeroById(props.profile.heroId) : null));
+const heroAscension = computed(() => props.profile.heroAscension ?? 0);
+const heroStars = computed(() => ascensionStars(heroAscension.value));
 const portraitStyle = computed(() =>
   props.profile.heroId ? buildHeroPortraitStyle(props.profile.heroId, props.profile.heroSkin) : {},
 );
@@ -102,9 +104,9 @@ const HERO_STAT_LABELS = [
   { key: 'speed', label: 'spd', icon: IconBoot, iconClass: 'size-4.5 text-emerald-300' },
 ] as const satisfies readonly { key: keyof HeroStats; label: string; icon: Component | string; iconClass: string }[];
 
-/** Статы на том уровне, что у зрителя, а не базовые из магазина; дробные округляются. */
+/** Статы на том уровне и возвышении, что у зрителя, а не базовые из магазина; дробные округляются. */
 const heroStats = computed(() => {
-  const stats = hero.value ? getHeroStats(hero.value.id, props.profile.heroLevel ?? 1) : null;
+  const stats = hero.value ? getHeroStats(hero.value.id, props.profile.heroLevel ?? 1, heroAscension.value) : null;
   return HERO_STAT_LABELS.map((stat) => ({
     ...stat,
     value: stats ? `${Math.round(stats[stat.key] * 10) / 10}` : '—',
@@ -130,12 +132,12 @@ const shortBonusTag = (role: HeroRole): string => {
 
 const heroPassive = computed(() => {
   if (!hero.value) return null;
-  const tier = getPassiveTier(hero.value, props.profile.heroLevel ?? 1);
+  const tier = getPassiveTier(hero.value, props.profile.heroLevel ?? 1, heroAscension.value);
   const meta = ROLE_PASSIVES[hero.value.role];
   return {
     name: meta.name.en,
     role: hero.value.role,
-    tier: hero.value.evolutions?.length ? formatPassiveTierLabel(tier) : null,
+    tier: hero.value.evolutions?.length || tier > 1 ? formatPassiveTierLabel(tier) : null,
     combat: shortCombatTag(hero.value.role, tier),
     bonus: shortBonusTag(hero.value.role),
   };
@@ -295,7 +297,13 @@ const achievementSlots = computed(() =>
 
           <div class="mt-auto flex flex-col gap-y-1.5 rounded-lg bg-white/[0.045] px-3 py-2">
             <div class="flex items-baseline justify-between gap-x-2">
-              <span class="truncate text-xl leading-none font-bold text-white">{{ hero?.name ?? 'No hero yet' }}</span>
+              <span class="flex min-w-0 items-baseline gap-1.5">
+                <span class="truncate text-xl leading-none font-bold text-white">{{ hero?.name ?? 'No hero yet' }}</span>
+                <span
+                  v-if="heroStars"
+                  class="shrink-0 text-base leading-none font-bold text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.45)]"
+                >{{ heroStars }}</span>
+              </span>
               <span
                 v-if="hero"
                 class="fox-mono shrink-0 text-[13px] leading-none font-semibold tracking-[0.06em] text-glass-brass-soft uppercase"

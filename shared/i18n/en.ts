@@ -126,6 +126,15 @@ export const en: BotMessages = {
       stage === null
         ? `✨ @${name}: ${hero} skin set to auto (highest unlocked)`
         : `✨ @${name}: equipped skin #${stage} for ${hero}`,
+    ascendNotEligible: (name, hero) =>
+      `@${name}, ascension is only for the 6 basic heroes — ${hero} already scales automatically with level`,
+    ascendNeedLevel: (name, hero, needLevel, currentLevel) =>
+      `@${name}, ${hero} must reach level ${needLevel} to ascend (current level: ${currentLevel})`,
+    ascendMax: (name, hero) => `@${name}, ${hero} is already at max ascension (★★)`,
+    ascendNotEnough: (name, hero, stars, price, have, shortfall) =>
+      `@${name}, ascending ${hero} to ${stars} costs ${price} coins, you have ${have}: ${shortfall} short`,
+    ascendDone: (name, hero, stars, passiveTier, price, coinsAfter) =>
+      `⭐ @${name}: ${hero} ascended to ${stars}! Stats boosted, passive upgraded to Tier ${passiveTier}. -${price} coins, ${coinsAfter} left`,
     shop: (name, items, prefix) =>
       `🛒 @${name}, heroes: ${items.map((item) => `${item.name} — ${item.price === 0 ? 'free' : item.price}`).join(', ')}. Buy: ${prefix}buy hero <name>`,
   },

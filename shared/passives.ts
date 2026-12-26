@@ -80,12 +80,14 @@ export const PASSIVE_NON_COMBAT = {
 
 export const tierIndex = (tier: PassiveTier): 0 | 1 | 2 => (tier - 1) as 0 | 1 | 2;
 
-// Ступень пассивки героя: у базовых героев (access === 'all' без эволюций) всегда I до Возвышения,
-// у эволюционных растёт на порогах эволюции (Lv 15 -> II, Lv 50 -> III),
-// у сабских и модерских (access !== 'all') — по тем же порогам уровня (Lv 15 -> II, Lv 50 -> III).
+// Ступень пассивки героя:
+// - у эволюционных растёт на порогах эволюции (Lv 15 -> II, Lv 50 -> III);
+// - у сабских и модерских (access !== 'all') — по тем же порогам уровня (Lv 15 -> II, Lv 50 -> III);
+// - у базовых героев (access === 'all' без эволюций) растёт через Возвышение (★ -> II, ★★ -> III).
 export const getPassiveTier = (
   hero: Pick<HeroDefinition, 'evolutions'> & Partial<Pick<HeroDefinition, 'access'>>,
   level = 1,
+  ascension = 0,
 ): PassiveTier => {
   const evolutions = hero.evolutions;
   if (evolutions?.length) {
@@ -100,20 +102,25 @@ export const getPassiveTier = (
   if (hero.access && hero.access !== 'all') {
     if (level >= 50) return 3;
     if (level >= 15) return 2;
+    return 1;
   }
+  if (ascension >= 2) return 3;
+  if (ascension >= 1) return 2;
   return 1;
 };
 
-export const getHeroPassiveTier = (heroId: string, level = 1): PassiveTier =>
-  getPassiveTier(getHeroById(heroId), level);
+export const getHeroPassiveTier = (heroId: string, level = 1, ascension = 0): PassiveTier =>
+  getPassiveTier(getHeroById(heroId), level, ascension);
 
 // Суммарная аура танков в рейд-боссе (доля прибавки к урону, например 0.1 = +10%, максимум 0.15)
-export const calcTankRaidAura = (fighters: readonly { heroId: string; level?: number }[]): number => {
+export const calcTankRaidAura = (
+  fighters: readonly { heroId: string; level?: number; ascension?: number }[],
+): number => {
   let aura = 0;
   for (const fighter of fighters) {
     const hero = getHeroById(fighter.heroId);
     if (hero.role !== 'tank') continue;
-    const tier = getPassiveTier(hero, fighter.level ?? 1);
+    const tier = getPassiveTier(hero, fighter.level ?? 1, fighter.ascension ?? 0);
     aura += PASSIVE_COMBAT_RAID.tank.auraPerTank[tierIndex(tier)];
     if (aura >= PASSIVE_COMBAT_RAID.tank.auraCap) return PASSIVE_COMBAT_RAID.tank.auraCap;
   }

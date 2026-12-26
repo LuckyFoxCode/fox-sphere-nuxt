@@ -110,9 +110,9 @@ export const enemyStats = (floor: number): TowerEnemy['stats'] => {
 
   const isFinal = floor === TOWER_FLOORS;
   const isMiniFinal = floor === TOWER_FLOORS - TOWER_CONFIG.BOSS_EVERY;
-  const bossHpMult = isFinal ? 1.46 : isMiniFinal ? 1.4 : boss ? 1.36 : 1;
-  const bossAtkMult = isFinal ? 1.42 : isMiniFinal ? 1.4 : boss ? 1.39 : 1;
-  const bossDefMult = isFinal ? 1.42 : isMiniFinal ? 1.4 : boss ? 1.39 : 1;
+  const bossHpMult = isFinal ? 1.53 : isMiniFinal ? 1.44 : boss ? 1.36 : 1;
+  const bossAtkMult = isFinal ? 1.45 : isMiniFinal ? 1.42 : boss ? 1.39 : 1;
+  const bossDefMult = isFinal ? 1.45 : isMiniFinal ? 1.42 : boss ? 1.39 : 1;
 
   const health = (baseHealth45 + step * 4.1 + step * step * 0.015) * bossHpMult;
   const attack = (baseAttack45 + step * 0.34) * bossAtkMult;
@@ -361,15 +361,16 @@ export const simulateFight = (
   bonus: TowerBonus = currentBonus(),
   // Источник случайности; тесты и баланс-скрипты подставляют свой, чтобы бой был повторяем
   rng: () => number = Math.random,
+  ascension = 0,
 ): TowerFight => {
   const heroDef = getHeroById(heroId);
-  const base: HeroStats = getHeroStats(heroId, level);
+  const base: HeroStats = getHeroStats(heroId, level, ascension);
   const hero: BattleSide = {
     health: Math.round(base.health * (bonus.hero.health ?? 1)),
     attack: base.attack * (bonus.hero.attack ?? 1),
     defense: base.defense * (bonus.hero.defense ?? 1),
     speed: base.speed * (bonus.hero.speed ?? 1),
-    passive: { role: heroDef.role, tier: getPassiveTier(heroDef, level) },
+    passive: { role: heroDef.role, tier: getPassiveTier(heroDef, level, ascension) },
   };
   const enemyDef = getEnemy(floor);
   const raw = enemyDef.stats;

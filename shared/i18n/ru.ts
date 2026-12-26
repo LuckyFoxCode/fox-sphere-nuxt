@@ -130,6 +130,15 @@ export const ru: BotMessages = {
       stage === null
         ? `✨ @${name}: скин ${hero} переключён на авто (максимальный открытый)`
         : `✨ @${name}: выбран скин #${stage} для ${hero}`,
+    ascendNotEligible: (name, hero) =>
+      `@${name}, возвышение доступно только 6 базовым героям — ${hero} уже усиливается сам с уровнем`,
+    ascendNeedLevel: (name, hero, needLevel, currentLevel) =>
+      `@${name}, чтобы возвысить ${hero}, нужен ${needLevel} уровень (сейчас ${currentLevel})`,
+    ascendMax: (name, hero) => `@${name}, ${hero} уже возвышен до максимума (★★)`,
+    ascendNotEnough: (name, hero, stars, price, have, shortfall) =>
+      `@${name}, возвышение ${hero} до ${stars} стоит ${price} монет, у тебя ${have}: не хватает ${shortfall}`,
+    ascendDone: (name, hero, stars, passiveTier, price, coinsAfter) =>
+      `⭐ @${name}: ${hero} возвышен до ${stars}! Статы усилены, пассивка — ступень ${passiveTier}. -${price} монет, осталось ${coinsAfter}`,
     shop: (name, items, prefix) =>
       `🛒 @${name}, герои: ${items.map((item) => `${item.name} — ${item.price === 0 ? 'бесплатно' : item.price}`).join(', ')}. Купить: ${prefix}buy hero <имя>`,
   },

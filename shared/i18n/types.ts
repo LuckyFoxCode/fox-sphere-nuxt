@@ -117,6 +117,12 @@ export type HeroMessages = {
   skinNoEvolutions: (name: string, hero: string) => string;
   skinLocked: (name: string, hero: string, needLevel: number, currentLevel: number) => string;
   skinChanged: (name: string, hero: string, tier: number | null) => string;
+  // Возвышение базового героя на Lv 50 (!ascend): ★ за 1500, ★★ за 2000
+  ascendNotEligible: (name: string, hero: string) => string;
+  ascendNeedLevel: (name: string, hero: string, needLevel: number, currentLevel: number) => string;
+  ascendMax: (name: string, hero: string) => string;
+  ascendNotEnough: (name: string, hero: string, stars: string, price: number, have: number, shortfall: number) => string;
+  ascendDone: (name: string, hero: string, stars: string, passiveTier: string, price: number, coinsAfter: number) => string;
   // Витрина в чат: каждый герой с ценой (0 — бесплатный)
   shop: (name: string, items: { name: string; price: number }[], prefix: string) => string;
 };

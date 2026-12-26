@@ -46,8 +46,8 @@ export type AdminViewerDetails = {
   counters: AchievementCounters;
   // Награждённые стрики просмотров, новые сверху
   streaks: { value: number; createdAt: string }[];
-  // towerFloor — этажей башни, пройденных именно этим героем; since — когда куплен
-  heroes: { id: string; name: string; level: number; active: boolean; towerFloor: number; since: string }[];
+  // towerFloor — этажей башни, пройденных именно этим героем; ascension — возвышение (0..2); since — когда куплен
+  heroes: { id: string; name: string; level: number; ascension: number; active: boolean; towerFloor: number; since: string }[];
   // Все операции с монетами, новые сверху
   history: AdminCoinRecord[];
 };
@@ -66,6 +66,7 @@ export const COIN_REASONS: Record<string, string> = {
   FISH: 'Рыбалка',
   HERO_PURCHASE: 'Покупка героя',
   FRUIT_PURCHASE: 'Фрукт роста',
+  HERO_ASCENSION: 'Возвышение героя',
   RAID_BOSS: 'Рейд-босс',
   DUEL_STAKE: 'Ставка в дуэли',
   DUEL_WIN: 'Победа в дуэли',
@@ -89,7 +90,7 @@ export const coinTotals = (history: readonly Pick<AdminCoinRecord, 'amount'>[]) 
 export const COIN_REASON_GROUPS = [
   { id: 'roulette', label: 'Рулетка', reasons: ['SPIN', 'SPIN_PRIZE', 'JACKPOT'] },
   { id: 'rewards', label: 'Награды', reasons: ['BOSS_REWARD', 'TOWER_REWARD', 'WATCH_STREAK', 'FISH', 'LOTTERY'] },
-  { id: 'purchases', label: 'Покупки', reasons: ['HERO_PURCHASE', 'FRUIT_PURCHASE'] },
+  { id: 'purchases', label: 'Покупки', reasons: ['HERO_PURCHASE', 'FRUIT_PURCHASE', 'HERO_ASCENSION'] },
   { id: 'other', label: 'Прочее', reasons: [] },
 ] as const;
 

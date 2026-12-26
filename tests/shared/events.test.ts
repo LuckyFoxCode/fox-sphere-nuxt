@@ -298,6 +298,9 @@ describe('лотерея, рулетка, банк', () => {
       queued: [],
     };
     expect(isTowerFightPayload(sample)).toBe(true);
+    expect(isTowerFightPayload({ ...sample, heroAscension: 2, enemy: { ...sample.enemy, ascension: 1 } })).toBe(true);
+    expect(isTowerFightPayload({ ...sample, heroAscension: 3 })).toBe(false);
+    expect(isTowerFightPayload({ ...sample, enemy: { ...sample.enemy, ascension: 3 } })).toBe(false);
     expect(isTowerFightPayload({ ...sample, heroSkin: 'valkyrie/lv99' })).toBe(false);
     expect(isTowerFightPayload({ ...sample, enemy: { ...sample.enemy, kind: 'other' } })).toBe(false);
   });
@@ -321,6 +324,8 @@ describe('карточки', () => {
     expect(bad(isProfileShowPayload, sample, { maxXp: 100, startXp: 100 })).toBe(false);
     expect(bad(isProfileShowPayload, sample, { heroId: null, heroLevel: null, heroXp: null })).toBe(true);
     expect(bad(isProfileShowPayload, sample, { heroLevel: 1001 })).toBe(false);
+    expect(bad(isProfileShowPayload, sample, { heroAscension: 2 })).toBe(true);
+    expect(bad(isProfileShowPayload, sample, { heroAscension: 3 })).toBe(false);
     expect(bad(isProfileShowPayload, sample, { heroXp: -1 })).toBe(false);
     expect(bad(isProfileShowPayload, sample, { bestStreak: null })).toBe(true);
     expect(bad(isProfileShowPayload, sample, { badges: Array(9).fill({ category: 'a', level: 1, rarity: 1, value: 0 }) })).toBe(false);
