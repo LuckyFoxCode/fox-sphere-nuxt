@@ -4,6 +4,8 @@
 import { getHeroById, HEROES } from '../../../shared/heroes';
 import {
   batchRaidBossHits,
+  getRaidBossModifier,
+  isSmallSquadCount,
   pickRaidBoss,
   pickRaidBossLevelUps,
   RAID_BOSS_CONFIG,
@@ -14,9 +16,11 @@ import {
   simulateRaidBoss,
   type RaidBossFight,
   type RaidBossGain,
+  type RaidBossModifierId,
   type RaidBossReward,
   type RaidBossSourceKind,
 } from '../../../shared/raidBoss';
+import { getCachedRaidBossModifier } from './raidBossSettings';
 import type { RaidBossSyncPayload } from '../../../shared/events';
 import type { Lang } from '../../../shared/i18n';
 import { rarestUnlocked, type UnlockedAchievement } from '../../../shared/achievements';
@@ -54,6 +58,10 @@ type Session = {
   cancelled: boolean;
   // Сила босса (множитель HP), бросается при вызове
   power: number;
+  // Ручной модификатор боя, зафиксированный в момент вызова
+  modifier: RaidBossModifierId;
+  // Включился ли авто-бафф малого отряда (известен после закрытия окна вступления)
+  smallSquad: boolean;
   // Проверка: ни чата, ни выплат, бойцы придуманные
   test: boolean;
 };
@@ -96,6 +104,8 @@ export const getRaidBossState = (): RaidBossSyncPayload => {
     maxHp: session.maxHp,
     bossHp: session.bossHp,
     lang: session.lang,
+    ...(session.modifier !== 'none' ? { modifier: session.modifier } : {}),
+    ...(session.phase === 'fighting' && session.smallSquad ? { smallSquad: true } : {}),
   };
 };
 
@@ -116,6 +126,8 @@ export type StartRaidBossOptions = {
   onCancelled?: () => Promise<void> | void;
   onFought?: () => Promise<void> | void;
   summoner?: Session['summoner'];
+  // Явный модификатор (если не задан — берётся текущий из настроек)
+  modifier?: RaidBossModifierId;
   // Проверка без выплат и без чата: на арену выходят придуманные бойцы. Нужна эмулятору и админке
   test?: { fighters: number };
 };
@@ -126,6 +138,7 @@ export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResul
   if (current) return { status: 'busy' };
   const boss = pickRaidBoss();
   const lang = language();
+  const modifier = options.modifier ?? getCachedRaidBossModifier();
   const session: Session = {
     id: nextFightId(),
     bossId: boss.id,
@@ -142,6 +155,8 @@ export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResul
     test: options.test !== undefined,
     cancelled: false,
     power: rollRaidBossPower(),
+    modifier,
+    smallSquad: false,
     ...(options.onCancelled ? { onCancelled: options.onCancelled } : {}),
     ...(options.onFought ? { onFought: options.onFought } : {}),
     ...(options.summoner ? { summoner: options.summoner } : {}),
@@ -155,10 +170,22 @@ export const startRaidBoss = (options: StartRaidBossOptions): StartRaidBossResul
     joinMs: RAID_BOSS_CONFIG.JOIN_WINDOW_MS,
     fightMs: RAID_BOSS_CONFIG.FIGHT_MS,
     lang,
+    ...(modifier !== 'none' ? { modifier } : {}),
   });
-  console.log(`[raid-boss] ${boss.name}: окно вступления открыто (${options.source.kind})`);
+  const mod = getRaidBossModifier(modifier);
+  const modifierLabel = modifier !== 'none' ? `${mod.title[lang]}: ${mod.shortEffect[lang]}` : null;
+  console.log(
+    `[raid-boss] ${boss.name}: окно вступления открыто (${options.source.kind}${modifier !== 'none' ? `, ${modifier}` : ''})`,
+  );
   void sayQuietly(
-    messages().raidBoss.appeared(options.source.kind, options.source.by, boss.name, RAID_BOSS_CONFIG.JOIN_WINDOW_MS / 1000, config.prefix),
+    messages().raidBoss.appeared(
+      options.source.kind,
+      options.source.by,
+      boss.name,
+      RAID_BOSS_CONFIG.JOIN_WINDOW_MS / 1000,
+      config.prefix,
+      modifierLabel,
+    ),
     session,
   );
   if (options.test) scheduleTestFighters(session, options.test.fighters);
@@ -287,13 +314,24 @@ const closeWindow = async (session: Session): Promise<void> => {
     session.participants.map((p) => ({ id: p.twitchId, heroId: p.heroId })),
     Math.random,
     session.power,
+    session.modifier,
   );
   session.fightStartedAt = Date.now();
   session.maxHp = fight.maxHp;
   session.bossHp = fight.maxHp;
+  session.smallSquad = isSmallSquadCount(count);
   // Таймер на экране всегда полный: по укороченному времени зрители поняли бы исход заранее
-  emitEvent('raid-boss:fight', { id: session.id, maxHp: fight.maxHp, fightMs: RAID_BOSS_CONFIG.FIGHT_MS, count });
-  console.log(`[raid-boss] ${session.bossName}: ${count} бойцов, HP ${fight.maxHp}, ${fight.won ? 'победа' : 'поражение'}`);
+  emitEvent('raid-boss:fight', {
+    id: session.id,
+    maxHp: fight.maxHp,
+    fightMs: RAID_BOSS_CONFIG.FIGHT_MS,
+    count,
+    ...(session.modifier !== 'none' ? { modifier: session.modifier } : {}),
+    ...(session.smallSquad ? { smallSquad: true } : {}),
+  });
+  console.log(
+    `[raid-boss] ${session.bossName}: ${count} бойцов, HP ${fight.maxHp}, ${fight.won ? 'победа' : 'поражение'}${session.smallSquad ? ' [small-squad]' : ''}${session.modifier !== 'none' ? ` [${session.modifier}]` : ''}`,
+  );
 
   await playHits(session, fight);
   if (!session.cancelled) await wait(Math.max(0, fight.durationMs - lastBatchStart(fight)));
@@ -392,9 +430,9 @@ const settle = async (session: Session, fight: RaidBossFight): Promise<void> => 
   try {
     const { participants } = session;
     const count = participants.length;
-    const rewards = raidBossRewards(fight.stats, fight.won, fight.lastHit);
+    const rewards = raidBossRewards(fight.stats, fight.won, fight.lastHit, session.modifier);
     const gains = raidBossGains(fight);
-    const pot = raidBossPot(count);
+    const pot = raidBossPot(count, session.modifier);
 
     const levelUps: { participant: Participant; hero: { from: number; to: number } | null; user: { from: number; to: number; xp: number } | null }[] = [];
     // Ачивки: снимок счётчиков до выплаты и сверка после. Показываются в конце, не больше двух самых редких

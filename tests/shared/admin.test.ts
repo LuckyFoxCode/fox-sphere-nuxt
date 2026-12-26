@@ -136,11 +136,16 @@ describe('запрос рейд-босса', () => {
     }
   });
 
-  it('настройки: только булевы и хотя бы одна', () => {
+  it('настройки: только булевы, валидный модификатор и хотя бы одно поле', () => {
     expect(parseRaidBossRequest({ action: 'settings', auto: true })).toEqual({ action: 'settings', auto: true });
     expect(parseRaidBossRequest({ action: 'settings', timer: false })).toEqual({ action: 'settings', timer: false });
+    expect(parseRaidBossRequest({ action: 'settings', modifier: 'festive' })).toEqual({
+      action: 'settings',
+      modifier: 'festive',
+    });
     expect(parseRaidBossRequest({ action: 'settings' })).toBeNull();
     expect(parseRaidBossRequest({ action: 'settings', auto: 'yes' })).toBeNull();
+    expect(parseRaidBossRequest({ action: 'settings', modifier: 'mega-cheat' })).toBeNull();
   });
 
   it('награда: create и remove', () => {

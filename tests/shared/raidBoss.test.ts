@@ -2,13 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { HEROES } from '../../shared/heroes';
 import {
   RAID_BOSS_CONFIG,
+  RAID_BOSS_MODIFIERS,
+  RAID_BOSS_SMALL_SQUAD_BUFF,
   batchRaidBossHits,
   fighterDps,
+  getRaidBossModifier,
+  isRaidBossModifierId,
+  isSmallSquadCount,
   pickRaidBoss,
   pickRaidBossLevelUps,
   raidBossLoad,
   raidBossPhase,
   raidBossMaxHp,
+  resolveRaidBossEffects,
   rollRaidBossPower,
   raidBossPot,
   raidBossGains,
@@ -49,7 +55,7 @@ describe('HP босса', () => {
 
   it('нагрузка падает к полу: одиночка проигрывает, огромный рейд не влетает за секунды', () => {
     expect(raidBossLoad(1)).toBeGreaterThan(1);
-    expect(raidBossLoad(2)).toBeCloseTo(RAID_BOSS_CONFIG.HP_FLOOR + 0.5, 5);
+    expect(raidBossLoad(2)).toBeCloseTo(RAID_BOSS_CONFIG.HP_FLOOR + RAID_BOSS_CONFIG.HP_SQUAD / 2, 5);
     expect(raidBossLoad(300)).toBeCloseTo(RAID_BOSS_CONFIG.HP_FLOOR, 1);
     expect(raidBossLoad(0)).toBe(raidBossLoad(1));
   });
@@ -130,12 +136,12 @@ describe('баланс: хватит ли отряда', () => {
     expect(winRate(1)).toBe(0);
   });
 
-  it('двое почти всегда проигрывают, трое на грани, четверо чаще побеждают, от пяти уверенно', () => {
-    expect(winRate(2, 200)).toBeLessThan(0.1);
-    expect(winRate(3, 200)).toBeGreaterThan(0.3);
-    expect(winRate(3, 200)).toBeLessThan(0.75);
-    expect(winRate(4, 200)).toBeGreaterThan(0.7);
-    expect(winRate(4, 200)).toBeLessThan(1);
+  it('двое с баффом малого отряда чаще побеждают (~50–75%), трое-четверо уверенно, большой отряд всегда', () => {
+    const duo = winRate(2, 200);
+    expect(duo).toBeGreaterThan(0.45);
+    expect(duo).toBeLessThan(0.8);
+    expect(winRate(3, 200)).toBeGreaterThan(0.8);
+    expect(winRate(4, 200)).toBeGreaterThan(0.8);
     expect(winRate(6, 200)).toBeGreaterThan(0.95);
     expect(winRate(10, 200)).toBe(1);
   });
@@ -323,5 +329,59 @@ describe('pickRaidBossLevelUps', () => {
     expect(pickRaidBossLevelUps(entries, 2, 'u3').map((e) => e.userId)).toEqual(['u3', 'u2']);
     expect(pickRaidBossLevelUps(entries, 2, null).map((e) => e.userId)).toEqual(['u2', 'u4']);
     expect(pickRaidBossLevelUps(entries, 0, 'u3')).toEqual([]);
+  });
+});
+
+describe('модификаторы рейд-босса и малый отряд', () => {
+  it('проверяет id модификаторов и возвращает обычный по умолчанию', () => {
+    for (const mod of RAID_BOSS_MODIFIERS) {
+      expect(isRaidBossModifierId(mod.id)).toBe(true);
+      expect(getRaidBossModifier(mod.id).id).toBe(mod.id);
+    }
+    expect(isRaidBossModifierId('unknown')).toBe(false);
+    expect(isRaidBossModifierId(123)).toBe(false);
+    expect(getRaidBossModifier('unknown').id).toBe('none');
+    expect(getRaidBossModifier(null).id).toBe('none');
+  });
+
+  it('авто-бафф малого отряда действует только при 2–3 бойцах и складывается с ручным модификатором', () => {
+    expect(isSmallSquadCount(1)).toBe(false);
+    expect(isSmallSquadCount(2)).toBe(true);
+    expect(isSmallSquadCount(3)).toBe(true);
+    expect(isSmallSquadCount(4)).toBe(false);
+
+    const duoFestive = resolveRaidBossEffects(2, 'festive');
+    expect(duoFestive.smallSquad).toBe(true);
+    expect(duoFestive.attack).toBeCloseTo(RAID_BOSS_SMALL_SQUAD_BUFF.attack * 1.1, 5);
+    expect(duoFestive.pot).toBe(1.3);
+
+    const largeNone = resolveRaidBossEffects(6, 'none');
+    expect(largeNone.smallSquad).toBe(false);
+    expect(largeNone.attack).toBe(1);
+    expect(largeNone.speed).toBe(1);
+    expect(largeNone.critChance).toBe(RAID_BOSS_CONFIG.CRIT_CHANCE);
+    expect(largeNone.bossHp).toBe(1);
+    expect(largeNone.pot).toBe(1);
+  });
+
+  it('модификаторы реально меняют HP, банк, число ударов и криты', () => {
+    const fighters = squad(5);
+    expect(raidBossMaxHp(fighters, 1, 'bounty')).toBeGreaterThan(raidBossMaxHp(fighters, 1, 'none'));
+    expect(raidBossPot(5, 'bounty')).toBeGreaterThan(raidBossPot(5, 'festive'));
+    expect(raidBossPot(5, 'festive')).toBeGreaterThan(raidBossPot(5, 'none'));
+
+    const stats = [{ hits: 10, damage: 100, crits: 1 }];
+    expect(raidBossRewards(stats, true, 0, 'festive')[0]!.coins).toBeGreaterThan(
+      raidBossRewards(stats, true, 0, 'none')[0]!.coins,
+    );
+
+    const normal = simulateRaidBoss(squad(2), seeded(42), 1.5, 'none');
+    const haste = simulateRaidBoss(squad(2), seeded(42), 1.5, 'haste');
+    expect(haste.hits.length).toBeGreaterThan(normal.hits.length);
+
+    const critStorm = simulateRaidBoss(squad(2), seeded(42), 1.5, 'crit-storm');
+    const normalCrits = normal.hits.filter((h) => h.crit).length;
+    const stormCrits = critStorm.hits.filter((h) => h.crit).length;
+    expect(stormCrits).toBeGreaterThan(normalCrits);
   });
 });

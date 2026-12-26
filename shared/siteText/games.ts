@@ -3,7 +3,7 @@
 // для него только башня и общие подписи; английский и украинский собраны полностью.
 import type { SiteLocale } from '../siteLocale';
 
-export type GameId = 'heroes' | 'duel' | 'roulette' | 'fish' | 'lottery' | 'boost' | 'pivo' | 'economy' | 'achievements';
+export type GameId = 'heroes' | 'duel' | 'raidBoss' | 'roulette' | 'fish' | 'lottery' | 'boost' | 'pivo' | 'economy' | 'achievements';
 
 export type GameText = { title: string; summary: string; rules: string[]; tableTitle?: string; tableHead?: [string, string] };
 
@@ -187,6 +187,19 @@ export const GAME_TEXT: Record<'en' | 'uk', TranslatedGames> = {
           'The title on the profile card comes from the rarest duel achievement ({titles} categories with titles).',
         ],
       },
+      raidBoss: {
+        title: 'Raid boss',
+        summary: 'A shared boss on the overlay: viewers form a squad and fight together for a shared coin pot.',
+        rules: [
+          'When a boss arrives (from a raid, stream timer, {points}-point reward, or manually), viewers have {joinSec} s to type {prefix}boss and join.',
+          'At least {minFighters} fighters are needed or the boss leaves (channel points are refunded). The fight lasts {fightSec} s and all heroes fight with their base level-1 stats.',
+          'Auto-buff “{smallBuff}”: with 2–{smallMax} fighters, heroes automatically get {smallEffect} so a small squad has a fair chance to win.',
+          'The coin pot grows with the squad ({potBase} + {potPer} per fighter, base up to {potCap}). On a win {equalPct}% is split equally and the rest by damage; on a loss {defeatPct}% is split equally.',
+          'Every fighter gets account XP ({xpWin} win / {xpLoss} loss, +{lastHitXp} for the last hit) and hero XP ({heroXpWin} / {heroXpLoss}).',
+        ],
+        tableTitle: 'Fight modifiers',
+        tableHead: ['Modifier', 'Effect'],
+      },
       roulette: {
         title: 'Roulette',
         summary: 'A spin for coins with prizes and a shared bank. The main way to spend coins.',
@@ -298,6 +311,19 @@ export const GAME_TEXT: Record<'en' | 'uk', TranslatedGames> = {
           'Бої тієї самої пари глядачів ідуть у досягнення й статистику не більше {same} разів на добу. Монет це не змінює.',
           'Титул у картці профілю береться з найрідкіснішого дуельного досягнення ({titles} категорії з титулами).',
         ],
+      },
+      raidBoss: {
+        title: 'Рейд-бос',
+        summary: 'Спільний бос на оверлеї: глядачі збираються в загін і б’ють його разом за спільний банк монет.',
+        rules: [
+          'Коли бос виходить (від рейду, таймера ефіру, нагороди за {points} балів або вручну), у глядачів є {joinSec} с, щоб написати {prefix}boss і вступити в бій.',
+          'Потрібно щонайменше {minFighters} учасники, інакше бос іде (бали за нагороду повертаються). Бій триває {fightSec} с, усі герої б’ються базовими статами 1-го рівня.',
+          'Авто-баф «{smallBuff}»: якщо вийшло 2–{smallMax} бійці, герої автоматично отримують {smallEffect}, щоб малий загін мав чесний шанс перемогти.',
+          'Банк монет росте з числом учасників ({potBase} + {potPer} за бійця, база до {potCap}). За перемогу {equalPct}% ділиться порівну, решта за шкодою; за поразку — {defeatPct}% порівну.',
+          'Усі учасники отримують досвід акаунта ({xpWin} за перемогу / {xpLoss} за поразку, +{lastHitXp} за останній удар) і досвід героя ({heroXpWin} / {heroXpLoss}).',
+        ],
+        tableTitle: 'Модифікатори бою',
+        tableHead: ['Модифікатор', 'Ефект'],
       },
       roulette: {
         title: 'Рулетка',

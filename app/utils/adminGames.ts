@@ -24,6 +24,11 @@ import type { FeatureId } from '#shared/features';
 import { LOTTERY_CONFIG, LOTTERY_LIST_MIN } from '#shared/lottery';
 import { PIVO_COOLDOWN_MS, PIVO_OUTCOME_WEIGHTS, PIVO_TIER_LABELS, PIVO_TIER_THRESHOLDS } from '#shared/pivo';
 import {
+  RAID_BOSS_CONFIG,
+  RAID_BOSS_MODIFIERS,
+  RAID_BOSS_SMALL_SQUAD_BUFF,
+} from '#shared/raidBoss';
+import {
   JACKPOT_SEED,
   JACKPOT_SHARE,
   ROULETTE_PRICE,
@@ -39,7 +44,7 @@ import { FRUIT_PRICE_PER_LEVEL, fruitPrice, heroXpToNext } from '#shared/tower';
 export type AdminGameLink = { label: string; to: string; icon: string };
 
 export type AdminGame = {
-  id: 'heroes' | 'duel' | 'roulette' | 'fish' | 'lottery' | 'boost' | 'pivo' | 'economy' | 'achievements';
+  id: 'heroes' | 'duel' | 'raidBoss' | 'roulette' | 'fish' | 'lottery' | 'boost' | 'pivo' | 'economy' | 'achievements';
   title: string;
   icon: string;
   summary: string;
@@ -129,6 +134,33 @@ export const adminGames = (commandPrefix: string): AdminGame[] => {
         `Бои одной и той же пары зрителей идут в ачивки и статистику не больше ${DUEL_CONFIG.SAME_OPPONENT_DAILY} раз в сутки. Монеты это не меняет.`,
         `Титул в карточке профиля берётся из самой редкой дуэльной ачивки (${Object.keys(DUEL_TITLES).length} категории с титулами).`,
       ],
+    },
+    {
+      id: 'raidBoss',
+      title: 'Рейд-босс',
+      icon: 'i-lucide-skull',
+      feature: 'raid-boss-modifiers',
+      summary: 'Общий босс на оверлее: зрители собираются в отряд и бьют его вместе за общий банк монет.',
+      commands: ['boss'],
+      links: [consoleLink('Пульт рейд-босса'), commandsLink('boss'), viewersLink],
+      rules: [
+        `Когда босс выходит (от рейда, таймера эфира, награды за ${RAID_BOSS_CONFIG.POINTS_COST} баллов или вручную), у зрителей есть ${seconds(RAID_BOSS_CONFIG.JOIN_WINDOW_MS)} с, чтобы написать ${prefix}boss и вступить в бой.`,
+        `Нужно минимум ${RAID_BOSS_CONFIG.MIN_PARTICIPANTS} участника, иначе босс уходит (баллы за награду возвращаются). Бой идёт ${seconds(RAID_BOSS_CONFIG.FIGHT_MS)} с, все герои дерутся базовыми статами 1-го уровня.`,
+        `Авто-бафф «${RAID_BOSS_SMALL_SQUAD_BUFF.title.ru}»: если вышло 2–${RAID_BOSS_CONFIG.SMALL_SQUAD} бойца, герои автоматически получают ${RAID_BOSS_SMALL_SQUAD_BUFF.shortEffect.ru}, чтобы малым отрядом был честный шанс победить.`,
+        `Банк монет растёт с числом участников (${RAID_BOSS_CONFIG.POT_BASE} + ${RAID_BOSS_CONFIG.POT_PER_PLAYER} за бойца, база до ${RAID_BOSS_CONFIG.POT_CAP}). При победе ${Math.round(RAID_BOSS_CONFIG.EQUAL_SHARE * 100)}% делится поровну, остальное по урону; при поражении — ${Math.round(RAID_BOSS_CONFIG.DEFEAT_SHARE * 100)}% поровну.`,
+        `Все участники получают опыт аккаунта (${RAID_BOSS_CONFIG.VIEWER_XP_WIN} за победу / ${RAID_BOSS_CONFIG.VIEWER_XP_LOSS} за поражение, +${RAID_BOSS_CONFIG.LAST_HIT_XP} за последний удар) и опыт героя (${RAID_BOSS_CONFIG.HERO_XP_WIN} / ${RAID_BOSS_CONFIG.HERO_XP_LOSS}).`,
+      ],
+      table: {
+        title: 'Модификаторы боя',
+        head: ['Модификатор', 'Эффект'],
+        rows: [
+          [RAID_BOSS_SMALL_SQUAD_BUFF.title.ru, RAID_BOSS_SMALL_SQUAD_BUFF.description.ru],
+          ...RAID_BOSS_MODIFIERS.filter((mod) => mod.id !== 'none').map<[string, string]>((mod) => [
+            mod.title.ru,
+            mod.description.ru,
+          ]),
+        ],
+      },
     },
     {
       id: 'roulette',

@@ -28,6 +28,7 @@ import { getStreamCounter } from './stream/streamCounter';
 import { getActiveXpBoost } from './economy/xpBoost';
 import { awardBonusXp } from './economy/viewers';
 import { configureRaidBoss, getRaidBossState, startRaidBoss } from './games/raidBoss';
+import { getRaidBossSettings } from './games/raidBossSettings';
 import { createAlertHandlers } from './live/alerts';
 import { registerChatHandlers } from './live/chat';
 import { createXpHelpers } from './live/xp';
@@ -171,6 +172,9 @@ if (!config.enabled) {
   };
 
   configureRaidBoss({ say });
+  void getRaidBossSettings().catch((error: unknown) => {
+    console.error('[raid-boss] не удалось загрузить настройки:', error);
+  });
 
   const registry = createRegistry({
     prefix: config.prefix,

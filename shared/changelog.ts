@@ -19,6 +19,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.35.0',
+    date: '2026-12-26',
+    title: {
+      ru: 'Рейд-босс: баланс малого отряда и модификаторы боя',
+      en: 'Raid boss: small squad balance & fight modifiers',
+      uk: 'Рейд-бос: баланс малого загону та модифікатори бою',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Для рейд-босса появился авто-бафф «Малый отряд»: когда в бой выходят 2–3 героя, они автоматически получают +15% к урону, чтобы малым составом был честный шанс победить.',
+          en: 'Added the automatic “Small Squad” buff for raid boss fights: squads of 2–3 heroes automatically get +15% damage for a fair shot at victory.',
+          uk: 'Для рейд-боса з’явився авто-баф «Малий загін»: коли в бій виходять 2–3 герої, вони автоматично отримують +15% до шкоди, щоб малий склад мав чесний шанс перемогти.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлены особые модификаторы рейд-босса (Праздничный, Крит-шторм, Спешка, Щедрый трофей) с отображением на оверлее и в чате, а также карточка правил рейд-босса на странице /games.',
+          en: 'Added raid boss fight modifiers (Festive, Crit Storm, Haste, Rich Bounty) shown on the overlay and in chat, plus a Raid boss rules card on /games.',
+          uk: 'Додано особливі модифікатори рейд-боса (Святковий, Крит-шторм, Поспіх, Щедра здобич) із показом на оверлеї та в чаті, а також картку правил рейд-боса на сторінці /games.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.34.0',
     date: '2026-12-25',
     title: {

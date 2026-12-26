@@ -49,8 +49,8 @@ export const en: BotMessages = {
       `💀 @${name}: ${hero} lost to ${enemy} on floor ${floor}. +${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}. Attempts left: ${left}`,
   },
   raidBoss: {
-    appeared: (kind, by, boss, seconds, prefix) =>
-      `⚔️ ${kind === 'raid' && by ? `A boss came along with the raid from @${by}:` : kind === 'points' && by ? `@${by} summons a boss:` : 'A boss has arrived:'} ${boss}! Type ${prefix}boss to join the fight: ${seconds}s`,
+    appeared: (kind, by, boss, seconds, prefix, modifier) =>
+      `⚔️ ${kind === 'raid' && by ? `A boss came along with the raid from @${by}:` : kind === 'points' && by ? `@${by} summons a boss:` : 'A boss has arrived:'} ${boss}${modifier ? ` [${modifier}]` : ''}! Type ${prefix}boss to join the fight: ${seconds}s`,
     cancelled: (boss) => `💨 ${boss} waited for nobody and left. At least two fighters are needed`,
     won: (boss, count, pot, lastHit, top, topDamage) =>
       `🏆 ${boss} is down! Fighters: ${count}, pot ${pot} coins${lastHit ? `. Last hit: @${lastHit}` : ''}${top ? `. Most damage: @${top} (${topDamage})` : ''}`,

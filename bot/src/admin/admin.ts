@@ -126,6 +126,7 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
           timerStatus: raidBossTimer,
           rewardId: raidBoss.rewardId,
           rewardCost: RAID_BOSS_CONFIG.POINTS_COST,
+          modifier: raidBoss.modifier,
         },
         lottery: {
           running,
@@ -259,8 +260,10 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
 
     setRaidBoss: async (request) => {
       if (request.action === 'start' || request.action === 'test') {
+        const settings = await getRaidBossSettings();
         const result = startRaidBoss({
           source: { kind: 'admin', by: null },
+          modifier: settings.modifier,
           ...(request.action === 'test' ? { test: { fighters: request.fighters } } : {}),
         });
         if (result.status === 'busy') throw new AdminError(409, 'босс уже на арене');
@@ -276,8 +279,11 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
         await saveRaidBossSettings({
           ...(request.auto === undefined ? {} : { auto: request.auto }),
           ...(request.timer === undefined ? {} : { timer: request.timer }),
+          ...(request.modifier === undefined ? {} : { modifier: request.modifier }),
         });
-        console.log(`[admin] настройки рейд-босса: ${JSON.stringify({ auto: request.auto, timer: request.timer })}`);
+        console.log(
+          `[admin] настройки рейд-босса: ${JSON.stringify({ auto: request.auto, timer: request.timer, modifier: request.modifier })}`,
+        );
         // Тумблер «раз за стрим»: сразу узнать, идёт ли эфир, и показать отсчёт
         if (request.timer !== undefined) await refreshRaidBossTimer();
         return;

@@ -37,8 +37,15 @@ export type TowerMessages = {
 };
 
 export type RaidBossMessages = {
-  // Босс вышел: `by` - ник рейдера или того, кто вызвал за баллы (иначе null)
-  appeared: (kind: 'raid' | 'admin' | 'points' | 'timer', by: string | null, boss: string, seconds: number, prefix: string) => string;
+  // Босс вышел: `by` - ник рейдера или того, кто вызвал за баллы (иначе null), `modifier` - подпись активного модификатора
+  appeared: (
+    kind: 'raid' | 'admin' | 'points' | 'timer',
+    by: string | null,
+    boss: string,
+    seconds: number,
+    prefix: string,
+    modifier?: string | null,
+  ) => string;
   cancelled: (boss: string) => string;
   won: (boss: string, count: number, pot: number, lastHit: string | null, top: string | null, topDamage: number) => string;
   lost: (boss: string, count: number, coinsEach: number) => string;
