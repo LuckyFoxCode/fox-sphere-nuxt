@@ -11,14 +11,22 @@ export interface SceneCameraHole {
   radius?: number;
 }
 
-/** Inline SVG mask style that cuts a rounded transparent window out of a 1920×1080 layer (OBS webcam slot). */
+/** Inline SVG alpha-mask style that cuts a truly transparent rounded window out of a 1920×1080 layer (OBS webcam slot). */
 export const buildCameraHoleMask = (hole?: SceneCameraHole): Record<string, string> | undefined => {
   if (!hole) return undefined;
-  const radius = hole.radius ?? 16;
+  const { x, y, width, height } = hole;
+  const r = Math.min(hole.radius ?? 16, width / 2, height / 2);
+  // CSS mask-image defaults to alpha mode (not luminance): a black rect stays opaque!
+  // Using an evenodd path leaves the inner rounded rectangle genuinely empty (alpha = 0).
+  const path =
+    `M0 0H1920V1080H0Z` +
+    `M${x + r} ${y}H${x + width - r}A${r} ${r} 0 0 1 ${x + width} ${y + r}` +
+    `V${y + height - r}A${r} ${r} 0 0 1 ${x + width - r} ${y + height}` +
+    `H${x + r}A${r} ${r} 0 0 1 ${x} ${y + height - r}` +
+    `V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">` +
-    `<rect width="1920" height="1080" fill="white"/>` +
-    `<rect x="${hole.x}" y="${hole.y}" width="${hole.width}" height="${hole.height}" rx="${radius}" ry="${radius}" fill="black"/>` +
+    `<path d="${path}" fill="white" fill-rule="evenodd"/>` +
     `</svg>`;
   const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   return {
