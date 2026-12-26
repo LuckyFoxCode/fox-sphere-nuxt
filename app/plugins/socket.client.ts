@@ -58,6 +58,9 @@ export default defineNuxtPlugin(() => {
   socket.on('leaderboard:show', useLeaderboardStore().onShow);
   socket.on('shop:show', useShopStore().onShow);
   socket.on('tower:fight', useTowerStore().onFight);
+  const invite = useInviteStore();
+  socket.on('connect', () => invite.sync(socket));
+  socket.on('invite:state', invite.onUpdate);
   const raidBossCountdown = useRaidBossCountdownStore();
   socket.on('connect', () => raidBossCountdown.sync(socket));
   socket.on('raid-boss:countdown', raidBossCountdown.onUpdate);

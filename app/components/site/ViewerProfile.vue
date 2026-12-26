@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Профиль зрителя для сайта: шапка с уровнем, главные числа и вкладки (ачивки, герои, стрики). Только то, что
 // отдаёт публичный API; историю монет показывает лишь «Мой профиль». Общий для /u/<ник> и /me.
+import { isTowerConqueror, TOWER_CONQUEROR_TITLE } from '#shared/tower';
 import type { PublicViewerProfile } from '#shared/viewerSite';
 import type { AdminCoinRecord } from '#shared/viewers';
 import { getLevelRange } from '#shared/xp';
@@ -62,7 +63,12 @@ const tab = computed({
           <ViewerAvatar :src="profile.avatar" :name="profile.viewer.username" :alt="fill(t.profile.avatarAlt, { name: profile.viewer.username })" />
           <div class="min-w-0">
             <component :is="headingTag" class="truncate text-3xl font-semibold text-highlighted">{{ profile.viewer.username }}</component>
-            <AdminViewerBadges class="mt-1" :viewer="profile.viewer" />
+            <div class="mt-1 flex flex-wrap items-center gap-1.5">
+              <AdminViewerBadges :viewer="profile.viewer" />
+              <UBadge v-if="isTowerConqueror(profile.counters.towerFloor)" color="warning" variant="subtle">
+                👑 {{ TOWER_CONQUEROR_TITLE }}
+              </UBadge>
+            </div>
           </div>
         </div>
         <div class="min-w-0 flex-1 lg:ml-auto lg:w-96 lg:flex-none">

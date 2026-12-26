@@ -6,6 +6,7 @@ export const resetDb = async (): Promise<void> => {
   await prisma.xpHistory.deleteMany();
   await prisma.watchStreak.deleteMany();
   await prisma.duelLog.deleteMany();
+  await prisma.towerHelpLog.deleteMany();
   await prisma.viewerHero.deleteMany();
   await prisma.viewer.deleteMany();
   await prisma.channelFollower.deleteMany();

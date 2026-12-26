@@ -132,6 +132,22 @@ export const phraseSections = (PREFIX: string): PhraseSection[] => {
       ],
     },
     {
+      title: 'Башня героев',
+      category: 'tower',
+      description: 'Бои в Башне героев (!tower): 100 этажей (2 акта), конвертация XP на Lv 50 и анонс 100-го этажа.',
+      rows: [
+        ['В очереди', (t) => t.tower.queued(NAME, 2)],
+        ['Уже в очереди', (t) => t.tower.alreadyQueued(NAME)],
+        ['Попытки кончились', (t) => t.tower.noAttempts(NAME, 7)],
+        ['Башня пройдена', (t) => t.tower.complete(NAME)],
+        ['Победа (обычная)', (t) => t.tower.won(NAME, 'Valkyrie', 48, 'Seer', 404, 154, 15, 6)],
+        ['Победа на Lv 50 (XP аккаунта)', (t) => t.tower.won(NAME, 'Necromancer', 100, 'Nightmare Devil Leader', 2000, 0, null, 5, 278)],
+        ['Поражение (обычное)', (t) => t.tower.lost(NAME, 'Valkyrie', 50, 'Elite Pirate Zombie', 53, null, 4)],
+        ['Поражение на Lv 50 (XP аккаунта)', (t) => t.tower.lost(NAME, 'Necromancer', 100, 'Nightmare Devil Leader', 0, null, 3, 26)],
+        ['Покорение 100-го этажа (анонс)', (t) => t.tower.conquered(NAME, 'Necromancer', 2000, 278)],
+      ],
+    },
+    {
       title: 'Буст XP',
       category: 'boost',
       description: 'Временное умножение XP за сообщения командой !xpboost. Только стример и модераторы.',

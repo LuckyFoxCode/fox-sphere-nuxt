@@ -7,11 +7,13 @@ import { getBossById } from '#shared/bosses';
 import { fightDurationMs, INTRO_MS, TOWER_CONFIG, TURN_MS } from '#shared/tower';
 import { computeCanvasBackingSize } from '~/utils/overlayScale';
 
-export const ARENA_WIDTH = 520;
-export const ARENA_HEIGHT = 182;
+export const ARENA_WIDTH = 560;
+export const ARENA_HEIGHT = 150;
 const GROUND_Y = ARENA_HEIGHT - 6;
-const HERO_X = 120;
-const ENEMY_X = ARENA_WIDTH - 120;
+const HERO_X = 128;
+const PARTY_HOST_X = 186;
+const PARTY_HELPER_X = 76;
+const ENEMY_X = ARENA_WIDTH - 115;
 // Босс нарисован крупнее героя: масштаб меньше, чтобы голова не упиралась в полоску здоровья
 const SCALE = { heroes: 0.3, bosses: 0.25 } as const;
 // Отступ от стоп до низа клетки листа (в пикселях листа), измерен по альфа-каналу
@@ -40,7 +42,7 @@ const textureKey = (folder: string, id: string, anim: CombatAnim): string => `${
 export class TowerScene extends Phaser.Scene {
   private sides: Side[] = [];
   private timers: Phaser.Time.TimerEvent[] = [];
-  private floaters: Phaser.GameObjects.Text[] = [];
+  private floaters: Phaser.GameObjects.GameObject[] = [];
   private renderScale: number;
 
   constructor(
@@ -187,7 +189,7 @@ export class TowerScene extends Phaser.Scene {
     for (const timer of this.timers) timer.remove();
     this.timers = [];
     this.tweens.killAll();
-    for (const text of this.floaters) text.destroy();
+    for (const item of this.floaters) item.destroy();
     this.floaters = [];
     for (const side of this.sides) side.sprite.destroy();
     this.sides = [];
@@ -196,27 +198,64 @@ export class TowerScene extends Phaser.Scene {
   async play(fight: TowerFightPayload, hooks: TowerHooks): Promise<void> {
     this.clear();
     const hero = getHeroById(fight.heroId);
+    const heroSkin = fight.heroSkin || hero.id;
+    const helperDef = fight.helper ? getHeroById(fight.helper.heroId) : null;
     const enemyFolder = fight.enemy.kind === 'boss' ? 'bosses' : 'heroes';
-    const enemyDef = enemyFolder === 'bosses' ? getBossById(fight.enemy.spriteId) : getHeroById(fight.enemy.spriteId);
+    const enemyBaseId = enemyFolder === 'heroes' ? (fight.enemy.spriteId.split('/')[0] ?? fight.enemy.spriteId) : fight.enemy.spriteId;
+    const enemyDef = enemyFolder === 'bosses' ? getBossById(fight.enemy.spriteId) : getHeroById(enemyBaseId);
     if (!enemyDef) {
       hooks.onEnd();
       return;
     }
 
-    await this.ensure('heroes', hero.id, hero.frameWidth, hero.frameHeight);
-    await this.ensure(enemyFolder, enemyDef.id, enemyDef.frameWidth, enemyDef.frameHeight);
+    await this.ensure('heroes', heroSkin, hero.frameWidth, hero.frameHeight);
+    if (fight.helper && helperDef) {
+      await this.ensure('heroes', fight.helper.spriteId, helperDef.frameWidth, helperDef.frameHeight);
+    }
+    await this.ensure(enemyFolder, fight.enemy.spriteId, enemyDef.frameWidth, enemyDef.frameHeight);
     // Пока грузились листы, мог прийти другой бой: тогда этот уже не нужен
     this.clear();
 
-    const heroSide = this.makeSide('heroes', hero.id, HERO_X, 'right', null);
-    const enemySide = this.makeSide(enemyFolder, enemyDef.id, ENEMY_X, 'left', fight.enemy.tint);
-    this.sides = [heroSide, enemySide];
+    const isParty = Boolean(fight.helper && helperDef);
+    const helperSide =
+      isParty && fight.helper
+        ? this.makeSide('heroes', fight.helper.spriteId, PARTY_HELPER_X, 'right', fight.helper.tint)
+        : null;
+    const heroSide = this.makeSide('heroes', heroSkin, isParty ? PARTY_HOST_X : HERO_X, 'right', null);
+    const enemySide = this.makeSide(enemyFolder, fight.enemy.spriteId, ENEMY_X, 'left', fight.enemy.tint);
+    if (helperSide) {
+      helperSide.sprite.setDepth(1);
+      heroSide.sprite.setDepth(2);
+      enemySide.sprite.setDepth(2);
+      this.sides = [helperSide, heroSide, enemySide];
+    } else {
+      this.sides = [heroSide, enemySide];
+    }
 
+    let heroDead = false;
+    let helperDead = !helperSide;
     const lastIndex = fight.turns.length - 1;
+
+    const hitTarget = (target: Side, damage: number, byHero: boolean, diedNow: boolean, proc?: TowerFightPayload['turns'][number]['proc']) => {
+      this.floatDamage(target, damage, byHero, diedNow, proc);
+      if (diedNow) {
+        this.anim(target, 'dying');
+      } else {
+        this.anim(target, 'hurt', 'idle');
+        this.tweens.add({
+          targets: target.sprite,
+          x: target.baseX + (byHero ? 1 : -1) * 10,
+          duration: 40,
+          yoyo: true,
+          repeat: 1,
+        });
+      }
+    };
+
     fight.turns.forEach((turn, index) => {
-      const attacker = turn.by === 'hero' ? heroSide : enemySide;
-      const defender = turn.by === 'hero' ? enemySide : heroSide;
-      const dir = turn.by === 'hero' ? 1 : -1;
+      const attacker =
+        turn.by === 'hero' ? heroSide : turn.by === 'helper' && helperSide ? helperSide : enemySide;
+      const dir = turn.by === 'enemy' ? -1 : 1;
       const start = INTRO_MS + index * TURN_MS;
       const lethal = index === lastIndex;
 
@@ -234,27 +273,51 @@ export class TowerScene extends Phaser.Scene {
 
       this.later(start + HIT_AT_MS, () => {
         hooks.onTurn(turn);
-        this.floatDamage(defender, turn.damage, turn.by === 'hero', lethal, turn.proc);
-        if (lethal) {
-          this.anim(defender, 'dying');
-          hooks.onResult(fight.won);
-        } else {
-          this.anim(defender, 'hurt', 'idle');
-          this.tweens.add({
-            targets: defender.sprite,
-            x: defender.baseX + dir * 10,
-            duration: 40,
-            yoyo: true,
-            repeat: 1,
-          });
+
+        if (turn.by === 'hero' || turn.by === 'helper') {
+          const enemyDied = lethal && fight.won;
+          hitTarget(enemySide, turn.damage, true, enemyDied, turn.proc);
+          if (lethal) hooks.onResult(fight.won);
+          return;
         }
+
+        if (turn.aoe && helperSide) {
+          if (!heroDead) {
+            const diedNow = turn.heroHp <= 0;
+            if (diedNow) heroDead = true;
+            hitTarget(heroSide, turn.damage, false, diedNow);
+          }
+          if (!helperDead) {
+            const diedNow = (turn.helperHp ?? 0) <= 0;
+            if (diedNow) helperDead = true;
+            hitTarget(helperSide, turn.helperDamage ?? turn.damage, false, diedNow);
+          }
+          if (lethal) hooks.onResult(fight.won);
+          return;
+        }
+
+        if (turn.target === 'helper' && helperSide) {
+          const diedNow = !helperDead && (turn.helperHp ?? 0) <= 0;
+          if (diedNow) helperDead = true;
+          hitTarget(helperSide, turn.damage, false, diedNow, turn.proc);
+        } else {
+          const diedNow = !heroDead && turn.heroHp <= 0;
+          if (diedNow) heroDead = true;
+          hitTarget(heroSide, turn.damage, false, diedNow, turn.proc);
+        }
+        if (lethal) hooks.onResult(fight.won);
       });
     });
 
-    this.later(fightDurationMs(fight.turns.length) - 400, () => {
-      this.tweens.add({ targets: [heroSide.sprite, enemySide.sprite], alpha: 0, duration: 380 });
+    const totalMs = fightDurationMs(fight.turns.length, Boolean(fight.won && fight.firstConquer));
+    this.later(totalMs - 400, () => {
+      this.tweens.add({
+        targets: this.sides.map((side) => side.sprite),
+        alpha: 0,
+        duration: 380,
+      });
     });
-    this.later(fightDurationMs(fight.turns.length), () => hooks.onEnd());
+    this.later(totalMs, () => hooks.onEnd());
   }
 }
 

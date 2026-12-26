@@ -1,6 +1,7 @@
 // !buy hero <имя> (алиас !купить), !use hero <имя> / !use skin <1|15|50|auto> (алиасы !надеть, !активировать)
 // и !shop (!магазин, !витрина). Смену героя и скина оверлей узнаёт сразу из `hero:changed`.
 import {
+  ascensionStars,
   findHeroByTerm,
   getHeroById,
   getReleasedHeroes,
@@ -10,10 +11,12 @@ import {
   type HeroAccessContext,
   type HeroReleaseOverrides,
 } from '../../../shared/heroes';
+import { formatPassiveTierLabel, getPassiveTier } from '../../../shared/passives';
 import { codeCommand } from '../../../shared/commands';
 import { config } from '../core/config';
 import { watchAchievements } from '../economy/achievements';
 import {
+  ascendHero,
   buyFruit,
   buyHero,
   equipHero,
@@ -240,6 +243,46 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
         console.log(`[hero] ${displayName}: надел ${hero.id} (${result.skin})`);
         emitEvent('hero:changed', { userId: viewer.twitchId, heroId: hero.id, skin: result.skin });
         await reply(t.equipped(displayName, hero.name));
+      }
+    },
+  });
+
+  registry.register({
+    ...codeCommand('ascend'),
+    cooldownMs: BUY_COOLDOWN_MS,
+    run: async ({ viewer, displayName, roles, reply, releaseCooldown }) => {
+      const t = messages().hero;
+      const access = accessOf(viewer.twitchId, roles);
+      const active = await getActiveHero(viewer.id, access);
+      const def = getHeroById(active.heroId);
+      const result = await ascendHero(viewer.id, active.heroId);
+
+      if (result.status === 'not-eligible') {
+        releaseCooldown();
+        await reply(t.ascendNotEligible(displayName, def.name));
+      } else if (result.status === 'need-level') {
+        releaseCooldown();
+        await reply(t.ascendNeedLevel(displayName, def.name, result.needLevel, result.currentLevel));
+      } else if (result.status === 'max-ascension') {
+        releaseCooldown();
+        await reply(t.ascendMax(displayName, def.name));
+      } else if (result.status === 'insufficient-funds') {
+        releaseCooldown();
+        await reply(
+          t.ascendNotEnough(
+            displayName,
+            def.name,
+            ascensionStars(result.nextAscension),
+            result.price,
+            result.coins,
+            result.shortfall,
+          ),
+        );
+      } else {
+        const stars = ascensionStars(result.ascension);
+        const tierLabel = formatPassiveTierLabel(getPassiveTier(def, active.level, result.ascension));
+        console.log(`[hero] ${displayName}: возвышение ${active.heroId} -> ${stars} за ${result.price}`);
+        await reply(t.ascendDone(displayName, def.name, stars, tierLabel, result.price, result.coinsAfter));
       }
     },
   });

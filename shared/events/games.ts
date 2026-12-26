@@ -2,21 +2,55 @@ import type { Lang } from '../i18n';
 import type { PassiveProcKind } from '../passives';
 import type { RaidBossModifierId } from '../raidBoss';
 import type { RoulettePrizeType } from '../roulette';
+import type { TowerTurn } from '../tower';
+
+// Общий компактный индикатор ожидания ответа на вызов (!duel и !tower party):
+// один однострочный чип Fox Glass на 60 с; null — активного ожидания нет.
+export type PendingInvitePayload = {
+  id: number;
+  kind: 'duel' | 'tower-party';
+  from: string;
+  to: string;
+  // Метка времени окончания ожидания (Date.now() + durationMs) и полная длительность в мс
+  expiresAt: number;
+  durationMs: number;
+  // Команда принятия с префиксом (например, `!accept`)
+  command: string;
+  // Номер этажа босса для пати (не задан для дуэли)
+  floor?: number;
+} | null;
 
 // Бой в башне: бот считает его целиком и присылает ходы, оверлей только проигрывает. `id` растёт
 // на каждый бой (оверлей различает повтор того же зрителя). `queued` - ники тех, кто ждёт своей очереди.
 export type TowerFightPayload = {
   id: number;
-  // Без поля - бой башни. 'duel' - два зрителя, 'bot' - зритель против копии своего героя: тот же оверлей,
-  // но без этажа и бонуса дня; `displayName` тогда подпись «ник против ника»
-  mode?: 'duel' | 'bot';
+  // Без поля - бой башни. 'duel' - два зрителя, 'bot' - зритель против копии своего героя,
+  // 'party' - кооп-пати 2v1 на босс-этаже Башни
+  mode?: 'duel' | 'bot' | 'party';
   userId: string;
   displayName: string;
   heroId: string;
+  // Ключ скина героя игрока (например, `valkyrie/lv15` или `valkyrie/lv50`); без него — базовый `heroId`
+  heroSkin?: string;
+  // Возвышение героя игрока (0 — нет, 1 — ★, 2 — ★★)
+  heroAscension?: number;
   level: number;
   floor: number;
   won: boolean;
+  // Первое покорение 100-го этажа этим зрителем — арена запускает праздничное конфетти
+  firstConquer?: boolean;
   hero: { name: string; maxHp: number };
+  // Помощник в режиме кооп-пати (2v1)
+  helper?: {
+    name: string;
+    heroId: string;
+    spriteId: string;
+    level: number;
+    ascension?: number;
+    maxHp: number;
+    tint: number | null;
+    isBot?: boolean;
+  };
   enemy: {
     kind: 'hero' | 'boss';
     spriteId: string;
@@ -24,16 +58,11 @@ export type TowerFightPayload = {
     maxHp: number;
     // Оттенок вражеского героя (0xRRGGBB) или null
     tint: number | null;
-    // Уровень соперника в дуэли; у врагов башни не задан
+    // Уровень и возвышение соперника в дуэли; у врагов башни не заданы
     level?: number;
+    ascension?: number;
   };
-  turns: {
-    by: 'hero' | 'enemy';
-    damage: number;
-    heroHp: number;
-    enemyHp: number;
-    proc?: PassiveProcKind;
-  }[];
+  turns: TowerTurn[];
   // id бонуса дня (shared/towerBonus.ts), по которому считался бой
   bonus: string;
   queued: string[];

@@ -15,6 +15,7 @@ import type {
 } from './alerts';
 import type { ShopShowPayload, LeaderboardShowPayload, ProfileShowPayload } from './cards';
 import type {
+  PendingInvitePayload,
   TowerFightPayload,
   RaidBossStartPayload,
   RaidBossJoinPayload,
@@ -70,6 +71,7 @@ export type ServerToClientEvents = {
   'hero:changed': (payload: HeroChangedPayload) => void;
   'hero:xp-gain': (payload: HeroXpGainPayload) => void;
   'tower:fight': (payload: TowerFightPayload) => void;
+  'invite:state': (payload: PendingInvitePayload) => void;
   'raid-boss:start': (payload: RaidBossStartPayload) => void;
   'raid-boss:join': (payload: RaidBossJoinPayload) => void;
   'raid-boss:fight': (payload: RaidBossFightPayload) => void;
@@ -99,10 +101,13 @@ export type ClientToServerEvents = {
   'stream:get-task': (ack: (state: TaskPayload) => void) => void;
   'stream:get-counter': (ack: (state: CounterPayload) => void) => void;
   'music:get-state': (ack: (state: MusicStatePayload) => void) => void;
+  'invite:get-state': (ack: (state: PendingInvitePayload) => void) => void;
   'dev:lottery-draw': (payload: unknown, ack?: DevAck) => void;
   'dev:lottery-participants': (payload: unknown, ack?: DevAck) => void;
   'dev:lottery-ticket': (payload: unknown, ack?: DevAck) => void;
   'dev:roulette-spin': (payload: unknown, ack?: DevAck) => void;
+  'dev:tower-fight': (payload: unknown, ack?: DevAck) => void;
+  'dev:invite': (payload: unknown, ack?: DevAck) => void;
   'dev:raid-boss': (payload: unknown, ack?: DevAck) => void;
   'dev:jackpot': (payload: unknown, ack?: DevAck) => void;
   'dev:jackpot-reset': (ack?: DevAck) => void;

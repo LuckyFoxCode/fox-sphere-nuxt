@@ -80,30 +80,47 @@ export const PASSIVE_NON_COMBAT = {
 
 export const tierIndex = (tier: PassiveTier): 0 | 1 | 2 => (tier - 1) as 0 | 1 | 2;
 
-// Ступень пассивки героя: у обычных и ролевых героев всегда I (без pay-to-win),
-// у эволюционных растёт на порогах эволюции (Lv 15 -> II, Lv 50 -> III).
-export const getPassiveTier = (hero: Pick<HeroDefinition, 'evolutions'>, level = 1): PassiveTier => {
+// Ступень пассивки героя:
+// - у эволюционных растёт на порогах эволюции (Lv 15 -> II, Lv 50 -> III);
+// - у сабских и модерских (access !== 'all') — по тем же порогам уровня (Lv 15 -> II, Lv 50 -> III);
+// - у базовых героев (access === 'all' без эволюций) растёт через Возвышение (★ -> II, ★★ -> III).
+export const getPassiveTier = (
+  hero: Pick<HeroDefinition, 'evolutions'> & Partial<Pick<HeroDefinition, 'access'>>,
+  level = 1,
+  ascension = 0,
+): PassiveTier => {
   const evolutions = hero.evolutions;
-  if (!evolutions?.length) return 1;
-  let unlocked = 0;
-  for (const evo of evolutions) {
-    if (level >= evo.minLevel) unlocked += 1;
+  if (evolutions?.length) {
+    let unlocked = 0;
+    for (const evo of evolutions) {
+      if (level >= evo.minLevel) unlocked += 1;
+    }
+    if (unlocked >= 2) return 3;
+    if (unlocked === 1) return 2;
+    return 1;
   }
-  if (unlocked >= 2) return 3;
-  if (unlocked === 1) return 2;
+  if (hero.access && hero.access !== 'all') {
+    if (level >= 50) return 3;
+    if (level >= 15) return 2;
+    return 1;
+  }
+  if (ascension >= 2) return 3;
+  if (ascension >= 1) return 2;
   return 1;
 };
 
-export const getHeroPassiveTier = (heroId: string, level = 1): PassiveTier =>
-  getPassiveTier(getHeroById(heroId), level);
+export const getHeroPassiveTier = (heroId: string, level = 1, ascension = 0): PassiveTier =>
+  getPassiveTier(getHeroById(heroId), level, ascension);
 
 // Суммарная аура танков в рейд-боссе (доля прибавки к урону, например 0.1 = +10%, максимум 0.15)
-export const calcTankRaidAura = (fighters: readonly { heroId: string; level?: number }[]): number => {
+export const calcTankRaidAura = (
+  fighters: readonly { heroId: string; level?: number; ascension?: number }[],
+): number => {
   let aura = 0;
   for (const fighter of fighters) {
     const hero = getHeroById(fighter.heroId);
     if (hero.role !== 'tank') continue;
-    const tier = getPassiveTier(hero, fighter.level ?? 1);
+    const tier = getPassiveTier(hero, fighter.level ?? 1, fighter.ascension ?? 0);
     aura += PASSIVE_COMBAT_RAID.tank.auraPerTank[tierIndex(tier)];
     if (aura >= PASSIVE_COMBAT_RAID.tank.auraCap) return PASSIVE_COMBAT_RAID.tank.auraCap;
   }
@@ -159,6 +176,10 @@ export type RolePassiveDescription = {
   combatRaid: (tier: PassiveTier, locale: SiteLocale) => string;
   /** Короткое описание внебоевого бонуса */
   nonCombat: Record<SiteLocale, string>;
+  /** Сверхкороткие подписи для компактной карточки героя */
+  short1v1: (tier: PassiveTier, locale: SiteLocale) => string;
+  shortRaid: (tier: PassiveTier, locale: SiteLocale) => string;
+  shortNonCombat: Record<SiteLocale, string>;
 };
 
 const pct = (value: number): string => `${Math.round(value * 100)}%`;
@@ -188,6 +209,23 @@ export const ROLE_PASSIVES: Record<HeroRole, RolePassiveDescription> = {
       en: '+10% coins in Tower & Raid Boss',
       uk: '+10% монет у Вежі та Рейд-босі',
     },
+    short1v1: (tier, locale) => {
+      const reflect = pct(PASSIVE_COMBAT_1V1.tank.thornsReflect[tierIndex(tier)]);
+      if (locale === 'ru') return `Шипы ${reflect}`;
+      if (locale === 'uk') return `Шипи ${reflect}`;
+      return `Thorns ${reflect}`;
+    },
+    shortRaid: (tier, locale) => {
+      const aura = pct1(PASSIVE_COMBAT_RAID.tank.auraPerTank[tierIndex(tier)]);
+      if (locale === 'ru') return `Аура +${aura} отряду`;
+      if (locale === 'uk') return `Аура +${aura} загону`;
+      return `Aura +${aura} squad`;
+    },
+    shortNonCombat: {
+      ru: '+10% монет в боях',
+      en: '+10% battle coins',
+      uk: '+10% монет у боях',
+    },
   },
   assassin: {
     name: { ru: 'Критический удар', en: 'Lethal Edge', uk: 'Критичний удар' },
@@ -208,6 +246,24 @@ export const ROLE_PASSIVES: Record<HeroRole, RolePassiveDescription> = {
       ru: '+10% монет в рулетке (кроме джекпота)',
       en: '+10% roulette coins (excl. jackpot)',
       uk: '+10% монет у рулетці (крім джекпоту)',
+    },
+    short1v1: (tier, locale) => {
+      const chance = pct(PASSIVE_COMBAT_1V1.assassin.critChance[tierIndex(tier)]);
+      const mult = PASSIVE_COMBAT_1V1.assassin.critMultiplier;
+      if (locale === 'ru') return `Крит ${chance} (×${mult})`;
+      if (locale === 'uk') return `Крит ${chance} (×${mult})`;
+      return `Crit ${chance} (×${mult})`;
+    },
+    shortRaid: (tier, locale) => {
+      const bonus = pct(PASSIVE_COMBAT_RAID.assassin.critChanceBonus[tierIndex(tier)]);
+      if (locale === 'ru') return `+${bonus} к криту`;
+      if (locale === 'uk') return `+${bonus} до криту`;
+      return `+${bonus} crit`;
+    },
+    shortNonCombat: {
+      ru: '+10% в рулетке',
+      en: '+10% roulette',
+      uk: '+10% у рулетці',
     },
   },
   fighter: {
@@ -230,6 +286,24 @@ export const ROLE_PASSIVES: Record<HeroRole, RolePassiveDescription> = {
       en: '+15% hero XP in Tower & Raid Boss',
       uk: '+15% досвіду герою у Вежі та Рейд-босі',
     },
+    short1v1: (tier, locale) => {
+      const max = pct(PASSIVE_COMBAT_1V1.fighter.maxFuryBonus[tierIndex(tier)]);
+      if (locale === 'ru') return `До +${max} урона`;
+      if (locale === 'uk') return `До +${max} шкоди`;
+      return `Up to +${max} DMG`;
+    },
+    shortRaid: (tier, locale) => {
+      const p1 = pct(PASSIVE_COMBAT_RAID.fighter.phase1Bonus[tierIndex(tier)]);
+      const p2 = pct(PASSIVE_COMBAT_RAID.fighter.phase2Bonus[tierIndex(tier)]);
+      if (locale === 'ru') return `+${p1} / +${p2} по фазам`;
+      if (locale === 'uk') return `+${p1} / +${p2} по фазах`;
+      return `+${p1} / +${p2} phases`;
+    },
+    shortNonCombat: {
+      ru: '+15% XP герою',
+      en: '+15% hero XP',
+      uk: '+15% XP герою',
+    },
   },
   mage: {
     name: { ru: 'Арканный импульс', en: 'Arcane Surge', uk: 'Арканний імпульс' },
@@ -250,6 +324,24 @@ export const ROLE_PASSIVES: Record<HeroRole, RolePassiveDescription> = {
       ru: '+15% шанс +1 XP за чат и +10% бонусного XP',
       en: '+15% chance for +1 chat XP & +10% bonus XP',
       uk: '+15% шанс +1 XP за чат і +10% бонусного XP',
+    },
+    short1v1: (tier, locale) => {
+      const pierce = pct(PASSIVE_COMBAT_1V1.mage.armorPierce[tierIndex(tier)]);
+      if (locale === 'ru') return `Пробитие ${pierce}`;
+      if (locale === 'uk') return `Пробиття ${pierce}`;
+      return `Pierce ${pierce}`;
+    },
+    shortRaid: (tier, locale) => {
+      const n = PASSIVE_COMBAT_RAID.mage.everyNthHit[tierIndex(tier)];
+      const mult = PASSIVE_COMBAT_RAID.mage.multiplier[tierIndex(tier)];
+      if (locale === 'ru') return `${n}-й удар ×${mult}`;
+      if (locale === 'uk') return `${n}-й удар ×${mult}`;
+      return `Every ${n}th ×${mult}`;
+    },
+    shortNonCombat: {
+      ru: '+XP за чат и бонусы',
+      en: '+chat & bonus XP',
+      uk: '+XP за чат і бонуси',
     },
   },
   ranger: {
@@ -272,6 +364,23 @@ export const ROLE_PASSIVES: Record<HeroRole, RolePassiveDescription> = {
       ru: '+15% монет и XP на рыбалке',
       en: '+15% coins & XP from fishing',
       uk: '+15% монет і XP на риболовлі',
+    },
+    short1v1: (tier, locale) => {
+      const chance = pct(PASSIVE_COMBAT_1V1.ranger.doubleChance[tierIndex(tier)]);
+      if (locale === 'ru') return `2-й выстрел ${chance}`;
+      if (locale === 'uk') return `2-й постріл ${chance}`;
+      return `2nd shot ${chance}`;
+    },
+    shortRaid: (tier, locale) => {
+      const chance = pct(PASSIVE_COMBAT_RAID.ranger.doubleChance[tierIndex(tier)]);
+      if (locale === 'ru') return `2-й выстрел ${chance}`;
+      if (locale === 'uk') return `2-й постріл ${chance}`;
+      return `2nd shot ${chance}`;
+    },
+    shortNonCombat: {
+      ru: '+15% на рыбалке',
+      en: '+15% fishing',
+      uk: '+15% на риболовлі',
     },
   },
 };

@@ -54,7 +54,7 @@ export const parseDuelTarget = (args: readonly string[]): DuelTarget | null => {
   return { kind: 'viewer', login: first };
 };
 
-export type Duelist = { heroId: string; level: number };
+export type Duelist = { heroId: string; level: number; ascension?: number };
 
 export type DuelFight = {
   // Исход глазами вызывающего (для боя с ботом - самого зрителя)
@@ -67,15 +67,15 @@ export type DuelFight = {
   turns: TowerTurn[];
 };
 
-const toSide = (heroId: string, level: number): BattleSide => {
+const toSide = (heroId: string, level: number, ascension = 0): BattleSide => {
   const hero = getHeroById(heroId);
-  const stats = getHeroStats(heroId, level);
+  const stats = getHeroStats(heroId, level, ascension);
   return {
     health: Math.round(stats.health),
     attack: stats.attack,
     defense: stats.defense,
     speed: stats.speed,
-    passive: { role: hero.role, tier: getPassiveTier(hero, level) },
+    passive: { role: hero.role, tier: getPassiveTier(hero, level, ascension) },
   };
 };
 
@@ -137,8 +137,8 @@ export const simulateDuel = (
   rng: () => number = Math.random,
 ): DuelFight =>
   fightSides(
-    toSide(challenger.heroId, challenger.level),
-    toSide(opponent.heroId, opponent.level),
+    toSide(challenger.heroId, challenger.level, challenger.ascension ?? 0),
+    toSide(opponent.heroId, opponent.level, opponent.ascension ?? 0),
     rng,
   );
 
@@ -155,7 +155,7 @@ export const simulateBotDuel = (
   rng: () => number = Math.random,
 ): DuelFight =>
   fightSides(
-    toSide(player.heroId, player.level),
+    toSide(player.heroId, player.level, player.ascension ?? 0),
     toSide(player.heroId, botLevel(player.heroId, streak)),
     rng,
   );

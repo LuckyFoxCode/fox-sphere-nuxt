@@ -30,10 +30,13 @@ model Viewer {
   isLuckyVip     Boolean       @default(false)
   // Зритель скрыл профиль на сайте: его нет в публичных списках и топах, страница /u/<ник> отвечает 404
   hideProfile    Boolean       @default(false)
-  // Башня: самый высокий этаж, за который уже заплатили монеты, и попытки за сегодня (`towerAttemptsDay` - дата YYYY-MM-DD)
+  // Башня: самый высокий этаж, за который уже заплатили монеты, попытки за сегодня и пати-бои (`*Day` - дата YYYY-MM-DD)
   towerBest         Int           @default(0)
   towerAttemptsUsed Int           @default(0)
   towerAttemptsDay  String        @default("")
+  towerPartyUsed    Int           @default(0)
+  towerPartyDay     String        @default("")
+  towerHelps        Int           @default(0) // победы в роли помощника на боссе (с суточным анти-абузом)
   // Дуэли (shared/duel.ts): бои с живыми зрителями и с ботом; `botFightsDay` - дата YYYY-MM-DD
   duelsPlayed       Int           @default(0)
   duelWins          Int           @default(0) // победы, засчитанные в ачивки (с лимитом на одного соперника в сутки)
@@ -74,6 +77,19 @@ model DuelLog {
   @@index([winnerId, loserId, day])
 }
 
+// Журнал помощей в кооп-пати Башни: анти-абуз (макс. 1 зачётная помощь одному хосту и до 3 в сутки)
+model TowerHelpLog {
+  id        Int      @id @default(autoincrement())
+  helperId  Int
+  hostId    Int
+  day       String // YYYY-MM-DD
+  counted   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([helperId, day])
+  @@index([helperId, hostId, day])
+}
+
 model ViewerHero {
   id        Int      @id @default(autoincrement())
   viewerId  Int
@@ -83,8 +99,12 @@ model ViewerHero {
   xp        Int      @default(0)
   // Выбранная стадия скина эволюции (1, 15, 50); null — авто (максимальный открытый)
   skinTier  Int?
+  // Возвышение базового героя на Lv 50: 0 — нет, 1 — ★ (редкий), 2 — ★★ (эпический)
+  ascension Int      @default(0)
   // Сколько этажей башни прошёл именно этот герой
-  towerFloor Int     @default(0)
+  towerFloor       Int @default(0)
+  // Последний босс-этаж, на котором этот герой проиграл в одиночку (открывает !tower party)
+  towerFailedFloor Int @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   viewer    Viewer   @relation(fields: [viewerId], references: [id], onDelete: Cascade)

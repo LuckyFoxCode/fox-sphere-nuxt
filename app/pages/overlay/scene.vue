@@ -106,6 +106,7 @@ onBeforeUnmount(() => {
     <LeaderboardWidget v-if="widgets.on('leaderboard')" />
     <ShopWidget v-if="widgets.on('shop')" />
     <TowerWidget v-if="widgets.on('tower')" />
+    <PendingInviteChip v-if="widgets.on('tower')" />
     <RaidBossWidget v-if="widgets.on('raidboss')" />
     <TipsWidget v-if="widgets.on('tips')" />
 

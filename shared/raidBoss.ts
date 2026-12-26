@@ -203,8 +203,9 @@ export type RaidBossFighter = {
   // Любой стабильный ключ зрителя (бот кладёт twitchId)
   id: string;
   heroId: string;
-  // Уровень настоящего героя зрителя: влияет только на ступень пассивки (I / II / III), не на базовые статы
+  // Уровень и возвышение настоящего героя зрителя: влияют только на ступень пассивки (I / II / III), не на базовые статы
   level?: number;
+  ascension?: number;
 };
 
 // В бою все герои первого уровня со своими базовыми статами: уровень настоящего героя в бой не идёт
@@ -294,7 +295,7 @@ export const simulateRaidBoss = (
 
   const fighterMeta = fighters.map((fighter) => {
     const def = getHeroById(fighter.heroId);
-    return { role: def.role, tier: getPassiveTier(def, fighter.level ?? 1) };
+    return { role: def.role, tier: getPassiveTier(def, fighter.level ?? 1, fighter.ascension ?? 0) };
   });
 
   const schedule: { t: number; fighter: number; attack: number }[] = [];

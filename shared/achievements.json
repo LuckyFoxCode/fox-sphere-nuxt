@@ -55,7 +55,7 @@
       "title": "Tower",
       "unit": "floors",
       "counter": "towerFloor",
-      "thresholds": [1, 5, 10, 20, 30, 45],
+      "thresholds": [1, 20, 45, 75, 100],
       "priority": 7
     },
     {
@@ -63,7 +63,7 @@
       "title": "Boss hunter",
       "unit": "bosses",
       "counter": "towerBosses",
-      "thresholds": [1, 2, 3, 5, 7, 9],
+      "thresholds": [1, 5, 9, 15, 20],
       "priority": 8
     },
     {
@@ -88,6 +88,14 @@
         { "heroes": 9, "floor": 45 }
       ],
       "priority": 10
+    },
+    {
+      "id": "tower-helps",
+      "title": "Helper",
+      "unit": "boss party assists",
+      "counter": "towerHelps",
+      "thresholds": [1, 3, 10, 25, 50],
+      "priority": 10.5
     },
     {
       "id": "duel-wins",

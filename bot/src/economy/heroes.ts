@@ -2,9 +2,14 @@
 import {
   BOT_DEFAULT_HERO_ID,
   canAccessHero,
+  canHeroAscend,
   DEFAULT_HERO_ID,
   getHeroById,
+  HERO_ASCENSION_MAX,
+  HERO_ASCENSION_MIN_LEVEL,
   isRoleGrantedHero,
+  nextAscensionCost,
+  normalizeAscension,
   parseHeroReleasesJson,
   resolveHeroSkinKey,
   type HeroAccessContext,
@@ -18,6 +23,7 @@ export type ActiveHeroState = {
   heroId: string;
   level: number;
   skinTier: number | null;
+  ascension: number;
   skin: string;
 };
 
@@ -25,6 +31,7 @@ type CachedHero = {
   heroId: string;
   level: number;
   skinTier: number | null;
+  ascension: number;
 };
 
 // viewerId -> запись активного героя в БД. Каждое сообщение зрителя спрашивает героя,
@@ -46,7 +53,12 @@ const loadRawActiveHero = async (viewerId: number, ctx?: HeroAccessContext): Pro
 
   const active = await prisma.viewerHero.findFirst({ where: { viewerId, isActive: true } });
   if (active) {
-    const entry: CachedHero = { heroId: active.heroId, level: active.level, skinTier: active.skinTier };
+    const entry: CachedHero = {
+      heroId: active.heroId,
+      level: active.level,
+      skinTier: active.skinTier,
+      ascension: active.ascension,
+    };
     activeCache.set(viewerId, entry);
     return entry;
   }
@@ -57,7 +69,12 @@ const loadRawActiveHero = async (viewerId: number, ctx?: HeroAccessContext): Pro
     create: { viewerId, heroId: initialHeroId, isActive: true },
     update: { isActive: true },
   });
-  const entry: CachedHero = { heroId: created.heroId, level: created.level, skinTier: created.skinTier };
+  const entry: CachedHero = {
+    heroId: created.heroId,
+    level: created.level,
+    skinTier: created.skinTier,
+    ascension: created.ascension,
+  };
   activeCache.set(viewerId, entry);
   return entry;
 };
@@ -74,7 +91,12 @@ export const getActiveHero = async (viewerId: number, ctx?: HeroAccessContext): 
         create: { viewerId, heroId: DEFAULT_HERO_ID, isActive: false },
         update: {},
       });
-      return toState({ heroId: fallback.heroId, level: fallback.level, skinTier: fallback.skinTier });
+      return toState({
+        heroId: fallback.heroId,
+        level: fallback.level,
+        skinTier: fallback.skinTier,
+        ascension: fallback.ascension,
+      });
     }
   }
   return toState(entry);
@@ -192,7 +214,12 @@ export const equipHero = async (
 
       await tx.viewerHero.updateMany({ where: { viewerId, isActive: true }, data: { isActive: false } });
       await tx.viewerHero.update({ where: { id: owned.id }, data: { isActive: true } });
-      const cached: CachedHero = { heroId: owned.heroId, level: owned.level, skinTier: owned.skinTier };
+      const cached: CachedHero = {
+        heroId: owned.heroId,
+        level: owned.level,
+        skinTier: owned.skinTier,
+        ascension: owned.ascension,
+      };
       return {
         result: { status: 'equipped', skin: resolveHeroSkinKey(owned.heroId, owned.level, owned.skinTier) },
         cached,
@@ -231,6 +258,65 @@ export const setHeroSkin = async (
     tier: skinTier,
     skin: resolveHeroSkinKey(heroId, row.level, skinTier),
   };
+};
+
+export type AscendHeroResult =
+  | { status: 'not-eligible' }
+  | { status: 'need-level'; needLevel: number; currentLevel: number }
+  | { status: 'max-ascension' }
+  | { status: 'insufficient-funds'; nextAscension: 1 | 2; price: number; coins: number; shortfall: number }
+  | { status: 'ascended'; ascension: 1 | 2; price: number; coinsAfter: number };
+
+// Возвышение базового героя на Lv 50: ★ за 1500 монет (редкий уровень + пассивка II), ★★ за 2000 монет (эпический + пассивка III).
+export const ascendHero = async (viewerId: number, heroId: string): Promise<AscendHeroResult> => {
+  const def = getHeroById(heroId);
+  if (!canHeroAscend(def)) return { status: 'not-eligible' };
+
+  const result = await prisma.$transaction(async (tx): Promise<AscendHeroResult> => {
+    const row = await tx.viewerHero.findUniqueOrThrow({ where: { viewerId_heroId: { viewerId, heroId } } });
+    if (row.level < HERO_ASCENSION_MIN_LEVEL) {
+      return { status: 'need-level', needLevel: HERO_ASCENSION_MIN_LEVEL, currentLevel: row.level };
+    }
+    const current = normalizeAscension(row.ascension);
+    const price = nextAscensionCost(current);
+    if (current >= HERO_ASCENSION_MAX || price === null) {
+      return { status: 'max-ascension' };
+    }
+
+    const nextAscension = (current + 1) as 1 | 2;
+    const debited = await tx.viewer.updateMany({
+      where: { id: viewerId, coins: { gte: price } },
+      data: { coins: { decrement: price } },
+    });
+    if (debited.count === 0) {
+      const viewer = await tx.viewer.findUniqueOrThrow({ where: { id: viewerId } });
+      return {
+        status: 'insufficient-funds',
+        nextAscension,
+        price,
+        coins: viewer.coins,
+        shortfall: price - viewer.coins,
+      };
+    }
+
+    await tx.coinHistory.create({
+      data: { viewerId, amount: -price, reason: 'HERO_ASCENSION', details: `Ascend: ${heroId} -> ${nextAscension}` },
+    });
+    await tx.viewerHero.update({ where: { id: row.id }, data: { ascension: nextAscension } });
+    const viewer = await tx.viewer.findUniqueOrThrow({ where: { id: viewerId } });
+    return {
+      status: 'ascended',
+      ascension: nextAscension,
+      price,
+      coinsAfter: viewer.coins,
+    };
+  });
+
+  if (result.status === 'ascended') {
+    const cached = activeCache.get(viewerId);
+    if (cached && cached.heroId === heroId) cached.ascension = result.ascension;
+  }
+  return result;
 };
 
 // Переопределения открытых героев из админки (кэш 5 с: правка в админке подхватывается почти мгновенно)

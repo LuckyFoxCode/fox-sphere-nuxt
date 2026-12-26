@@ -1,7 +1,15 @@
 // Всё, что двигает монеты у бота, на настоящей (временной) SQLite: баланс и запись в журнале должны сходиться.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../bot/src/core/db';
-import { buyFruit, buyHero, equipHero, getActiveHero, invalidateActiveHeroCache, setHeroSkin } from '../../bot/src/economy/heroes';
+import {
+  ascendHero,
+  buyFruit,
+  buyHero,
+  equipHero,
+  getActiveHero,
+  invalidateActiveHeroCache,
+  setHeroSkin,
+} from '../../bot/src/economy/heroes';
 import { exchangePointsForCoins } from '../../bot/src/economy/exchange';
 import { NotEnoughCoinsError, runSpin } from '../../bot/src/games/roulette';
 import { COIN_EXCHANGE_PACKAGES } from '../../shared/economy';
@@ -86,6 +94,56 @@ describe('buyFruit', () => {
     });
     expect((await buyFruit(viewer.id, 'assassin')).status).toBe('max-level');
     expect(await coinsOf(viewer.id)).toBe(1_000_000);
+  });
+});
+
+describe('ascendHero', () => {
+  it('недоступно эволюционным и сабским героям', async () => {
+    const viewer = await createViewer(10_000);
+    await prisma.viewerHero.create({ data: { viewerId: viewer.id, heroId: 'valkyrie', isActive: true, level: 50 } });
+    expect(await ascendHero(viewer.id, 'valkyrie')).toEqual({ status: 'not-eligible' });
+    expect(await ascendHero(viewer.id, 'fallen-king')).toEqual({ status: 'not-eligible' });
+  });
+
+  it('требует 50 уровень, проверяет баланс и возвышает ★ -> ★★ с записью HERO_ASCENSION', async () => {
+    const viewer = await createViewer(3500);
+    await prisma.viewerHero.create({ data: { viewerId: viewer.id, heroId: 'thug', isActive: true, level: 49 } });
+
+    expect(await ascendHero(viewer.id, 'thug')).toEqual({ status: 'need-level', needLevel: 50, currentLevel: 49 });
+
+    await prisma.viewerHero.update({
+      where: { viewerId_heroId: { viewerId: viewer.id, heroId: 'thug' } },
+      data: { level: 50 },
+    });
+    invalidateActiveHeroCache(viewer.id);
+
+    const first = await ascendHero(viewer.id, 'thug');
+    expect(first).toEqual({ status: 'ascended', ascension: 1, price: 1500, coinsAfter: 2000 });
+    expect((await getActiveHero(viewer.id)).ascension).toBe(1);
+
+    const second = await ascendHero(viewer.id, 'thug');
+    expect(second).toEqual({ status: 'ascended', ascension: 2, price: 2000, coinsAfter: 0 });
+    expect((await getActiveHero(viewer.id)).ascension).toBe(2);
+
+    expect(await ascendHero(viewer.id, 'thug')).toEqual({ status: 'max-ascension' });
+    expect((await history(viewer.id)).map((row) => [row.amount, row.reason])).toEqual([
+      [-1500, 'HERO_ASCENSION'],
+      [-2000, 'HERO_ASCENSION'],
+    ]);
+  });
+
+  it('при нехватке монет не меняет ступень и баланс', async () => {
+    const viewer = await createViewer(1499);
+    await prisma.viewerHero.create({ data: { viewerId: viewer.id, heroId: 'assassin', isActive: true, level: 50 } });
+    expect(await ascendHero(viewer.id, 'assassin')).toEqual({
+      status: 'insufficient-funds',
+      nextAscension: 1,
+      price: 1500,
+      coins: 1499,
+      shortfall: 1,
+    });
+    expect(await coinsOf(viewer.id)).toBe(1499);
+    expect((await prisma.viewerHero.findFirstOrThrow({ where: { viewerId: viewer.id } })).ascension).toBe(0);
   });
 });
 

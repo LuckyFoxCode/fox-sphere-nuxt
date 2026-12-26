@@ -70,6 +70,7 @@ export default defineAdminHandler(async (event): Promise<AdminViewerDetails> => 
       id: hero.heroId,
       name: HEROES.find((item) => item.id === hero.heroId)?.name ?? hero.heroId,
       level: hero.level,
+      ascension: hero.ascension,
       active: hero.isActive,
       towerFloor: hero.towerFloor,
       since: hero.createdAt.toISOString(),

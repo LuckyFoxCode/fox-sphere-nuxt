@@ -2,10 +2,11 @@
 // Правила и деньги в games/duel.ts, здесь только разбор аргументов и тексты в чат.
 import { codeCommand } from '../../../shared/commands';
 import { DUEL_CONFIG, parseDuelTarget } from '../../../shared/duel';
-import { getHeroById } from '../../../shared/heroes';
+import { formatHeroNameWithAscension, getHeroById } from '../../../shared/heroes';
 import { messages } from '../core/language';
 import { watchAchievements } from '../economy/achievements';
 import { acceptChallenge, declineChallenge, fightBot, openChallenge, peekChallenger, sayAfter, showDuelFight } from '../games/duel';
+import { acceptPartyInvite, declinePartyInvite, hasPartyInviteFor } from '../games/tower';
 import type { CommandRegistry } from './registry';
 
 export const registerDuelCommands = (registry: CommandRegistry, prefix: string): void => {
@@ -34,11 +35,18 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
           await reply(t.notEnough(displayName, DUEL_CONFIG.STAKE, outcome.have));
           return;
         }
-        const hero = getHeroById(outcome.heroId).name;
+        const hero = formatHeroNameWithAscension(getHeroById(outcome.heroId).name, outcome.ascension);
         const bot = `${getHeroById(outcome.botHeroId).name}, ур. ${outcome.botLevel}`;
         const ms = showDuelFight(
           'bot',
-          { twitchId: viewer.twitchId, name: displayName, heroId: outcome.heroId, level: outcome.level },
+          {
+            twitchId: viewer.twitchId,
+            name: displayName,
+            heroId: outcome.heroId,
+            level: outcome.level,
+            skin: outcome.heroSkin,
+            ascension: outcome.ascension,
+          },
           { name: 'Bot', heroId: outcome.botHeroId, level: outcome.botLevel },
           outcome.fight,
         );
@@ -54,9 +62,15 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
         return;
       }
 
-      const result = await openChallenge(viewer, displayName, target, async (opponentName) => {
-        await reply(t.expired(displayName, opponentName));
-      });
+      const result = await openChallenge(
+        viewer,
+        displayName,
+        target,
+        async (opponentName) => {
+          await reply(t.expired(displayName, opponentName));
+        },
+        prefix,
+      );
       if (result.status !== 'opened') releaseCooldown();
       switch (result.status) {
         case 'busy':
@@ -75,7 +89,7 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
           return reply(
             t.challenge(
               displayName,
-              result.hero,
+              formatHeroNameWithAscension(result.hero, result.ascension),
               result.level,
               result.opponent,
               DUEL_CONFIG.STAKE,
@@ -91,6 +105,15 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
     ...codeCommand('accept'),
     cooldownMs: 2000,
     run: async ({ viewer, displayName, reply, releaseCooldown }) => {
+      // Сначала проверяем приглашение в кооп-пати Башни (попытка хоста списывается только при принятии)
+      if (hasPartyInviteFor(viewer.twitchId)) {
+        const party = acceptPartyInvite(viewer.twitchId);
+        if (party.status === 'queued') {
+          if (party.position > 1) await reply(messages().tower.queued(party.host, party.position));
+          return;
+        }
+      }
+
       const t = messages().duel;
       const challenger = peekChallenger(viewer.twitchId);
       const checkOpponent = await watchAchievements({ viewerId: viewer.id, twitchId: viewer.twitchId, username: displayName });
@@ -113,10 +136,10 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
         await reply(
           t.fought(
             winner.name,
-            getHeroById(winner.heroId).name,
+            formatHeroNameWithAscension(getHeroById(winner.heroId).name, winner.ascension),
             winner.level,
             loser.name,
-            getHeroById(loser.heroId).name,
+            formatHeroNameWithAscension(getHeroById(loser.heroId).name, loser.ascension),
             loser.level,
             pot,
           ),
@@ -131,6 +154,12 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
     ...codeCommand('deny'),
     cooldownMs: 2000,
     run: async ({ viewer, displayName, reply, releaseCooldown }) => {
+      const partyDeclined = declinePartyInvite(viewer.twitchId);
+      if (partyDeclined) {
+        await reply(messages().tower.partyDeclined(partyDeclined.host, partyDeclined.helper));
+        return;
+      }
+
       const t = messages().duel;
       const declined = declineChallenge(viewer.twitchId);
       if (!declined) {

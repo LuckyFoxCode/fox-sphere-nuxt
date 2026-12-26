@@ -3,7 +3,7 @@
 // Новую подсказку достаточно дописать в `OVERLAY_TIPS`.
 import type { BossDefinition } from './bosses';
 import type { HeroDefinition } from './heroes';
-import { BOSS_FLOORS } from './tower';
+import { BOSS_FLOORS, TOWER_FLOORS } from './tower';
 
 /** Сколько карточка висит на экране (6–8 с) */
 export const TIP_SHOW_MS = 7_500;
@@ -61,7 +61,7 @@ export const OVERLAY_TIPS: readonly OverlayTip[] = [
     icon: 'tower',
     command: '!tower',
     eyebrow: 'Hero tower',
-    title: 'Climb 45 floors',
+    title: `Climb ${TOWER_FLOORS} floors`,
     subtitle: '7 runs a day, a boss every 5 floors.',
   },
   {
@@ -206,9 +206,10 @@ export type ResolvedCatalogEntry = {
   detail: string;
 };
 
-const bossFloorById = new Map<string, number>(
-  Object.entries(BOSS_FLOORS).map(([floor, bossId]) => [bossId, Number(floor)]),
-);
+const bossFloorById = new Map<string, number>();
+for (const [floor, bossId] of Object.entries(BOSS_FLOORS)) {
+  if (!bossFloorById.has(bossId)) bossFloorById.set(bossId, Number(floor));
+}
 
 export const formatHeroTip = (hero: HeroDefinition): ResolvedCatalogEntry => {
   const priceText = hero.price === 0 ? 'Starter' : `${hero.price.toLocaleString('en-US')} coins`;

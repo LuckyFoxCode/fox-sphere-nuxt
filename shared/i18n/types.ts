@@ -32,8 +32,76 @@ export type TowerMessages = {
   alreadyQueued: NameMessage;
   noAttempts: (name: string, max: number) => string;
   complete: NameMessage;
-  won: (name: string, hero: string, floor: number, enemy: string, coins: number, xp: number, levelUp: number | null, left: number) => string;
-  lost: (name: string, hero: string, floor: number, enemy: string, xp: number, levelUp: number | null, left: number) => string;
+  won: (
+    name: string,
+    hero: string,
+    floor: number,
+    enemy: string,
+    coins: number,
+    xp: number,
+    levelUp: number | null,
+    left: number,
+    accountXp?: number,
+  ) => string;
+  lost: (
+    name: string,
+    hero: string,
+    floor: number,
+    enemy: string,
+    xp: number,
+    levelUp: number | null,
+    left: number,
+    accountXp?: number,
+  ) => string;
+  conquered: (name: string, hero: string, coins: number, accountXp: number) => string;
+  // Кооп-пати на боссов (!tower party @ник / !tower party bot)
+  partyUsage: (name: string, prefix: string) => string;
+  partyNotBossFloor: (name: string, floor: number) => string;
+  partyNeedSoloFail: (name: string, floor: number, prefix: string) => string;
+  partyNoLimit: (name: string, max: number) => string;
+  partyNotFound: (name: string, target: string) => string;
+  partyCannotInvite: (name: string, target: string) => string;
+  partyBusy: NameMessage;
+  partyHelperBusy: (name: string, helper: string) => string;
+  partyBotNotEnough: (name: string, cost: number, have: number) => string;
+  partyInvited: (
+    host: string,
+    hero: string,
+    floor: number,
+    boss: string,
+    helper: string,
+    seconds: number,
+    prefix: string,
+  ) => string;
+  partyExpired: (host: string, helper: string) => string;
+  partyDeclined: (host: string, helper: string) => string;
+  partyAcceptFailed: (helper: string, host: string) => string;
+  partyWon: (
+    host: string,
+    hero: string,
+    helper: string,
+    helperHero: string,
+    floor: number,
+    boss: string,
+    coins: number,
+    xp: number,
+    levelUp: number | null,
+    left: number,
+    helperCoins: number,
+    accountXp?: number,
+  ) => string;
+  partyLost: (
+    host: string,
+    hero: string,
+    helper: string,
+    helperHero: string,
+    floor: number,
+    boss: string,
+    xp: number,
+    levelUp: number | null,
+    left: number,
+    accountXp?: number,
+  ) => string;
 };
 
 export type RaidBossMessages = {
@@ -97,6 +165,12 @@ export type HeroMessages = {
   skinNoEvolutions: (name: string, hero: string) => string;
   skinLocked: (name: string, hero: string, needLevel: number, currentLevel: number) => string;
   skinChanged: (name: string, hero: string, tier: number | null) => string;
+  // Возвышение базового героя на Lv 50 (!ascend): ★ за 1500, ★★ за 2000
+  ascendNotEligible: (name: string, hero: string) => string;
+  ascendNeedLevel: (name: string, hero: string, needLevel: number, currentLevel: number) => string;
+  ascendMax: (name: string, hero: string) => string;
+  ascendNotEnough: (name: string, hero: string, stars: string, price: number, have: number, shortfall: number) => string;
+  ascendDone: (name: string, hero: string, stars: string, passiveTier: string, price: number, coinsAfter: number) => string;
   // Витрина в чат: каждый герой с ценой (0 — бесплатный)
   shop: (name: string, items: { name: string; price: number }[], prefix: string) => string;
 };

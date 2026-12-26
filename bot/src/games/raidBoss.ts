@@ -35,7 +35,7 @@ import { collectAchievements, showAchievement } from '../economy/achievements';
 import { getActiveHero, invalidateActiveHeroCache } from '../economy/heroes';
 import { awardBonusXp } from '../economy/viewers';
 
-type Participant = { viewerId: number; twitchId: string; name: string; heroId: string; level: number; skin?: string };
+type Participant = { viewerId: number; twitchId: string; name: string; heroId: string; level: number; ascension?: number; skin?: string };
 
 type Session = {
   id: number;
@@ -252,6 +252,7 @@ export const joinRaidBoss = async (
       name: displayName,
       heroId: active.heroId,
       level: active.level,
+      ascension: active.ascension,
       skin: active.skin,
     });
     emitEvent('raid-boss:join', {
@@ -317,7 +318,12 @@ const closeWindow = async (session: Session): Promise<void> => {
     console.error('[raid-boss] подтверждение награды не удалось:', error);
   }
   const fight = simulateRaidBoss(
-    session.participants.map((p) => ({ id: p.twitchId, heroId: p.heroId, level: p.level })),
+    session.participants.map((p) => ({
+      id: p.twitchId,
+      heroId: p.heroId,
+      level: p.level,
+      ...(p.ascension ? { ascension: p.ascension } : {}),
+    })),
     Math.random,
     session.power,
     session.modifier,

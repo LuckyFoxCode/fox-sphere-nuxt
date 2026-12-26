@@ -31,6 +31,7 @@ const zero: AchievementCounters = {
   towerBosses: 0,
   heroLevel: 0,
   towerHeroes: 0,
+  towerHelps: 0,
   duelWins: 0,
   botWins: 0,
   botBestStreak: 0,

@@ -47,10 +47,67 @@ export const ru: BotMessages = {
     alreadyQueued: (name) => `@${name}, ты уже в очереди на башню`,
     noAttempts: (name, max) => `@${name}, попытки башни на сегодня кончились (${max} в день). Приходи завтра!`,
     complete: (name) => `🏆 @${name}, твой герой прошёл всю башню. Новые этажи уже в пути!`,
-    won: (name, hero, floor, enemy, coins, xp, levelUp, left) =>
-      `🗼 @${name}: ${hero} победил ${enemy} на этаже ${floor}! +${coins} монет, +${xp} опыта героя${levelUp ? `, уровень ${levelUp}!` : ''}. Попыток осталось: ${left}`,
-    lost: (name, hero, floor, enemy, xp, levelUp, left) =>
-      `💀 @${name}: ${hero} проиграл ${enemy} на этаже ${floor}. +${xp} опыта героя${levelUp ? `, уровень ${levelUp}!` : ''}. Попыток осталось: ${left}`,
+    won: (name, hero, floor, enemy, coins, xp, levelUp, left, accountXp = 0) => {
+      const xpPart =
+        xp > 0
+          ? `+${xp} опыта героя${levelUp ? `, уровень ${levelUp}!` : ''}${accountXp > 0 ? `, +${accountXp} XP` : ''}`
+          : accountXp > 0
+            ? `+${accountXp} XP`
+            : '';
+      return `🗼 @${name}: ${hero} победил ${enemy} на этаже ${floor}! +${coins} монет${xpPart ? `, ${xpPart}` : ''}. Попыток осталось: ${left}`;
+    },
+    lost: (name, hero, floor, enemy, xp, levelUp, left, accountXp = 0) => {
+      const xpPart =
+        xp > 0
+          ? `+${xp} опыта героя${levelUp ? `, уровень ${levelUp}!` : ''}${accountXp > 0 ? `, +${accountXp} XP` : ''}`
+          : accountXp > 0
+            ? `+${accountXp} XP`
+            : '';
+      return `💀 @${name}: ${hero} проиграл ${enemy} на этаже ${floor}.${xpPart ? ` ${xpPart}.` : ''} Попыток осталось: ${left}`;
+    },
+    conquered: (name, hero, coins, accountXp) =>
+      `👑 ПОКОРИТЕЛЬ БАШНИ! @${name} (${hero}) сокрушил 100-й этаж и получил ${coins} монет и +${accountXp} XP! 🏆`,
+    partyUsage: (name, prefix) => `@${name}, пиши: ${prefix}tower, ${prefix}tower party @ник или ${prefix}tower party bot`,
+    partyNotBossFloor: (name, floor) =>
+      `@${name}, пати работает только на босс-этажах (сейчас этаж ${floor})`,
+    partyNeedSoloFail: (name, floor, prefix) =>
+      `@${name}, сначала попробуй пройти босса на этаже ${floor} в одиночку (${prefix}tower) — после поражения откроется пати`,
+    partyNoLimit: (name, max) =>
+      `@${name}, лимит пати-боёв на сегодня исчерпан (${max} в день). Приходи завтра!`,
+    partyNotFound: (name, target) =>
+      `@${name}, зрителя ${target} я не знаю: он должен хоть раз написать в чат`,
+    partyCannotInvite: (name, target) => `@${name}, позвать ${target} в пати нельзя`,
+    partyBusy: (name) => `@${name}, у тебя уже есть открытое приглашение или вызов`,
+    partyHelperBusy: (name, helper) => `@${name}, ${helper} сейчас занят другим вызовом или приглашением`,
+    partyBotNotEnough: (name, cost, have) =>
+      `@${name}, наёмник стоит ${cost} монет, а у тебя ${have}`,
+    partyInvited: (host, hero, floor, boss, helper, seconds, prefix) =>
+      `🛡️ @${host} (${hero}) зовёт @${helper} в пати на босса ${boss} (этаж ${floor})! ${prefix}accept помочь, ${prefix}deny отказаться (${seconds} с)`,
+    partyExpired: (host, helper) =>
+      `⌛ @${host}, @${helper} не ответил за минуту — приглашение сгорело, попытка не потрачена`,
+    partyDeclined: (host, helper) =>
+      `🏳️ @${helper} отказался от пати с @${host}. Попытка не потрачена`,
+    partyAcceptFailed: (helper, host) =>
+      `@${helper}, бой пати с @${host} отменён: закончились попытки или этаж уже пройден`,
+    partyWon: (host, hero, helper, helperHero, floor, boss, coins, xp, levelUp, left, helperCoins, accountXp = 0) => {
+      const xpPart =
+        xp > 0
+          ? `+${xp} опыта героя${levelUp ? `, уровень ${levelUp}!` : ''}${accountXp > 0 ? `, +${accountXp} XP` : ''}`
+          : accountXp > 0
+            ? `+${accountXp} XP`
+            : '';
+      const helperPart = helperCoins > 0 ? ` · @${helper} получает +${helperCoins} монет за помощь!` : '';
+      return `🛡️ @${host} (${hero}) + ${helper} (${helperHero}) победили босса ${boss} на этаже ${floor}! +${coins} монет${xpPart ? `, ${xpPart}` : ''}. Попыток осталось: ${left}${helperPart}`;
+    },
+    partyLost: (host, hero, helper, helperHero, floor, boss, xp, levelUp, left, accountXp = 0) => {
+      const xpPart =
+        xp > 0
+          ? `+${xp} опыта героя${levelUp ? `, уровень ${levelUp}!` : ''}${accountXp > 0 ? `, +${accountXp} XP` : ''}`
+          : accountXp > 0
+            ? `+${accountXp} XP`
+            : '';
+      return `💀 @${host} (${hero}) + ${helper} (${helperHero}) уступили боссу ${boss} на этаже ${floor}.${xpPart ? ` ${xpPart}.` : ''} Попыток осталось: ${left}`;
+    },
   },
   raidBoss: {
     appeared: (kind, by, boss, seconds, prefix, modifier) =>
@@ -114,6 +171,15 @@ export const ru: BotMessages = {
       stage === null
         ? `✨ @${name}: скин ${hero} переключён на авто (максимальный открытый)`
         : `✨ @${name}: выбран скин #${stage} для ${hero}`,
+    ascendNotEligible: (name, hero) =>
+      `@${name}, возвышение доступно только 6 базовым героям — ${hero} уже усиливается сам с уровнем`,
+    ascendNeedLevel: (name, hero, needLevel, currentLevel) =>
+      `@${name}, чтобы возвысить ${hero}, нужен ${needLevel} уровень (сейчас ${currentLevel})`,
+    ascendMax: (name, hero) => `@${name}, ${hero} уже возвышен до максимума (★★)`,
+    ascendNotEnough: (name, hero, stars, price, have, shortfall) =>
+      `@${name}, возвышение ${hero} до ${stars} стоит ${price} монет, у тебя ${have}: не хватает ${shortfall}`,
+    ascendDone: (name, hero, stars, passiveTier, price, coinsAfter) =>
+      `⭐ @${name}: ${hero} возвышен до ${stars}! Статы усилены, пассивка — ступень ${passiveTier}. -${price} монет, осталось ${coinsAfter}`,
     shop: (name, items, prefix) =>
       `🛒 @${name}, герои: ${items.map((item) => `${item.name} — ${item.price === 0 ? 'бесплатно' : item.price}`).join(', ')}. Купить: ${prefix}buy hero <имя>`,
   },

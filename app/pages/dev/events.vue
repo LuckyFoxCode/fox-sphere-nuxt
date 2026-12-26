@@ -47,7 +47,9 @@ import {
   type ReactionCategoryId,
   type ReactionIntensity,
 } from '#shared/reactions';
-import { DEFAULT_HERO_ID, HEROES } from '#shared/heroes';
+import { DEFAULT_HERO_ID, getHeroById, HEROES, resolveHeroSkinKey } from '#shared/heroes';
+import { getEnemy, simulateFight } from '#shared/tower';
+import { simulatePartyFight } from '#shared/towerParty';
 import { TIMER_COLORS, type TimerColor } from '#shared/events';
 import { COIN_EXCHANGE_PACKAGES, watchStreakReward } from '#shared/economy';
 import { buildStreamState, getLevelRange, getStreamLevel } from '#shared/xp';
@@ -73,6 +75,7 @@ const tabs = [
   { id: 'reactions', label: 'Реакции' },
   { id: 'alerts', label: 'Алерты' },
   { id: 'roulette', label: 'Рулетка' },
+  { id: 'tower', label: 'Башня' },
   { id: 'raidboss', label: 'Босс' },
   { id: 'fishing', label: 'Рыбалка' },
   { id: 'pivo', label: 'Пиво' },
@@ -128,6 +131,8 @@ type DevEvent =
   | 'dev:lottery-participants'
   | 'dev:lottery-ticket'
   | 'dev:roulette-spin'
+  | 'dev:tower-fight'
+  | 'dev:invite'
   | 'dev:raid-boss'
   | 'dev:jackpot';
 
@@ -695,6 +700,7 @@ const profileHeroId = ref<string>(DEFAULT_HERO_ID);
 const profileNoHero = ref(false);
 const profileHeroLevel = ref(7);
 const profileCoins = ref(4180);
+const profileTowerConqueror = ref(false);
 const profileRoles = reactive({
   isBroadcaster: false,
   isMod: false,
@@ -731,10 +737,104 @@ const profileFromForm = (): ProfileShowPayload => {
     coins: profileCoins.value,
     heroId: profileNoHero.value ? null : profileHeroId.value,
     heroLevel: profileNoHero.value ? null : profileHeroLevel.value,
+    heroSkin: profileNoHero.value ? null : resolveHeroSkinKey(profileHeroId.value, profileHeroLevel.value),
     heroXp: profileNoHero.value ? null : 40,
+    towerConqueror: profileTowerConqueror.value,
     ...profileRoles,
   };
 };
+
+// --- Башня героев (пресеты Акта 2 и финала 100-го этажа, без записи в БД) ----------------
+let devTowerId = 1;
+const runDevTower = (heroId: string, level: number, floor: number, firstConquer = false) => {
+  const hero = getHeroById(heroId);
+  const enemy = getEnemy(floor);
+  const fight = simulateFight(heroId, level, floor);
+  send('dev:tower-fight', {
+    id: devTowerId++,
+    userId: `dev-${username.value.toLowerCase()}`,
+    displayName: username.value,
+    heroId,
+    heroSkin: resolveHeroSkinKey(heroId, level),
+    level,
+    floor,
+    won: fight.won,
+    ...(firstConquer && fight.won ? { firstConquer: true } : {}),
+    hero: { name: hero.name, maxHp: fight.heroMaxHp },
+    enemy: {
+      kind: enemy.kind,
+      spriteId: enemy.spriteId,
+      name: enemy.name,
+      maxHp: fight.enemyMaxHp,
+      tint: enemy.tint,
+    },
+    turns: fight.turns,
+    bonus: fight.bonus,
+    queued: [],
+  });
+};
+const runDevParty = (
+  heroId: string,
+  level: number,
+  helperHeroId: string,
+  helperLevel: number,
+  floor: number,
+  isBot = false,
+) => {
+  const hero = getHeroById(heroId);
+  const helperHero = getHeroById(helperHeroId);
+  const enemy = getEnemy(floor);
+  const fight = simulatePartyFight(
+    { heroId, level },
+    { heroId: helperHeroId, level: helperLevel },
+    floor,
+  );
+  send('dev:tower-fight', {
+    id: devTowerId++,
+    mode: 'party',
+    userId: `dev-${username.value.toLowerCase()}`,
+    displayName: `${username.value} + ${isBot ? 'Mercenary' : 'TankAlly'}`,
+    heroId,
+    heroSkin: resolveHeroSkinKey(heroId, level),
+    level,
+    floor,
+    won: fight.won,
+    hero: { name: hero.name, maxHp: fight.heroMaxHp },
+    helper: {
+      name: isBot ? `${helperHero.name} (Bot)` : 'TankAlly',
+      heroId: helperHeroId,
+      spriteId: resolveHeroSkinKey(helperHeroId, fight.helperEffectiveLevel),
+      level: fight.helperEffectiveLevel,
+      maxHp: fight.helperMaxHp,
+      tint: isBot ? 0x9ad0ff : null,
+      ...(isBot ? { isBot: true } : {}),
+    },
+    enemy: {
+      kind: enemy.kind,
+      spriteId: enemy.spriteId,
+      name: enemy.name,
+      maxHp: fight.enemyMaxHp,
+      tint: enemy.tint,
+    },
+    turns: fight.turns,
+    bonus: fight.bonus,
+    queued: [],
+  });
+};
+let devInviteId = 1;
+const showDevInvite = (kind: 'duel' | 'tower-party') => {
+  send('dev:invite', {
+    id: devInviteId++,
+    kind,
+    from: username.value,
+    to: kind === 'duel' ? 'RivalFox' : 'TankAlly',
+    expiresAt: Date.now() + 60_000,
+    durationMs: 60_000,
+    command: '!accept',
+    ...(kind === 'tower-party' ? { floor: 50 } : {}),
+  });
+};
+const hideDevInvite = () => send('dev:invite', null);
 const profileShow = (payload: ProfileShowPayload = profileFromForm()) => send('dev:profile', payload);
 // По карточке на каждую роль подряд: проверка цвета и титула. Очередь бота держит до 10 карточек
 const PROFILE_ROLE_SAMPLES: [string, number, Partial<typeof profileRoles>][] = [
@@ -1175,6 +1275,72 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
 
       </section>
 
+      <section v-show="tab === 'tower'" class="flex flex-col gap-y-3">
+        <p class="text-sm text-sticker-muted">
+          Тестовые бои 2-го акта Башни на арене в сцене справа (без записи в БД). Видны эволюционные скины
+          <code>lv15</code> / <code>lv50</code>, пассивки врагов и конфетти за 100-й этаж.
+        </p>
+        <button
+          class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body"
+          @click="runDevTower('necromancer', 50, 100, true)"
+        >
+          👑 Финал 100-го этажа (Necromancer lv50 vs Nightmare Devil Leader + конфетти)
+        </button>
+        <button
+          class="rounded-lg bg-sticker-track px-3 py-2 font-bold"
+          @click="runDevTower('valkyrie', 25, 48)"
+        >
+          Акт 2 · Этаж 48 (Valkyrie lv15 vs элита lv15, пассивки II)
+        </button>
+        <button
+          class="rounded-lg bg-sticker-track px-3 py-2 font-bold"
+          @click="runDevTower('reaper-man', 50, 82)"
+        >
+          Акт 2 · Этаж 82 (Reaper lv50 vs элита lv50, пассивки III)
+        </button>
+        <button
+          class="rounded-lg bg-sticker-track px-3 py-2 font-bold"
+          @click="runDevTower('valkyrie', 50, 95)"
+        >
+          Акт 2 · Мини-финал 95 (Valkyrie lv50 vs Elite Nordic Leader)
+        </button>
+        <div class="mt-2 border-t border-sticker-border pt-3 flex flex-col gap-y-2">
+          <p class="text-xs font-bold uppercase tracking-wide text-sticker-muted">Кооп-пати 2v1 и индикатор ожидания</p>
+          <button
+            class="rounded-lg bg-sticker-track px-3 py-2 font-bold"
+            @click="runDevParty('necromancer', 35, 'dark-oracle', 40, 50, false)"
+          >
+            🛡️ Пати 2v1 · Этаж 50 (Маг + Танк против Elite Pirate Zombie)
+          </button>
+          <button
+            class="rounded-lg bg-sticker-track px-3 py-2 font-bold"
+            @click="runDevParty('valkyrie', 50, 'skeleton-crusader', 50, 100, true)"
+          >
+            🤖 Пати 2v1 · Этаж 100 (Valkyrie + Бот-наёмник против Nightmare Devil Leader)
+          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              class="rounded-lg bg-sticker-track px-2 py-2 text-xs font-bold"
+              @click="showDevInvite('duel')"
+            >
+              ⚔ Чип: Дуэль (60с)
+            </button>
+            <button
+              class="rounded-lg bg-sticker-track px-2 py-2 text-xs font-bold"
+              @click="showDevInvite('tower-party')"
+            >
+              🛡 Чип: Пати (60с)
+            </button>
+            <button
+              class="rounded-lg bg-sticker-track px-2 py-2 text-xs font-bold"
+              @click="hideDevInvite"
+            >
+              Скрыть чип
+            </button>
+          </div>
+        </div>
+      </section>
+
       <section v-show="tab === 'raidboss'" class="flex flex-col gap-y-3">
         <p class="text-sm text-sticker-muted">
           Весь бой считает бот: бойцы входят за 30 секунд, потом бой до 90 секунд. Ни монет, ни чата. Бой показывается в сцене справа.
@@ -1284,6 +1450,10 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
           <label v-for="(label, key) in profileRoleLabels" :key="key" class="flex items-center gap-x-1.5 text-sm">
             <input v-model="profileRoles[key]" type="checkbox" />
             {{ label }}
+          </label>
+          <label class="flex items-center gap-x-1.5 text-sm font-semibold text-amber-300">
+            <input v-model="profileTowerConqueror" type="checkbox" />
+            👑 Tower Conqueror
           </label>
         </div>
         <button class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body" @click="profileShow()">Показать карточку</button>

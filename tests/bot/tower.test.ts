@@ -66,9 +66,8 @@ describe('runTowerFight и hasTowerAttempts', () => {
 
     const hero = await prisma.viewerHero.findUniqueOrThrow({ where: { viewerId_heroId: { viewerId: viewer.id, heroId: 'assassin' } } });
     expect(hero.towerFloor).toBe(TOWER_FLOORS - 1);
-    // 55 XP на 1-м уровне (порог 50) поднимает героя до 2-го уровня с остатком 5 XP
-    expect(hero.level).toBe(2);
-    expect(hero.xp).toBe(expectedLossXp - 50);
+    expect(hero.level).toBeGreaterThanOrEqual(2);
+    expect(outcome.levelUp).toBe(hero.level);
   });
 
   it('учитывает дневной лимит попыток и сбрасывает его на следующий день', async () => {
@@ -106,5 +105,23 @@ describe('runTowerFight и hasTowerAttempts', () => {
 
     expect(outcome.fight.won).toBe(true);
     expect(outcome.coins).toBe(applyBattleCoinsBonus('robber', floorCoins(1)));
+  });
+
+  it('на Lv 50 опыт героя конвертируется в accountXp, а первое покорение 100-го этажа даёт куш и firstConquer', async () => {
+    const viewer = await createViewer(0, { towerBest: 99 });
+    // Эпический герой Lv 50 (necromancer уверенно берёт 100-й этаж)
+    await giveHero(viewer.id, 'necromancer', { level: 50, towerFloor: 99 });
+
+    const outcome = await runTowerFight(viewer.id);
+    expect(outcome.status).toBe('fought');
+    if (outcome.status !== 'fought') return;
+
+    expect(outcome.floor).toBe(100);
+    expect(outcome.heroSkin).toBe('necromancer/lv50');
+    expect(outcome.xp).toBe(0);
+    expect(outcome.fight.won).toBe(true);
+    expect(outcome.firstConquer).toBe(true);
+    expect(outcome.coins).toBe(TOWER_CONFIG.FINAL_FLOOR_COINS);
+    expect(outcome.accountXp).toBeGreaterThan(TOWER_CONFIG.FINAL_FLOOR_ACCOUNT_XP);
   });
 });

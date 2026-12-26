@@ -2,7 +2,7 @@
 // вызовы в памяти, перевод монет одной транзакцией и запись статистики. Открытые вызовы при перезапуске
 // пропадают, монеты в них ещё не списаны, поэтому терять нечего.
 import type { TowerFightPayload } from '../../../shared/events';
-import { getHeroById } from '../../../shared/heroes';
+import { getHeroById, resolveHeroSkinKey } from '../../../shared/heroes';
 import {
   botFightMoney,
   botFightXp,
@@ -21,14 +21,16 @@ import {
 import { applyHeroXp, dayKey, fightDurationMs } from '../../../shared/tower';
 import { prisma } from '../core/db';
 import { nextFightId } from '../core/fightId';
+import { clearPendingInvite, isViewerInPendingInvite, registerPendingInvite } from '../core/pendingInvite';
 import { emitEvent } from '../core/socket';
 import { bumpBank, showBank } from '../economy/bank';
-import { getActiveHeroId } from '../economy/heroes';
+import { getActiveHero } from '../economy/heroes';
 
 type Side = { viewerId: number; twitchId: string; name: string };
 
 type Challenge = {
-  challenger: Side & { heroId: string; level: number };
+  inviteId: number;
+  challenger: Side & { heroId: string; level: number; skin: string; ascension: number };
   opponent: Side;
   // Сообщение в чат, когда вызов сгорел
   onExpire: (opponentName: string) => Promise<void>;
@@ -38,10 +40,9 @@ type Challenge = {
 const byChallenger = new Map<string, Challenge>();
 const byOpponent = new Map<string, Challenge>();
 
-const heroOf = async (viewerId: number): Promise<{ heroId: string; level: number }> => {
-  const heroId = await getActiveHeroId(viewerId);
-  const row = await prisma.viewerHero.findUniqueOrThrow({ where: { viewerId_heroId: { viewerId, heroId } } });
-  return { heroId, level: row.level };
+const heroOf = async (viewerId: number): Promise<{ heroId: string; level: number; skin: string; ascension: number }> => {
+  const active = await getActiveHero(viewerId);
+  return { heroId: active.heroId, level: active.level, skin: active.skin, ascension: active.ascension };
 };
 
 // Ник зрителя без регистра: SQLite ищет `contains` без учёта регистра для ASCII, точное совпадение досчитываем здесь
@@ -53,12 +54,14 @@ const findViewerByLogin = async (login: string): Promise<{ id: number; twitchId:
   return rows.find((row) => row.username.toLowerCase() === login) ?? null;
 };
 
-const isBusy = (twitchId: string): boolean => byChallenger.has(twitchId) || byOpponent.has(twitchId);
+const isBusy = (twitchId: string): boolean =>
+  byChallenger.has(twitchId) || byOpponent.has(twitchId) || isViewerInPendingInvite(twitchId);
 
 const close = (challenge: Challenge): void => {
   clearTimeout(challenge.timer);
   byChallenger.delete(challenge.challenger.twitchId);
   byOpponent.delete(challenge.opponent.twitchId);
+  clearPendingInvite(challenge.inviteId);
 };
 
 export type OpenResult =
@@ -68,7 +71,7 @@ export type OpenResult =
   | { status: 'opponent-busy'; opponent: string }
   | { status: 'not-enough'; have: number }
   | { status: 'opponent-broke'; opponent: string }
-  | { status: 'opened'; opponent: string; hero: string; level: number };
+  | { status: 'opened'; opponent: string; hero: string; level: number; ascension: number };
 
 // Вызов ничего не списывает: монеты проверяются заново при принятии, за минуту их можно потратить
 export const openChallenge = async (
@@ -76,6 +79,7 @@ export const openChallenge = async (
   displayName: string,
   target: Extract<DuelTarget, { kind: 'viewer' }>,
   onExpire: (opponentName: string) => Promise<void>,
+  prefix = '!',
 ): Promise<OpenResult> => {
   if (isBusy(viewer.twitchId)) return { status: 'busy' };
   if (!isDuelableLogin(target.login, displayName)) return { status: 'cannot' };
@@ -90,7 +94,17 @@ export const openChallenge = async (
 
   // Герой вызывающего фиксируется сейчас: сменить его за минуту ожидания нельзя
   const hero = await heroOf(viewer.id);
+  const inviteId = registerPendingInvite({
+    kind: 'duel',
+    fromTwitchId: viewer.twitchId,
+    from: displayName,
+    toTwitchId: opponent.twitchId,
+    to: opponent.username,
+    durationMs: DUEL_CONFIG.CHALLENGE_TTL_MS,
+    command: `${prefix}accept`,
+  });
   const challenge: Challenge = {
+    inviteId,
     challenger: { viewerId: viewer.id, twitchId: viewer.twitchId, name: displayName, ...hero },
     opponent: { viewerId: opponent.id, twitchId: opponent.twitchId, name: opponent.username },
     onExpire,
@@ -101,7 +115,13 @@ export const openChallenge = async (
   };
   byChallenger.set(challenge.challenger.twitchId, challenge);
   byOpponent.set(challenge.opponent.twitchId, challenge);
-  return { status: 'opened', opponent: opponent.username, hero: getHeroById(hero.heroId).name, level: hero.level };
+  return {
+    status: 'opened',
+    opponent: opponent.username,
+    hero: getHeroById(hero.heroId).name,
+    level: hero.level,
+    ascension: hero.ascension,
+  };
 };
 
 // Кто вызвал этого зрителя: нужен до принятия, чтобы снять счётчики ачивок обоих до боя
@@ -120,10 +140,10 @@ export const declineChallenge = (opponentTwitchId: string): { challenger: string
 
 export type DuelResult = {
   // Кто вызывал и кто принял: нужны оверлею, победитель и проигравший - для текста в чат
-  challenger: Side & { heroId: string; level: number };
-  opponent: Side & { heroId: string; level: number };
-  winner: Side & { heroId: string; level: number };
-  loser: Side & { heroId: string; level: number };
+  challenger: Side & { heroId: string; level: number; skin: string; ascension: number };
+  opponent: Side & { heroId: string; level: number; skin: string; ascension: number };
+  winner: Side & { heroId: string; level: number; skin: string; ascension: number };
+  loser: Side & { heroId: string; level: number; skin: string; ascension: number };
   pot: number;
   fight: DuelFight;
   // Бой пошёл в ачивки и серию (лимит на одну пару в сутки не выбран)
@@ -150,7 +170,7 @@ export const acceptChallenge = async (opponentTwitchId: string): Promise<AcceptO
   const { challenger, opponent } = challenge;
   const opponentHero = await heroOf(opponent.viewerId);
   const fight = simulateDuel(
-    { heroId: challenger.heroId, level: challenger.level },
+    { heroId: challenger.heroId, level: challenger.level, ascension: challenger.ascension },
     opponentHero,
   );
   const challengerWon = fight.winner === 'challenger';
@@ -226,7 +246,9 @@ export type BotOutcome =
   | {
       status: 'fought';
       heroId: string;
+      heroSkin: string;
       level: number;
+      ascension: number;
       botHeroId: string;
       botLevel: number;
       won: boolean;
@@ -240,7 +262,7 @@ export type BotOutcome =
 
 // Бой с ботом: ставка списывается сразу, победа возвращает её, проигрыш уходит в банк рулетки
 export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
-  const { heroId, level } = await heroOf(viewerId);
+  const { heroId, level, skin: heroSkin, ascension } = await heroOf(viewerId);
   const today = dayKey();
   const stake = DUEL_CONFIG.STAKE;
 
@@ -259,7 +281,7 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
     // Бот выходит в облике героя зрителя, но уровень у него по лестнице серии: оверлей покажет его с оттенком
     const botHeroId = heroId;
     const botLvl = botLevel(heroId, viewer.botStreak);
-    const fight = simulateBotDuel({ heroId, level }, viewer.botStreak);
+    const fight = simulateBotDuel({ heroId, level, ascension }, viewer.botStreak);
     const won = fight.winner === 'challenger';
     const money = botFightMoney(won);
     const streak = nextBotStreak(viewer.botStreak, won);
@@ -290,7 +312,9 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
     return {
       status: 'fought',
       heroId,
+      heroSkin,
       level,
+      ascension,
       botHeroId,
       botLevel: botLvl,
       won,
@@ -310,7 +334,7 @@ export const fightBot = async (viewerId: number): Promise<BotOutcome> => {
 // Оттенок бота: копия героя зрителя должна отличаться от оригинала
 const BOT_TINT = 0xff9a9a;
 
-type Fighter = { twitchId?: string; name: string; heroId: string; level: number };
+type Fighter = { twitchId?: string; name: string; heroId: string; level: number; skin?: string; ascension?: number };
 
 // Бой на оверлее: то же событие и тот же виджет, что у башни. Возвращает, сколько играет анимация,
 // чтобы итог в чат пришёл после неё, а не поверх
@@ -321,17 +345,20 @@ export const showDuelFight = (mode: 'duel' | 'bot', challenger: Fighter & { twit
     userId: challenger.twitchId,
     displayName: `${challenger.name} vs ${opponent.name}`,
     heroId: challenger.heroId,
+    heroSkin: challenger.skin ?? resolveHeroSkinKey(challenger.heroId, challenger.level),
+    ...(challenger.ascension ? { heroAscension: challenger.ascension } : {}),
     level: challenger.level,
     floor: 0,
     won: fight.winner === 'challenger',
     hero: { name: challenger.name, maxHp: fight.challengerMaxHp },
     enemy: {
       kind: 'hero',
-      spriteId: opponent.heroId,
+      spriteId: opponent.skin ?? resolveHeroSkinKey(opponent.heroId, opponent.level),
       name: opponent.name,
       maxHp: fight.opponentMaxHp,
       tint: mode === 'bot' ? BOT_TINT : null,
       level: opponent.level,
+      ...(opponent.ascension ? { ascension: opponent.ascension } : {}),
     },
     turns: fight.turns,
     bonus: '',

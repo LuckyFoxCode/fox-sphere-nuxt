@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Герои зрителя карточками: портрет, уровень, статы на текущем уровне и этажи башни. Не купленные героев
 // каталога показаны отдельной приглушённой строкой с ценой.
-import { getHeroById, getHeroStats, getMaxHeroStats, getReleasedHeroes, type HeroStats } from '#shared/heroes';
+import { ascensionStars, getHeroById, getHeroStats, getMaxHeroStats, getReleasedHeroes, type HeroStats } from '#shared/heroes';
 import type { AdminViewerDetails } from '#shared/viewers';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
 import { fill, INTL_LOCALES, type SiteLocale } from '#shared/siteLocale';
@@ -31,9 +31,10 @@ const owned = computed(() =>
     .sort((a, b) => Number(b.active) - Number(a.active) || b.level - a.level)
     .map((hero) => {
       const definition = getHeroById(hero.id);
-      const stats = getHeroStats(hero.id, hero.level);
+      const stats = getHeroStats(hero.id, hero.level, hero.ascension);
       return {
         ...hero,
+        stars: ascensionStars(hero.ascension),
         role: definition.role,
         maxLevel: definition.maxLevel,
         portrait: buildPortraitStyle(definition),
@@ -88,6 +89,7 @@ const missing = computed(() => {
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="truncate text-xl font-semibold text-highlighted">{{ hero.name }}</h3>
+                <UBadge v-if="hero.stars" color="warning" variant="soft">{{ hero.stars }}</UBadge>
                 <UBadge color="neutral" variant="subtle">{{ heroesText.roles[hero.role].label }}</UBadge>
                 <UBadge v-if="hero.active" color="primary" variant="subtle" icon="i-lucide-check">{{ t.active }}</UBadge>
               </div>
