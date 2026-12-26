@@ -49,6 +49,7 @@ import {
 } from '#shared/reactions';
 import { DEFAULT_HERO_ID, getHeroById, HEROES, resolveHeroSkinKey } from '#shared/heroes';
 import { getEnemy, simulateFight } from '#shared/tower';
+import { simulatePartyFight } from '#shared/towerParty';
 import { TIMER_COLORS, type TimerColor } from '#shared/events';
 import { COIN_EXCHANGE_PACKAGES, watchStreakReward } from '#shared/economy';
 import { buildStreamState, getLevelRange, getStreamLevel } from '#shared/xp';
@@ -131,6 +132,7 @@ type DevEvent =
   | 'dev:lottery-ticket'
   | 'dev:roulette-spin'
   | 'dev:tower-fight'
+  | 'dev:invite'
   | 'dev:raid-boss'
   | 'dev:jackpot';
 
@@ -771,6 +773,68 @@ const runDevTower = (heroId: string, level: number, floor: number, firstConquer 
     queued: [],
   });
 };
+const runDevParty = (
+  heroId: string,
+  level: number,
+  helperHeroId: string,
+  helperLevel: number,
+  floor: number,
+  isBot = false,
+) => {
+  const hero = getHeroById(heroId);
+  const helperHero = getHeroById(helperHeroId);
+  const enemy = getEnemy(floor);
+  const fight = simulatePartyFight(
+    { heroId, level },
+    { heroId: helperHeroId, level: helperLevel },
+    floor,
+  );
+  send('dev:tower-fight', {
+    id: devTowerId++,
+    mode: 'party',
+    userId: `dev-${username.value.toLowerCase()}`,
+    displayName: `${username.value} + ${isBot ? 'Mercenary' : 'TankAlly'}`,
+    heroId,
+    heroSkin: resolveHeroSkinKey(heroId, level),
+    level,
+    floor,
+    won: fight.won,
+    hero: { name: hero.name, maxHp: fight.heroMaxHp },
+    helper: {
+      name: isBot ? `${helperHero.name} (Bot)` : 'TankAlly',
+      heroId: helperHeroId,
+      spriteId: resolveHeroSkinKey(helperHeroId, fight.helperEffectiveLevel),
+      level: fight.helperEffectiveLevel,
+      maxHp: fight.helperMaxHp,
+      tint: isBot ? 0x9ad0ff : null,
+      ...(isBot ? { isBot: true } : {}),
+    },
+    enemy: {
+      kind: enemy.kind,
+      spriteId: enemy.spriteId,
+      name: enemy.name,
+      maxHp: fight.enemyMaxHp,
+      tint: enemy.tint,
+    },
+    turns: fight.turns,
+    bonus: fight.bonus,
+    queued: [],
+  });
+};
+let devInviteId = 1;
+const showDevInvite = (kind: 'duel' | 'tower-party') => {
+  send('dev:invite', {
+    id: devInviteId++,
+    kind,
+    from: username.value,
+    to: kind === 'duel' ? 'RivalFox' : 'TankAlly',
+    expiresAt: Date.now() + 60_000,
+    durationMs: 60_000,
+    command: '!accept',
+    ...(kind === 'tower-party' ? { floor: 50 } : {}),
+  });
+};
+const hideDevInvite = () => send('dev:invite', null);
 const profileShow = (payload: ProfileShowPayload = profileFromForm()) => send('dev:profile', payload);
 // По карточке на каждую роль подряд: проверка цвета и титула. Очередь бота держит до 10 карточек
 const PROFILE_ROLE_SAMPLES: [string, number, Partial<typeof profileRoles>][] = [
@@ -1240,6 +1304,41 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
         >
           Акт 2 · Мини-финал 95 (Valkyrie lv50 vs Elite Nordic Leader)
         </button>
+        <div class="mt-2 border-t border-sticker-border pt-3 flex flex-col gap-y-2">
+          <p class="text-xs font-bold uppercase tracking-wide text-sticker-muted">Кооп-пати 2v1 и индикатор ожидания</p>
+          <button
+            class="rounded-lg bg-sticker-track px-3 py-2 font-bold"
+            @click="runDevParty('necromancer', 35, 'dark-oracle', 40, 50, false)"
+          >
+            🛡️ Пати 2v1 · Этаж 50 (Маг + Танк против Elite Pirate Zombie)
+          </button>
+          <button
+            class="rounded-lg bg-sticker-track px-3 py-2 font-bold"
+            @click="runDevParty('valkyrie', 50, 'skeleton-crusader', 50, 100, true)"
+          >
+            🤖 Пати 2v1 · Этаж 100 (Valkyrie + Бот-наёмник против Nightmare Devil Leader)
+          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              class="rounded-lg bg-sticker-track px-2 py-2 text-xs font-bold"
+              @click="showDevInvite('duel')"
+            >
+              ⚔ Чип: Дуэль (60с)
+            </button>
+            <button
+              class="rounded-lg bg-sticker-track px-2 py-2 text-xs font-bold"
+              @click="showDevInvite('tower-party')"
+            >
+              🛡 Чип: Пати (60с)
+            </button>
+            <button
+              class="rounded-lg bg-sticker-track px-2 py-2 text-xs font-bold"
+              @click="hideDevInvite"
+            >
+              Скрыть чип
+            </button>
+          </div>
+        </div>
       </section>
 
       <section v-show="tab === 'raidboss'" class="flex flex-col gap-y-3">

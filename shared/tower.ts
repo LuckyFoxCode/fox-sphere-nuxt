@@ -172,11 +172,16 @@ export const getEnemy = (floor: number): TowerEnemy => {
 };
 
 export type TowerTurn = {
-  by: 'hero' | 'enemy';
+  by: 'hero' | 'helper' | 'enemy';
   damage: number;
-  // Здоровье обеих сторон ПОСЛЕ удара
+  // Здоровье сторон ПОСЛЕ удара
   heroHp: number;
   enemyHp: number;
+  // Поля 2v1 кооп-пати (не заданы в 1v1)
+  helperHp?: number;
+  target?: 'hero' | 'helper' | 'both';
+  helperDamage?: number;
+  aoe?: boolean;
   // Прок классовой пассивки на этом ударе (если сработал)
   proc?: PassiveProcKind;
 };
@@ -224,7 +229,7 @@ export type Battle = {
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
-const resolveStrike = (
+export const resolveStrike = (
   attacker: BattleSide,
   defender: BattleSide,
   attackerHp: number,

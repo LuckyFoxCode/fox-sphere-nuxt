@@ -56,6 +56,8 @@ export type AdminViewerDetails = {
 export const COIN_REASONS: Record<string, string> = {
   BOSS_REWARD: 'Награда за босса',
   TOWER_REWARD: 'Награда за башню',
+  TOWER_HELPER_REWARD: 'Помощь на боссе Башни',
+  TOWER_PARTY_BOT: 'Наёмник в Башню',
   GIFT: 'Подарок',
   LOTTERY: 'Лотерея',
   CHANGE_POINTS: 'Обмен баллов канала',
@@ -89,8 +91,8 @@ export const coinTotals = (history: readonly Pick<AdminCoinRecord, 'amount'>[]) 
 // Группы причин для фильтра истории. Незнакомая причина попадает в «Прочее»: список растёт вместе с ботом.
 export const COIN_REASON_GROUPS = [
   { id: 'roulette', label: 'Рулетка', reasons: ['SPIN', 'SPIN_PRIZE', 'JACKPOT'] },
-  { id: 'rewards', label: 'Награды', reasons: ['BOSS_REWARD', 'TOWER_REWARD', 'WATCH_STREAK', 'FISH', 'LOTTERY'] },
-  { id: 'purchases', label: 'Покупки', reasons: ['HERO_PURCHASE', 'FRUIT_PURCHASE', 'HERO_ASCENSION'] },
+  { id: 'rewards', label: 'Награды', reasons: ['BOSS_REWARD', 'TOWER_REWARD', 'TOWER_HELPER_REWARD', 'WATCH_STREAK', 'FISH', 'LOTTERY'] },
+  { id: 'purchases', label: 'Покупки', reasons: ['HERO_PURCHASE', 'FRUIT_PURCHASE', 'HERO_ASCENSION', 'TOWER_PARTY_BOT'] },
   { id: 'other', label: 'Прочее', reasons: [] },
 ] as const;
 

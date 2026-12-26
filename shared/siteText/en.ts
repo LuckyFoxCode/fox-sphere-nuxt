@@ -168,8 +168,8 @@ export const en: SiteText = {
         },
         {
           id: 'tower',
-          title: 'Tower & duels',
-          text: 'Tanks with Thorns outlast fast attackers, Mages pierce heavy boss armor, Assassins and Rangers burst with crits and double shots, and Fighters hit hardest as their HP drops.',
+          title: 'Tower, duels & 2v1 boss party',
+          text: 'Tanks with Thorns outlast fast attackers, and in a 2v1 Tower boss party a solo Tank draws all single-target boss hits to shield a glass-cannon partner. Mages pierce heavy boss armor, Assassins and Rangers burst with crits and double shots, and Fighters hit hardest as their HP drops.',
         },
         {
           id: 'farm',
@@ -218,6 +218,8 @@ export const en: SiteText = {
     reasons: {
       BOSS_REWARD: 'Boss reward',
       TOWER_REWARD: 'Tower reward',
+      TOWER_HELPER_REWARD: 'Tower boss assist',
+      TOWER_PARTY_BOT: 'Tower mercenary',
       GIFT: 'Gift',
       LOTTERY: 'Lottery',
       CHANGE_POINTS: 'Channel points exchange',
@@ -455,23 +457,23 @@ export const en: SiteText = {
       },
       heroes: {
         short: 'Heroes',
-        title: 'Heroes & account leveling',
-        lead: 'Every new viewer gets Assassin for free. Other classes unlock with coins, and all of them walk along the bottom of the stream.',
+        title: 'Heroes, classes & Ascension',
+        lead: 'Every new viewer gets Assassin for free. Other heroes unlock with coins, evolve at Lv 15 and Lv 50, and walk along the bottom of the stream.',
         points: [
-          'Heroes for every style: starter and goblin rosters for coins, plus Twitch subscriber and role exclusives — all up to level 50.',
-          'Each class has its own balance of health, attack, defense and speed.',
-          'Separate account progression: chat messages raise your level and unlock ranks.',
+          '5 classes (Tank, Fighter, Assassin, Mage, Ranger), each with a Tier I–III combat passive and a non-combat bonus.',
+          'Basic hero Ascension at Lv 50 (!ascend): ★ for 1,500 coins and ★★ for 2,000 coins boost stats and passives to rare and epic tiers.',
+          'Separate account progression: chat messages and excess Lv 50 hero XP raise your level and unlock ranks.',
         ],
         links: { heroes: 'Hero catalog' },
       },
       tower: {
         short: 'Tower',
-        title: 'The Tower & 9 bosses',
-        lead: '100 floors across two acts (1–45 and an elite Act 2 on 46–100). Every 5th floor guards a boss — 9 unique types from Pirate Zombie to Devil Leader.',
+        title: 'Tower, bosses & 2v1 party',
+        lead: '100 floors across two acts (1–45 and elite Act 2 on 46–100 ending with Nightmare Devil Leader). First Floor 100 clear awards 2,000 coins, +200 XP, and the 👑 Tower Conqueror crown.',
         points: [
-          '7 attempts per day; victories grant coins (first clear) and hero XP.',
-          '9 tower bosses with dedicated sprites, stats and daily modifiers.',
-          'Shared raid boss: spawns after an hour of streaming and also on incoming raids — join with !boss.',
+          '7 attempts per day; victories grant coins (first clear) and hero XP, with excess Lv 50 XP converting to account XP.',
+          '2v1 boss party (!tower party @nick or !tower party bot): unlocks after a solo defeat on a boss floor (up to 2 per day). The helper joins as 50%-stat support with their passive, earning +40 coins and the Helper achievement.',
+          'Shared raid boss: spawns on the stream timer and incoming raids — join with !boss.',
         ],
         links: { games: 'Game rules' },
       },
@@ -500,7 +502,7 @@ export const en: SiteText = {
         points: [
           '3 Twitch points exchange tiers: larger bundles give a better rate.',
           'Watch streaks pay out at 3, 5, 7 and every 5 streams after that.',
-          'Transparent coin circulation, 23 achievement categories across 5 rarities, plus titles and rank badges.',
+          'Transparent coin circulation, 24 achievement categories across 5 rarities, plus titles and rank badges.',
         ],
         links: { economy: 'Economy', achievements: 'Achievements' },
       },

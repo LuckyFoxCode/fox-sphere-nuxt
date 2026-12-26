@@ -9,10 +9,10 @@ const color = computed(() => (pct.value > 55 ? 'var(--sticker-mint)' : pct.value
 
 <template>
   <div
-    class="flex w-52 flex-col gap-1.5"
+    class="flex w-60 flex-col gap-1.5"
     :class="align === 'right' ? 'items-end text-right' : 'items-start text-left'"
   >
-    <div class="fox-text-shadow max-w-full truncate text-[15px] leading-none font-bold text-white">
+    <div class="fox-text-shadow max-w-full truncate text-sm leading-none font-bold text-white">
       {{ name }}
     </div>
     <div class="relative h-5 w-full overflow-hidden rounded-full border-2 border-amber-200/35 bg-glass-obsidian/90">

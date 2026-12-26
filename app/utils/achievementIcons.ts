@@ -503,6 +503,20 @@ const bossSquad = (tier: number): ArtShape[] => {
   return dress(tier, body);
 };
 
+// Хелпер (кооп-пати на боссов): два скрещённых щита-крыла со звездой поддержки
+const towerHelps = (tier: number): ArtShape[] => {
+  const body: ArtShape[] = [
+    ...sword(50, 58, -32, tier, 0.88),
+    ...sword(50, 58, 32, tier, 0.88),
+    { d: 'M24 38H76V58Q76 80 50 92Q24 80 24 58Z', fill: grad('azure'), width: 2.8 },
+    { d: 'M32 45H68V58Q68 74 50 83Q32 74 32 58Z', stroke: metal(tier), width: 2.2, solid: false },
+    { d: star(5, 12, 5, 50, 61), fill: metal(tier), width: 1.8, solid: false },
+  ];
+  if (tier >= 3) body.push({ d: circle(50, 26, 7), fill: grad('ember'), width: 2, solid: false });
+  if (tier >= 4) body.push({ d: 'M36 22Q50 10 64 22', stroke: metal(tier), width: 2.4, solid: false });
+  return dress(tier, body);
+};
+
 export const TIERED_ART: Readonly<Record<string, (tier: number) => ArtShape[]>> = {
   jackpot,
   prize1000,
@@ -512,6 +526,7 @@ export const TIERED_ART: Readonly<Record<string, (tier: number) => ArtShape[]>> 
   'tower-boss': towerBoss,
   'hero-level': heroLevel,
   'tower-squad': towerSquad,
+  'tower-helps': towerHelps,
   'duel-wins': duelWins,
   'bot-wins': botWins,
   'bot-streak': botStreak,

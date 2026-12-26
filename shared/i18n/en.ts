@@ -63,6 +63,47 @@ export const en: BotMessages = {
     },
     conquered: (name, hero, coins, accountXp) =>
       `👑 TOWER CONQUEROR! @${name} (${hero}) cleared Floor 100 and earned ${coins} coins and +${accountXp} XP! 🏆`,
+    partyUsage: (name, prefix) => `@${name}, type: ${prefix}tower, ${prefix}tower party @nick, or ${prefix}tower party bot`,
+    partyNotBossFloor: (name, floor) =>
+      `@${name}, party mode only works on boss floors (current floor: ${floor})`,
+    partyNeedSoloFail: (name, floor, prefix) =>
+      `@${name}, try the Floor ${floor} boss solo first (${prefix}tower) — party unlocks after a solo defeat`,
+    partyNoLimit: (name, max) =>
+      `@${name}, you've reached today's party limit (${max} per day). Come back tomorrow!`,
+    partyNotFound: (name, target) =>
+      `@${name}, I don't know ${target}: they must write in chat at least once`,
+    partyCannotInvite: (name, target) => `@${name}, you can't invite ${target} to a party`,
+    partyBusy: (name) => `@${name}, you already have an open invite or challenge`,
+    partyHelperBusy: (name, helper) => `@${name}, ${helper} is busy with another challenge or invite`,
+    partyBotNotEnough: (name, cost, have) =>
+      `@${name}, a mercenary costs ${cost} coins and you have ${have}`,
+    partyInvited: (host, hero, floor, boss, helper, seconds, prefix) =>
+      `🛡️ @${host} (${hero}) invites @${helper} to fight boss ${boss} (Floor ${floor})! ${prefix}accept to join, ${prefix}deny to decline (${seconds}s)`,
+    partyExpired: (host, helper) =>
+      `⌛ @${host}, @${helper} didn't answer in time — invite expired, no attempt spent`,
+    partyDeclined: (host, helper) =>
+      `🏳️ @${helper} declined the party invite from @${host}. No attempt spent`,
+    partyAcceptFailed: (helper, host) =>
+      `@${helper}, party fight with @${host} cancelled: no attempts left or floor already cleared`,
+    partyWon: (host, hero, helper, helperHero, floor, boss, coins, xp, levelUp, left, helperCoins, accountXp = 0) => {
+      const xpPart =
+        xp > 0
+          ? `+${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}${accountXp > 0 ? `, +${accountXp} XP` : ''}`
+          : accountXp > 0
+            ? `+${accountXp} XP`
+            : '';
+      const helperPart = helperCoins > 0 ? ` · @${helper} gets +${helperCoins} coins for helping!` : '';
+      return `🛡️ @${host} (${hero}) + ${helper} (${helperHero}) beat boss ${boss} on Floor ${floor}! +${coins} coins${xpPart ? `, ${xpPart}` : ''}. Attempts left: ${left}${helperPart}`;
+    },
+    partyLost: (host, hero, helper, helperHero, floor, boss, xp, levelUp, left, accountXp = 0) => {
+      const xpPart =
+        xp > 0
+          ? `+${xp} hero XP${levelUp ? `, level ${levelUp}!` : ''}${accountXp > 0 ? `, +${accountXp} XP` : ''}`
+          : accountXp > 0
+            ? `+${accountXp} XP`
+            : '';
+      return `💀 @${host} (${hero}) + ${helper} (${helperHero}) lost to boss ${boss} on Floor ${floor}.${xpPart ? ` ${xpPart}.` : ''} Attempts left: ${left}`;
+    },
   },
   raidBoss: {
     appeared: (kind, by, boss, seconds, prefix, modifier) =>

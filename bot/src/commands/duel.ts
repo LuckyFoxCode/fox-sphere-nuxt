@@ -6,6 +6,7 @@ import { formatHeroNameWithAscension, getHeroById } from '../../../shared/heroes
 import { messages } from '../core/language';
 import { watchAchievements } from '../economy/achievements';
 import { acceptChallenge, declineChallenge, fightBot, openChallenge, peekChallenger, sayAfter, showDuelFight } from '../games/duel';
+import { acceptPartyInvite, declinePartyInvite, hasPartyInviteFor } from '../games/tower';
 import type { CommandRegistry } from './registry';
 
 export const registerDuelCommands = (registry: CommandRegistry, prefix: string): void => {
@@ -61,9 +62,15 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
         return;
       }
 
-      const result = await openChallenge(viewer, displayName, target, async (opponentName) => {
-        await reply(t.expired(displayName, opponentName));
-      });
+      const result = await openChallenge(
+        viewer,
+        displayName,
+        target,
+        async (opponentName) => {
+          await reply(t.expired(displayName, opponentName));
+        },
+        prefix,
+      );
       if (result.status !== 'opened') releaseCooldown();
       switch (result.status) {
         case 'busy':
@@ -98,6 +105,15 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
     ...codeCommand('accept'),
     cooldownMs: 2000,
     run: async ({ viewer, displayName, reply, releaseCooldown }) => {
+      // Сначала проверяем приглашение в кооп-пати Башни (попытка хоста списывается только при принятии)
+      if (hasPartyInviteFor(viewer.twitchId)) {
+        const party = acceptPartyInvite(viewer.twitchId);
+        if (party.status === 'queued') {
+          if (party.position > 1) await reply(messages().tower.queued(party.host, party.position));
+          return;
+        }
+      }
+
       const t = messages().duel;
       const challenger = peekChallenger(viewer.twitchId);
       const checkOpponent = await watchAchievements({ viewerId: viewer.id, twitchId: viewer.twitchId, username: displayName });
@@ -138,6 +154,12 @@ export const registerDuelCommands = (registry: CommandRegistry, prefix: string):
     ...codeCommand('deny'),
     cooldownMs: 2000,
     run: async ({ viewer, displayName, reply, releaseCooldown }) => {
+      const partyDeclined = declinePartyInvite(viewer.twitchId);
+      if (partyDeclined) {
+        await reply(messages().tower.partyDeclined(partyDeclined.host, partyDeclined.helper));
+        return;
+      }
+
       const t = messages().duel;
       const declined = declineChallenge(viewer.twitchId);
       if (!declined) {

@@ -30,6 +30,7 @@ import type {
   LotteryTicketPayload,
   RouletteSpinResultPayload,
   JackpotPayload,
+  PendingInvitePayload,
   TowerFightPayload,
 } from './games';
 import { FOLLOW_GOAL_DESCRIPTION_MAX } from '../followers';
@@ -383,9 +384,24 @@ export type RaidBossTestPayload = { fighters: number };
 export const isRaidBossTestPayload = (value: unknown): value is RaidBossTestPayload =>
   isRecord(value) && isInt(value.fighters, 1, RAID_BOSS_TEST_FIGHTERS_MAX);
 
+export const isPendingInvitePayload = (value: unknown): value is NonNullable<PendingInvitePayload> =>
+  isRecord(value) &&
+  isInt(value.id, 1) &&
+  (value.kind === 'duel' || value.kind === 'tower-party') &&
+  isNonEmptyString(value.from) &&
+  isNonEmptyString(value.to) &&
+  isInt(value.expiresAt, 0, Number.MAX_SAFE_INTEGER) &&
+  isInt(value.durationMs, 1000, 600_000) &&
+  isNonEmptyString(value.command) &&
+  (value.floor === undefined || isInt(value.floor, 1, 1000));
+
+export const isPendingInviteOrNull = (value: unknown): value is PendingInvitePayload =>
+  value === null || isPendingInvitePayload(value);
+
 export const isTowerFightPayload = (value: unknown): value is TowerFightPayload =>
   isRecord(value) &&
   isInt(value.id, 1) &&
+  (value.mode === undefined || value.mode === 'duel' || value.mode === 'bot' || value.mode === 'party') &&
   isNonEmptyString(value.userId) &&
   isNonEmptyString(value.displayName) &&
   typeof value.heroId === 'string' &&
@@ -399,6 +415,18 @@ export const isTowerFightPayload = (value: unknown): value is TowerFightPayload 
   isRecord(value.hero) &&
   isNonEmptyString(value.hero.name) &&
   isInt(value.hero.maxHp, 1) &&
+  (value.helper === undefined ||
+    (isRecord(value.helper) &&
+      isNonEmptyString(value.helper.name) &&
+      typeof value.helper.heroId === 'string' &&
+      isKnownHeroId(value.helper.heroId) &&
+      typeof value.helper.spriteId === 'string' &&
+      isValidHeroSkinKey(value.helper.spriteId) &&
+      isInt(value.helper.level, 1, 1000) &&
+      (value.helper.ascension === undefined || isInt(value.helper.ascension, 0, 2)) &&
+      isInt(value.helper.maxHp, 1) &&
+      (value.helper.tint === null || isInt(value.helper.tint, 0, 0xffffff)) &&
+      (value.helper.isBot === undefined || typeof value.helper.isBot === 'boolean'))) &&
   isRecord(value.enemy) &&
   (value.enemy.kind === 'hero' || value.enemy.kind === 'boss') &&
   isNonEmptyString(value.enemy.spriteId) &&

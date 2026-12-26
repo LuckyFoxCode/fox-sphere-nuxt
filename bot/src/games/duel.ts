@@ -21,6 +21,7 @@ import {
 import { applyHeroXp, dayKey, fightDurationMs } from '../../../shared/tower';
 import { prisma } from '../core/db';
 import { nextFightId } from '../core/fightId';
+import { clearPendingInvite, isViewerInPendingInvite, registerPendingInvite } from '../core/pendingInvite';
 import { emitEvent } from '../core/socket';
 import { bumpBank, showBank } from '../economy/bank';
 import { getActiveHero } from '../economy/heroes';
@@ -28,6 +29,7 @@ import { getActiveHero } from '../economy/heroes';
 type Side = { viewerId: number; twitchId: string; name: string };
 
 type Challenge = {
+  inviteId: number;
   challenger: Side & { heroId: string; level: number; skin: string; ascension: number };
   opponent: Side;
   // Сообщение в чат, когда вызов сгорел
@@ -52,12 +54,14 @@ const findViewerByLogin = async (login: string): Promise<{ id: number; twitchId:
   return rows.find((row) => row.username.toLowerCase() === login) ?? null;
 };
 
-const isBusy = (twitchId: string): boolean => byChallenger.has(twitchId) || byOpponent.has(twitchId);
+const isBusy = (twitchId: string): boolean =>
+  byChallenger.has(twitchId) || byOpponent.has(twitchId) || isViewerInPendingInvite(twitchId);
 
 const close = (challenge: Challenge): void => {
   clearTimeout(challenge.timer);
   byChallenger.delete(challenge.challenger.twitchId);
   byOpponent.delete(challenge.opponent.twitchId);
+  clearPendingInvite(challenge.inviteId);
 };
 
 export type OpenResult =
@@ -75,6 +79,7 @@ export const openChallenge = async (
   displayName: string,
   target: Extract<DuelTarget, { kind: 'viewer' }>,
   onExpire: (opponentName: string) => Promise<void>,
+  prefix = '!',
 ): Promise<OpenResult> => {
   if (isBusy(viewer.twitchId)) return { status: 'busy' };
   if (!isDuelableLogin(target.login, displayName)) return { status: 'cannot' };
@@ -89,7 +94,17 @@ export const openChallenge = async (
 
   // Герой вызывающего фиксируется сейчас: сменить его за минуту ожидания нельзя
   const hero = await heroOf(viewer.id);
+  const inviteId = registerPendingInvite({
+    kind: 'duel',
+    fromTwitchId: viewer.twitchId,
+    from: displayName,
+    toTwitchId: opponent.twitchId,
+    to: opponent.username,
+    durationMs: DUEL_CONFIG.CHALLENGE_TTL_MS,
+    command: `${prefix}accept`,
+  });
   const challenge: Challenge = {
+    inviteId,
     challenger: { viewerId: viewer.id, twitchId: viewer.twitchId, name: displayName, ...hero },
     opponent: { viewerId: opponent.id, twitchId: opponent.twitchId, name: opponent.username },
     onExpire,

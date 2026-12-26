@@ -21,6 +21,7 @@ watch(overlayScale, (value) => {
 });
 
 const heroHp = ref(0);
+const helperHp = ref(0);
 const enemyHp = ref(0);
 const result = ref<'conquer' | 'win' | 'lose' | null>(null);
 // Пока листы грузятся в первый раз, карточка уже на экране, и этот флаг не даёт показать пустую арену
@@ -58,6 +59,7 @@ const title = computed(() => {
   if (!f) return '';
   if (f.mode === 'duel') return 'Duel';
   if (f.mode === 'bot') return 'Bot duel';
+  if (f.mode === 'party') return `BOSS PARTY · Floor ${f.floor}`;
   return isBossFloor(f.floor) ? `BOSS · Floor ${f.floor}` : `Floor ${f.floor}`;
 });
 // Подпись над полоской: в башне имя героя, в дуэли ник зрителя (героя видно на арене); уровень и ★ у соперника только в дуэли
@@ -65,6 +67,11 @@ const heroLabel = computed(() => {
   const f = fight.value;
   if (!f) return '';
   return `${formatHeroNameWithAscension(f.hero.name, f.heroAscension)} · lvl ${f.level}`;
+});
+const helperLabel = computed(() => {
+  const h = fight.value?.helper;
+  if (!h) return '';
+  return `${formatHeroNameWithAscension(h.name, h.ascension)} · lvl ${h.level}`;
 });
 const enemyLabel = computed(() => {
   const f = fight.value;
@@ -92,6 +99,7 @@ watch(
       return;
     }
     heroHp.value = current.hero.maxHp;
+    helperHp.value = current.helper?.maxHp ?? 0;
     enemyHp.value = current.enemy.maxHp;
     result.value = null;
     visible.value = true;
@@ -100,6 +108,7 @@ watch(
     await arena.play(current, {
       onTurn: (turn) => {
         heroHp.value = turn.heroHp;
+        if (turn.helperHp !== undefined) helperHp.value = turn.helperHp;
         enemyHp.value = turn.enemyHp;
       },
       onResult: (won) => {
@@ -158,6 +167,32 @@ onBeforeUnmount(() => {
         <div class="truncate text-base font-semibold text-zinc-300/90">{{ fight?.displayName }}</div>
       </div>
 
+      <!-- Полоски HP вынесены в отдельную строку выше канваса, чтобы никогда не накладываться на героев и цифры урона -->
+      <div class="flex items-start justify-between gap-3 px-4 pt-2.5 pb-1">
+        <div class="flex flex-col gap-1.5">
+          <TowerHpBar
+            :value="heroHp"
+            :max="fight?.hero.maxHp ?? 1"
+            :name="heroLabel"
+            align="left"
+          />
+          <TowerHpBar
+            v-if="fight?.helper"
+            :value="helperHp"
+            :max="fight.helper.maxHp"
+            :name="helperLabel"
+            align="left"
+            class="opacity-95"
+          />
+        </div>
+        <TowerHpBar
+          :value="enemyHp"
+          :max="fight?.enemy.maxHp ?? 1"
+          :name="enemyLabel"
+          align="right"
+        />
+      </div>
+
       <div
         class="relative"
         :style="{ height: ARENA_HEIGHT + 'px' }"
@@ -166,22 +201,6 @@ onBeforeUnmount(() => {
           ref="host"
           class="phaser-host absolute inset-0"
         />
-        <div class="absolute top-2 left-4">
-          <TowerHpBar
-            :value="heroHp"
-            :max="fight?.hero.maxHp ?? 1"
-            :name="heroLabel"
-            align="left"
-          />
-        </div>
-        <div class="absolute top-2 right-4">
-          <TowerHpBar
-            :value="enemyHp"
-            :max="fight?.enemy.maxHp ?? 1"
-            :name="enemyLabel"
-            align="right"
-          />
-        </div>
 
         <Transition name="arena-fade">
           <div
@@ -205,7 +224,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div
-        v-if="fight && !fight.mode"
+        v-if="fight && (!fight.mode || fight.mode === 'party')"
         class="border-t px-4 py-1.5"
         style="border-color: var(--glass-divider)"
       >

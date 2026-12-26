@@ -54,6 +54,54 @@ export type TowerMessages = {
     accountXp?: number,
   ) => string;
   conquered: (name: string, hero: string, coins: number, accountXp: number) => string;
+  // Кооп-пати на боссов (!tower party @ник / !tower party bot)
+  partyUsage: (name: string, prefix: string) => string;
+  partyNotBossFloor: (name: string, floor: number) => string;
+  partyNeedSoloFail: (name: string, floor: number, prefix: string) => string;
+  partyNoLimit: (name: string, max: number) => string;
+  partyNotFound: (name: string, target: string) => string;
+  partyCannotInvite: (name: string, target: string) => string;
+  partyBusy: NameMessage;
+  partyHelperBusy: (name: string, helper: string) => string;
+  partyBotNotEnough: (name: string, cost: number, have: number) => string;
+  partyInvited: (
+    host: string,
+    hero: string,
+    floor: number,
+    boss: string,
+    helper: string,
+    seconds: number,
+    prefix: string,
+  ) => string;
+  partyExpired: (host: string, helper: string) => string;
+  partyDeclined: (host: string, helper: string) => string;
+  partyAcceptFailed: (helper: string, host: string) => string;
+  partyWon: (
+    host: string,
+    hero: string,
+    helper: string,
+    helperHero: string,
+    floor: number,
+    boss: string,
+    coins: number,
+    xp: number,
+    levelUp: number | null,
+    left: number,
+    helperCoins: number,
+    accountXp?: number,
+  ) => string;
+  partyLost: (
+    host: string,
+    hero: string,
+    helper: string,
+    helperHero: string,
+    floor: number,
+    boss: string,
+    xp: number,
+    levelUp: number | null,
+    left: number,
+    accountXp?: number,
+  ) => string;
 };
 
 export type RaidBossMessages = {

@@ -22,6 +22,7 @@ const widgets = useWidgets();
       <LeaderboardWidget v-if="widgets.on('leaderboard')" />
       <ShopWidget v-if="widgets.on('shop')" />
       <TowerWidget v-if="widgets.on('tower')" />
+      <PendingInviteChip v-if="widgets.on('tower')" placement="top-center" />
       <RaidBossWidget v-if="widgets.on('raidboss')" />
     </template>
 

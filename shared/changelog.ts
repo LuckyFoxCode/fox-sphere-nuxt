@@ -19,6 +19,41 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.39.0',
+    date: '2026-12-26',
+    title: {
+      ru: 'Кооп-пати 2v1 на боссов Башни, наёмник-бот и чип ожидания ответа',
+      en: '2v1 Tower boss co-op party, bot mercenary, and pending invite chip',
+      uk: 'Кооп-паті 2v1 на босів Вежі, найманець-бот і чип очікування відповіді',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'После поражения на босс-этаже Башни открывается кооп-пати 2v1: позови зрителя (!tower party @ник, ожидание 60 с через !accept / !deny) или найми бота (!tower party bot за 150 монет), до 2 пати-боёв в день.',
+          en: 'After a solo defeat on a Tower boss floor, 2v1 co-op party unlocks: invite a viewer (!tower party @nick, 60s window via !accept / !deny) or hire a bot mercenary (!tower party bot for 150 coins), up to 2 party fights per day.',
+          uk: 'Після поразки на бос-поверсі Вежі відкривається кооп-паті 2v1: поклич глядача (!tower party @нік, очікування 60 с через !accept / !deny) або найми бота (!tower party bot за 150 монет), до 2 паті-боїв на день.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Бой 2v1 на арене Башни: помощник выходит с 50% статов и своей классовой пассивкой, единственный Танк в пати забирает на себя удары босса, а сам босс раз в 3 хода бьёт AOE-размахом по обоим героям.',
+          en: '2v1 fights on the Tower arena: the helper joins at 50% stats with their class passive, a solo Tank in the party draws single-target boss hits, and the boss unleashes an AOE cleave against both heroes every 3rd turn.',
+          uk: 'Бій 2v1 на арені Вежі: помічник виходить із 50% статів і своєю класовою пасивкою, єдиний Танк у паті забирає на себе удари боса, а сам бос кожні 3 ходи б’є AOE-розмахом по обох героях.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлена ачивка «Хелпер» (tower-helps, до 50 помощей) и +40 монет живому помощнику за победу (с суточным анти-абузом), а также компактный чип ожидания ответа Fox Glass на оверлее для !duel и !tower party.',
+          en: 'Added the Helper achievement (tower-helps, up to 50 assists) with +40 coins per counted win for live helpers (daily anti-abuse caps), plus a compact Fox Glass pending-invite chip on the overlay for !duel and !tower party.',
+          uk: 'Додано ачівку «Хелпер» (tower-helps, до 50 допомог) і +40 монет живому помічнику за перемогу (із добовим анти-абузом), а також компактний чип очікування відповіді Fox Glass на оверлеї для !duel і !tower party.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.38.0',
     date: '2026-12-26',
     title: {

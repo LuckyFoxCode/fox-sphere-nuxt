@@ -16,7 +16,7 @@ import { prisma } from '../core/db';
 import { emitEvent } from '../core/socket';
 
 export const loadAchievementCounters = async (
-  viewer: Pick<Viewer, 'id' | 'spinsCount' | 'goldenBeers' | 'towerBest'> & DuelCounterFields & BossCounterFields,
+  viewer: Pick<Viewer, 'id' | 'spinsCount' | 'goldenBeers' | 'towerBest' | 'towerHelps'> & DuelCounterFields & BossCounterFields,
 ): Promise<AchievementCounters> => {
   const count = (record: keyof typeof ACHIEVEMENT_COIN_RECORDS) =>
     prisma.coinHistory.count({ where: { viewerId: viewer.id, ...ACHIEVEMENT_COIN_RECORDS[record] } });
@@ -34,7 +34,7 @@ export const loadAchievementCounters = async (
     prize1000,
     bestStreak: streak._max.streakValue ?? 0,
     goldenBeers: viewer.goldenBeers,
-    ...towerCounters(viewer.towerBest, heroes),
+    ...towerCounters(viewer.towerBest, heroes, viewer.towerHelps),
     ...duelCounters(viewer),
     ...bossCounters(viewer),
   };
@@ -49,6 +49,7 @@ const countersOf = async (viewerId: number): Promise<AchievementCounters> =>
         spinsCount: true,
         goldenBeers: true,
         towerBest: true,
+        towerHelps: true,
         duelWins: true,
         botWins: true,
         botBestStreak: true,

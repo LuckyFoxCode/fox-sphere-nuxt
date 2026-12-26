@@ -50,7 +50,7 @@ export const publicProfile = async (viewerId: number): Promise<PublicViewerProfi
       prize1000: count('prize1000'),
       bestStreak: Math.max(0, ...viewer.watchStreaks.map((streak) => streak.streakValue)),
       goldenBeers: viewer.goldenBeers,
-      ...towerCounters(viewer.towerBest, viewer.heroes),
+      ...towerCounters(viewer.towerBest, viewer.heroes, viewer.towerHelps),
       ...duelCounters(viewer),
       ...bossCounters(viewer),
     },

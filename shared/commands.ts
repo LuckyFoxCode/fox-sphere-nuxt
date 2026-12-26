@@ -74,15 +74,20 @@ export const CODE_COMMANDS = {
     category: 'hero',
     description: 'Возвысить базового героя на 50 уровне: ★ за 1 500 монет, ★★ за 2 000 монет.',
   },
-  tower: { aliases: ['башня'], role: 'viewer', category: 'tower', description: 'Отправить героя на следующий этаж башни. Попытки в день ограничены.' },
+  tower: {
+    aliases: ['башня'],
+    role: 'viewer',
+    category: 'tower',
+    description: 'Отправить героя на следующий этаж башни (или позвать в пати на босса: tower party @ник / tower party bot).',
+  },
   duel: {
     aliases: ['дуэль', 'дуель'],
     role: 'viewer',
     category: 'duel',
     description: 'Вызвать зрителя на дуэль (duel @ник) или сразиться с ботом (duel bot). Ставка 50 монет, боёв с ботом 10 в день.',
   },
-  accept: { aliases: ['принять', 'прийняти'], role: 'viewer', category: 'duel', description: 'Принять вызов на дуэль.' },
-  deny: { aliases: ['decline', 'отказ', 'відмова'], role: 'viewer', category: 'duel', description: 'Отказаться от вызова на дуэль.' },
+  accept: { aliases: ['принять', 'прийняти'], role: 'viewer', category: 'duel', description: 'Принять вызов на дуэль или приглашение в пати Башни.' },
+  deny: { aliases: ['decline', 'отказ', 'відмова'], role: 'viewer', category: 'duel', description: 'Отказаться от вызова на дуэль или приглашения в пати Башни.' },
   boss: {
     aliases: ['босс'],
     role: 'viewer',
