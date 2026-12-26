@@ -1,6 +1,7 @@
 import type { ChatMessage, UserNotice } from '@twurple/chat';
 import type { createRegistry } from '../commands';
 import type { createBadgeResolver } from '../twitch/badges';
+import type { createChatReactions } from '../twitch/reactions';
 import type { createFollowerChecker } from '../twitch/followers';
 import { config } from '../core/config';
 import { logError } from '../core/errorLog';
@@ -16,6 +17,7 @@ import type { XpHelpers } from './xp';
 type ChatHandlersDeps = LiveBase & {
   isFollower: ReturnType<typeof createFollowerChecker>;
   badges: ReturnType<typeof createBadgeResolver>;
+  reactions: ReturnType<typeof createChatReactions>;
   registry: ReturnType<typeof createRegistry>;
   noXpIds: Set<string>;
   // Цвет ника из последнего сообщения зрителя: нужен карточкам по наградам (live/alerts.ts)
@@ -30,6 +32,7 @@ export const registerChatHandlers = ({
   showBotMessage,
   isFollower,
   badges,
+  reactions,
   registry,
   noXpIds,
   lastColor,
@@ -39,6 +42,7 @@ export const registerChatHandlers = ({
   const baseChatPayload = (
     msg: ChatMessage | UserNotice,
     text: string,
+    isAction = false,
   ): Pick<
     ChatMessagePayload,
     | 'id'
@@ -62,13 +66,14 @@ export const registerChatHandlers = ({
     timestamp: msg.date.getTime(),
     // У USERNOTICE (рубеж стрика) подсветки нет
     isHighlight: 'isHighlight' in msg ? msg.isHighlight : false,
-    isAction: false,
+    isAction,
   });
 
-  chat.onMessage(async (_channel, _user, text, msg) => {
+  // Общий обработчик обычных сообщений и `/me` (Twurple шлёт их разными событиями: onMessage и onAction)
+  const handleChatMessage = async (text: string, msg: ChatMessage, isAction: boolean) => {
     const info = msg.userInfo;
     lastColor.set(info.userId, info.color || '#9146FF');
-    console.log(`[chat] ${info.displayName}: ${text}`);
+    console.log(isAction ? `[chat] * ${info.displayName} ${text}` : `[chat] ${info.displayName}: ${text}`);
 
     try {
       // Helix нужен только фолловеру; стримеру и сабам проверка не нужна (у них и так максимум)
@@ -94,8 +99,8 @@ export const registerChatHandlers = ({
       });
 
       // В чат оверлея сообщение уходит до команд, чтобы ответ бота шёл следом, а не раньше
-      emitEvent('chat:message', {
-        ...baseChatPayload(msg, text),
+      const payload = {
+        ...baseChatPayload(msg, text, isAction),
         badges: badges.urls(info.badges),
         userLvl: viewer.lvl,
         isMod: roles.isMod,
@@ -111,22 +116,35 @@ export const registerChatHandlers = ({
           heroId: activeHero.heroId,
           skin: activeHero.skin,
         },
-      });
+      };
+      emitEvent('chat:message', payload);
+      void reactions
+        .handleMessage({
+          id: payload.id,
+          userId: payload.userId,
+          text: payload.text,
+          emotes: payload.emotes,
+          isBot,
+          prefix: config.prefix,
+        })
+        .catch((error: unknown) => console.error('[reactions] ошибка обработки реакции:', error));
       const reply = async (answer: string) => {
         console.log(`[bot] ответ: ${answer}`);
         await chat.say(channel, answer, { replyTo: msg });
         await showBotMessage(answer);
       };
 
-      const isCommand = await registry.dispatch(text, (args) => ({
-        viewer,
-        displayName: info.displayName,
-        color: info.color || '#9146FF',
-        roles,
-        args,
-        reply,
-      }));
-      if (isCommand) console.log(`[bot] команда от ${info.displayName} обработана`);
+      if (!isAction) {
+        const isCommand = await registry.dispatch(text, (args) => ({
+          viewer,
+          displayName: info.displayName,
+          color: info.color || '#9146FF',
+          roles,
+          args,
+          reply,
+        }));
+        if (isCommand) console.log(`[bot] команда от ${info.displayName} обработана`);
+      }
 
       // msg.channelId — id канала из самого сообщения: стример отсеется и без TWITCH_USER_ID
       if (info.userId === msg.channelId || noXpIds.has(info.userId)) return;
@@ -149,7 +167,10 @@ export const registerChatHandlers = ({
     } catch (error) {
       await logError('обработка сообщения чата', error);
     }
-  });
+  };
+
+  chat.onMessage((_channel, _user, text, msg) => handleChatMessage(text, msg, false));
+  chat.onAction((_channel, _user, text, msg) => handleChatMessage(text, msg, true));
 
   // Рубеж watch streak: Twitch присылает его USERNOTICE-ом, когда зритель делится стриком в чате.
   // Плашка в чате показывается на любом значении, награда и алерт только на рубежах 3, 5, 7 и каждом 5-м с 10.

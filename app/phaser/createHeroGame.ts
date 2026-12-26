@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { SeasonIntensity } from '#shared/seasons';
+import type { ResolvedWorld } from '#shared/world';
 import { OVERLAY_BASE_HEIGHT, OVERLAY_BASE_WIDTH, computeCanvasBackingSize } from '~/utils/overlayScale';
 import { HeroScene } from './HeroScene';
 
@@ -9,7 +9,7 @@ import { HeroScene } from './HeroScene';
 export const createHeroGame = (
   parent: HTMLElement,
   overlayScale = 1,
-  snowIntensity: SeasonIntensity | null = null,
+  world: ResolvedWorld | null = null,
 ): { game: Phaser.Game; scene: HeroScene } => {
   const { width, height, renderScale } = computeCanvasBackingSize(
     OVERLAY_BASE_WIDTH,
@@ -17,7 +17,7 @@ export const createHeroGame = (
     overlayScale,
     window.devicePixelRatio || 1,
   );
-  const scene = new HeroScene(renderScale, snowIntensity);
+  const scene = new HeroScene(renderScale, world);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,

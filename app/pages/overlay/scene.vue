@@ -46,7 +46,8 @@ onBeforeUnmount(() => {
 
 <template>
   <OverlayStage>
-    <!-- Сезонные украшения (Рождество и др.) самым нижним слоем: всё остальное рисуется поверх них -->
+    <!-- Базовый слой «Живой мир» (4 времени года + день/ночь) и праздничные темы поверх него -->
+    <WorldLayer />
     <SeasonLayer />
 
     <!-- Герои первыми: идут под всеми остальными слоями, как нижний этаж сцены -->
@@ -91,6 +92,13 @@ onBeforeUnmount(() => {
     <div v-if="widgets.on('chat')" class="absolute bottom-44 left-5 w-[420px]">
       <ChatWidget :messages="chat.messages" />
     </div>
+
+    <ChatReactionsLayer
+      v-if="widgets.on('reactions')"
+      zone="scene"
+      :sound-enabled="widgets.reactionSettings.value.soundEnabled"
+      :sound-volume="widgets.reactionSettings.value.soundVolume"
+    />
 
     <RouletteWidget v-if="widgets.on('roulette')" />
     <LotteryWidget v-if="widgets.on('lottery')" />

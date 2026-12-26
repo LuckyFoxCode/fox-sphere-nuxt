@@ -2,6 +2,7 @@
 // Just Chatting OBS scene in Fox Glass style with a truly transparent 16:9 camera cutout.
 // Place your webcam capture source BELOW this Browser Source in OBS.
 import type { ChatMessagePayload } from '#shared/events';
+import type { ReactionSettings } from '#shared/reactions';
 import type { HeaderMode, MusicMode } from '#shared/widgets';
 import type { ScenePreviewHero } from '~/utils/scenePreview';
 import type { SceneSeasonOverride } from '~/components/scenes/SceneSeason.vue';
@@ -12,6 +13,8 @@ const props = withDefaults(
     musicMode?: MusicMode;
     showTask?: boolean;
     showCounter?: boolean;
+    showReactions?: boolean;
+    reactionSettings?: ReactionSettings;
     preview?: boolean;
     showCamPlaceholder?: boolean;
     seasonOverride?: SceneSeasonOverride | null;
@@ -23,6 +26,7 @@ const props = withDefaults(
     musicMode: 'full',
     showTask: true,
     showCounter: true,
+    showReactions: true,
     preview: false,
     showCamPlaceholder: false,
   },
@@ -38,7 +42,7 @@ const messages = computed(() => props.previewMessages ?? chat.messages);
   <div class="relative size-full overflow-hidden font-rubik text-zinc-100">
     <!-- Backdrop and seasonal decor cut out the exact same transparent 16:9 webcam slot -->
     <SceneBackdrop mood="chatting" :camera-hole="CAMERA_HOLE" />
-    <SceneSeason :preview="preview" :season-override="seasonOverride" :camera-hole="CAMERA_HOLE" hide-plaque />
+    <SceneSeason :preview="preview" :season-override="seasonOverride" :camera-hole="CAMERA_HOLE" hide-plaque show-stars />
 
     <!-- Top-left brand + mode + optional Focus checklist (clear of camera, alerts, chat & heroes) -->
     <header class="absolute top-4 left-10 z-20 flex items-center gap-3">
@@ -113,6 +117,13 @@ const messages = computed(() => props.previewMessages ?? chat.messages);
     </div>
 
     <SceneGameLayer v-if="!preview" />
+
+    <ChatReactionsLayer
+      v-if="!preview && showReactions"
+      zone="chatting"
+      :sound-enabled="reactionSettings?.soundEnabled ?? true"
+      :sound-volume="reactionSettings?.soundVolume ?? 50"
+    />
   </div>
 </template>
 

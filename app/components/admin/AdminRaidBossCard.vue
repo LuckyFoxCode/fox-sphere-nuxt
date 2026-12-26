@@ -2,7 +2,13 @@
 // Рейд-босс: вызвать, остановить, проверить на придуманных бойцах, включить автозапуск и создать награду за баллы.
 // Сам бой идёт на оверлее, здесь только пульт.
 import type { AdminStreamState } from '#shared/admin';
-import { RAID_BOSS_CONFIG } from '#shared/raidBoss';
+import {
+  getRaidBossModifier,
+  RAID_BOSS_CONFIG,
+  RAID_BOSS_MODIFIERS,
+  RAID_BOSS_SMALL_SQUAD_BUFF,
+  type RaidBossModifierId,
+} from '#shared/raidBoss';
 
 const props = defineProps<{ state: AdminStreamState | null }>();
 const emit = defineEmits<{ changed: [] }>();
@@ -13,6 +19,7 @@ const fighters = ref(8);
 const showSettings = ref(false);
 
 const boss = computed(() => props.state?.raidBoss ?? null);
+const activeModifier = computed(() => getRaidBossModifier(boss.value?.modifier));
 const validFighters = computed(
   () =>
     Number.isInteger(fighters.value) &&
@@ -56,6 +63,12 @@ const send = async (body: Record<string, unknown>, done: string) => {
   if (await act('/api/admin/raid-boss', body, done)) emit('changed');
   busy.value = false;
 };
+
+const selectModifier = (id: RaidBossModifierId) => {
+  if (activeModifier.value.id === id) return;
+  const mod = getRaidBossModifier(id);
+  void send({ action: 'settings', modifier: id }, `Модификатор: ${mod.title.ru}`);
+};
 </script>
 
 <template>
@@ -94,6 +107,15 @@ const send = async (body: Record<string, unknown>, done: string) => {
         </UButton>
       </div>
 
+      <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span class="text-muted">
+          Режим:
+          <strong class="font-medium text-highlighted">{{ activeModifier.title.ru }}</strong>
+          <template v-if="activeModifier.id !== 'none'"> · {{ activeModifier.shortEffect.ru }}</template>
+        </span>
+        <UBadge v-if="activeModifier.id !== 'none'" color="info" variant="subtle">модификатор</UBadge>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2">
         <UButton
           color="neutral"
@@ -102,12 +124,34 @@ const send = async (body: Record<string, unknown>, done: string) => {
           :icon="showSettings ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
           @click="showSettings = !showSettings"
         >
-          {{ showSettings ? 'Скрыть проверку и настройки' : 'Проверка, автозапуск и награда' }}
+          {{ showSettings ? 'Скрыть модификаторы, проверку и настройки' : 'Модификаторы, проверка и настройки' }}
         </UButton>
       </div>
 
       <div v-show="showSettings" class="flex flex-col gap-4 border-t border-default pt-4">
         <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-medium text-highlighted">Модификатор боя</span>
+            <AdminFeatureBadges id="raid-boss-modifiers" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <UButton
+              v-for="mod in RAID_BOSS_MODIFIERS"
+              :key="mod.id"
+              v-bind="choiceProps(activeModifier.id === mod.id)"
+              size="md"
+              :disabled="!state || busy"
+              @click="selectModifier(mod.id)"
+            >
+              {{ mod.title.ru }}
+            </UButton>
+          </div>
+          <p class="text-sm text-muted">
+            {{ activeModifier.description.ru }}. Авто-бафф «{{ RAID_BOSS_SMALL_SQUAD_BUFF.title.ru }}» ({{ RAID_BOSS_SMALL_SQUAD_BUFF.description.ru }}) включается сам при 2–{{ RAID_BOSS_CONFIG.SMALL_SQUAD }} бойцах.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2 border-t border-default pt-4">
           <div class="flex flex-wrap items-center gap-2">
             <UInputNumber
               v-model="fighters"

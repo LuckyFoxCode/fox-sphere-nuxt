@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../../bot/src/core/db';
 import { cancelRaidBoss, configureRaidBoss, getRaidBossState, isRaidBossActive, joinRaidBoss, startRaidBoss } from '../../bot/src/games/raidBoss';
+import { getRaidBossSettings, saveRaidBossSettings } from '../../bot/src/games/raidBossSettings';
 import { RAID_BOSS_CONFIG, raidBossPot } from '../../shared/raidBoss';
 import { coinsOf, createViewer, giveHero, resetDb } from './helpers';
 
@@ -120,5 +121,30 @@ describe('полный бой и выплаты', () => {
     expect(isRaidBossActive()).toBe(false);
     expect(await prisma.viewer.count()).toBe(0);
     expect(await prisma.coinHistory.count()).toBe(0);
+  });
+
+  it('сохраняет ручной модификатор в настройках и пробрасывает его вместе с smallSquad в состояние боя', async () => {
+    await saveRaidBossSettings({ modifier: 'festive' });
+    expect((await getRaidBossSettings()).modifier).toBe('festive');
+
+    const v1 = await createViewer(0);
+    const v2 = await createViewer(0);
+    await giveHero(v1.id, 'assassin');
+    await giveHero(v2.id, 'thug');
+
+    startRaidBoss({ source: { kind: 'admin', by: null } });
+    expect(getRaidBossState()?.modifier).toBe('festive');
+
+    await joinRaidBoss(v1, v1.username);
+    await joinRaidBoss(v2, v2.username);
+
+    await vi.advanceTimersByTimeAsync(RAID_BOSS_CONFIG.JOIN_WINDOW_MS);
+    const state = getRaidBossState();
+    expect(state?.phase).toBe('fighting');
+    expect(state?.modifier).toBe('festive');
+    expect(state?.smallSquad).toBe(true);
+
+    await saveRaidBossSettings({ modifier: 'none' });
+    expect((await getRaidBossSettings()).modifier).toBe('none');
   });
 });

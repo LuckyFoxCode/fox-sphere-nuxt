@@ -39,6 +39,14 @@ import {
   ROULETTE_SEGMENT_IDS,
   type RouletteSegmentId,
 } from '#shared/roulette';
+import {
+  CHANNEL_SAMPLE_EMOTE,
+  REACTION_GROUPS,
+  REACTION_LEVEL2_MIN_USERS,
+  REACTION_LEVEL3_MIN_USERS,
+  type ReactionCategoryId,
+  type ReactionIntensity,
+} from '#shared/reactions';
 import { DEFAULT_HERO_ID, HEROES } from '#shared/heroes';
 import { TIMER_COLORS, type TimerColor } from '#shared/events';
 import { COIN_EXCHANGE_PACKAGES, watchStreakReward } from '#shared/economy';
@@ -62,6 +70,7 @@ const tabs = [
   { id: 'stream', label: 'Стрим' },
   { id: 'timer', label: 'Таймер' },
   { id: 'chat', label: 'Чат' },
+  { id: 'reactions', label: 'Реакции' },
   { id: 'alerts', label: 'Алерты' },
   { id: 'roulette', label: 'Рулетка' },
   { id: 'raidboss', label: 'Босс' },
@@ -95,6 +104,7 @@ onMounted(() => {
 
 type DevEvent =
   | 'dev:chat-message'
+  | 'dev:chat-reaction'
   | 'dev:hero-changed'
   | 'dev:profile'
   | 'dev:shop'
@@ -256,6 +266,32 @@ const emotesFor = (text: string): Record<string, string[]> => {
 };
 
 const sendChat = () => send('dev:chat-message', chatMessage());
+
+// --- Реакции чата ----------------------------------------------------------------------
+const reactionIntensity = ref<ReactionIntensity>(2);
+let reactionSeq = 0;
+
+const sendReaction = (category: ReactionCategoryId, emoteId: string, emoteName: string, intensity = reactionIntensity.value) => {
+  const uniqueUsers =
+    intensity === 3 ? REACTION_LEVEL3_MIN_USERS : intensity === 2 ? REACTION_LEVEL2_MIN_USERS : 1;
+  send('dev:chat-reaction', {
+    id: `dev-reaction-${Date.now()}-${reactionSeq++}`,
+    category,
+    emoteId,
+    emoteName,
+    intensity,
+    uniqueUsers,
+    timestamp: Date.now(),
+  });
+};
+
+const sendReactionWave = () => {
+  // Имитация нарастания: Уровень 1 -> Уровень 2 -> Уровень 3 за 2.4 секунды
+  const sample = REACTION_GROUPS[0]!;
+  sendReaction(sample.id, sample.defaultEmoteId, sample.defaultEmoteName, 1);
+  setTimeout(() => sendReaction(sample.id, sample.defaultEmoteId, sample.defaultEmoteName, 2), 900);
+  setTimeout(() => sendReaction(sample.id, sample.defaultEmoteId, sample.defaultEmoteName, 3), 1900);
+};
 
 // Как `!use` в чате: зритель уже на полосе, спрайт меняется сразу, без нового сообщения
 const changeHero = () => send('dev:hero-changed', { userId: `dev-${username.value.toLowerCase()}`, heroId: chatHero.value });
@@ -973,6 +1009,42 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
         <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="chatRolesBurst(true)">Highlight от каждой роли</button>
         <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="chatSpam">Семь подряд (лимит 5)</button>
         <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="chatLongLink">Ссылка и длинное слово</button>
+      </section>
+
+      <section v-show="tab === 'reactions'" class="flex flex-col gap-y-3">
+        <p class="text-sm text-sticker-muted">
+          Выбери уровень накала и нажми на любую группу — эмоуты вылетят в сцене справа. Звук включается со 2-го уровня (кулдаун 7 с).
+        </p>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            v-for="lvl in ([1, 2, 3] as const)"
+            :key="lvl"
+            class="rounded-lg px-3 py-2 text-sm font-bold"
+            :class="reactionIntensity === lvl ? 'bg-sticker-edge text-sticker-body' : 'bg-sticker-track text-sticker-ink'"
+            @click="reactionIntensity = lvl"
+          >
+            Уровень {{ lvl }}
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            v-for="group in REACTION_GROUPS"
+            :key="group.id"
+            class="rounded-lg bg-sticker-track px-3 py-2 text-left text-sm font-bold text-sticker-ink hover:bg-sticker-edge hover:text-sticker-body"
+            @click="sendReaction(group.id, group.defaultEmoteId, group.defaultEmoteName)"
+          >
+            {{ group.title }} ({{ group.defaultEmoteName }})
+          </button>
+          <button
+            class="col-span-2 rounded-lg bg-sticker-track px-3 py-2 text-left text-sm font-bold text-sticker-ink hover:bg-sticker-edge hover:text-sticker-body"
+            @click="sendReaction('channel', CHANNEL_SAMPLE_EMOTE.id, CHANNEL_SAMPLE_EMOTE.name)"
+          >
+            Эмоут канала ({{ CHANNEL_SAMPLE_EMOTE.name }} — пример 7-й группы)
+          </button>
+        </div>
+        <button class="rounded-lg bg-sticker-edge px-3 py-2 font-bold text-sticker-body" @click="sendReactionWave">
+          Прогнать волну: Уровень 1 → 2 → 3
+        </button>
       </section>
 
       <section v-show="tab === 'alerts'" class="flex flex-col gap-y-3">

@@ -3,7 +3,13 @@ import type Phaser from 'phaser';
 import type { RaidBossScene } from '~/phaser/RaidBossScene';
 import { RAID_ARENA_HEIGHT, RAID_ARENA_WIDTH } from '~/phaser/RaidBossScene';
 import type { RaidBossHitsPayload } from '#shared/events';
-import { RAID_BOSS_CONFIG, raidBossPhase } from '#shared/raidBoss';
+import {
+  getRaidBossModifier,
+  isSmallSquadCount,
+  RAID_BOSS_CONFIG,
+  RAID_BOSS_SMALL_SQUAD_BUFF,
+  raidBossPhase,
+} from '#shared/raidBoss';
 import {
   BOSS_CALLS,
   BOSS_LOST,
@@ -95,6 +101,30 @@ const ringColor = computed(() =>
 // Последние три секунды боя: огромная цифра по центру арены
 const finalCount = computed(() => (store.phase === 'fighting' && fightLeft.value >= 1 && fightLeft.value <= 3 ? fightLeft.value : null));
 const crowdCount = computed(() => Math.max(0, store.count - RAID_BOSS_CONFIG.SHOWN_HEROES));
+
+// Активные баффы боя: ручной модификатор (если не обычный) и авто-бафф малого отряда (2–3 бойца)
+const activeBuffs = computed<{ id: string; label: string; detail: string; tone: 'brass' | 'mint' }[]>(() => {
+  const list: { id: string; label: string; detail: string; tone: 'brass' | 'mint' }[] = [];
+  if (store.modifier !== 'none') {
+    const mod = getRaidBossModifier(store.modifier);
+    list.push({
+      id: mod.id,
+      label: mod.title.en,
+      detail: mod.shortEffect.en,
+      tone: 'brass',
+    });
+  }
+  const hasSmallSquad = store.phase === 'joining' ? isSmallSquadCount(store.count) : store.smallSquad;
+  if (hasSmallSquad) {
+    list.push({
+      id: RAID_BOSS_SMALL_SQUAD_BUFF.id,
+      label: RAID_BOSS_SMALL_SQUAD_BUFF.title.en,
+      detail: RAID_BOSS_SMALL_SQUAD_BUFF.shortEffect.en,
+      tone: 'mint',
+    });
+  }
+  return list;
+});
 
 const ensureScene = (): Promise<RaidBossScene | null> => {
   const el = host.value;
@@ -291,11 +321,26 @@ onBeforeUnmount(() => {
         class="flex items-center justify-between gap-3 border-b px-5 py-2.5"
         style="border-color: var(--glass-divider)"
       >
-        <div class="flex items-center gap-2 text-base font-bold tracking-[0.06em] text-rose-200 uppercase">
-          <IconFoxMark aria-hidden="true" class="size-4 text-rose-300/80" />
-          Boss · {{ bossName }}
+        <div class="flex min-w-0 items-center gap-2 text-base font-bold tracking-[0.06em] text-rose-200 uppercase">
+          <IconFoxMark aria-hidden="true" class="size-4 shrink-0 text-rose-300/80" />
+          <span class="truncate">Boss · {{ bossName }}</span>
         </div>
-        <div class="truncate text-base font-semibold text-zinc-300/90">{{ source }}</div>
+        <div class="flex shrink-0 items-center gap-2">
+          <span
+            v-for="buff in activeBuffs"
+            :key="buff.id"
+            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wide"
+            :class="
+              buff.tone === 'mint'
+                ? 'border-emerald-300/40 bg-emerald-400/12 text-emerald-200'
+                : 'border-amber-200/45 bg-amber-200/14 text-glass-brass-text'
+            "
+          >
+            <span>{{ buff.label }}</span>
+            <span class="opacity-80">{{ buff.detail }}</span>
+          </span>
+          <div class="truncate text-base font-semibold text-zinc-300/90">{{ source }}</div>
+        </div>
       </div>
 
       <div

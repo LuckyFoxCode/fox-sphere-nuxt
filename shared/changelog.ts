@@ -19,6 +19,87 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.35.0',
+    date: '2026-12-26',
+    title: {
+      ru: 'Рейд-босс: баланс малого отряда и модификаторы боя',
+      en: 'Raid boss: small squad balance & fight modifiers',
+      uk: 'Рейд-бос: баланс малого загону та модифікатори бою',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Для рейд-босса появился авто-бафф «Малый отряд»: когда в бой выходят 2–3 героя, они автоматически получают +15% к урону, чтобы малым составом был честный шанс победить.',
+          en: 'Added the automatic “Small Squad” buff for raid boss fights: squads of 2–3 heroes automatically get +15% damage for a fair shot at victory.',
+          uk: 'Для рейд-боса з’явився авто-баф «Малий загін»: коли в бій виходять 2–3 герої, вони автоматично отримують +15% до шкоди, щоб малий склад мав чесний шанс перемогти.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлены особые модификаторы рейд-босса (Праздничный, Крит-шторм, Спешка, Щедрый трофей) с отображением на оверлее и в чате, а также карточка правил рейд-босса на странице /games.',
+          en: 'Added raid boss fight modifiers (Festive, Crit Storm, Haste, Rich Bounty) shown on the overlay and in chat, plus a Raid boss rules card on /games.',
+          uk: 'Додано особливі модифікатори рейд-боса (Святковий, Крит-шторм, Поспіх, Щедра здобич) із показом на оверлеї та в чаті, а також картку правил рейд-боса на сторінці /games.',
+        },
+      },
+    ],
+  },
+  {
+    version: '0.34.0',
+    date: '2026-12-25',
+    title: {
+      ru: 'Живой мир оверлея: 4 времени года и смена суток',
+      en: 'Living stream world: 4 seasons and day/night cycle',
+      uk: 'Живий світ оверлею: 4 пори року та зміна доби',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'На оверлее появился базовый слой «Живой мир»: зима, весна, лето и осень со своей землёй под героями, сезонным деревом, частицами по краям и круглогодичным костром.',
+          en: 'Added a living world base layer to stream overlays with winter, spring, summer, and autumn ground under heroes, seasonal trees, side-edge particles, and a year-round campfire.',
+          uk: 'На оверлеї з’явився базовий шар «Живий світ»: зима, весна, літо й осінь зі своєю землею під героями, сезонним деревом, частинками по краях і цілорічним багаттям.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлена плавная смена времени суток (утро, день, закат и ночь) с сезонной длиной дня: костёр разгорается к вечеру, летом ночью появляются светлячки, а на сценах Just Chatting и BRB — мягкий звёздный свет.',
+          en: 'Added smooth day/night phases (morning, day, sunset, night) with seasonal daylight schedules: the campfire brightens toward evening, summer nights bring fireflies, and Just Chatting / BRB scenes gain subtle night stars.',
+          uk: 'Додано плавну зміну часу доби (ранок, день, захід і ніч) із сезонною тривалістю дня: багаття розгоряється надвечір, влітку вночі з’являються світлячки, а на сценах Just Chatting і BRB — м’яке зоряне світло.',
+        },
+      },
+    ],
+  },
+  {
+    version: '0.33.0',
+    date: '2026-12-25',
+    title: {
+      ru: 'Интерактивные реакции чата на экране',
+      en: 'Interactive on-screen chat reactions',
+      uk: 'Інтерактивні реакції чату на екрані',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Сообщения с эмоциями (смех, хайп, GG, F, поддержка, музыкальный вайб) и эмоуты канала теперь запускают плавный вылет Twitch-эмоутов на экране стрима.',
+          en: 'Emotional chat messages (laugh, hype, GG, F, love, music vibe) and channel emotes now trigger floating Twitch emotes on the stream overlay.',
+          uk: 'Повідомлення з емоціями (сміх, хайп, GG, F, підтримка, музичний вайб) та емоути каналу тепер запускають плавний виліт Twitch-емоутів на екрані стріму.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Если эмоцию одновременно поддерживают несколько зрителей, накал растёт — появляется больше эмоутов, латунные искры и мягкий звуковой акцент.',
+          en: 'When multiple viewers react together within a short window, the intensity scales up with larger bursts, brass sparks, and a subtle audio accent.',
+          uk: 'Якщо емоцію одночасно підтримують кілька глядачів, інтенсивність зростає — з’являється більше емоутів, латунні іскри та м’який звуковий акцент.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.32.0',
     date: '2026-12-25',
     title: {

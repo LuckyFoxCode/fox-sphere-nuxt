@@ -3,6 +3,7 @@ import { createAdminActions, type LiveBot } from './admin/admin';
 import { createAnnouncer } from './twitch/announcements';
 import { createAuth } from './twitch/auth';
 import { createBadgeResolver } from './twitch/badges';
+import { createChatReactions } from './twitch/reactions';
 import { getJackpot } from './economy/bank';
 import { createBotOverlayChat } from './twitch/botMessages';
 import { createRegistry } from './commands';
@@ -27,6 +28,7 @@ import { getStreamCounter } from './stream/streamCounter';
 import { getActiveXpBoost } from './economy/xpBoost';
 import { awardBonusXp } from './economy/viewers';
 import { configureRaidBoss, getRaidBossState, startRaidBoss } from './games/raidBoss';
+import { getRaidBossSettings } from './games/raidBossSettings';
 import { createAlertHandlers } from './live/alerts';
 import { registerChatHandlers } from './live/chat';
 import { createXpHelpers } from './live/xp';
@@ -93,6 +95,8 @@ if (!config.enabled) {
   const isFollower = createFollowerChecker(api, ensureBroadcaster);
   const badges = createBadgeResolver(api, config.streamerId);
   void badges.load();
+  const reactions = createChatReactions(api, config.streamerId);
+  reactions.start();
   const chat = new ChatClient({ authProvider, channels: [channel] });
 
   const showBotMessage = createBotOverlayChat({
@@ -168,6 +172,9 @@ if (!config.enabled) {
   };
 
   configureRaidBoss({ say });
+  void getRaidBossSettings().catch((error: unknown) => {
+    console.error('[raid-boss] не удалось загрузить настройки:', error);
+  });
 
   const registry = createRegistry({
     prefix: config.prefix,
@@ -194,6 +201,7 @@ if (!config.enabled) {
     showBotMessage,
     isFollower,
     badges,
+    reactions,
     registry,
     noXpIds,
     lastColor,
@@ -218,6 +226,7 @@ if (!config.enabled) {
 
   const shutdown = async () => {
     eventSub.stop();
+    reactions.stop();
     followerSync.stop();
     followGoal.stop();
     raidBossTimer?.stop();

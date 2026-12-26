@@ -1,41 +1,41 @@
 <script setup lang="ts">
 import type Phaser from 'phaser';
-import type { SeasonIntensity } from '#shared/seasons';
+import type { ResolvedWorld } from '#shared/world';
 import type { HeroScene } from '~/phaser/HeroScene';
 
 // Полоса героев: прозрачный холст Phaser на весь родитель и подписи над спрайтами. Phaser грузится
 // динамически в onMounted: он трогает window и canvas, и на сервере его импорт упал бы. Страницы
 // оверлея и так без SSR, но так компонент безопасен и там, где SSR включат.
 const props = defineProps<{
-  /** Переопределение снега для страниц превью (/dev/seasons); без пропа берётся активная тема christmas */
-  snowIntensity?: SeasonIntensity | null;
+  /** Переопределение мира для страниц превью (/dev/seasons); без пропа берётся активный слой «Живой мир» */
+  world?: ResolvedWorld | null;
 }>();
 
 const heroes = useHeroesStore();
-const seasons = useSeasons();
+const liveWorld = useWorld();
 const overlayScale = useOverlayScale();
 const host = ref<HTMLElement | null>(null);
 let game: Phaser.Game | null = null;
 let scene: HeroScene | null = null;
 let disposed = false;
 
-const resolvedSnow = computed<SeasonIntensity | null>(() =>
-  props.snowIntensity !== undefined ? props.snowIntensity : seasons.active('christmas'),
+const resolvedWorld = computed<ResolvedWorld | null>(() =>
+  props.world !== undefined ? props.world : liveWorld.resolved.value,
 );
 
 watch(overlayScale, (value) => {
   scene?.setRenderScale(value);
 });
 
-watch(resolvedSnow, (value) => {
-  scene?.setSnowIntensity(value);
+watch(resolvedWorld, (value) => {
+  scene?.setWorld(value);
 });
 
 onMounted(async () => {
   const { createHeroGame } = await import('~/phaser/createHeroGame');
   // Страницу могли закрыть, пока грузился chunk
   if (disposed || !host.value) return;
-  const created = createHeroGame(host.value, overlayScale.value, resolvedSnow.value);
+  const created = createHeroGame(host.value, overlayScale.value, resolvedWorld.value);
   game = created.game;
   scene = created.scene;
 });

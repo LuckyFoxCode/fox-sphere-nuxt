@@ -53,8 +53,8 @@ export const ru: BotMessages = {
       `💀 @${name}: ${hero} проиграл ${enemy} на этаже ${floor}. +${xp} опыта героя${levelUp ? `, уровень ${levelUp}!` : ''}. Попыток осталось: ${left}`,
   },
   raidBoss: {
-    appeared: (kind, by, boss, seconds, prefix) =>
-      `⚔️ ${kind === 'raid' && by ? `Вместе с рейдом от @${by} пришёл босс` : kind === 'points' && by ? `@${by} призывает босса` : 'На стрим пришёл босс'} ${boss}! Пиши ${prefix}boss, чтобы вступить в бой: ${seconds} с`,
+    appeared: (kind, by, boss, seconds, prefix, modifier) =>
+      `⚔️ ${kind === 'raid' && by ? `Вместе с рейдом от @${by} пришёл босс` : kind === 'points' && by ? `@${by} призывает босса` : 'На стрим пришёл босс'} ${boss}${modifier ? ` [${modifier}]` : ''}! Пиши ${prefix}boss, чтобы вступить в бой: ${seconds} с`,
     cancelled: (boss) => `💨 Босс ${boss} никого не дождался и ушёл. Нужно хотя бы двое`,
     won: (boss, count, pot, lastHit, top, topDamage) =>
       `🏆 Босс ${boss} повержен! Бойцов: ${count}, банк ${pot} монет${lastHit ? `. Последний удар: @${lastHit}` : ''}${top ? `. Больше всех урона: @${top} (${topDamage})` : ''}`,

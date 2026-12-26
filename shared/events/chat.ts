@@ -1,3 +1,5 @@
+import type { ReactionCategoryId, ReactionIntensity } from '../reactions';
+
 export type ChatAnnounceColor = 'blue' | 'green' | 'orange' | 'purple';
 
 // Сообщение в чате канала. Поля те же, что у `chat:message` в старом fox-sphere. `hero` — активный
@@ -35,4 +37,15 @@ export type HeroChangedPayload = {
   userId: string;
   heroId: string;
   skin?: string;
+};
+
+// Интерактивная реакция чата: бот разобрал эмоцию и посчитал уровень накала (1 / 2 / 3)
+export type ChatReactionPayload = {
+  id: string;
+  category: ReactionCategoryId;
+  emoteId: string;
+  emoteName: string;
+  intensity: ReactionIntensity;
+  uniqueUsers: number;
+  timestamp: number;
 };

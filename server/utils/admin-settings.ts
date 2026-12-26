@@ -6,6 +6,8 @@ import { DEFAULT_SOCIALS, parseSocials, type SocialLink } from '../../shared/soc
 import type { AdminAccount } from '../../shared/settings';
 import { isSameAccount } from '../../shared/twitch';
 import { parseSeasonsJson, type SeasonStates, type SeasonUpdate } from '../../shared/seasons';
+import { parseWorldSettingsJson, type WorldSettings, type WorldUpdate } from '../../shared/world';
+import { parseReactionSettingsJson, type ReactionSettings } from '../../shared/reactions';
 import {
   parseWidgetsJson,
   toFollowGoalMode,
@@ -133,6 +135,21 @@ export const setSeason = async ({ id, mode, intensity }: SeasonUpdate): Promise<
     return next;
   });
 
+export const getWorldSettings = async (): Promise<WorldSettings> => {
+  const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { world: true } });
+  return parseWorldSettingsJson(row?.world);
+};
+
+export const setWorldSettings = async (patch: WorldUpdate): Promise<WorldSettings> =>
+  prisma.$transaction(async (tx) => {
+    const row = await tx.systemState.findUnique({ where: { id: STATE_ID }, select: { world: true } });
+    const current = parseWorldSettingsJson(row?.world);
+    const next: WorldSettings = { ...current, ...patch };
+    const world = JSON.stringify(next);
+    await tx.systemState.upsert({ where: { id: STATE_ID }, create: { id: STATE_ID, world }, update: { world } });
+    return next;
+  });
+
 export const getAdminPalette = async (): Promise<AdminPaletteId | null> => {
   const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { adminPalette: true } });
   return toAdminPaletteId(row?.adminPalette);
@@ -155,4 +172,19 @@ export const getSocials = async (): Promise<SocialLink[]> => {
 export const setSocials = async (links: SocialLink[]): Promise<void> => {
   const socials = JSON.stringify(links);
   await prisma.systemState.upsert({ where: { id: STATE_ID }, create: { id: STATE_ID, socials }, update: { socials } });
+};
+
+export const getReactionSettings = async (): Promise<ReactionSettings> => {
+  const row = await prisma.systemState.findUnique({ where: { id: STATE_ID }, select: { reactions: true } });
+  return parseReactionSettingsJson(row?.reactions);
+};
+
+export const setReactionSettings = async (settings: ReactionSettings): Promise<ReactionSettings> => {
+  const reactions = JSON.stringify(settings);
+  await prisma.systemState.upsert({
+    where: { id: STATE_ID },
+    create: { id: STATE_ID, reactions },
+    update: { reactions },
+  });
+  return settings;
 };
