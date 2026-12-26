@@ -9,6 +9,7 @@ import type {
 } from '#shared/events';
 import type { OverlaySocket } from '~/plugins/socket.client';
 import { RAID_BOSS_CONFIG, type RaidBossModifierId } from '#shared/raidBoss';
+import { playRaidBossHorn } from '~/utils/raidBossSound';
 
 // Рейд-босс на оверлее: бот присылает бой по ходу (start, join, fight, hits, end), здесь он только
 // хранится, а рисует его виджет. Удары не копятся в состоянии: пачка сразу уходит слушателю, иначе
@@ -29,6 +30,7 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
   const fightMs = ref<number>(RAID_BOSS_CONFIG.FIGHT_MS);
   const modifier = ref<RaidBossModifierId>('none');
   const smallSquad = ref(false);
+  const tankAura = ref(0);
   const result = ref<RaidBossEndPayload | null>(null);
   // Когда пришёл start / fight: от них идут обратные отсчёты (часы бота и оверлея могут расходиться)
   const joinStartedAt = ref(0);
@@ -49,6 +51,7 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
     maxHp.value = 0;
     modifier.value = 'none';
     smallSquad.value = false;
+    tankAura.value = 0;
     result.value = null;
     syncedBossHp.value = null;
   };
@@ -68,8 +71,13 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
     boss.value = payload;
     modifier.value = payload.modifier ?? 'none';
     smallSquad.value = false;
+    tankAura.value = 0;
     phase.value = 'joining';
     joinStartedAt.value = Date.now();
+    // Звук боевого горна при обычном появлении босса (не при Twitch Raid, у рейда свой алерт)
+    if (payload.source.kind !== 'raid') {
+      playRaidBossHorn();
+    }
   };
 
   const onJoin = (payload: RaidBossJoinPayload) => {
@@ -93,6 +101,7 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
     count.value = payload.count;
     modifier.value = payload.modifier ?? modifier.value;
     smallSquad.value = payload.smallSquad ?? false;
+    tankAura.value = payload.tankAura ?? 0;
     fightStartedAt.value = Date.now();
   };
 
@@ -130,6 +139,7 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
     fightMs.value = snapshot.fightMs;
     modifier.value = snapshot.modifier ?? 'none';
     smallSquad.value = snapshot.smallSquad ?? false;
+    tankAura.value = snapshot.tankAura ?? 0;
     result.value = null;
     if (snapshot.phase === 'fighting') {
       syncedBossHp.value = snapshot.bossHp;
@@ -156,6 +166,7 @@ export const useRaidBossStore = defineStore('raidBoss', () => {
     fightMs,
     modifier,
     smallSquad,
+    tankAura,
     result,
     joinStartedAt,
     fightStartedAt,

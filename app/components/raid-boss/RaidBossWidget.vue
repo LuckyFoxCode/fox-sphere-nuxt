@@ -10,6 +10,7 @@ import {
   RAID_BOSS_SMALL_SQUAD_BUFF,
   raidBossPhase,
 } from '#shared/raidBoss';
+import { calcTankRaidAura } from '#shared/passives';
 import {
   BOSS_CALLS,
   BOSS_LOST,
@@ -123,6 +124,16 @@ const activeBuffs = computed<{ id: string; label: string; detail: string; tone: 
       tone: 'mint',
     });
   }
+  const aura = store.phase === 'joining' ? calcTankRaidAura(store.fighters) : store.tankAura;
+  if (aura > 0) {
+    const pct = Math.round(aura * 1000) / 10;
+    list.push({
+      id: 'tank-aura',
+      label: 'Tank Aura',
+      detail: `+${Number.isInteger(pct) ? pct : pct.toFixed(1)}% DMG`,
+      tone: 'mint',
+    });
+  }
   return list;
 });
 
@@ -197,7 +208,7 @@ const playHits = (batch: RaidBossHitsPayload) => {
   for (const hit of batch.hits) {
     later(hit.at, () => {
       dealt.value = { ...dealt.value, [hit.userId]: (dealt.value[hit.userId] ?? 0) + hit.damage };
-      void ensureScene().then((arena) => arena?.hit(hit.userId, hit.damage, hit.crit));
+      void ensureScene().then((arena) => arena?.hit(hit.userId, hit.damage, hit.crit, hit.proc));
       apply(hit.damage);
     });
   }
@@ -325,22 +336,7 @@ onBeforeUnmount(() => {
           <IconFoxMark aria-hidden="true" class="size-4 shrink-0 text-rose-300/80" />
           <span class="truncate">Boss · {{ bossName }}</span>
         </div>
-        <div class="flex shrink-0 items-center gap-2">
-          <span
-            v-for="buff in activeBuffs"
-            :key="buff.id"
-            class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold tracking-wide"
-            :class="
-              buff.tone === 'mint'
-                ? 'border-emerald-300/40 bg-emerald-400/12 text-emerald-200'
-                : 'border-amber-200/45 bg-amber-200/14 text-glass-brass-text'
-            "
-          >
-            <span>{{ buff.label }}</span>
-            <span class="opacity-80">{{ buff.detail }}</span>
-          </span>
-          <div class="truncate text-base font-semibold text-zinc-300/90">{{ source }}</div>
-        </div>
+        <div class="shrink-0 truncate text-base font-semibold text-zinc-300/90">{{ source }}</div>
       </div>
 
       <div
@@ -447,27 +443,46 @@ onBeforeUnmount(() => {
           >{{ finalCount }}</span>
         </div>
 
-        <!-- Слева сверху: живой топ по урону и счётчик остальных бойцов; герои и босс стоят ниже -->
-        <div class="absolute top-2 left-3 flex flex-col items-start gap-1.5">
-          <ol
-            v-if="store.phase === 'fighting' && liveTop.length > 0"
-            class="fox-glass-pill min-w-44 rounded-xl px-2.5 py-1.5 text-sm font-semibold text-zinc-100"
+        <!-- Слева сверху: живой топ по урону и правее от него компактная плашка активных баффов арены -->
+        <div class="absolute top-2 left-3 flex items-start gap-2">
+          <div class="flex flex-col items-start gap-1.5">
+            <ol
+              v-if="store.phase === 'fighting' && liveTop.length > 0"
+              class="fox-glass-pill min-w-44 rounded-xl px-2.5 py-1.5 text-sm font-semibold text-zinc-100"
+            >
+              <li
+                v-for="(entry, index) in liveTop"
+                :key="entry.userId"
+                class="flex items-center justify-between gap-3"
+              >
+                <span class="truncate">{{ index + 1 }}. {{ entry.name }}</span>
+                <span class="fox-mono text-glass-brass-soft">{{ entry.damage }}</span>
+              </li>
+            </ol>
+            <div
+              v-if="crowdCount > 0"
+              class="fox-glass-pill rounded-lg px-2 py-1 text-sm font-semibold text-zinc-200"
+            >
+              +{{ crowdCount }} fighters
+            </div>
+          </div>
+
+          <ul
+            v-if="activeBuffs.length > 0"
+            class="fox-glass-pill flex max-w-[214px] flex-col gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold"
           >
             <li
-              v-for="(entry, index) in liveTop"
-              :key="entry.userId"
-              class="flex items-center justify-between gap-3"
+              v-for="buff in activeBuffs"
+              :key="buff.id"
+              class="flex items-baseline justify-between gap-2.5 leading-snug"
             >
-              <span class="truncate">{{ index + 1 }}. {{ entry.name }}</span>
-              <span class="fox-mono text-glass-brass-soft">{{ entry.damage }}</span>
+              <span
+                class="truncate"
+                :class="buff.tone === 'mint' ? 'text-emerald-200' : 'text-glass-brass-text'"
+              >{{ buff.label }}</span>
+              <span class="fox-mono shrink-0 text-[11px] text-zinc-300/90">{{ buff.detail }}</span>
             </li>
-          </ol>
-          <div
-            v-if="crowdCount > 0"
-            class="fox-glass-pill rounded-lg px-2 py-1 text-sm font-semibold text-zinc-200"
-          >
-            +{{ crowdCount }} fighters
-          </div>
+          </ul>
         </div>
 
         <Transition name="arena-fade">

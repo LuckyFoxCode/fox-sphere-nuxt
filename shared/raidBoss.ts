@@ -2,7 +2,14 @@
 // бот считает по ним HP, весь бой и выплаты, оверлей только проигрывает присланные удары.
 // Числа - первая версия, подбираются на живом канале (см. docs/ROADMAP.md).
 import { BOSSES, type BossDefinition } from './bosses';
-import { getHeroStats } from './heroes';
+import { getHeroById, getHeroStats } from './heroes';
+import {
+  calcTankRaidAura,
+  getPassiveTier,
+  PASSIVE_COMBAT_RAID,
+  tierIndex,
+  type PassiveProcKind,
+} from './passives';
 import type { SiteLocale } from './siteLocale';
 
 export const RAID_BOSS_CONFIG = {
@@ -13,11 +20,11 @@ export const RAID_BOSS_CONFIG = {
   MIN_RAID_VIEWERS: 2,
   // Меньше вступивших - босс «не просыпается»
   MIN_PARTICIPANTS: 2,
-  // Нагрузка на босса: HP = ожидаемый урон всех героев за FIGHT_MS * (HP_FLOOR + HP_SQUAD / N).
-  // Вместе с авто-баффом «Малый отряд» (2–3 бойца, +15% урона) двое побеждают ~60% боёв, трое-четверо уверенно,
-  // а большой отряд убивает босса за ~0,65 FIGHT_MS и не быстрее
-  HP_FLOOR: 0.65,
-  HP_SQUAD: 0.9,
+  // Нагрузка на босса: HP = ожидаемый базовый урон всех героев за FIGHT_MS * (HP_FLOOR + HP_SQUAD / N).
+  // Классовые пассивки HP босса не раздувают; HP_FLOOR 0.72 / HP_SQUAD 0.96 компенсируют их базовую прибавку,
+  // чтобы с авто-баффом «Малый отряд» дуэт побеждал ~55–70% боёв, а большой отряд бил босса не слишком быстро
+  HP_FLOOR: 0.72,
+  HP_SQUAD: 0.96,
   // Сила босса: у каждого вызова своя, от POWER_MIN до POWER_MAX (множитель HP). Зрители её не видят:
   // один и тот же отряд то выигрывает легко, то на последних секундах, то проигрывает
   POWER_MIN: 0.9,
@@ -196,6 +203,9 @@ export type RaidBossFighter = {
   // Любой стабильный ключ зрителя (бот кладёт twitchId)
   id: string;
   heroId: string;
+  // Уровень и возвышение настоящего героя зрителя: влияют только на ступень пассивки (I / II / III), не на базовые статы
+  level?: number;
+  ascension?: number;
 };
 
 // В бою все герои первого уровня со своими базовыми статами: уровень настоящего героя в бой не идёт
@@ -246,6 +256,8 @@ export type RaidBossHit = {
   fighter: number;
   damage: number;
   crit: boolean;
+  // Прок классовой пассивки на этом ударе (если сработал)
+  proc?: PassiveProcKind;
   // HP босса после удара
   bossHp: number;
 };
@@ -259,6 +271,8 @@ export type RaidBossFight = {
   durationMs: number;
   hits: RaidBossHit[];
   stats: RaidBossFighterStats[];
+  // Суммарная аура урона от танков в отряде (0..0.15)
+  tankAura: number;
   // Индексы бойцов; null, если ударов не было
   firstHit: number | null;
   lastHit: number | null;
@@ -275,8 +289,14 @@ export const simulateRaidBoss = (
   modifierId: RaidBossModifierId = 'none',
 ): RaidBossFight => {
   const effects = resolveRaidBossEffects(fighters.length, modifierId);
+  const tankAura = calcTankRaidAura(fighters);
   const maxHp = raidBossMaxHp(fighters, power, modifierId);
   const { FIGHT_MS, DAMAGE_SPREAD } = RAID_BOSS_CONFIG;
+
+  const fighterMeta = fighters.map((fighter) => {
+    const def = getHeroById(fighter.heroId);
+    return { role: def.role, tier: getPassiveTier(def, fighter.level ?? 1, fighter.ascension ?? 0) };
+  });
 
   const schedule: { t: number; fighter: number; attack: number }[] = [];
   fighters.forEach((fighter, index) => {
@@ -284,27 +304,80 @@ export const simulateRaidBoss = (
     const interval = 1000 / (speed * effects.speed);
     // Золотое сечение разводит начало ударов равномерно, и без rng: бой воспроизводим
     const offset = interval * ((index * 0.618034) % 1);
-    const boostedAttack = attack * effects.attack;
+    const boostedAttack = attack * effects.attack * (1 + tankAura);
     for (let t = offset; t <= FIGHT_MS; t += interval) schedule.push({ t: Math.round(t), fighter: index, attack: boostedAttack });
   });
   schedule.sort((a, b) => a.t - b.t || a.fighter - b.fighter);
 
   const stats: RaidBossFighterStats[] = fighters.map(() => ({ hits: 0, damage: 0, crits: 0 }));
+  const hitCounts: number[] = fighters.map(() => 0);
   const hits: RaidBossHit[] = [];
   let hp = maxHp;
-  for (const slot of schedule) {
-    const crit = rng() < effects.critChance;
-    const spread = 1 - DAMAGE_SPREAD + rng() * 2 * DAMAGE_SPREAD;
-    const damage = Math.max(1, Math.round(slot.attack * spread * (crit ? effects.critMultiplier : 1)));
+
+  const recordHit = (t: number, fighterIndex: number, damage: number, crit: boolean, proc?: PassiveProcKind): void => {
     hp = Math.max(0, hp - damage);
-    hits.push({ t: slot.t, fighter: slot.fighter, damage, crit, bossHp: hp });
-    const own = stats[slot.fighter];
+    hits.push({ t, fighter: fighterIndex, damage, crit, ...(proc ? { proc } : {}), bossHp: hp });
+    const own = stats[fighterIndex];
     if (own) {
       own.hits += 1;
       own.damage += damage;
       if (crit) own.crits += 1;
     }
+  };
+
+  for (const slot of schedule) {
+    const meta = fighterMeta[slot.fighter];
+    const tIdx = meta ? tierIndex(meta.tier) : 0;
+    const hitNum = (hitCounts[slot.fighter] ?? 0) + 1;
+    hitCounts[slot.fighter] = hitNum;
+
+    let critChance = effects.critChance;
+    let attackMult = 1;
+    let proc: PassiveProcKind | undefined;
+
+    if (meta?.role === 'assassin') {
+      critChance = Math.min(1, critChance + PASSIVE_COMBAT_RAID.assassin.critChanceBonus[tIdx]);
+    } else if (meta?.role === 'fighter') {
+      const phase = raidBossPhase(hp, maxHp);
+      if (phase === 1) {
+        attackMult = 1 + PASSIVE_COMBAT_RAID.fighter.phase1Bonus[tIdx];
+        proc = 'fury';
+      } else if (phase === 2) {
+        attackMult = 1 + PASSIVE_COMBAT_RAID.fighter.phase2Bonus[tIdx];
+        proc = 'fury';
+      }
+    } else if (meta?.role === 'mage') {
+      const every = PASSIVE_COMBAT_RAID.mage.everyNthHit[tIdx];
+      if (hitNum % every === 0) {
+        attackMult = PASSIVE_COMBAT_RAID.mage.multiplier[tIdx];
+        proc = 'flash';
+      }
+    }
+
+    const crit = rng() < critChance;
+    const spread = 1 - DAMAGE_SPREAD + rng() * 2 * DAMAGE_SPREAD;
+    const damage = Math.max(1, Math.round(slot.attack * attackMult * spread * (crit ? effects.critMultiplier : 1)));
+    recordHit(slot.t, slot.fighter, damage, crit, proc);
     if (hp <= 0) break;
+
+    if (meta?.role === 'ranger') {
+      const doubleChance = PASSIVE_COMBAT_RAID.ranger.doubleChance[tIdx];
+      if (rng() < doubleChance) {
+        const extraCrit = rng() < critChance;
+        const extraSpread = 1 - DAMAGE_SPREAD + rng() * 2 * DAMAGE_SPREAD;
+        const extraDamage = Math.max(
+          1,
+          Math.round(
+            slot.attack *
+              PASSIVE_COMBAT_RAID.ranger.doubleMultiplier *
+              extraSpread *
+              (extraCrit ? effects.critMultiplier : 1),
+          ),
+        );
+        recordHit(Math.min(FIGHT_MS, slot.t + 120), slot.fighter, extraDamage, extraCrit, 'double');
+        if (hp <= 0) break;
+      }
+    }
   }
 
   const won = hp <= 0;
@@ -319,6 +392,7 @@ export const simulateRaidBoss = (
     durationMs: won && last ? last.t : FIGHT_MS,
     hits,
     stats,
+    tankAura,
     firstHit: hits[0]?.fighter ?? null,
     lastHit: won && last ? last.fighter : null,
     mvp,

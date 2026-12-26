@@ -10,6 +10,8 @@ import {
   pickCatch,
 } from '../../../shared/fishing';
 import { codeCommand } from '../../../shared/commands';
+import { applyFishingBonus } from '../../../shared/passives';
+import { getActiveHeroId } from '../economy/heroes';
 import { grantCatch } from '../games/fishing';
 import { language, messages } from '../core/language';
 import { emitEvent } from '../core/socket';
@@ -30,7 +32,14 @@ export const registerFishCommand = (registry: CommandRegistry, deps: FishDeps): 
   // Поклёвка сама решает исход: «тянуть» зрителю не нужно
   const bite = async (ctx: CommandContext) => {
     const { viewer, displayName, reply } = ctx;
-    const caught = FISH_CATCHES[pickCatch(random)];
+    const rawCaught = FISH_CATCHES[pickCatch(random)];
+    const activeHeroId = await getActiveHeroId(viewer.id);
+    const caught =
+      rawCaught.catchType === 'coins'
+        ? { ...rawCaught, coinAmount: applyFishingBonus(activeHeroId, rawCaught.coinAmount) }
+        : rawCaught.catchType === 'xp'
+          ? { ...rawCaught, xpAmount: applyFishingBonus(activeHeroId, rawCaught.xpAmount) }
+          : rawCaught;
     const showXp = await grantCatch(viewer.id, caught, (xp) => awardPrizeXp(ctx, xp));
     console.log(
       `[fish] ${displayName}: ${caught.catchType}, монет ${caught.coinAmount}, XP ${caught.xpAmount}, ` +

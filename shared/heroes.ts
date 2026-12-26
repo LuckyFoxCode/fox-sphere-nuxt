@@ -45,6 +45,15 @@ export type HeroStats = {
   speed: number;
 };
 
+export type HeroAscension = 0 | 1 | 2;
+
+export const HERO_ASCENSION_MAX: HeroAscension = 2;
+export const HERO_ASCENSION_MIN_LEVEL = 50;
+export const HERO_ASCENSION_COSTS: Readonly<Record<1 | 2, number>> = {
+  1: 1500,
+  2: 2000,
+};
+
 export type HeroDefinition = HeroSpriteGeometry & {
   id: string;
   name: string;
@@ -57,6 +66,8 @@ export type HeroDefinition = HeroSpriteGeometry & {
   baseStats: HeroStats;
   growth: Omit<HeroStats, 'speed'>;
   evolutions?: readonly HeroEvolution[];
+  // Множители HP/ATK/DEF на Lv 50 для Возвышения (★ — редкий уровень, ★★ — эпический); только у 6 базовых героев
+  ascensionMultipliers?: readonly [number, number];
   idle: HeroSpriteSheet;
   walk: HeroSpriteSheet;
   // Вид спереди для круглых превью (карточка профиля): idle — три четверти и в маленьком кружке плох.
@@ -85,7 +96,7 @@ const sheetFor = (folder: string, file: 'idle' | 'walking' | 'front'): HeroSprit
     : { path: `assets/heroes/${folder}/${file}.webp`, frames: 16, frameRate: 12, columns: 4, rows: 4 };
 
 const entries: readonly HeroCatalogEntry[] = [
-  // --- Стартовые (уже в игре, без эволюций) ---
+  // --- Стартовые (уже в игре, без эволюций, доступно Возвышение на Lv 50) ---
   {
     id: 'assassin',
     name: 'Assassin',
@@ -96,6 +107,7 @@ const entries: readonly HeroCatalogEntry[] = [
     maxLevel: 50,
     baseStats: { health: 100, attack: 12, defense: 6, speed: 1.0 },
     growth: { health: 9, attack: 1.2, defense: 0.6 },
+    ascensionMultipliers: [1.32, 1.6],
     hasPortrait: true,
   },
   {
@@ -108,6 +120,7 @@ const entries: readonly HeroCatalogEntry[] = [
     maxLevel: 50,
     baseStats: { health: 140, attack: 10, defense: 10, speed: 0.8 },
     growth: { health: 14, attack: 1.0, defense: 1.0 },
+    ascensionMultipliers: [1.18, 1.34],
     hasPortrait: true,
   },
   {
@@ -120,10 +133,11 @@ const entries: readonly HeroCatalogEntry[] = [
     maxLevel: 50,
     baseStats: { health: 80, attack: 18, defense: 3, speed: 1.25 },
     growth: { health: 7, attack: 1.8, defense: 0.3 },
+    ascensionMultipliers: [1.14, 1.28],
     hasPortrait: true,
   },
 
-  // --- Новые базовые (гоблины, без эволюций, открыты сразу) ---
+  // --- Новые базовые (гоблины, без эволюций, открыты сразу, доступно Возвышение на Lv 50) ---
   {
     id: 'goblin-male',
     name: 'Goblin Male',
@@ -134,6 +148,7 @@ const entries: readonly HeroCatalogEntry[] = [
     maxLevel: 50,
     baseStats: { health: 90, attack: 16, defense: 4, speed: 1.2 },
     growth: { health: 8.5, attack: 1.6, defense: 0.4 },
+    ascensionMultipliers: [1.18, 1.32],
   },
   {
     id: 'goblin-female',
@@ -145,6 +160,7 @@ const entries: readonly HeroCatalogEntry[] = [
     maxLevel: 50,
     baseStats: { health: 105, attack: 14, defense: 6, speed: 1.15 },
     growth: { health: 10, attack: 1.4, defense: 0.6 },
+    ascensionMultipliers: [1.16, 1.31],
   },
   {
     id: 'chief-goblin',
@@ -156,6 +172,7 @@ const entries: readonly HeroCatalogEntry[] = [
     maxLevel: 50,
     baseStats: { health: 135, attack: 12, defense: 9, speed: 0.9 },
     growth: { health: 13, attack: 1.2, defense: 0.9 },
+    ascensionMultipliers: [1.11, 1.28],
   },
 
   // --- Эволюционные: редкие (2000 монет, Lv 1 -> Lv 15 -> Lv 50, пока скрыты) ---
@@ -527,21 +544,52 @@ export const isValidHeroSkinKey = (skinKey: string): boolean => {
 
 const round2 = (value: number): number => Number(value.toFixed(2));
 
+export const canHeroAscend = (hero: Pick<HeroDefinition, 'ascensionMultipliers'>): boolean =>
+  Boolean(hero.ascensionMultipliers);
+
+export const normalizeAscension = (value: number | null | undefined): HeroAscension => {
+  if (value === 2) return 2;
+  if (value === 1) return 1;
+  return 0;
+};
+
+export const ascensionStars = (ascension: number | null | undefined): string => {
+  const tier = normalizeAscension(ascension);
+  return tier > 0 ? '★'.repeat(tier) : '';
+};
+
+export const formatHeroNameWithAscension = (name: string, ascension?: number | null): string => {
+  const stars = ascensionStars(ascension);
+  return stars ? `${name} ${stars}` : name;
+};
+
+export const nextAscensionCost = (ascension: number): number | null => {
+  const current = normalizeAscension(ascension);
+  if (current === 0) return HERO_ASCENSION_COSTS[1];
+  if (current === 1) return HERO_ASCENSION_COSTS[2];
+  return null;
+};
+
 // Уровень 1 — базовые статы, каждый следующий добавляет шаг роста. Скорость не растёт.
-export const getHeroStats = (id: string, level = 1): HeroStats => {
+// Для возвышенных базовых героев (★ / ★★) HP, ATK и DEF умножаются на коэффициент ступени Возвышения.
+export const getHeroStats = (id: string, level = 1, ascension = 0): HeroStats => {
   const hero = getHeroById(id);
   const steps = Math.max(0, Math.floor(level) - 1);
+  const asc = normalizeAscension(ascension);
+  const mult = (asc > 0 && hero.ascensionMultipliers ? hero.ascensionMultipliers[asc - 1] : undefined) ?? 1;
   return {
-    health: round2(hero.baseStats.health + hero.growth.health * steps),
-    attack: round2(hero.baseStats.attack + hero.growth.attack * steps),
-    defense: round2(hero.baseStats.defense + hero.growth.defense * steps),
+    health: round2((hero.baseStats.health + hero.growth.health * steps) * mult),
+    attack: round2((hero.baseStats.attack + hero.growth.attack * steps) * mult),
+    defense: round2((hero.baseStats.defense + hero.growth.defense * steps) * mult),
     speed: hero.baseStats.speed,
   };
 };
 
-// Предел каждого стата по каталогу: лучший герой на своём максимальном уровне. По нему рисуются полоски в карточках
+// Предел каждого стата по каталогу: лучший герой на своём максимальном уровне (с учётом ★★ для базовых). По нему рисуются полоски в карточках
 export const getMaxHeroStats = (): HeroStats => {
-  const all = HEROES.map((hero) => getHeroStats(hero.id, hero.maxLevel));
+  const all = HEROES.map((hero) =>
+    getHeroStats(hero.id, hero.maxLevel, canHeroAscend(hero) ? HERO_ASCENSION_MAX : 0),
+  );
   return {
     health: Math.max(0, ...all.map((stats) => stats.health)),
     attack: Math.max(0, ...all.map((stats) => stats.attack)),

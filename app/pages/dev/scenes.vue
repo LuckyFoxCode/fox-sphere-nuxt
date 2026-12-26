@@ -43,6 +43,7 @@ const showTimer = ref(true);
 const showTask = ref(true);
 const showCounter = ref(true);
 const showCamPlaceholder = ref(true);
+const invitePreview = ref<'none' | 'duel' | 'tower-party'>('none');
 
 const seasonOverride = computed<SceneSeasonOverride | null>(() =>
   season.value === 'none' ? null : { id: season.value, intensity: intensity.value },
@@ -59,6 +60,24 @@ const timerStore = useTimerStore();
 const followGoalStore = useFollowGoalStore();
 const taskStore = useTaskStore();
 const counterStore = useCounterStore();
+const inviteStore = useInviteStore();
+
+const applyInvite = () => {
+  if (invitePreview.value === 'none') {
+    inviteStore.onUpdate(null);
+    return;
+  }
+  inviteStore.onUpdate({
+    id: Date.now(),
+    kind: invitePreview.value,
+    from: 'LuckyFox',
+    to: invitePreview.value === 'duel' ? 'RivalFox' : 'TankAlly',
+    expiresAt: Date.now() + 60_000,
+    durationMs: 60_000,
+    command: '!accept',
+    ...(invitePreview.value === 'tower-party' ? { floor: 50 } : {}),
+  });
+};
 
 const applyTimer = () => {
   if (!showTimer.value) {
@@ -111,6 +130,10 @@ watch(showCounter, () => {
   applyCounter();
 });
 
+watch(invitePreview, () => {
+  applyInvite();
+});
+
 const box = ref<HTMLElement>();
 const scale = ref(0.5);
 let observer: ResizeObserver | undefined;
@@ -128,6 +151,7 @@ onBeforeUnmount(() => {
   timerStore.onStop();
   taskStore.onUpdate(null);
   counterStore.onUpdate(null);
+  inviteStore.onUpdate(null);
 });
 
 const btnClass = (active: boolean) =>
@@ -278,6 +302,37 @@ const btnClass = (active: boolean) =>
           {{ showCounter ? 'Счётчик: вкл' : 'Счётчик: выкл' }}
         </button>
 
+        <!-- Индикатор ожидания (!duel / !tower party) -->
+        <div
+          v-if="scene === 'starting' || scene === 'brb' || scene === 'chatting'"
+          class="flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1"
+        >
+          <button
+            type="button"
+            class="cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-medium transition"
+            :class="btnClass(invitePreview === 'none')"
+            @click="invitePreview = 'none'"
+          >
+            Чип: выкл
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-medium transition"
+            :class="btnClass(invitePreview === 'duel')"
+            @click="invitePreview = 'duel'"
+          >
+            ⚔ Дуэль
+          </button>
+          <button
+            type="button"
+            class="cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-medium transition"
+            :class="btnClass(invitePreview === 'tower-party')"
+            @click="invitePreview = 'tower-party'"
+          >
+            🛡 Пати
+          </button>
+        </div>
+
         <!-- Заглушка камеры (для Chatting) -->
         <button
           v-if="scene === 'chatting'"
@@ -344,6 +399,10 @@ const btnClass = (active: boolean) =>
           :season-override="seasonOverride"
           :preview-messages="preview.messages"
           :preview-heroes="preview.heroes"
+        />
+        <PendingInviteChip
+          v-if="scene === 'starting' || scene === 'brb' || scene === 'chatting'"
+          placement="top-center"
         />
       </div>
     </div>

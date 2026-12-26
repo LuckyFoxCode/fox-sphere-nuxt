@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
 import { createInternalHandler, type AdminActions } from './internal';
+import { getActivePendingInvite } from './pendingInvite';
 import { INTERNAL_PREFIX } from '../../../shared/admin';
 import {
   isAddVipPayload,
@@ -12,11 +13,13 @@ import {
   isFollowPayload,
   isGoldenBeerPayload,
   isHeroChangedPayload,
+  isHeroXpGainPayload,
   isJackpotPayload,
   isLotteryDrawPayload,
   isLotteryParticipantsPayload,
   isLotteryTicketPayload,
   isLeaderboardShowPayload,
+  isPendingInviteOrNull,
   isProfileShowPayload,
   isShopShowPayload,
   isRaidPayload,
@@ -26,6 +29,7 @@ import {
   isStreamStatePayload,
   isTaskOrNull,
   isTimerPayload,
+  isTowerFightPayload,
   isXpBoostOrNull,
   isSubPayload,
   isBitsPayload,
@@ -152,6 +156,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('dev:hero-changed', relayDev(isHeroChangedPayload, (payload) => emitEvent('hero:changed', payload)));
+  socket.on('dev:hero-xp-gain', relayDev(isHeroXpGainPayload, (payload) => emitEvent('hero:xp-gain', payload)));
   socket.on('dev:chat-reaction', relayDev(isChatReactionPayload, (payload) => emitEvent('chat:reaction', payload)));
 
   // Ack ждёт оверлей: отвечаем всегда, при ошибке — null
@@ -240,6 +245,11 @@ io.on('connection', (socket) => {
     if (typeof ack !== 'function') return;
     ack(sources.getMusicState());
   });
+  socket.on('invite:get-state', (ack) => {
+    if (typeof ack !== 'function') return;
+    ack(getActivePendingInvite());
+  });
+  socket.on('dev:invite', relayDev(isPendingInviteOrNull, (payload) => emitEvent('invite:state', payload)));
   socket.on('dev:timer', relayDev(isTimerPayload, (payload) => emitEvent('twitch:timer', payload)));
   socket.on('dev:timer-stop', (ack) => {
     if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
@@ -290,6 +300,7 @@ io.on('connection', (socket) => {
     ack(await loadJackpot());
   });
   socket.on('dev:roulette-spin', relayDev(isRouletteSpinPayload, (payload) => sources.playDevSpin(payload)));
+  socket.on('dev:tower-fight', relayDev(isTowerFightPayload, (payload) => emitEvent('tower:fight', payload)));
   socket.on('dev:raid-boss', (payload, ack) => {
     if (!devEvents) return ack?.({ ok: false, reason: 'эмулятор выключен (DEV_EVENTS)' });
     if (!isRaidBossTestPayload(payload)) return ack?.({ ok: false, reason: 'неверный payload' });

@@ -16,6 +16,7 @@ export type AchievementCounter =
   | 'towerBosses'
   | 'heroLevel'
   | 'towerHeroes'
+  | 'towerHelps'
   | 'duelWins'
   | 'botWins'
   | 'botBestStreak'
@@ -145,11 +146,13 @@ const squadLevel = (heroes: readonly { towerFloor: number }[]): number => {
 export const towerCounters = (
   towerBest: number,
   heroes: readonly { level: number; towerFloor: number }[],
-): Pick<AchievementCounters, 'towerFloor' | 'towerBosses' | 'heroLevel' | 'towerHeroes'> => ({
+  towerHelps = 0,
+): Pick<AchievementCounters, 'towerFloor' | 'towerBosses' | 'heroLevel' | 'towerHeroes' | 'towerHelps'> => ({
   towerFloor: towerBest,
   towerBosses: Object.keys(BOSS_FLOORS).filter((floor) => Number(floor) <= towerBest).length,
   heroLevel: Math.max(1, ...heroes.map((hero) => hero.level)),
   towerHeroes: squadLevel(heroes),
+  towerHelps,
 });
 
 /** Категории, у которых уже есть свой алерт (стрик и золотое пиво): второго «ачивка получена» для них не шлём */

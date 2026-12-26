@@ -3,7 +3,7 @@
 import { getBossById } from '#shared/bosses';
 import { COIN_EXCHANGE_PACKAGES } from '#shared/economy';
 import { getShopHeroes } from '#shared/heroes';
-import { BOSS_FLOORS } from '#shared/tower';
+import { BOSS_FLOORS, TOWER_CONFIG } from '#shared/tower';
 import type { PublicEconomy, PublicViewers } from '#shared/viewerSite';
 import { choiceProps } from '~/utils/adminUi';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
@@ -156,9 +156,10 @@ const topViewers = computed(() =>
     .slice(0, 3),
 );
 
-// Все 9 боссов башни в порядке этажей (5..45) — лёгкие портреты 210×180 (~31 КБ суммарно вместо 2,1 МБ листов)
+// 9 уникальных боссов башни (этажи 5..45) — лёгкие портреты 210×180 (~31 КБ суммарно вместо 2,1 МБ листов)
 const towerBosses = computed(() =>
   Object.entries(BOSS_FLOORS)
+    .filter(([floor]) => Number(floor) <= TOWER_CONFIG.ACT1_FLOORS)
     .map(([floor, id]) => ({ floor: Number(floor), boss: getBossById(id) }))
     .filter((entry): entry is { floor: number; boss: NonNullable<typeof entry.boss> } => Boolean(entry.boss))
     .sort((a, b) => a.floor - b.floor),

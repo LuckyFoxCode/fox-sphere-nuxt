@@ -21,10 +21,10 @@ export interface AchievementGroupDefinition {
   ids: readonly string[];
 }
 
-// Смысловая группировка всех 23 категорий для публичного каталога /achievements
+// Смысловая группировка всех 24 категорий для публичного каталога /achievements
 export const ACHIEVEMENT_GROUPS: readonly AchievementGroupDefinition[] = [
   { id: 'roulette', icon: 'i-lucide-dices', ids: ['jackpot', 'prize1000', 'prize500', 'spins', 'watch-streak', 'golden-beer'] },
-  { id: 'tower', icon: 'i-lucide-castle', ids: ['tower-floor', 'tower-boss', 'hero-level', 'tower-squad'] },
+  { id: 'tower', icon: 'i-lucide-castle', ids: ['tower-floor', 'tower-boss', 'hero-level', 'tower-squad', 'tower-helps'] },
   { id: 'duels', icon: 'i-lucide-swords', ids: ['duel-wins', 'duels-played', 'duel-stronger', 'bot-wins', 'bot-streak'] },
   {
     id: 'raidBoss',
@@ -76,6 +76,7 @@ export const ACHIEVEMENT_FRAMES: Readonly<Record<string, AchievementFrame>> = {
   'tower-boss': 'hex',
   'hero-level': 'shield',
   'tower-squad': 'pennant',
+  'tower-helps': 'heater',
   'duel-wins': 'diamond',
   'bot-wins': 'octagon',
   'duel-stronger': 'kite',

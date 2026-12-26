@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { animDurationMs, combatSheet, COMBAT_ANIMS, type CombatAnim } from '#shared/combat';
+import type { PassiveProcKind } from '#shared/passives';
 import { getBossById } from '#shared/bosses';
 import { getHeroById } from '#shared/heroes';
 import { RAID_BOSS_CONFIG } from '#shared/raidBoss';
@@ -244,7 +245,7 @@ export class RaidBossScene extends Phaser.Scene {
 
   // Удар героя: выпад в сторону босса, через HIT_AT_MS число над боссом. `userId` может быть не из числа
   // нарисованных (толпа): тогда только число
-  hit(userId: string | null, damage: number, crit: boolean): void {
+  hit(userId: string | null, damage: number, crit: boolean, proc?: PassiveProcKind): void {
     const hero = userId ? this.heroes.get(userId) : undefined;
     if (hero) {
       const key = (anim: CombatAnim) => textureKey('heroes', hero.heroId, anim);
@@ -261,8 +262,8 @@ export class RaidBossScene extends Phaser.Scene {
       }
     }
     this.later(HIT_AT_MS, () => {
-      this.floatDamage(damage, crit ? 'crit' : 'normal');
-      this.hurtBoss(crit);
+      this.floatDamage(damage, crit ? 'crit' : 'normal', proc);
+      this.hurtBoss(crit || proc === 'flash');
     });
   }
 
@@ -284,12 +285,21 @@ export class RaidBossScene extends Phaser.Scene {
     this.tweens.add({ targets: this.boss, x: BOSS_X + 8, duration: 40, yoyo: true, repeat: 1 });
   }
 
-  private floatDamage(damage: number, kind: 'normal' | 'crit' | 'crowd'): void {
-    const style = {
+  private floatDamage(damage: number, kind: 'normal' | 'crit' | 'crowd', proc?: PassiveProcKind): void {
+    let style = {
       normal: { size: '22px', color: '#f2ecf6', text: `${damage}` },
       crit: { size: '36px', color: '#ffd166', text: `${damage}!` },
       crowd: { size: '18px', color: '#a49ab0', text: `-${damage}` },
     }[kind];
+    if (kind !== 'crowd' && proc) {
+      if (proc === 'flash') {
+        style = { size: kind === 'crit' ? '36px' : '27px', color: '#c084fc', text: `✦ ${damage}${kind === 'crit' ? '!' : ''}` };
+      } else if (proc === 'double') {
+        style = { size: kind === 'crit' ? '34px' : '24px', color: '#4ade80', text: `×2 ${damage}${kind === 'crit' ? '!' : ''}` };
+      } else if (proc === 'fury' && kind !== 'crit') {
+        style = { size: '24px', color: '#fb923c', text: `${damage}` };
+      }
+    }
     const text = this.add
       .text(BOSS_X + Phaser.Math.Between(-110, 110), GROUND_Y - 190 + Phaser.Math.Between(-60, 40), style.text, {
         fontFamily: 'sans-serif',

@@ -3,7 +3,7 @@ import { isReactionCategoryId, isReactionIntensity } from '../reactions';
 import { LANGS } from '../i18n';
 import { LOTTERY_CONFIG, LOTTERY_ENTRIES_MAX } from '../lottery';
 import { PIVO_TIER_THRESHOLDS } from '../pivo';
-import type { ChatMessagePayload, ChatReactionPayload, HeroChangedPayload } from './chat';
+import type { ChatMessagePayload, ChatReactionPayload, HeroChangedPayload, HeroXpGainPayload } from './chat';
 import type {
   FollowPayload,
   RaidPayload,
@@ -30,6 +30,8 @@ import type {
   LotteryTicketPayload,
   RouletteSpinResultPayload,
   JackpotPayload,
+  PendingInvitePayload,
+  TowerFightPayload,
 } from './games';
 import { FOLLOW_GOAL_DESCRIPTION_MAX } from '../followers';
 export { isCounterOrNull, isCounterPayload } from '../counter';
@@ -155,6 +157,12 @@ export const isHeroChangedPayload = (value: unknown): value is HeroChangedPayloa
   typeof value.heroId === 'string' &&
   isKnownHeroId(value.heroId) &&
   (value.skin === undefined || (typeof value.skin === 'string' && isValidHeroSkinKey(value.skin)));
+
+export const isHeroXpGainPayload = (value: unknown): value is HeroXpGainPayload =>
+  isRecord(value) &&
+  isNonEmptyString(value.userId) &&
+  isInt(value.amount, 1, 10_000) &&
+  (value.bonus === undefined || typeof value.bonus === 'boolean');
 
 export const isChatReactionPayload = (value: unknown): value is ChatReactionPayload =>
   isRecord(value) &&
@@ -311,6 +319,7 @@ export const isProfileShowPayload = (value: unknown): value is ProfileShowPayloa
   isInt(value.coins, 0) &&
   (value.heroId === null || isNonEmptyString(value.heroId)) &&
   (value.heroLevel === null || isInt(value.heroLevel, 1, 1000)) &&
+  (value.heroAscension === undefined || isInt(value.heroAscension, 0, 2)) &&
   (value.heroXp === undefined || value.heroXp === null || isInt(value.heroXp, 0)) &&
   (value.bestStreak === null || isInt(value.bestStreak, 0)) &&
   isInt(value.goldenBeers, 0) &&
@@ -328,6 +337,7 @@ export const isProfileShowPayload = (value: unknown): value is ProfileShowPayloa
       (value.duel.title === null || isNonEmptyString(value.duel.title)) &&
       isInt(value.duel.wins, 0) &&
       isInt(value.duel.botBestStreak, 0))) &&
+  (value.towerConqueror === undefined || typeof value.towerConqueror === 'boolean') &&
   Array.isArray(value.badges) &&
   value.badges.length <= 8 &&
   value.badges.every(
@@ -373,3 +383,56 @@ export const RAID_BOSS_TEST_FIGHTERS_MAX = 300;
 export type RaidBossTestPayload = { fighters: number };
 export const isRaidBossTestPayload = (value: unknown): value is RaidBossTestPayload =>
   isRecord(value) && isInt(value.fighters, 1, RAID_BOSS_TEST_FIGHTERS_MAX);
+
+export const isPendingInvitePayload = (value: unknown): value is NonNullable<PendingInvitePayload> =>
+  isRecord(value) &&
+  isInt(value.id, 1) &&
+  (value.kind === 'duel' || value.kind === 'tower-party') &&
+  isNonEmptyString(value.from) &&
+  isNonEmptyString(value.to) &&
+  isInt(value.expiresAt, 0, Number.MAX_SAFE_INTEGER) &&
+  isInt(value.durationMs, 1000, 600_000) &&
+  isNonEmptyString(value.command) &&
+  (value.floor === undefined || isInt(value.floor, 1, 1000));
+
+export const isPendingInviteOrNull = (value: unknown): value is PendingInvitePayload =>
+  value === null || isPendingInvitePayload(value);
+
+export const isTowerFightPayload = (value: unknown): value is TowerFightPayload =>
+  isRecord(value) &&
+  isInt(value.id, 1) &&
+  (value.mode === undefined || value.mode === 'duel' || value.mode === 'bot' || value.mode === 'party') &&
+  isNonEmptyString(value.userId) &&
+  isNonEmptyString(value.displayName) &&
+  typeof value.heroId === 'string' &&
+  isKnownHeroId(value.heroId) &&
+  (value.heroSkin === undefined || (typeof value.heroSkin === 'string' && isValidHeroSkinKey(value.heroSkin))) &&
+  (value.heroAscension === undefined || isInt(value.heroAscension, 0, 2)) &&
+  isInt(value.level, 1, 1000) &&
+  isInt(value.floor, 0, 1000) &&
+  typeof value.won === 'boolean' &&
+  (value.firstConquer === undefined || typeof value.firstConquer === 'boolean') &&
+  isRecord(value.hero) &&
+  isNonEmptyString(value.hero.name) &&
+  isInt(value.hero.maxHp, 1) &&
+  (value.helper === undefined ||
+    (isRecord(value.helper) &&
+      isNonEmptyString(value.helper.name) &&
+      typeof value.helper.heroId === 'string' &&
+      isKnownHeroId(value.helper.heroId) &&
+      typeof value.helper.spriteId === 'string' &&
+      isValidHeroSkinKey(value.helper.spriteId) &&
+      isInt(value.helper.level, 1, 1000) &&
+      (value.helper.ascension === undefined || isInt(value.helper.ascension, 0, 2)) &&
+      isInt(value.helper.maxHp, 1) &&
+      (value.helper.tint === null || isInt(value.helper.tint, 0, 0xffffff)) &&
+      (value.helper.isBot === undefined || typeof value.helper.isBot === 'boolean'))) &&
+  isRecord(value.enemy) &&
+  (value.enemy.kind === 'hero' || value.enemy.kind === 'boss') &&
+  isNonEmptyString(value.enemy.spriteId) &&
+  isNonEmptyString(value.enemy.name) &&
+  isInt(value.enemy.maxHp, 1) &&
+  (value.enemy.ascension === undefined || isInt(value.enemy.ascension, 0, 2)) &&
+  Array.isArray(value.turns) &&
+  typeof value.bonus === 'string' &&
+  Array.isArray(value.queued);

@@ -46,8 +46,8 @@ export type AdminViewerDetails = {
   counters: AchievementCounters;
   // Награждённые стрики просмотров, новые сверху
   streaks: { value: number; createdAt: string }[];
-  // towerFloor — этажей башни, пройденных именно этим героем; since — когда куплен
-  heroes: { id: string; name: string; level: number; active: boolean; towerFloor: number; since: string }[];
+  // towerFloor — этажей башни, пройденных именно этим героем; ascension — возвышение (0..2); since — когда куплен
+  heroes: { id: string; name: string; level: number; ascension: number; active: boolean; towerFloor: number; since: string }[];
   // Все операции с монетами, новые сверху
   history: AdminCoinRecord[];
 };
@@ -56,6 +56,8 @@ export type AdminViewerDetails = {
 export const COIN_REASONS: Record<string, string> = {
   BOSS_REWARD: 'Награда за босса',
   TOWER_REWARD: 'Награда за башню',
+  TOWER_HELPER_REWARD: 'Помощь на боссе Башни',
+  TOWER_PARTY_BOT: 'Наёмник в Башню',
   GIFT: 'Подарок',
   LOTTERY: 'Лотерея',
   CHANGE_POINTS: 'Обмен баллов канала',
@@ -66,6 +68,7 @@ export const COIN_REASONS: Record<string, string> = {
   FISH: 'Рыбалка',
   HERO_PURCHASE: 'Покупка героя',
   FRUIT_PURCHASE: 'Фрукт роста',
+  HERO_ASCENSION: 'Возвышение героя',
   RAID_BOSS: 'Рейд-босс',
   DUEL_STAKE: 'Ставка в дуэли',
   DUEL_WIN: 'Победа в дуэли',
@@ -88,8 +91,8 @@ export const coinTotals = (history: readonly Pick<AdminCoinRecord, 'amount'>[]) 
 // Группы причин для фильтра истории. Незнакомая причина попадает в «Прочее»: список растёт вместе с ботом.
 export const COIN_REASON_GROUPS = [
   { id: 'roulette', label: 'Рулетка', reasons: ['SPIN', 'SPIN_PRIZE', 'JACKPOT'] },
-  { id: 'rewards', label: 'Награды', reasons: ['BOSS_REWARD', 'TOWER_REWARD', 'WATCH_STREAK', 'FISH', 'LOTTERY'] },
-  { id: 'purchases', label: 'Покупки', reasons: ['HERO_PURCHASE', 'FRUIT_PURCHASE'] },
+  { id: 'rewards', label: 'Награды', reasons: ['BOSS_REWARD', 'TOWER_REWARD', 'TOWER_HELPER_REWARD', 'WATCH_STREAK', 'FISH', 'LOTTERY'] },
+  { id: 'purchases', label: 'Покупки', reasons: ['HERO_PURCHASE', 'FRUIT_PURCHASE', 'HERO_ASCENSION', 'TOWER_PARTY_BOT'] },
   { id: 'other', label: 'Прочее', reasons: [] },
 ] as const;
 

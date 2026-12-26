@@ -3,11 +3,16 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { COMBAT_ANIMS } from '../../shared/combat';
 import { FEATURES, NEW_MINOR_STEPS, STAGE_LABELS, isNewFeature } from '../../shared/features';
+import { ROLE_PASSIVES, type PassiveTier } from '../../shared/passives';
 import {
   DEFAULT_HERO_ID,
+  HERO_ASCENSION_COSTS,
   HEROES,
+  ascensionStars,
   canAccessHero,
+  canHeroAscend,
   findHeroByTerm,
+  formatHeroNameWithAscension,
   getDefaultHero,
   getHeroById,
   getHeroSheet,
@@ -19,6 +24,8 @@ import {
   isKnownHeroId,
   isRoleGrantedHero,
   isValidHeroSkinKey,
+  nextAscensionCost,
+  normalizeAscension,
   parseHeroReleasesJson,
   parseHeroReleaseUpdate,
   resolveHeroSkinKey,
@@ -198,6 +205,39 @@ describe('статы героя по уровню', () => {
   it('неизвестный герой считается как герой по умолчанию', () => {
     expect(getHeroStats('нет такого', 5)).toEqual(getHeroStats(DEFAULT_HERO_ID, 5));
   });
+
+  it('возвышение (★ / ★★) доступно только 6 базовым героям и усиливает HP/ATK/DEF без скорости', () => {
+    const ascendable = HEROES.filter((h) => canHeroAscend(h)).map((h) => h.id);
+    expect(ascendable).toEqual(['assassin', 'robber', 'thug', 'goblin-male', 'goblin-female', 'chief-goblin']);
+
+    expect(normalizeAscension(undefined)).toBe(0);
+    expect(normalizeAscension(1)).toBe(1);
+    expect(normalizeAscension(2)).toBe(2);
+    expect(normalizeAscension(99)).toBe(0);
+
+    expect(ascensionStars(0)).toBe('');
+    expect(ascensionStars(1)).toBe('★');
+    expect(ascensionStars(2)).toBe('★★');
+    expect(formatHeroNameWithAscension('Thug', 0)).toBe('Thug');
+    expect(formatHeroNameWithAscension('Thug', 1)).toBe('Thug ★');
+    expect(formatHeroNameWithAscension('Thug', 2)).toBe('Thug ★★');
+
+    expect(nextAscensionCost(0)).toBe(HERO_ASCENSION_COSTS[1]);
+    expect(nextAscensionCost(1)).toBe(HERO_ASCENSION_COSTS[2]);
+    expect(nextAscensionCost(2)).toBeNull();
+
+    const base = getHeroStats('assassin', 50, 0);
+    const star1 = getHeroStats('assassin', 50, 1);
+    const star2 = getHeroStats('assassin', 50, 2);
+    expect(star1.health).toBeGreaterThan(base.health);
+    expect(star2.health).toBeGreaterThan(star1.health);
+    expect(star2.attack).toBeGreaterThan(star1.attack);
+    expect(star2.defense).toBeGreaterThan(star1.defense);
+    expect(star2.speed).toBe(base.speed);
+
+    // Не-базовый герой (эволюционный/сабский) не меняется от ascension
+    expect(getHeroStats('valkyrie', 50, 2)).toEqual(getHeroStats('valkyrie', 50, 0));
+  });
 });
 
 describe('функции и ярлыки', () => {
@@ -230,6 +270,22 @@ describe('функции и ярлыки', () => {
   it('у каждой нестабильной стадии есть ярлык', () => {
     for (const info of Object.values(FEATURES)) {
       if (info.stage !== 'stable') expect(STAGE_LABELS[info.stage]).toBeTruthy();
+    }
+  });
+});
+
+describe('короткие описания пассивок классов', () => {
+  it('отдают непустые строки для всех классов, ступеней и локалей', () => {
+    const locales = ['ru', 'en', 'uk'] as const;
+    const tiers: readonly PassiveTier[] = [1, 2, 3];
+    for (const passive of Object.values(ROLE_PASSIVES)) {
+      for (const loc of locales) {
+        expect(passive.shortNonCombat[loc].length).toBeGreaterThan(0);
+        for (const tier of tiers) {
+          expect(passive.short1v1(tier, loc).length).toBeGreaterThan(0);
+          expect(passive.shortRaid(tier, loc).length).toBeGreaterThan(0);
+        }
+      }
     }
   });
 });

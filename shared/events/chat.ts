@@ -39,6 +39,14 @@ export type HeroChangedPayload = {
   skin?: string;
 };
 
+// Начисление XP за сообщение в чате: маленькое всплывающее «+N XP» над героем на оверлее.
+// `bonus: true` — сработал пассивный бонус мага (+1 XP).
+export type HeroXpGainPayload = {
+  userId: string;
+  amount: number;
+  bonus?: boolean;
+};
+
 // Интерактивная реакция чата: бот разобрал эмоцию и посчитал уровень накала (1 / 2 / 3)
 export type ChatReactionPayload = {
   id: string;

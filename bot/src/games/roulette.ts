@@ -2,6 +2,7 @@
 // исход выбирает бот, всё списывается и начисляется одной транзакцией.
 import { randomInt } from 'node:crypto';
 import type { RouletteSpinResultPayload } from '../../../shared/events';
+import { applyRouletteCoinsBonus } from '../../../shared/passives';
 import {
   JACKPOT_SEED,
   JACKPOT_SHARE,
@@ -12,6 +13,7 @@ import {
   type RouletteSegmentId,
 } from '../../../shared/roulette';
 import { prisma } from '../core/db';
+import { getActiveHeroId } from '../economy/heroes';
 
 const STATE_ID = 1;
 
@@ -25,6 +27,7 @@ export const runSpin = async (
   roll: () => RouletteSegmentId = () => pickSegment(randomInt),
 ): Promise<RouletteSpinResultPayload> => {
   const prize = ROULETTE_PRIZES[roll()];
+  const activeHeroId = await getActiveHeroId(viewerId);
 
   const outcome = await prisma.$transaction(async (tx) => {
     // Списание с условием достаточности: баланс мог измениться, пока спин ждал очереди
@@ -48,7 +51,9 @@ export const runSpin = async (
     });
 
     const jackpotWon = prize.prizeType === 'jackpot';
-    const coinAmount = jackpotWon ? bankAfterShare : prize.coinAmount;
+    const coinAmount = jackpotWon
+      ? bankAfterShare
+      : applyRouletteCoinsBonus(activeHeroId, prize.coinAmount, false);
 
     if (coinAmount > 0) {
       await tx.viewer.update({
