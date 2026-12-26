@@ -1,7 +1,12 @@
 // Общее для админки: что бот принимает и отдаёт по внутреннему API (`/internal/*` на порту сокета)
 // и что показывает пульт эфира. Вызывает этот API только сервер Nuxt, уже проверив сессию стримера.
 import { BOOST_CONFIG, TIMER_CONFIG } from './economy';
-import { RAID_BOSS_CONFIG, type RaidBossTimerStatus } from './raidBoss';
+import {
+  isRaidBossModifierId,
+  RAID_BOSS_CONFIG,
+  type RaidBossModifierId,
+  type RaidBossTimerStatus,
+} from './raidBoss';
 import { TIMER_COLORS, TIMER_TITLE_MAX, type CounterPayload, type TaskPayload, type TimerColor, type TimerPayload, type XpBoostPayload } from './events';
 export { parseCounterRequest, type CounterRequest } from './counter';
 export { parseTaskRequest, type TaskRequest } from './task';
@@ -50,18 +55,20 @@ export type AdminRaidBoss = {
   // Награда за баллы создана ботом; null - её нет
   rewardId: string | null;
   rewardCost: number;
+  // Активный ручной модификатор боя ('none' — обычный)
+  modifier: RaidBossModifierId;
 };
 
 export type RaidBossRequest =
   | { action: 'start' }
   | { action: 'stop' }
   | { action: 'test'; fighters: number }
-  | { action: 'settings'; auto?: boolean; timer?: boolean }
+  | { action: 'settings'; auto?: boolean; timer?: boolean; modifier?: RaidBossModifierId }
   | { action: 'reward'; op: 'create' | 'remove' };
 
 export const parseRaidBossRequest = (value: unknown): RaidBossRequest | null => {
   if (typeof value !== 'object' || value === null) return null;
-  const { action, fighters, auto, timer, op } = value as Record<string, unknown>;
+  const { action, fighters, auto, timer, modifier, op } = value as Record<string, unknown>;
   if (action === 'start' || action === 'stop') return { action };
   if (action === 'test') {
     const { TEST_FIGHTERS_MIN: min, TEST_FIGHTERS_MAX: max } = RAID_BOSS_CONFIG;
@@ -71,8 +78,14 @@ export const parseRaidBossRequest = (value: unknown): RaidBossRequest | null => 
   }
   if (action === 'settings') {
     if ((auto !== undefined && typeof auto !== 'boolean') || (timer !== undefined && typeof timer !== 'boolean')) return null;
-    if (auto === undefined && timer === undefined) return null;
-    return { action, ...(auto === undefined ? {} : { auto }), ...(timer === undefined ? {} : { timer }) };
+    if (modifier !== undefined && !isRaidBossModifierId(modifier)) return null;
+    if (auto === undefined && timer === undefined && modifier === undefined) return null;
+    return {
+      action,
+      ...(auto === undefined ? {} : { auto }),
+      ...(timer === undefined ? {} : { timer }),
+      ...(modifier === undefined ? {} : { modifier }),
+    };
   }
   if (action === 'reward') return op === 'create' || op === 'remove' ? { action, op } : null;
   return null;

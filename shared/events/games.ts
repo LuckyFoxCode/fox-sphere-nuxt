@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n';
+import type { RaidBossModifierId } from '../raidBoss';
 import type { RoulettePrizeType } from '../roulette';
 
 // Бой в башне: бот считает его целиком и присылает ходы, оверлей только проигрывает. `id` растёт
@@ -103,6 +104,8 @@ export type RaidBossStartPayload = {
   joinMs: number;
   fightMs: number;
   lang: Lang;
+  // Ручной модификатор боя (если не 'none')
+  modifier?: RaidBossModifierId;
 };
 
 export type RaidBossJoinPayload = {
@@ -120,6 +123,8 @@ export type RaidBossFightPayload = {
   maxHp: number;
   fightMs: number;
   count: number;
+  modifier?: RaidBossModifierId;
+  smallSquad?: boolean;
 };
 
 export type RaidBossHitsPayload = {
@@ -166,4 +171,6 @@ export type RaidBossSyncPayload = {
   maxHp: number;
   bossHp: number;
   lang: Lang;
+  modifier?: RaidBossModifierId;
+  smallSquad?: boolean;
 } | null;

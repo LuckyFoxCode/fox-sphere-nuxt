@@ -18,6 +18,11 @@ import { DUEL_CONFIG, DUEL_TITLES, duelPot } from '#shared/duel';
 import { LOTTERY_CONFIG, LOTTERY_LIST_MIN } from '#shared/lottery';
 import { PIVO_COOLDOWN_MS, PIVO_OUTCOME_WEIGHTS, PIVO_TIER_LABELS, PIVO_TIER_THRESHOLDS } from '#shared/pivo';
 import {
+  RAID_BOSS_CONFIG,
+  RAID_BOSS_MODIFIERS,
+  RAID_BOSS_SMALL_SQUAD_BUFF,
+} from '#shared/raidBoss';
+import {
   JACKPOT_SEED,
   JACKPOT_SHARE,
   ROULETTE_PRICE,
@@ -51,6 +56,26 @@ const params = (prefix: string, locale: SiteLocale): Record<GameId, Record<strin
       botLevels: DUEL_CONFIG.BOT_LEVELS_PER_WIN,
       same: DUEL_CONFIG.SAME_OPPONENT_DAILY,
       titles: Object.keys(DUEL_TITLES).length,
+    },
+    raidBoss: {
+      prefix,
+      points: RAID_BOSS_CONFIG.POINTS_COST,
+      joinSec: seconds(RAID_BOSS_CONFIG.JOIN_WINDOW_MS),
+      minFighters: RAID_BOSS_CONFIG.MIN_PARTICIPANTS,
+      fightSec: seconds(RAID_BOSS_CONFIG.FIGHT_MS),
+      smallMax: RAID_BOSS_CONFIG.SMALL_SQUAD,
+      smallBuff: RAID_BOSS_SMALL_SQUAD_BUFF.title[locale],
+      smallEffect: RAID_BOSS_SMALL_SQUAD_BUFF.shortEffect[locale],
+      potBase: RAID_BOSS_CONFIG.POT_BASE,
+      potPer: RAID_BOSS_CONFIG.POT_PER_PLAYER,
+      potCap: RAID_BOSS_CONFIG.POT_CAP,
+      equalPct: Math.round(RAID_BOSS_CONFIG.EQUAL_SHARE * 100),
+      defeatPct: Math.round(RAID_BOSS_CONFIG.DEFEAT_SHARE * 100),
+      xpWin: RAID_BOSS_CONFIG.VIEWER_XP_WIN,
+      xpLoss: RAID_BOSS_CONFIG.VIEWER_XP_LOSS,
+      lastHitXp: RAID_BOSS_CONFIG.LAST_HIT_XP,
+      heroXpWin: RAID_BOSS_CONFIG.HERO_XP_WIN,
+      heroXpLoss: RAID_BOSS_CONFIG.HERO_XP_LOSS,
     },
     roulette: { price: ROULETTE_PRICE, cooldown: seconds(SPIN_COOLDOWN_MS), share: JACKPOT_SHARE, seed: JACKPOT_SEED },
     fish: { cooldown: seconds(FISH_COOLDOWN_MS), min: seconds(FISH_BITE_DELAY_MIN_MS), max: seconds(FISH_BITE_DELAY_MAX_MS) },
@@ -101,6 +126,13 @@ const translated = (locale: 'en' | 'uk', prefix: string): AdminGame[] => {
   const base = adminGames(prefix);
   const tables: Partial<Record<GameId, { title: string; head: [string, string]; rows: [string, string][] }>> = {};
   const rows: Partial<Record<GameId, [string, string][]>> = {
+    raidBoss: [
+      [RAID_BOSS_SMALL_SQUAD_BUFF.title[locale], RAID_BOSS_SMALL_SQUAD_BUFF.description[locale]],
+      ...RAID_BOSS_MODIFIERS.filter((mod) => mod.id !== 'none').map<[string, string]>((mod) => [
+        mod.title[locale],
+        mod.description[locale],
+      ]),
+    ],
     roulette: ROULETTE_SEGMENT_IDS.map((id) => {
       const prize = ROULETTE_PRIZES[id];
       const name =

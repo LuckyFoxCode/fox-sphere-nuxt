@@ -3,6 +3,7 @@
 // Числа - первая версия, подбираются на живом канале (см. docs/ROADMAP.md).
 import { BOSSES, type BossDefinition } from './bosses';
 import { getHeroStats } from './heroes';
+import type { SiteLocale } from './siteLocale';
 
 export const RAID_BOSS_CONFIG = {
   // Сколько босс ждёт тех, кто напишет команду, и сколько длится сам бой
@@ -13,10 +14,10 @@ export const RAID_BOSS_CONFIG = {
   // Меньше вступивших - босс «не просыпается»
   MIN_PARTICIPANTS: 2,
   // Нагрузка на босса: HP = ожидаемый урон всех героев за FIGHT_MS * (HP_FLOOR + HP_SQUAD / N).
-  // Двое почти не побеждают, трое примерно 50 на 50, четверо чаще побеждают, но впритык, от пяти-шести уверенно.
-  // Большой отряд убивает босса за ~0,65 FIGHT_MS и не быстрее
+  // Вместе с авто-баффом «Малый отряд» (2–3 бойца, +15% урона) двое побеждают ~60% боёв, трое-четверо уверенно,
+  // а большой отряд убивает босса за ~0,65 FIGHT_MS и не быстрее
   HP_FLOOR: 0.65,
-  HP_SQUAD: 1,
+  HP_SQUAD: 0.9,
   // Сила босса: у каждого вызова своя, от POWER_MIN до POWER_MAX (множитель HP). Зрители её не видят:
   // один и тот же отряд то выигрывает легко, то на последних секундах, то проигрывает
   POWER_MIN: 0.9,
@@ -63,6 +64,134 @@ export const RAID_BOSS_CONFIG = {
 
 export type RaidBossSourceKind = 'raid' | 'admin' | 'points' | 'timer';
 
+export type RaidBossModifierId = 'none' | 'festive' | 'crit-storm' | 'haste' | 'bounty';
+
+export type RaidBossModifierEffects = {
+  attack?: number;
+  speed?: number;
+  critChanceBonus?: number;
+  bossHp?: number;
+  pot?: number;
+};
+
+export type RaidBossModifier = {
+  id: RaidBossModifierId;
+  title: Record<SiteLocale, string>;
+  description: Record<SiteLocale, string>;
+  shortEffect: Record<SiteLocale, string>;
+  effects: RaidBossModifierEffects;
+};
+
+// Автоматический бафф малого отряда (2–3 бойца): делает дуэт и трио честнее, не ломая баланс на больших рейдах
+export const RAID_BOSS_SMALL_SQUAD_BUFF = {
+  id: 'small-squad' as const,
+  title: { ru: 'Малый отряд', en: 'Small Squad', uk: 'Малий загін' } satisfies Record<SiteLocale, string>,
+  description: {
+    ru: '+15% к урону героев (2–3 бойца)',
+    en: '+15% hero damage (2–3 fighters)',
+    uk: '+15% до шкоди героїв (2–3 бійці)',
+  } satisfies Record<SiteLocale, string>,
+  shortEffect: { ru: '+15% урона', en: '+15% DMG', uk: '+15% шкоди' } satisfies Record<SiteLocale, string>,
+  attack: 1.15,
+} as const;
+
+// Ручные модификаторы рейд-босса (выбираются в админке и действуют на бои, пока не переключены обратно)
+export const RAID_BOSS_MODIFIERS: readonly RaidBossModifier[] = [
+  {
+    id: 'none',
+    title: { ru: 'Обычный', en: 'Standard', uk: 'Звичайний' },
+    description: {
+      ru: 'Без дополнительных модификаторов',
+      en: 'No extra modifiers',
+      uk: 'Без додаткових модифікаторів',
+    },
+    shortEffect: { ru: '', en: '', uk: '' },
+    effects: {},
+  },
+  {
+    id: 'festive',
+    title: { ru: 'Праздничный', en: 'Festive', uk: 'Святковий' },
+    description: {
+      ru: '+10% к урону героев и +30% к банку монет',
+      en: '+10% hero damage and +30% coin pot',
+      uk: '+10% до шкоди героїв і +30% до банку монет',
+    },
+    shortEffect: { ru: '+10% урона · +30% банк', en: '+10% DMG · +30% pot', uk: '+10% шкоди · +30% банк' },
+    effects: { attack: 1.1, pot: 1.3 },
+  },
+  {
+    id: 'crit-storm',
+    title: { ru: 'Крит-шторм', en: 'Crit Storm', uk: 'Крит-шторм' },
+    description: {
+      ru: '+15% к шансу крита героев',
+      en: '+15% hero crit chance',
+      uk: '+15% до шансу криту героїв',
+    },
+    shortEffect: { ru: '+15% крит', en: '+15% crit', uk: '+15% крит' },
+    effects: { critChanceBonus: 0.15 },
+  },
+  {
+    id: 'haste',
+    title: { ru: 'Спешка', en: 'Haste', uk: 'Поспіх' },
+    description: {
+      ru: '+15% к скорости ударов героев',
+      en: '+15% hero attack speed',
+      uk: '+15% до швидкості ударів героїв',
+    },
+    shortEffect: { ru: '+15% скорость', en: '+15% speed', uk: '+15% швидкість' },
+    effects: { speed: 1.15 },
+  },
+  {
+    id: 'bounty',
+    title: { ru: 'Щедрый трофей', en: 'Rich Bounty', uk: 'Щедра здобич' },
+    description: {
+      ru: '+50% к банку монет, но +10% к HP босса',
+      en: '+50% coin pot, but +10% boss HP',
+      uk: '+50% до банку монет, але +10% до HP боса',
+    },
+    shortEffect: { ru: '+50% банк · +10% HP', en: '+50% pot · +10% HP', uk: '+50% банк · +10% HP' },
+    effects: { pot: 1.5, bossHp: 1.1 },
+  },
+];
+
+export const isRaidBossModifierId = (value: unknown): value is RaidBossModifierId =>
+  typeof value === 'string' && RAID_BOSS_MODIFIERS.some((item) => item.id === value);
+
+export const getRaidBossModifier = (id: string | null | undefined): RaidBossModifier =>
+  RAID_BOSS_MODIFIERS.find((item) => item.id === id) ?? RAID_BOSS_MODIFIERS[0]!;
+
+export const isSmallSquadCount = (count: number): boolean =>
+  count >= RAID_BOSS_CONFIG.MIN_PARTICIPANTS && count <= RAID_BOSS_CONFIG.SMALL_SQUAD;
+
+export type ResolvedRaidBossEffects = {
+  smallSquad: boolean;
+  modifier: RaidBossModifier;
+  attack: number;
+  speed: number;
+  critChance: number;
+  critMultiplier: number;
+  bossHp: number;
+  pot: number;
+};
+
+export const resolveRaidBossEffects = (
+  count: number,
+  modifierId: RaidBossModifierId = 'none',
+): ResolvedRaidBossEffects => {
+  const smallSquad = isSmallSquadCount(count);
+  const modifier = getRaidBossModifier(modifierId);
+  return {
+    smallSquad,
+    modifier,
+    attack: (smallSquad ? RAID_BOSS_SMALL_SQUAD_BUFF.attack : 1) * (modifier.effects.attack ?? 1),
+    speed: modifier.effects.speed ?? 1,
+    critChance: Math.min(1, RAID_BOSS_CONFIG.CRIT_CHANCE + (modifier.effects.critChanceBonus ?? 0)),
+    critMultiplier: RAID_BOSS_CONFIG.CRIT_MULTIPLIER,
+    bossHp: modifier.effects.bossHp ?? 1,
+    pot: modifier.effects.pot ?? 1,
+  };
+};
+
 export type RaidBossFighter = {
   // Любой стабильный ключ зрителя (бот кладёт twitchId)
   id: string;
@@ -92,11 +221,16 @@ export const raidBossLoad = (count: number): number =>
 export const rollRaidBossPower = (rng: () => number = Math.random): number =>
   RAID_BOSS_CONFIG.POWER_MIN + rng() * (RAID_BOSS_CONFIG.POWER_MAX - RAID_BOSS_CONFIG.POWER_MIN);
 
-export const raidBossMaxHp = (fighters: readonly RaidBossFighter[], power = 1): number => {
+export const raidBossMaxHp = (
+  fighters: readonly RaidBossFighter[],
+  power = 1,
+  modifierId: RaidBossModifierId = 'none',
+): number => {
   if (fighters.length === 0) return 0;
   const dps = fighters.reduce((sum, fighter) => sum + fighterDps(fighter.heroId), 0);
   const seconds = RAID_BOSS_CONFIG.FIGHT_MS / 1000;
-  return Math.max(1, Math.round(dps * seconds * critMean * raidBossLoad(fighters.length) * power));
+  const bossHpMult = getRaidBossModifier(modifierId).effects.bossHp ?? 1;
+  return Math.max(1, Math.round(dps * seconds * critMean * raidBossLoad(fighters.length) * power * bossHpMult));
 };
 
 export const pickRaidBoss = (rng: () => number = Math.random): BossDefinition => {
@@ -138,17 +272,20 @@ export const simulateRaidBoss = (
   fighters: readonly RaidBossFighter[],
   rng: () => number = Math.random,
   power = 1,
+  modifierId: RaidBossModifierId = 'none',
 ): RaidBossFight => {
-  const maxHp = raidBossMaxHp(fighters, power);
-  const { FIGHT_MS, DAMAGE_SPREAD, CRIT_CHANCE, CRIT_MULTIPLIER } = RAID_BOSS_CONFIG;
+  const effects = resolveRaidBossEffects(fighters.length, modifierId);
+  const maxHp = raidBossMaxHp(fighters, power, modifierId);
+  const { FIGHT_MS, DAMAGE_SPREAD } = RAID_BOSS_CONFIG;
 
   const schedule: { t: number; fighter: number; attack: number }[] = [];
   fighters.forEach((fighter, index) => {
     const { attack, speed } = fighterStats(fighter.heroId);
-    const interval = 1000 / speed;
+    const interval = 1000 / (speed * effects.speed);
     // Золотое сечение разводит начало ударов равномерно, и без rng: бой воспроизводим
     const offset = interval * ((index * 0.618034) % 1);
-    for (let t = offset; t <= FIGHT_MS; t += interval) schedule.push({ t: Math.round(t), fighter: index, attack });
+    const boostedAttack = attack * effects.attack;
+    for (let t = offset; t <= FIGHT_MS; t += interval) schedule.push({ t: Math.round(t), fighter: index, attack: boostedAttack });
   });
   schedule.sort((a, b) => a.t - b.t || a.fighter - b.fighter);
 
@@ -156,9 +293,9 @@ export const simulateRaidBoss = (
   const hits: RaidBossHit[] = [];
   let hp = maxHp;
   for (const slot of schedule) {
-    const crit = rng() < CRIT_CHANCE;
+    const crit = rng() < effects.critChance;
     const spread = 1 - DAMAGE_SPREAD + rng() * 2 * DAMAGE_SPREAD;
-    const damage = Math.max(1, Math.round(slot.attack * spread * (crit ? CRIT_MULTIPLIER : 1)));
+    const damage = Math.max(1, Math.round(slot.attack * spread * (crit ? effects.critMultiplier : 1)));
     hp = Math.max(0, hp - damage);
     hits.push({ t: slot.t, fighter: slot.fighter, damage, crit, bossHp: hp });
     const own = stats[slot.fighter];
@@ -188,9 +325,15 @@ export const simulateRaidBoss = (
   };
 };
 
-// Банк монет боя: растёт с числом участников и упирается в потолок
-export const raidBossPot = (count: number): number =>
-  Math.min(RAID_BOSS_CONFIG.POT_CAP, RAID_BOSS_CONFIG.POT_BASE + RAID_BOSS_CONFIG.POT_PER_PLAYER * Math.max(0, count));
+// Банк монет боя: растёт с числом участников и упирается в потолок; модификатор может его увеличить
+export const raidBossPot = (count: number, modifierId: RaidBossModifierId = 'none'): number => {
+  const base = Math.min(
+    RAID_BOSS_CONFIG.POT_CAP,
+    RAID_BOSS_CONFIG.POT_BASE + RAID_BOSS_CONFIG.POT_PER_PLAYER * Math.max(0, count),
+  );
+  const potMult = getRaidBossModifier(modifierId).effects.pot ?? 1;
+  return Math.round(base * potMult);
+};
 
 export type RaidBossReward = {
   coins: number;
@@ -206,10 +349,11 @@ export const raidBossRewards = (
   stats: readonly RaidBossFighterStats[],
   won: boolean,
   lastHit: number | null,
+  modifierId: RaidBossModifierId = 'none',
 ): RaidBossReward[] => {
   const count = stats.length;
   if (count === 0) return [];
-  const pot = raidBossPot(count);
+  const pot = raidBossPot(count, modifierId);
   const totalDamage = stats.reduce((sum, own) => sum + own.damage, 0);
   const { EQUAL_SHARE, DEFEAT_SHARE } = RAID_BOSS_CONFIG;
 
