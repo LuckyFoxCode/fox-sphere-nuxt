@@ -1,4 +1,4 @@
-import type { ChatMessagePayload, ChatReactionPayload, HeroChangedPayload } from './chat';
+import type { ChatMessagePayload, ChatReactionPayload, HeroChangedPayload, HeroXpGainPayload } from './chat';
 import type {
   FollowPayload,
   RaidPayload,
@@ -68,6 +68,7 @@ export type ServerToClientEvents = {
   'leaderboard:show': (payload: LeaderboardShowPayload) => void;
   'shop:show': (payload: ShopShowPayload) => void;
   'hero:changed': (payload: HeroChangedPayload) => void;
+  'hero:xp-gain': (payload: HeroXpGainPayload) => void;
   'tower:fight': (payload: TowerFightPayload) => void;
   'raid-boss:start': (payload: RaidBossStartPayload) => void;
   'raid-boss:join': (payload: RaidBossJoinPayload) => void;

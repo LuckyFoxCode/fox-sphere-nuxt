@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n';
+import type { PassiveProcKind } from '../passives';
 import type { RaidBossModifierId } from '../raidBoss';
 import type { RoulettePrizeType } from '../roulette';
 
@@ -31,6 +32,7 @@ export type TowerFightPayload = {
     damage: number;
     heroHp: number;
     enemyHp: number;
+    proc?: PassiveProcKind;
   }[];
   // id бонуса дня (shared/towerBonus.ts), по которому считался бой
   bonus: string;
@@ -125,13 +127,14 @@ export type RaidBossFightPayload = {
   count: number;
   modifier?: RaidBossModifierId;
   smallSquad?: boolean;
+  tankAura?: number;
 };
 
 export type RaidBossHitsPayload = {
   id: number;
   // Начало отрезка, мс от начала боя; `at` - мс удара от начала отрезка
   atMs: number;
-  hits: { userId: string; damage: number; crit: boolean; at: number }[];
+  hits: { userId: string; damage: number; crit: boolean; at: number; proc?: PassiveProcKind }[];
   // Остальные герои, не вошедшие в SHOWN_HEROES: удары и урон одной суммой
   crowd: { hits: number; damage: number } | null;
   // HP босса после последнего удара пачки
@@ -173,4 +176,5 @@ export type RaidBossSyncPayload = {
   lang: Lang;
   modifier?: RaidBossModifierId;
   smallSquad?: boolean;
+  tankAura?: number;
 } | null;

@@ -99,8 +99,8 @@ describe('башня: бой', () => {
     expect(simulateFight(heroId, 10, 5, neutral, mid)).toEqual(simulateFight(heroId, 10, 5, neutral, mid));
   });
 
-  it('с rng 0.5 разброс сходится в середину: все удары героя равны', () => {
-    const fight = simulateFight(heroId, 10, 3, neutral, mid);
+  it('с rng 0.5 разброс сходится в середину: у убийцы без крита все удары равны', () => {
+    const fight = simulateFight('thug', 10, 3, neutral, mid);
     const hits = fight.turns.filter((turn) => turn.by === 'hero').map((turn) => turn.damage);
     expect(hits.length).toBeGreaterThan(0);
     expect(new Set(hits).size).toBe(1);

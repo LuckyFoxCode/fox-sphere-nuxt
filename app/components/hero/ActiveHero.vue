@@ -121,9 +121,17 @@ onBeforeUnmount(() => {
       </div>
     </Transition>
     <div
-      class="hero-plate mb-1 flex flex-col items-center rounded-lg border px-2.5 py-1 leading-none"
+      class="hero-plate relative mb-1 flex flex-col items-center rounded-lg border px-2.5 py-1 leading-none"
       :style="plateStyle"
     >
+      <span
+        v-if="hero.xpFloat"
+        :key="hero.xpFloat.id"
+        class="hero-xp-float pointer-events-none absolute top-0 left-full ml-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-bold tracking-wide whitespace-nowrap tabular-nums"
+        :class="hero.xpFloat.bonus ? 'hero-xp-float--bonus' : 'hero-xp-float--base'"
+      >
+        +{{ hero.xpFloat.amount }} XP<template v-if="hero.xpFloat.bonus"> ✦</template>
+      </span>
       <span
         class="text-[15.5px] leading-tight font-semibold whitespace-nowrap"
         :style="{ color: nickColor }"
@@ -183,5 +191,43 @@ onBeforeUnmount(() => {
   border-right: 1px solid rgba(235, 204, 148, 0.34);
   border-bottom: 1px solid rgba(235, 204, 148, 0.34);
   transform: translateX(-50%) rotate(45deg);
+}
+
+.hero-xp-float {
+  animation: hero-xp-rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-xp-float--base {
+  background: rgba(16, 20, 28, 0.86);
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  color: #86efac;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.hero-xp-float--bonus {
+  background: rgba(24, 16, 38, 0.92);
+  border: 1px solid rgba(192, 132, 252, 0.72);
+  color: #e9d5ff;
+  box-shadow: 0 0 10px rgba(192, 132, 252, 0.35);
+  text-shadow: 0 1px 6px rgba(168, 85, 247, 0.65);
+}
+
+@keyframes hero-xp-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.88);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1);
+  }
+  70% {
+    opacity: 0.95;
+    transform: translateY(-18px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.96);
+  }
 }
 </style>

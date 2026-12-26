@@ -1,6 +1,7 @@
 // Башня героев: бой, награды и прогресс в базе, плюс очередь на оверлее. Правила и числа живут в
 // shared/tower.ts; здесь только запись результата и порядок показа. На экране идёт один бой за раз.
 import { getHeroById } from '../../../shared/heroes';
+import { applyBattleCoinsBonus, applyHeroXpBonus } from '../../../shared/passives';
 import type { TowerFightPayload } from '../../../shared/events';
 import {
   applyHeroXp,
@@ -58,7 +59,7 @@ export const runTowerFight = async (viewerId: number): Promise<TowerOutcome> => 
     let levelUp: number | null = null;
 
     // Опыт героя идёт и за поражение (меньше): иначе упёршийся в босса герой никогда не вырастет
-    xp = fight.won ? floorXp(floor) : lossXp(floor);
+    xp = applyHeroXpBonus(heroId, fight.won ? floorXp(floor) : lossXp(floor));
     const grown = applyHeroXp(row.level, row.xp, xp, getHeroById(heroId).maxLevel);
     await tx.viewerHero.update({
       where: { id: row.id },
@@ -72,7 +73,7 @@ export const runTowerFight = async (viewerId: number): Promise<TowerOutcome> => 
     if (fight.won) {
       // Монеты платятся за этаж один раз на зрителя: второй герой на уже оплаченном этаже получает только опыт
       if (floor > viewer.towerBest) {
-        coins = floorCoins(floor);
+        coins = applyBattleCoinsBonus(heroId, floorCoins(floor));
         await tx.coinHistory.create({
           data: { viewerId, amount: coins, reason: 'TOWER_REWARD', details: `Floor ${floor}: ${heroId}` },
         });

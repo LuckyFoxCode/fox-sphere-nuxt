@@ -19,6 +19,41 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.36.0',
+    date: '2026-12-26',
+    title: {
+      ru: 'Пассивки и бонусы героев, всплывающий XP и звук горна рейд-босса',
+      en: 'Hero passives & bonuses, floating chat XP, and raid boss horn',
+      uk: 'Пасивки й бонуси героїв, спливаючий XP та звук горна рейд-боса',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'У каждого из 5 классов героев появилась боевая пассивка для Башни, дуэлей и Рейд-босса (шипы и аура отряда у танка, криты у убийцы, ярость у бойца, пробитие брони и вспышка у мага, двойной выстрел у стрелка), с усилением на 15 и 50 уровне у эволюционных героев.',
+          en: 'All 5 hero classes now have combat passives across Tower, Duels, and Raid Boss (tank thorns & squad aura, assassin crits, fighter fury, mage armor pierce & arcane flash, ranger double shot), scaling at Lv 15 and Lv 50 for evolutionary heroes.',
+          uk: 'У кожного з 5 класів героїв з’явилася бойова пасивка для Вежі, дуелей і Рейд-боса (шипи й аура загону в танка, крити в убивці, лють у бійця, пробиття броні й спалах у мага, подвійний постріл у стрільця) з посиленням на 15 та 50 рівнях у еволюційних героїв.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлены внебоевые бонусы классов (монеты в боях и рулетке, опыт героя, шанс +1 XP за чат и бонусный XP, улов на рыбалке) и описание пассивок на странице героев и в карточке !profile.',
+          en: 'Added class non-combat bonuses (battle & roulette coins, hero XP, chat & bonus XP, fishing rewards) along with passive details on the Heroes page and !profile card.',
+          uk: 'Додано позабойові бонуси класів (монети в боях і рулетці, досвід героя, шанс +1 XP за чат і бонусний XP, улов на риболовлі) та опис пасивок на сторінці героїв і в картці !profile.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'На оверлее появились всплывающие «+N XP» рядом с героем при получении опыта за чат (с подсветкой бонуса мага) и звук боевого горна при обычном появлении рейд-босса.',
+          en: 'Added subtle floating “+N XP” popups beside heroes on chat XP gain (highlighting mage procs) and a war horn audio cue when a raid boss spawns outside Twitch raids.',
+          uk: 'На оверлеї з’явилися спливаючі «+N XP» поруч із героєм при отриманні досвіду за чат (із підсвіткою бонусу мага) та звук бойового горна при звичайній появі рейд-боса.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.35.0',
     date: '2026-12-26',
     title: {

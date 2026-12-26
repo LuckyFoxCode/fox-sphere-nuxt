@@ -3,7 +3,7 @@ import { isReactionCategoryId, isReactionIntensity } from '../reactions';
 import { LANGS } from '../i18n';
 import { LOTTERY_CONFIG, LOTTERY_ENTRIES_MAX } from '../lottery';
 import { PIVO_TIER_THRESHOLDS } from '../pivo';
-import type { ChatMessagePayload, ChatReactionPayload, HeroChangedPayload } from './chat';
+import type { ChatMessagePayload, ChatReactionPayload, HeroChangedPayload, HeroXpGainPayload } from './chat';
 import type {
   FollowPayload,
   RaidPayload,
@@ -155,6 +155,12 @@ export const isHeroChangedPayload = (value: unknown): value is HeroChangedPayloa
   typeof value.heroId === 'string' &&
   isKnownHeroId(value.heroId) &&
   (value.skin === undefined || (typeof value.skin === 'string' && isValidHeroSkinKey(value.skin)));
+
+export const isHeroXpGainPayload = (value: unknown): value is HeroXpGainPayload =>
+  isRecord(value) &&
+  isNonEmptyString(value.userId) &&
+  isInt(value.amount, 1, 10_000) &&
+  (value.bonus === undefined || typeof value.bonus === 'boolean');
 
 export const isChatReactionPayload = (value: unknown): value is ChatReactionPayload =>
   isRecord(value) &&

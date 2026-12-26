@@ -10,11 +10,16 @@ import {
   type HeroReleaseOverrides,
   type HeroRole,
 } from '#shared/heroes';
+import {
+  formatPassiveTierLabel,
+  ROLE_PASSIVES,
+  type PassiveTier,
+} from '#shared/passives';
 import { FRUIT_PRICE_PER_LEVEL, fruitPrice } from '#shared/tower';
 import { buildPortraitStyle } from '~/utils/heroPortrait';
 
 definePageMeta({ layout: 'site' });
-const { t, fill } = useSiteI18n();
+const { t, fill, locale } = useSiteI18n();
 useHead({ title: () => t.value.heroes.title });
 
 const { info, load } = usePublicInfo();
@@ -46,6 +51,13 @@ const skinKeyForStage = (hero: HeroDefinition, stage: number): string => {
 };
 
 const stageLevelsOf = (hero: HeroDefinition): number[] => [1, ...(hero.evolutions?.map((evo) => evo.minLevel) ?? [])];
+
+const passiveTierForStage = (hero: HeroDefinition, stage: number): PassiveTier => {
+  if (!hero.evolutions?.length) return 1;
+  if (stage >= 3) return 3;
+  if (stage === 2) return 2;
+  return 1;
+};
 
 const ROLE_META: Record<HeroRole, { icon: string; color: 'info' | 'error' | 'warning' | 'secondary' | 'success' }> = {
   tank: { icon: 'i-lucide-shield', color: 'info' },
@@ -173,6 +185,33 @@ const stats = [
               </dd>
             </div>
           </dl>
+          <div class="mt-auto flex flex-col gap-1.5 rounded-lg border border-default/70 bg-elevated/40 p-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-highlighted">
+                {{ ROLE_PASSIVES[hero.role].name[locale] }}
+              </span>
+              <UBadge
+                v-if="hero.evolutions?.length"
+                size="xs"
+                :color="ROLE_META[hero.role].color"
+                variant="soft"
+              >
+                {{ t.heroes.passiveTier }} {{ formatPassiveTierLabel(passiveTierForStage(hero, stageOf(hero.id))) }}
+              </UBadge>
+            </div>
+            <div class="text-muted">
+              <span class="font-medium text-default">{{ t.heroes.passiveBattle }}:</span>
+              {{ ROLE_PASSIVES[hero.role].combat1v1(passiveTierForStage(hero, stageOf(hero.id)), locale) }}
+            </div>
+            <div class="text-muted">
+              <span class="font-medium text-default">{{ t.heroes.passiveRaid }}:</span>
+              {{ ROLE_PASSIVES[hero.role].combatRaid(passiveTierForStage(hero, stageOf(hero.id)), locale) }}
+            </div>
+            <div class="text-muted">
+              <span class="font-medium text-default">{{ t.heroes.passiveBonus }}:</span>
+              {{ ROLE_PASSIVES[hero.role].nonCombat[locale] }}
+            </div>
+          </div>
         </div>
       </UCard>
     </div>
