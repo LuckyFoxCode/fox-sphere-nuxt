@@ -106,6 +106,7 @@ type DevEvent =
   | 'dev:chat-message'
   | 'dev:chat-reaction'
   | 'dev:hero-changed'
+  | 'dev:hero-xp-gain'
   | 'dev:profile'
   | 'dev:shop'
   | 'dev:leaderboard'
@@ -295,6 +296,8 @@ const sendReactionWave = () => {
 
 // Как `!use` в чате: зритель уже на полосе, спрайт меняется сразу, без нового сообщения
 const changeHero = () => send('dev:hero-changed', { userId: `dev-${username.value.toLowerCase()}`, heroId: chatHero.value });
+const sendHeroXp = (amount: number, bonus = false) =>
+  send('dev:hero-xp-gain', { userId: `dev-${username.value.toLowerCase()}`, amount, ...(bonus ? { bonus: true } : {}) });
 
 // По одному сообщению от каждой роли: видно рамку, медаль и плашку каждого типа
 const ROLE_SAMPLES: [string, number, Partial<ChatMessagePayload>][] = [
@@ -1005,6 +1008,10 @@ const connectionLabel = { connecting: 'подключаюсь…', connected: '�
           </select>
         </label>
         <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="changeHero">Сменить героя у этого зрителя (как !use)</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="sendHeroXp(2)">+2 XP над героем</button>
+          <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="sendHeroXp(3, true)">+3 XP ✦ (бонус мага)</button>
+        </div>
         <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="chatRolesBurst()">По сообщению от каждой роли</button>
         <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="chatRolesBurst(true)">Highlight от каждой роли</button>
         <button class="rounded-lg bg-sticker-track px-3 py-2 font-bold" @click="chatSpam">Семь подряд (лимит 5)</button>

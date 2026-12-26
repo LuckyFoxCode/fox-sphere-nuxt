@@ -109,6 +109,7 @@ export type ClientToServerEvents = {
   'dev:chat-message': (payload: unknown, ack?: DevAck) => void;
   'dev:chat-reaction': (payload: unknown, ack?: DevAck) => void;
   'dev:hero-changed': (payload: unknown, ack?: DevAck) => void;
+  'dev:hero-xp-gain': (payload: unknown, ack?: DevAck) => void;
   'dev:stream-state': (payload: unknown, ack?: DevAck) => void;
   'dev:stream-reset': (ack?: DevAck) => void;
   'dev:xp-boost': (payload: unknown, ack?: DevAck) => void;

@@ -12,6 +12,7 @@ import {
   isFollowPayload,
   isGoldenBeerPayload,
   isHeroChangedPayload,
+  isHeroXpGainPayload,
   isJackpotPayload,
   isLotteryDrawPayload,
   isLotteryParticipantsPayload,
@@ -152,6 +153,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('dev:hero-changed', relayDev(isHeroChangedPayload, (payload) => emitEvent('hero:changed', payload)));
+  socket.on('dev:hero-xp-gain', relayDev(isHeroXpGainPayload, (payload) => emitEvent('hero:xp-gain', payload)));
   socket.on('dev:chat-reaction', relayDev(isChatReactionPayload, (payload) => emitEvent('chat:reaction', payload)));
 
   // Ack ждёт оверлей: отвечаем всегда, при ошибке — null
