@@ -181,13 +181,13 @@ flowchart LR
 - [x] ⚠️ Аккаунт создателя добавляется в *Testing Account Allowlist* автоматически (при желании доп. аккаунты добавляются в `Manage → Access → Testing Account Allowlist`).
 - [x] ✅ Добавить пустые ключи `TWITCH_EXT_CLIENT_ID=` и `TWITCH_EXT_SECRET=` в `.env.example` (без секретов — безопасно на стриме).
 
-### Срез 1 — Бэкенд действий и авторизация `/api/ext/*` *(на стриме: ✅ безопасно)*
-- [ ] Вынести общий сервис действий героя (без дублирования с [`bot/src/commands/hero.ts`](../bot/src/commands/hero.ts), включая `hero:level-up`, `hero:changed` и `watchAchievements()`).
-- [ ] Добавить маршруты в [`bot/src/core/internal.ts`](../bot/src/core/internal.ts) и расширить `BotPath` в [`server/utils/bot-client.ts`](../server/utils/bot-client.ts).
-- [ ] Создать `shared/extension.ts` и `server/utils/twitch-ext-auth.ts` + покрыть unit-тестами (с фейковым base64-секретом).
-- [ ] Настроить CORS + `OPTIONS` preflight и rate-limit строго для `/api/ext/*` (мутации — по `twitchId`).
-- [ ] Реализовать `/api/ext/catalog`, `/api/ext/me` и action-эндпоинты (покупка героя, фрукт, надевание, скин, возвышение).
-- [ ] Проверить `pnpm test`, `pnpm typecheck`, `pnpm --filter bot typecheck`.
+### Срез 1 — Бэкенд действий и авторизация `/api/ext/*` *(✅ готово; на стриме: ✅ безопасно)*
+- [x] Вынести общий сервис действий героя (без дублирования с [`bot/src/commands/hero.ts`](../bot/src/commands/hero.ts), включая `hero:level-up`, `hero:changed` и `watchAchievements()`).
+- [x] Добавить маршруты в [`bot/src/core/internal.ts`](../bot/src/core/internal.ts) и расширить `BotPath` в [`server/utils/bot-client.ts`](../server/utils/bot-client.ts).
+- [x] Создать `shared/extension.ts` и `server/utils/twitch-ext-auth.ts` + покрыть unit-тестами (с фейковым base64-секретом).
+- [x] Настроить CORS + `OPTIONS` preflight и rate-limit строго для `/api/ext/*` (мутации — по `twitchId`).
+- [x] Реализовать `/api/ext/catalog`, `/api/ext/me` и action-эндпоинты (покупка героя, фрукт, надевание, скин, возвышение).
+- [x] Проверить `pnpm test`, `pnpm typecheck`, `pnpm --filter bot typecheck`.
 
 ### Срез 2 — Ранний дымовой тест на Twitch *(настройка: ⚠️ СКРЫТЬ СЦЕНУ)*
 > **Зачем до полной вёрстки:** поймать проблемы с `onAuthorized`, `requestIdShare()`, CORS/`OPTIONS`, CSP и HTTPS за один заход, пока UI ещё пустой.

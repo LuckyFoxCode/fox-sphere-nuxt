@@ -6,25 +6,21 @@ import {
   getHeroById,
   getReleasedHeroes,
   getShopHeroes,
-  isHeroReleased,
-  isRoleGrantedHero,
   type HeroAccessContext,
   type HeroReleaseOverrides,
 } from '../../../shared/heroes';
 import { formatPassiveTierLabel, getPassiveTier } from '../../../shared/passives';
 import { codeCommand } from '../../../shared/commands';
 import { config } from '../core/config';
-import { watchAchievements } from '../economy/achievements';
+import { getActiveHero, getHeroReleases, listOwnedHeroIds } from '../economy/heroes';
 import {
-  ascendHero,
-  buyFruit,
-  buyHero,
-  equipHero,
-  getActiveHero,
-  getHeroReleases,
-  listOwnedHeroIds,
-  setHeroSkin,
-} from '../economy/heroes';
+  performAscendHero,
+  performBuyFruit,
+  performBuyHero,
+  performEquipHero,
+  performSetHeroSkin,
+  type HeroActionActor,
+} from '../economy/heroActions';
 import { messages } from '../core/language';
 import { emitEvent } from '../core/socket';
 import type { CommandRegistry } from './registry';
@@ -60,45 +56,37 @@ const accessOf = (
   isBot: config.botId !== '' && twitchId === config.botId,
 });
 
+const actorOf = (
+  viewer: { id: number; twitchId: string },
+  displayName: string,
+  roles: { isBroadcaster: boolean; isSubscriber: boolean; isMod: boolean },
+): HeroActionActor => ({
+  viewerId: viewer.id,
+  twitchId: viewer.twitchId,
+  displayName,
+  access: accessOf(viewer.twitchId, roles),
+});
+
 export const registerHeroCommands = (registry: CommandRegistry, prefix: string): void => {
   registry.register({
     ...codeCommand('buy'),
     cooldownMs: BUY_COOLDOWN_MS,
     run: async ({ viewer, displayName, roles, args, reply, releaseCooldown }) => {
       const t = messages().hero;
-      const access = accessOf(viewer.twitchId, roles);
+      const actor = actorOf(viewer, displayName, roles);
 
       if (FRUIT_WORDS.has((args[0] ?? '').trim().toLowerCase())) {
-        const active = await getActiveHero(viewer.id, access);
-        const heroName = getHeroById(active.heroId).name;
-        const checkAchievements = await watchAchievements({
-          viewerId: viewer.id,
-          twitchId: viewer.twitchId,
-          username: displayName,
-        });
-        const fruit = await buyFruit(viewer.id, active.heroId);
+        const fruit = await performBuyFruit(actor);
         if (fruit.status === 'eaten') {
-          emitEvent('hero:level-up', {
-            userId: viewer.twitchId,
-            username: displayName,
-            heroId: active.heroId,
-            fromLevel: fruit.level - 1,
-            newLevel: fruit.level,
-          });
-          // Если уровень открыл новую стадию эволюции — сразу обновляем спрайт на полосе
-          if (fruit.skin !== active.skin) {
-            emitEvent('hero:changed', { userId: viewer.twitchId, heroId: active.heroId, skin: fruit.skin });
-          }
-          await checkAchievements();
-          console.log(`[hero] ${displayName}: фрукт ${active.heroId} -> ${fruit.level} за ${fruit.price}`);
-          await reply(t.fruitBought(displayName, heroName, fruit.level, fruit.price, fruit.coinsAfter));
+          await reply(t.fruitBought(displayName, fruit.hero.name, fruit.level, fruit.price, fruit.coinsAfter));
+        } else if (fruit.status === 'max-level') {
+          releaseCooldown();
+          await reply(t.fruitMaxLevel(displayName, fruit.hero.name));
+        } else if (fruit.status === 'insufficient-funds') {
+          releaseCooldown();
+          await reply(t.fruitNotEnough(displayName, fruit.hero.name, fruit.price, fruit.coins, fruit.shortfall));
         } else {
           releaseCooldown();
-          await reply(
-            fruit.status === 'max-level'
-              ? t.fruitMaxLevel(displayName, heroName)
-              : t.fruitNotEnough(displayName, heroName, fruit.price, fruit.coins, fruit.shortfall),
-          );
         }
         return;
       }
@@ -110,30 +98,30 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
         return;
       }
 
-      const releases = await getHeroReleases();
       const hero = findHeroByTerm(parsed.term);
-      if (!hero || (!isHeroReleased(hero, releases) && !roles.isBroadcaster)) {
+      if (!hero) {
+        const releases = await getHeroReleases();
         releaseCooldown();
         await reply(t.unknown(displayName, buyableHeroNames(releases)));
         return;
       }
 
-      if (isRoleGrantedHero(hero)) {
+      const result = await performBuyHero(actor, hero.id);
+      if (result.status === 'unknown-hero' || result.status === 'not-released') {
+        const releases = await getHeroReleases();
         releaseCooldown();
-        await reply(t.roleOnly(displayName, hero.name, hero.access as 'sub' | 'mod' | 'supermod', prefix));
-        return;
-      }
-
-      const result = await buyHero(viewer.id, hero);
-      if (result.status === 'already-owned') {
+        await reply(t.unknown(displayName, buyableHeroNames(releases)));
+      } else if (result.status === 'role-only') {
         releaseCooldown();
-        await reply(t.alreadyOwned(displayName, hero.name));
+        await reply(t.roleOnly(displayName, result.hero.name, result.requiredRole, prefix));
+      } else if (result.status === 'already-owned') {
+        releaseCooldown();
+        await reply(t.alreadyOwned(displayName, result.hero.name));
       } else if (result.status === 'insufficient-funds') {
         releaseCooldown();
-        await reply(t.notEnough(displayName, hero.name, hero.price, result.coins, result.shortfall));
+        await reply(t.notEnough(displayName, result.hero.name, result.hero.price, result.coins, result.shortfall));
       } else {
-        console.log(`[hero] ${displayName}: купил ${hero.id} за ${hero.price}`);
-        await reply(t.bought(displayName, hero.name, hero.price, result.coinsAfter, prefix));
+        await reply(t.bought(displayName, result.hero.name, result.hero.price, result.coinsAfter, prefix));
       }
     },
   });
@@ -143,7 +131,7 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
     cooldownMs: USE_COOLDOWN_MS,
     run: async ({ viewer, displayName, roles, args, reply, releaseCooldown }) => {
       const t = messages().hero;
-      const access = accessOf(viewer.twitchId, roles);
+      const actor = actorOf(viewer, displayName, roles);
       const parsed = parseItemArgs(args);
 
       if (!parsed) {
@@ -154,7 +142,7 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
 
       // Переключение скина эволюции активного героя: `!use skin 1|2|3|auto` (также принимает уровни 15/50)
       if (SKIN_CATEGORIES.has(parsed.category)) {
-        const active = await getActiveHero(viewer.id, access);
+        const active = await getActiveHero(viewer.id, actor.access);
         const def = getHeroById(active.heroId);
         if (!def.evolutions?.length) {
           releaseCooldown();
@@ -191,16 +179,17 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
           }
         }
 
-        const skinResult = await setHeroSkin(viewer.id, active.heroId, nextTier);
+        const skinResult = await performSetHeroSkin(actor, nextTier);
         if (skinResult.status === 'no-evolutions') {
           releaseCooldown();
           await reply(t.skinNoEvolutions(displayName, def.name));
         } else if (skinResult.status === 'locked') {
           releaseCooldown();
           await reply(t.skinLocked(displayName, def.name, skinResult.needLevel, skinResult.currentLevel));
-        } else {
-          emitEvent('hero:changed', { userId: viewer.twitchId, heroId: active.heroId, skin: skinResult.skin });
+        } else if (skinResult.status === 'changed') {
           await reply(t.skinChanged(displayName, def.name, displayStage));
+        } else {
+          releaseCooldown();
         }
         return;
       }
@@ -211,38 +200,30 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
         return;
       }
 
-      const releases = await getHeroReleases();
       const hero = findHeroByTerm(parsed.term);
       if (!hero) {
+        const releases = await getHeroReleases();
         releaseCooldown();
         await reply(t.unknown(displayName, visibleHeroNames(releases)));
         return;
       }
 
-      // Скрытых героев нельзя «подсмотреть» перебором, если это не стример и героя нет в коллекции зрителя
-      if (!isHeroReleased(hero, releases) && !roles.isBroadcaster) {
-        const owned = await listOwnedHeroIds(viewer.id);
-        if (!owned.includes(hero.id)) {
-          releaseCooldown();
-          await reply(t.unknown(displayName, visibleHeroNames(releases)));
-          return;
-        }
-      }
-
-      const result = await equipHero(viewer.id, hero.id, access);
-      if (result.status === 'access-denied') {
+      const result = await performEquipHero(actor, hero.id);
+      if (result.status === 'unknown-hero' || result.status === 'not-released') {
+        const releases = await getHeroReleases();
         releaseCooldown();
-        await reply(t.accessDenied(displayName, hero.name, hero.access as 'sub' | 'mod' | 'supermod'));
+        await reply(t.unknown(displayName, visibleHeroNames(releases)));
+      } else if (result.status === 'access-denied') {
+        releaseCooldown();
+        await reply(t.accessDenied(displayName, result.hero.name, result.hero.access as 'sub' | 'mod' | 'supermod'));
       } else if (result.status === 'not-owned') {
         releaseCooldown();
-        await reply(t.notOwned(displayName, hero.name, prefix));
+        await reply(t.notOwned(displayName, result.hero.name, prefix));
       } else if (result.status === 'already-active') {
         releaseCooldown();
-        await reply(t.alreadyActive(displayName, hero.name));
+        await reply(t.alreadyActive(displayName, result.hero.name));
       } else {
-        console.log(`[hero] ${displayName}: надел ${hero.id} (${result.skin})`);
-        emitEvent('hero:changed', { userId: viewer.twitchId, heroId: hero.id, skin: result.skin });
-        await reply(t.equipped(displayName, hero.name));
+        await reply(t.equipped(displayName, result.hero.name));
       }
     },
   });
@@ -252,37 +233,37 @@ export const registerHeroCommands = (registry: CommandRegistry, prefix: string):
     cooldownMs: BUY_COOLDOWN_MS,
     run: async ({ viewer, displayName, roles, reply, releaseCooldown }) => {
       const t = messages().hero;
-      const access = accessOf(viewer.twitchId, roles);
-      const active = await getActiveHero(viewer.id, access);
-      const def = getHeroById(active.heroId);
-      const result = await ascendHero(viewer.id, active.heroId);
+      const actor = actorOf(viewer, displayName, roles);
+      const active = await getActiveHero(viewer.id, actor.access);
+      const result = await performAscendHero(actor);
 
       if (result.status === 'not-eligible') {
         releaseCooldown();
-        await reply(t.ascendNotEligible(displayName, def.name));
+        await reply(t.ascendNotEligible(displayName, result.hero.name));
       } else if (result.status === 'need-level') {
         releaseCooldown();
-        await reply(t.ascendNeedLevel(displayName, def.name, result.needLevel, result.currentLevel));
+        await reply(t.ascendNeedLevel(displayName, result.hero.name, result.needLevel, result.currentLevel));
       } else if (result.status === 'max-ascension') {
         releaseCooldown();
-        await reply(t.ascendMax(displayName, def.name));
+        await reply(t.ascendMax(displayName, result.hero.name));
       } else if (result.status === 'insufficient-funds') {
         releaseCooldown();
         await reply(
           t.ascendNotEnough(
             displayName,
-            def.name,
+            result.hero.name,
             ascensionStars(result.nextAscension),
             result.price,
             result.coins,
             result.shortfall,
           ),
         );
-      } else {
+      } else if (result.status === 'ascended') {
         const stars = ascensionStars(result.ascension);
-        const tierLabel = formatPassiveTierLabel(getPassiveTier(def, active.level, result.ascension));
-        console.log(`[hero] ${displayName}: возвышение ${active.heroId} -> ${stars} за ${result.price}`);
-        await reply(t.ascendDone(displayName, def.name, stars, tierLabel, result.price, result.coinsAfter));
+        const tierLabel = formatPassiveTierLabel(getPassiveTier(result.hero, active.level, result.ascension));
+        await reply(t.ascendDone(displayName, result.hero.name, stars, tierLabel, result.price, result.coinsAfter));
+      } else {
+        releaseCooldown();
       }
     },
   });
