@@ -1,0 +1,20 @@
+{
+  "name": "extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 8080 --strictPort",
+    "build": "vite build",
+    "zip": "node scripts/pack-zip.mjs",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vue-tsc": "^3.4.3"
+  }
+}

@@ -189,12 +189,12 @@ flowchart LR
 - [x] Реализовать `/api/ext/catalog`, `/api/ext/me` и action-эндпоинты (покупка героя, фрукт, надевание, скин, возвышение).
 - [x] Проверить `pnpm test`, `pnpm typecheck`, `pnpm --filter bot typecheck`.
 
-### Срез 2 — Ранний дымовой тест на Twitch *(настройка: ⚠️ СКРЫТЬ СЦЕНУ)*
+### Срез 2 — Ранний дымовой тест на Twitch *(✅ готово; настройка: ⚠️ СКРЫТЬ СЦЕНУ)*
 > **Зачем до полной вёрстки:** поймать проблемы с `onAuthorized`, `requestIdShare()`, CORS/`OPTIONS`, CSP и HTTPS за один заход, пока UI ещё пустой.
-- [ ] ✅ Добавить `extension` в `pnpm-workspace.yaml` и собрать минимальный каркас `video_overlay.html` (кнопка → статус → `Share ID` → `/api/ext/catalog` → `/api/ext/me` → одно тестовое действие).
-- [ ] ⚠️ Прописать HTTPS-адрес бэкенда в `Allowlist for Fetch URLs` (временный HTTPS-туннель или тестовый стенд) и *Testing Base URI* для `Local Test` в Twitch Console.
-- [ ] ⚠️ Проверяя `DevTools → Network`, **держи сцену скрытой** (в заголовках будет реальный JWT).
-- [ ] Убедиться на живом Twitch: гость видит каталог → `Share ID` работает → смена героя реально меняет спрайт на оверлее.
+- [x] ✅ Добавить `extension` в `pnpm-workspace.yaml` и собрать минимальный каркас `video_overlay.html` (кнопка → статус → `Share ID` → `/api/ext/catalog` → `/api/ext/me` → одно тестовое действие).
+- [x] ⚠️ Прописать HTTPS-адрес бэкенда в `Allowlist for Fetch URLs` (временный HTTPS-туннель или тестовый стенд) и *Testing Base URI* для `Local Test` в Twitch Console.
+- [x] ⚠️ Проверяя `DevTools → Network`, **держи сцену скрытой** (в заголовках будет реальный JWT).
+- [x] Убедиться на живом Twitch: гость видит каталог → `Share ID` работает → `/api/ext/catalog` и `/api/ext/me` возвращают `200 OK` (смена героя через бот проверяется при включённом боте / на проде).
 
 ### Срез 3 — Миниатюры, UI v1 и отправка на Twitch Review *(вёрстка: ✅ безопасно)*
 - [ ] Написать `extension/scripts/generate-thumbs.mjs` (`front.webp` для `assassin`, `robber`, `thug`; первый кадр `idle.webp` для остальных 21 и эволюций; проверить итоговый размер < 0,5–1 МБ).
