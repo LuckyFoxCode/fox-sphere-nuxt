@@ -4,7 +4,10 @@ import type {
   ExtAscendHeroResponse,
   ExtBuyFruitResponse,
   ExtBuyHeroResponse,
+  ExtCatalogHero,
   ExtCatalogResponse,
+  ExtHeroPassiveInfo,
+  ExtLocalizedText,
   ExtMeResponse,
   ExtUseHeroResponse,
   ExtUseSkinResponse,
@@ -13,6 +16,24 @@ import type {
 import type { ApiResult } from './api';
 
 export type MockMode = 'guest' | 'viewer' | 'newbie';
+
+const EMPTY_TEXT: ExtLocalizedText = { ru: '', en: '', uk: '' };
+const EMPTY_TIERS: Record<1 | 2 | 3, ExtLocalizedText> = { 1: EMPTY_TEXT, 2: EMPTY_TEXT, 3: EMPTY_TEXT };
+
+const makePassive = (
+  name: ExtLocalizedText,
+  short1v1: Record<1 | 2 | 3, ExtLocalizedText>,
+  shortRaid: Record<1 | 2 | 3, ExtLocalizedText>,
+  shortNonCombat: ExtLocalizedText,
+): ExtHeroPassiveInfo => ({
+  name,
+  combat1v1: EMPTY_TIERS,
+  combatRaid: EMPTY_TIERS,
+  nonCombat: EMPTY_TEXT,
+  short1v1,
+  shortRaid,
+  shortNonCombat,
+});
 
 const MOCK_CATALOG: ExtCatalogResponse = {
   heroes: [
@@ -206,93 +227,102 @@ const MOCK_CATALOG: ExtCatalogResponse = {
   ascensionMinLevel: 50,
   ascensionCosts: { 1: 1500, 2: 2000 },
   rolePassives: {
-    tank: {
-      name: { ru: 'Шипы', en: 'Thorns', uk: 'Шипи' },
-      combat1v1: { 1: { ru: '', en: '', uk: '' }, 2: { ru: '', en: '', uk: '' }, 3: { ru: '', en: '', uk: '' } },
-      combatRaid: { 1: { ru: '', en: '', uk: '' }, 2: { ru: '', en: '', uk: '' }, 3: { ru: '', en: '', uk: '' } },
-      nonCombat: { ru: '', en: '', uk: '' },
-      short1v1: {
+    tank: makePassive(
+      { ru: 'Шипы', en: 'Thorns', uk: 'Шипи' },
+      {
         1: { ru: 'Возврат 12% урона', en: 'Reflect 12% DMG', uk: 'Повертає 12% шкоди' },
         2: { ru: 'Возврат 16% урона', en: 'Reflect 16% DMG', uk: 'Повертає 16% шкоди' },
         3: { ru: 'Возврат 20% урона', en: 'Reflect 20% DMG', uk: 'Повертає 20% шкоди' },
       },
-      shortRaid: {
+      {
         1: { ru: 'Щит рейду', en: 'Raid guard', uk: 'Щит рейду' },
         2: { ru: 'Щит рейду II', en: 'Raid guard II', uk: 'Щит рейду II' },
         3: { ru: 'Щит рейду III', en: 'Raid guard III', uk: 'Щит рейду III' },
       },
-      shortNonCombat: { ru: '+бонус защиты', en: '+defense perk', uk: '+бонус захисту' },
-    },
-    assassin: {
-      name: { ru: 'Крит', en: 'Crit', uk: 'Крит' },
-      combat1v1: { 1: { ru: '', en: '', uk: '' }, 2: { ru: '', en: '', uk: '' }, 3: { ru: '', en: '', uk: '' } },
-      combatRaid: { 1: { ru: '', en: '', uk: '' }, 2: { ru: '', en: '', uk: '' }, 3: { ru: '', en: '', uk: '' } },
-      nonCombat: { ru: '', en: '', uk: '' },
-      short1v1: {
+      { ru: '+бонус защиты', en: '+defense perk', uk: '+бонус захисту' },
+    ),
+    assassin: makePassive(
+      { ru: 'Крит', en: 'Crit', uk: 'Крит' },
+      {
         1: { ru: '15% шанс крита', en: '15% crit chance', uk: '15% шанс криту' },
         2: { ru: '20% шанс крита', en: '20% crit chance', uk: '20% шанс криту' },
         3: { ru: '25% шанс крита', en: '25% crit chance', uk: '25% шанс криту' },
       },
-      shortRaid: {
+      {
         1: { ru: 'Удар в спину', en: 'Backstab', uk: 'Удар у спину' },
         2: { ru: 'Удар в спину II', en: 'Backstab II', uk: 'Удар у спину II' },
         3: { ru: 'Удар в спину III', en: 'Backstab III', uk: 'Удар у спину III' },
       },
-      shortNonCombat: { ru: '+шанс добычи', en: '+loot perk', uk: '+шанс здобичі' },
-    },
-    fighter: {
-      name: { ru: 'Ярость', en: 'Fury', uk: 'Лють' },
-      combat1v1: { 1: { ru: '', en: '', uk: '' }, 2: { ru: '', en: '', uk: '' }, 3: { ru: '', en: '', uk: '' } },
-      combatRaid: { 1: { ru: '', en: '', uk: '' }, 2: { ru: '', en: '', uk: '' }, 3: { ru: '', en: '', uk: '' } },
-      nonCombat: { ru: '', en: '', uk: '' },
-      short1v1: {
+      { ru: '+шанс добычи', en: '+loot perk', uk: '+шанс здобичі' },
+    ),
+    fighter: makePassive(
+      { ru: 'Ярость', en: 'Fury', uk: 'Лють' },
+      {
         1: { ru: 'До +20% ярости', en: 'Up to +20% fury', uk: 'До +20% люті' },
         2: { ru: 'До +28% ярости', en: 'Up to +28% fury', uk: 'До +28% люті' },
         3: { ru: 'До +35% ярости', en: 'Up to +35% fury', uk: 'До +35% люті' },
       },
-      shortRaid: {
+      {
         1: { ru: 'Боевой раж', en: 'Battle rage', uk: 'Бойовий раж' },
         2: { ru: 'Боевой раж II', en: 'Battle rage II', uk: 'Бойовий раж II' },
         3: { ru: 'Боевой раж III', en: 'Battle rage III', uk: 'Бойовий раж III' },
       },
-      shortNonCombat: { ru: '+бонус XP', en: '+XP perk', uk: '+бонус XP' },
-    },
-    mage: {
-      name: { ru: 'Чары', en: 'Arcane', uk: 'Чари' },
-      combat1v1: { 1: { ru: '', en: '', uk: '' }, 2: { ru: '', en: '', uk: '' }, 3: { ru: '', en: '', uk: '' } },
-      combatRaid: { 1: { ru: '', en: '', uk: '' }, 2: { ru: '', en: '', uk: '' }, 3: { ru: '', en: '', uk: '' } },
-      nonCombat: { ru: '', en: '', uk: '' },
-      short1v1: {
+      { ru: '+бонус XP', en: '+XP perk', uk: '+бонус XP' },
+    ),
+    mage: makePassive(
+      { ru: 'Чары', en: 'Arcane', uk: 'Чари' },
+      {
         1: { ru: 'Пробивание брони', en: 'Armor pierce', uk: 'Пробивання броні' },
         2: { ru: 'Пробивание II', en: 'Armor pierce II', uk: 'Пробивання II' },
         3: { ru: 'Пробивание III', en: 'Armor pierce III', uk: 'Пробивання III' },
       },
-      shortRaid: {
+      {
         1: { ru: 'Ослабление босса', en: 'Boss hex', uk: 'Ослаблення боса' },
         2: { ru: 'Ослабление II', en: 'Boss hex II', uk: 'Ослаблення II' },
-        3: { ru: 'Ослабление III', en: 'Boss hex III', uk: 'Ослаблення III' },
+        3: { ru: 'Ослабление III', en: 'Boss hex III', uk: 'Ослабление III' },
       },
-      shortNonCombat: { ru: '+бонус рулетки', en: '+spin perk', uk: '+бонус рулетки' },
-    },
-    ranger: {
-      name: { ru: 'Меткость', en: 'Focus', uk: 'Влучність' },
-      combat1v1: { 1: { ru: '', en: '', uk: '' }, 2: { ru: '', en: '', uk: '' }, 3: { ru: '', en: '', uk: '' } },
-      combatRaid: { 1: { ru: '', en: '', uk: '' }, 2: { ru: '', en: '', uk: '' }, 3: { ru: '', en: '', uk: '' } },
-      nonCombat: { ru: '', en: '', uk: '' },
-      short1v1: {
+      { ru: '+бонус рулетки', en: '+spin perk', uk: '+бонус рулетки' },
+    ),
+    ranger: makePassive(
+      { ru: 'Меткость', en: 'Focus', uk: 'Влучність' },
+      {
         1: { ru: 'Первый выстрел', en: 'Opening shot', uk: 'Перший постріл' },
         2: { ru: 'Первый выстрел II', en: 'Opening shot II', uk: 'Перший постріл II' },
         3: { ru: 'Первый выстрел III', en: 'Opening shot III', uk: 'Перший постріл III' },
       },
-      shortRaid: {
+      {
         1: { ru: 'Залп', en: 'Volley', uk: 'Залп' },
         2: { ru: 'Залп II', en: 'Volley II', uk: 'Залп II' },
         3: { ru: 'Залп III', en: 'Volley III', uk: 'Залп III' },
       },
-      shortNonCombat: { ru: '+бонус рыбалки', en: '+fishing perk', uk: '+бонус риболовлі' },
-    },
+      { ru: '+бонус рыбалки', en: '+fishing perk', uk: '+бонус риболовлі' },
+    ),
   },
   siteUrl: 'https://luckyfoxcode.dev',
+};
+
+const computeXpToNext = (level: number, maxLevel: number): number =>
+  level >= maxLevel ? 0 : 50 * level;
+
+const computePassiveTier = (
+  def: Pick<ExtCatalogHero, 'evolutions' | 'access'>,
+  level: number,
+  ascension: 0 | 1 | 2,
+): 1 | 2 | 3 => {
+  if (def.evolutions.length) {
+    const unlocked = def.evolutions.filter((evo) => level >= evo.minLevel).length;
+    if (unlocked >= 2) return 3;
+    if (unlocked === 1) return 2;
+    return 1;
+  }
+  if (def.access !== 'all') {
+    if (level >= 50) return 3;
+    if (level >= 15) return 2;
+    return 1;
+  }
+  if (ascension >= 2) return 3;
+  if (ascension >= 1) return 2;
+  return 1;
 };
 
 function computeStats(heroId: string, level: number, ascension: 0 | 1 | 2) {
@@ -496,7 +526,7 @@ export async function mockBuyHero(heroId: string): Promise<ApiResult<ExtBuyHeroR
     level: 1,
     maxLevel: def.maxLevel,
     xp: 0,
-    xpToNext: 100,
+    xpToNext: computeXpToNext(1, def.maxLevel),
     isActive: false,
     skinTier: null,
     skin: heroId,
@@ -507,7 +537,7 @@ export async function mockBuyHero(heroId: string): Promise<ApiResult<ExtBuyHeroR
     fruitPrice: 25,
     towerFloor: 0,
     stats: computeStats(heroId, 1, 0),
-    passiveTier: 1,
+    passiveTier: computePassiveTier(def, 1, 0),
     accessible: true,
   });
   return { ok: true, status: 200, data: { ok: true, heroId, price: def.price, coinsAfter: viewer.coins } };
@@ -534,17 +564,20 @@ export async function mockBuyFruit(heroId?: string): Promise<ApiResult<ExtBuyFru
     };
   }
   const price = hero.fruitPrice;
+  const def = MOCK_CATALOG.heroes.find((h) => h.id === hero.heroId)!;
   viewer.coins -= price;
   hero.level += 1;
   hero.xp = 0;
+  hero.xpToNext = computeXpToNext(hero.level, hero.maxLevel);
   hero.fruitPrice = hero.level >= hero.maxLevel ? null : hero.level * 25;
   hero.stats = computeStats(hero.heroId, hero.level, hero.ascension);
-  const def = MOCK_CATALOG.heroes.find((h) => h.id === hero.heroId)!;
+  hero.passiveTier = computePassiveTier(def, hero.level, hero.ascension);
   if (def.evolutions.some((e) => e.minLevel === hero.level)) {
     hero.unlockedSkinTiers = [...hero.unlockedSkinTiers, hero.level];
     if (hero.skinTier === null) {
       const evo = def.evolutions.find((e) => e.minLevel === hero.level)!;
       hero.skin = `${hero.heroId}/${evo.suffix}`;
+      if (hero.isActive) viewer.activeHeroSkin = hero.skin;
     }
   }
   return {
@@ -607,10 +640,12 @@ export async function mockAscendHero(heroId?: string): Promise<ApiResult<ExtAsce
     };
   }
   const nextTier = (hero.ascension + 1) as 1 | 2;
+  const def = MOCK_CATALOG.heroes.find((h) => h.id === hero.heroId)!;
   viewer.coins -= price;
   hero.ascension = nextTier;
   hero.nextAscensionPrice = nextTier === 1 ? 2000 : null;
   hero.stats = computeStats(hero.heroId, hero.level, hero.ascension);
+  hero.passiveTier = computePassiveTier(def, hero.level, hero.ascension);
   return {
     ok: true,
     status: 200,

@@ -197,10 +197,31 @@ flowchart LR
 - [x] Убедиться на живом Twitch: гость видит каталог → `Share ID` работает → `/api/ext/catalog` и `/api/ext/me` возвращают `200 OK` (смена героя через бот проверяется при включённом боте / на проде).
 
 ### Срез 3 — Миниатюры, UI v1 и отправка на Twitch Review *(вёрстка: ✅ безопасно)*
-- [x] Написать `extension/scripts/generate-thumbs.mjs` (`front.webp` для `assassin`, `robber`, `thug`; первый кадр `idle.webp` для остальных 21 и эволюций; проверить итоговый размер < 0,5–1 МБ).
+- [x] Написать `extension/scripts/generate-thumbs.mjs` (`front.webp` для `assassin`, `robber`, `thug`; первый кадр `idle.webp` для остальных 21 и эволюций; проверить итоговый размер < 0,5–1 МБ — 48 миниатюр, 248 КБ, уже в git).
 - [x] Сверстать 3 вкладки (`Shop`, `Heroes`, `Profile`) в стиле `Fox Glass` с локальным dev-моком авторизации.
-- [ ] Проверить на обычном окне плеера, в режиме театра и в фуллскрине.
 - [x] Написать `extension/scripts/pack-zip.mjs`, пройти чек-лист (раздел 6).
+
+#### 3.1 — Рефакторинг компонентов *(без смены поведения)*
+- [x] Разбить `extension/src/App.vue` (~871 строка) на:
+  - `extension/src/composables/useExtension.ts` — авторизация Twitch Helper, dev-мок, загрузка `catalog`/`me`, 5 действий героев, локаль и тосты;
+  - `extension/src/components/ExtHeader.vue` — шапка окна (бренд, монеты, язык, обновить, закрыть) и вкладки;
+  - тонкий `extension/src/App.vue` (~200 строк) — кнопка-пилюля, окно, `Transition`, плашка гостя и тост.
+- [x] Разбить `extension/src/components/ShopTab.vue` (~669 строк) на `ShopFruitBar.vue` (блок фрукта) и `ShopHeroCard.vue` (карточка героя).
+- [x] Вынести общие стили и портрет (`HeroPortrait.vue` и/или общие классы в `extension/src/style.css`: `.portrait-ring`, `.hero-img`, `.confirm-row`, `.empty-state`, `.btn-icon`), убрать дубли между `ShopTab.vue` и `HeroesTab.vue`.
+- [x] По желанию: вынести `MyHeroCard.vue` из `HeroesTab.vue`, разбить `extension/src/i18n.ts` на `i18n/{index,ru,en,uk}.ts` и сжать пустые заглушки пассивок в `extension/src/mock.ts` (+ пересчёт `xpToNext` / `passiveTier` после фрукта).
+- [x] Не трогать (уже компактные и чистые): `api.ts`, `twitch.ts`, `StatBarGrid.vue`, `DevToolbar.vue`, `ExtIcon.vue`, `scripts/pack-zip.mjs`, `scripts/generate-thumbs.mjs`.
+
+#### 3.2 — Полировка UI *(прогон `impeccable` в стиле Fox Glass из `docs/DESIGN.md`)*
+- [ ] Прогнать `impeccable` по UI-компонентам расширения (`ExtHeader.vue`, `ShopTab.vue`, `ShopFruitBar.vue`, `ShopHeroCard.vue`, `HeroesTab.vue`, `ProfileTab.vue`, `StatBarGrid.vue`, `style.css`).
+- [ ] Поправить уже замеченные мелочи:
+  - убрать дубль `MAX LEVEL REACHED` в плашке «Фрукт роста» для героя Lv 50;
+  - сделать просторнее ячейки статов (`HP`/`ATK`/`DEF`/`SPD`) в карточках магазина при трёхзначных числах;
+  - выровнять нижний блок `Role Bonus Heroes`, чтобы бейджи (`SUB ONLY` + роль) не переносились на две строки;
+  - решить по дублю переключателя языка (`RU`/`EN`/`UK`) и кнопки `Refresh` (сейчас есть и в шапке, и в подвале `ProfileTab.vue`).
+- [ ] Проверить в dev-моке (`pnpm --filter extension dev` → `http://localhost:8080/video_overlay.html?mock=1&open=1`) на обычном окне (`normal` 900×506), в режиме театра (`theatre` 1280×720) и во весь экран, в режимах `guest` / `viewer` / `newbie`.
+
+#### 3.3 — Финальная сборка, Hosted Test и Twitch Review
+- [ ] Прогнать `pnpm --filter extension typecheck`, `pnpm --filter extension build` и `pnpm --filter extension zip` (проверить, что review-чек-лист прошёл и `.zip` < 3 МБ).
 - [ ] Загрузить `.zip` в **Hosted Test** и дать проверить модераторам / паре зрителей.
 - [ ] ⚠️ Добавить `TWITCH_EXT_CLIENT_ID` и `TWITCH_EXT_SECRET` в продакшен `.env.production` и задеплоить сервер и бота на VM (не во время стрима!).
 - [ ] ⚠️ Отправить `.zip` на **Twitch Review** (2–7 дней).
