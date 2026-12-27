@@ -209,13 +209,11 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
           </div>
         </div>
       </section>
-
-      <p class="role-hint">{{ t.profile.roleFreshHint }}</p>
     </template>
 
-    <!-- Подвал с языком, обновлением и ссылками -->
+    <!-- Подвал: подсказка о роли и внешние ссылки (язык дублируется только на узких экранах, когда скрыт в шапке) -->
     <footer class="profile-footer">
-      <div class="locale-switcher" role="group" :aria-label="t.profile.language">
+      <div class="locale-switcher footer-locale-mobile" role="group" :aria-label="t.profile.language">
         <button
           v-for="code in LOCALES"
           :key="code"
@@ -228,17 +226,11 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
         </button>
       </div>
 
+      <p v-if="isLinked && registered && viewer" class="role-hint">
+        {{ t.profile.roleFreshHint }}
+      </p>
+
       <div class="footer-links">
-        <button
-          v-if="isLinked"
-          type="button"
-          class="fox-btn fox-btn--ghost fox-btn--sm"
-          :disabled="loading"
-          @click="emit('refresh')"
-        >
-          <ExtIcon name="refresh" class="btn-icon" :class="{ 'fox-spin': loading }" />
-          {{ t.refresh }}
-        </button>
         <a
           v-if="safeSiteUrl"
           :href="safeSiteUrl"
@@ -268,49 +260,49 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
 .profile-tab {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .state-card {
-  padding: 24px 18px;
-  border-radius: 12px;
+  padding: 28px 20px;
+  border-radius: 13px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .state-card strong {
-  font-size: 15px;
+  font-size: var(--fs-title);
   color: var(--glass-ink);
 }
 
 .state-card p {
   margin: 0;
-  max-width: 340px;
-  font-size: 12px;
+  max-width: 400px;
+  font-size: var(--fs-base);
   color: var(--glass-muted);
-  line-height: 1.4;
+  line-height: 1.48;
 }
 
 .state-icon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   color: var(--glass-brass-soft);
 }
 
 .profile-hero {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 15px;
+  padding: 15px 16px;
   border-radius: 14px;
 }
 
 .avatar-ring {
-  width: 60px;
-  height: 60px;
+  width: 68px;
+  height: 68px;
   border-radius: 999px;
   border: 2px solid var(--glass-border);
   background: rgba(10, 12, 18, 0.85);
@@ -328,8 +320,8 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
 }
 
 .avatar-fallback {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   color: var(--glass-brass-soft);
 }
 
@@ -338,20 +330,20 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .identity-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .username {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--fs-profile);
   font-weight: 700;
   color: var(--glass-ink);
   overflow: hidden;
@@ -362,33 +354,34 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
 .coins-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
+  gap: 6px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid rgba(235, 204, 148, 0.42);
   background: rgba(230, 181, 102, 0.14);
   color: var(--glass-brass-text);
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 700;
+  line-height: 1;
 }
 
 .coin-icon {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   color: var(--glass-brass);
 }
 
 .role-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 
 .lvl-row {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
-  gap: 8px;
+  font-size: var(--fs-sm);
+  gap: 10px;
 }
 
 .lvl-label {
@@ -403,19 +396,19 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
 .block {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 10px;
 }
 
 .block-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .block-title {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -424,38 +417,38 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .stat-tile {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 9px 10px;
-  border-radius: 10px;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: 11px;
 }
 
 .tile-icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
 }
 
 .tile-body {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
 .tile-label {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--glass-subtle);
 }
 
 .tile-value {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--glass-ink);
   white-space: nowrap;
@@ -464,21 +457,21 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
 .ach-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
 }
 
 .ach-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
+  gap: 7px;
+  padding: 7px 12px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--fs-sm);
 }
 
 .ach-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
   flex-shrink: 0;
 }
@@ -490,14 +483,15 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
 
 .ach-lvl {
   font-weight: 700;
-  font-size: 10px;
+  font-size: var(--fs-xs);
 }
 
 .muted-note,
 .role-hint {
   margin: 0;
-  font-size: 11px;
-  color: var(--glass-subtle);
+  font-size: var(--fs-sm);
+  color: var(--glass-muted);
+  line-height: 1.45;
 }
 
 .profile-footer {
@@ -505,9 +499,13 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 8px;
+  gap: 10px 14px;
+  padding-top: 12px;
   border-top: 1px solid var(--glass-divider);
+}
+
+.role-hint {
+  flex: 1 1 260px;
 }
 
 .locale-switcher {
@@ -518,12 +516,16 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
   overflow: hidden;
 }
 
+.footer-locale-mobile {
+  display: none;
+}
+
 .locale-btn {
   border: 0;
   background: transparent;
   color: var(--glass-muted);
-  padding: 5px 9px;
-  font-size: 11px;
+  padding: 6px 10px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   cursor: pointer;
 }
@@ -537,7 +539,8 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .footer-link {
@@ -545,8 +548,18 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
 }
 
 .btn-icon {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-locale-mobile {
+    display: inline-flex;
+  }
 }
 </style>

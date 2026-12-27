@@ -37,25 +37,26 @@ const emit = defineEmits<{
       <HeroPortrait
         :src="heroThumbSrc(hero.id)"
         :alt="hero.name"
-        :size="64"
+        :size="56"
         :highlighted="state === 'equipped'"
         lazy
       />
       <div class="card-meta">
         <h3 class="hero-name">{{ hero.name }}</h3>
-        <div class="hero-badges">
-          <span class="fox-badge">{{ t.roles[hero.role] }}</span>
-          <span v-if="hero.evolutions.length" class="fox-badge fox-badge--brass">
-            {{ t.shop.evolutionBadge }}
-          </span>
-          <span v-else-if="hero.canAscend" class="fox-badge fox-badge--brass">
-            {{ t.shop.ascendBadge }}
-          </span>
-        </div>
         <p v-if="passiveHint" class="passive-line">
-          {{ t.shop.passiveLabel }}: {{ passiveHint }}
+          <span class="passive-prefix">{{ t.shop.passiveLabel }}:</span> {{ passiveHint }}
         </p>
       </div>
+    </div>
+
+    <div class="hero-badges card-badges">
+      <span class="fox-badge">{{ t.roles[hero.role] }}</span>
+      <span v-if="hero.evolutions.length" class="fox-badge fox-badge--brass">
+        {{ t.shop.evolutionBadge }}
+      </span>
+      <span v-else-if="hero.canAscend" class="fox-badge fox-badge--brass">
+        {{ t.shop.ascendBadge }}
+      </span>
     </div>
 
     <StatBarGrid :stats="hero.baseStats" :max-stats="maxStats" />
@@ -82,22 +83,11 @@ const emit = defineEmits<{
         </div>
       </template>
 
-      <template v-else-if="state === 'equipped'">
-        <div class="state-pill is-equipped">
+      <template v-else-if="state === 'equipped' || state === 'owned'">
+        <div class="state-pill" :class="state === 'equipped' ? 'is-equipped' : 'is-owned'">
           <ExtIcon name="check" class="btn-icon" />
-          {{ t.shop.equipped }}
+          {{ t.shop.owned }}
         </div>
-      </template>
-
-      <template v-else-if="state === 'owned'">
-        <button
-          type="button"
-          class="fox-btn fox-btn--teal fox-btn--sm w-full"
-          :disabled="busy"
-          @click="emit('action')"
-        >
-          {{ t.heroes.equip }}
-        </button>
       </template>
 
       <template v-else-if="state === 'locked'">
@@ -138,9 +128,9 @@ const emit = defineEmits<{
 .hero-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 10px;
-  border-radius: 12px;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 13px;
   transition: border-color 160ms var(--glass-ease-out);
 }
 
@@ -150,7 +140,7 @@ const emit = defineEmits<{
 }
 
 .hero-card.is-locked {
-  opacity: 0.86;
+  opacity: 0.88;
 }
 
 .hero-card.is-confirming {
@@ -160,21 +150,27 @@ const emit = defineEmits<{
 .card-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .card-meta {
   min-width: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
+.card-badges {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .hero-name {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-title);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.2;
   color: var(--glass-ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -183,13 +179,19 @@ const emit = defineEmits<{
 
 .passive-line {
   margin: 0;
-  font-size: 10px;
+  font-size: var(--fs-sm);
   color: var(--glass-muted);
-  line-height: 1.25;
+  line-height: 1.3;
+}
+
+.passive-prefix {
+  color: var(--glass-subtle);
+  font-weight: 600;
 }
 
 .card-footer {
   margin-top: auto;
+  padding-top: 2px;
 }
 
 .confirm-yes {
@@ -198,13 +200,14 @@ const emit = defineEmits<{
 
 .state-pill {
   width: 100%;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  border-radius: 7px;
-  padding: 5px 9px;
-  font-size: 11px;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -216,13 +219,20 @@ const emit = defineEmits<{
   color: #99f6e4;
 }
 
+.state-pill.is-owned {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--glass-muted);
+}
+
 .locked-wrap {
+  min-height: 34px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: 7px;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 8px;
   border: 1px solid var(--glass-danger-border);
   background: var(--glass-danger-bg);
 }
@@ -230,14 +240,14 @@ const emit = defineEmits<{
 .price-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
+  gap: 5px;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--glass-danger);
 }
 
 .shortfall-text {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--glass-danger);
   text-align: right;

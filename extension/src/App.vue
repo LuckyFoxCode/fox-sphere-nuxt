@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue';
 import ExtHeader from './components/ExtHeader.vue';
 import ExtIcon from './components/ExtIcon.vue';
 import HeroesTab from './components/HeroesTab.vue';
@@ -42,6 +43,11 @@ const {
   closePanel,
   setDevMockMode,
 } = useExtension();
+
+const bodyRef = ref<HTMLElement | null>(null);
+watch(activeTab, () => {
+  if (bodyRef.value) bodyRef.value.scrollTop = 0;
+});
 </script>
 
 <template>
@@ -102,7 +108,7 @@ const {
         </div>
 
         <!-- Тело с внутренней прокруткой -->
-        <main class="ext-body fox-scroll">
+        <main ref="bodyRef" class="ext-body fox-scroll">
           <!-- Ошибка загрузки каталога -->
           <div v-if="catalogError && !catalog" class="error-state fox-glass-row">
             <p>{{ catalogError }}</p>
@@ -128,7 +134,6 @@ const {
               :t="t"
               @buy-hero="onBuyHero"
               @buy-fruit="onBuyFruit"
-              @equip-hero="onEquipHero"
               @share-id="onShareId"
             />
             <HeroesTab
@@ -235,13 +240,13 @@ const {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 13px;
+  gap: 8px;
+  padding: 10px 15px;
   border-radius: 999px;
   color: var(--glass-brass-text);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   cursor: pointer;
   z-index: 5;
   transition:
@@ -268,17 +273,19 @@ const {
 
 .fab-label {
   text-transform: uppercase;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
 }
 
-/* Главное окно: 50–65% ширины плеера, не перекрывает контролы Twitch */
+/* Главное окно: шире и воздушнее для комфортного чтения на 1080p/2K, не перекрывает контролы Twitch */
 .ext-panel {
+  container-name: ext-panel;
+  container-type: inline-size;
   position: absolute;
-  right: clamp(10px, 1.8vw, 24px);
-  top: clamp(10px, 2.8vh, 26px);
-  bottom: clamp(56px, 9.5vh, 84px);
-  width: min(760px, 64vw, calc(100% - 20px));
+  right: clamp(10px, 1.8%, 26px);
+  top: clamp(10px, 2.8%, 28px);
+  bottom: clamp(56px, 9.5%, 86px);
+  width: min(880px, 68%, calc(100% - 20px));
   pointer-events: auto;
   border-radius: 16px;
   display: flex;
@@ -287,20 +294,21 @@ const {
   z-index: 6;
 }
 
-.ext-root.is-theatre .ext-panel {
-  width: min(820px, 60vw, calc(100% - 24px));
+.ext-root.is-theatre .ext-panel,
+.ext-root.is-dev-theatre .ext-panel {
+  width: min(980px, 68%, calc(100% - 24px));
 }
 
 .ext-root.is-fullscreen .ext-panel {
-  width: min(880px, 52vw, calc(100% - 32px));
+  width: min(1080px, 58%, calc(100% - 32px));
 }
 
 .share-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 8px 15px;
+  gap: 12px;
+  padding: 10px 18px;
   border-bottom: 1px solid rgba(235, 204, 148, 0.22);
   background: linear-gradient(90deg, rgba(230, 181, 102, 0.14), rgba(230, 181, 102, 0.04));
   flex-shrink: 0;
@@ -312,14 +320,15 @@ const {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 8px;
-  font-size: 11px;
+  gap: 3px 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
   min-width: 0;
 }
 
 .share-copy strong {
   color: var(--glass-brass-text);
-  font-size: 11px;
+  font-size: var(--fs-sm);
 }
 
 .share-copy span {
@@ -330,20 +339,20 @@ const {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 12px 15px 16px;
+  padding: 16px 18px 20px;
   position: relative;
   z-index: 4;
 }
 
 .error-state {
-  padding: 20px;
+  padding: 22px;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--fs-base);
   color: var(--glass-danger);
 }
 
@@ -353,23 +362,23 @@ const {
 
 .skeleton-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
 }
 
 .skeleton-card {
-  height: 158px;
+  height: 232px;
 }
 
 .ext-toast {
   position: absolute;
   left: 50%;
-  bottom: 12px;
+  bottom: 14px;
   transform: translateX(-50%);
   z-index: 10;
-  padding: 7px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--fs-base);
   font-weight: 600;
   max-width: calc(100% - 28px);
   text-align: center;

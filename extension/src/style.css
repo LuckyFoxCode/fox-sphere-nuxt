@@ -58,7 +58,7 @@
 
   --glass-ink: #f6f4ef;
   --glass-muted: #b0b6c6;
-  --glass-subtle: #7f879a;
+  --glass-subtle: #949cad;
 
   --glass-teal: #5eead4;
   --glass-teal-soft: rgba(45, 212, 191, 0.14);
@@ -79,6 +79,27 @@
   --glass-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --glass-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --font-rubik: 'Rubik Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Шкала шрифтов для чтения с 1.2–1.5 м (на широких окнах >= 760px слегка увеличивается) */
+  --fs-badge: 10.5px;
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-base: 13.5px;
+  --fs-title: 15.5px;
+  --fs-hero: 17px;
+  --fs-profile: 19px;
+}
+
+@container ext-panel (min-width: 760px) {
+  .ext-panel > * {
+    --fs-badge: 11px;
+    --fs-xs: 12px;
+    --fs-sm: 13px;
+    --fs-base: 14px;
+    --fs-title: 16px;
+    --fs-hero: 17.5px;
+    --fs-profile: 20px;
+  }
 }
 
 *,
@@ -106,6 +127,34 @@ input,
 select {
   font-family: inherit;
   color: inherit;
+}
+
+input,
+textarea {
+  caret-color: var(--glass-brass-soft);
+}
+
+::selection {
+  background: rgba(230, 181, 102, 0.28);
+  color: var(--glass-ink);
+}
+
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  background:
+    linear-gradient(45deg, transparent 43%, var(--glass-muted) 43%, var(--glass-muted) 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--glass-muted) 43%, var(--glass-muted) 57%, transparent 57%);
+  opacity: 0.7;
+  transition: opacity 140ms var(--glass-ease-out);
+}
+
+input[type='search']::-webkit-search-cancel-button:hover {
+  opacity: 1;
 }
 
 button:focus-visible,
@@ -175,7 +224,7 @@ a:focus-visible {
 }
 
 .fox-xp-track {
-  height: 7px;
+  height: 8px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
   overflow: hidden;
@@ -283,13 +332,14 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 36px;
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
   color: var(--glass-ink);
-  font-size: 12px;
+  font-size: var(--fs-base);
   font-weight: 600;
-  padding: 7px 11px;
+  padding: 8px 13px;
   cursor: pointer;
   white-space: nowrap;
   transition:
@@ -359,9 +409,10 @@ a:focus-visible {
 }
 
 .fox-btn--sm {
-  padding: 5px 9px;
-  font-size: 11px;
-  border-radius: 7px;
+  min-height: 34px;
+  padding: 6px 11px;
+  font-size: var(--fs-sm);
+  border-radius: 8px;
 }
 
 /* Бейджи */
@@ -369,15 +420,16 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: var(--fs-badge);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e4e7ef;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e9ecf4;
   white-space: nowrap;
 }
 
@@ -453,24 +505,25 @@ a:focus-visible {
 .hero-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 
 .confirm-row {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
 .empty-state {
-  padding: 20px 16px;
+  padding: 24px 18px;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--fs-base);
   color: var(--glass-muted);
+  line-height: 1.45;
 }
 
 .empty-state p {
@@ -478,8 +531,8 @@ a:focus-visible {
 }
 
 .btn-icon {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
 }
 

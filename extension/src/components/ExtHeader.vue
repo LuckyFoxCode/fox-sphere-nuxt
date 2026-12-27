@@ -115,8 +115,8 @@ const emit = defineEmits<{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 15px 10px;
+  gap: 12px;
+  padding: 14px 18px 12px;
   border-bottom: 1px solid var(--glass-divider);
   flex-shrink: 0;
   position: relative;
@@ -126,14 +126,14 @@ const emit = defineEmits<{
 .brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
 }
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   border: 1px solid rgba(235, 204, 148, 0.34);
   background: rgba(230, 181, 102, 0.12);
   color: var(--glass-brass-soft);
@@ -144,12 +144,12 @@ const emit = defineEmits<{
 }
 
 .brand-icon {
-  width: 17px;
-  height: 17px;
+  width: 19px;
+  height: 19px;
 }
 
 .brand-title {
-  font-size: 14px;
+  font-size: var(--fs-title);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -160,33 +160,34 @@ const emit = defineEmits<{
 .header-right {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .header-coins {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+  gap: 6px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid rgba(235, 204, 148, 0.36);
   background: rgba(230, 181, 102, 0.12);
   color: var(--glass-brass-text);
-  font-size: 12px;
+  font-size: var(--fs-base);
   font-weight: 700;
+  line-height: 1;
 }
 
 .coin-icon {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   color: var(--glass-brass);
 }
 
 .header-locales {
   display: inline-flex;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(8, 10, 16, 0.5);
   overflow: hidden;
 }
@@ -194,9 +195,9 @@ const emit = defineEmits<{
 .locale-chip {
   border: 0;
   background: transparent;
-  color: var(--glass-subtle);
-  padding: 4px 6px;
-  font-size: 10px;
+  color: var(--glass-muted);
+  padding: 5px 8px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   cursor: pointer;
 }
@@ -207,8 +208,8 @@ const emit = defineEmits<{
 }
 
 .icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
@@ -232,15 +233,15 @@ const emit = defineEmits<{
 }
 
 .ctrl-icon {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
 }
 
 .ext-tabs {
   display: flex;
-  gap: 6px;
-  padding: 8px 15px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 8px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--glass-divider);
   flex-shrink: 0;
   position: relative;
   z-index: 4;
@@ -249,13 +250,13 @@ const emit = defineEmits<{
 .tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 7px;
+  padding: 7px 14px;
   border-radius: 9px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--glass-muted);
-  font-size: 12px;
+  font-size: var(--fs-base);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 140ms, border-color 140ms, color 140ms;
@@ -273,17 +274,17 @@ const emit = defineEmits<{
 }
 
 .tab-icon {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
 }
 
 .tab-count {
-  padding: 0 6px;
+  padding: 1px 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 10px;
+  background: rgba(255, 255, 255, 0.11);
+  font-size: var(--fs-xs);
   font-weight: 700;
-  line-height: 16px;
+  line-height: 17px;
   color: var(--glass-ink);
 }
 
@@ -293,12 +294,12 @@ const emit = defineEmits<{
   }
 
   .brand-title {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .tab-btn {
-    padding: 6px 9px;
-    font-size: 11px;
+    padding: 6px 10px;
+    font-size: 12px;
   }
 }
 </style>

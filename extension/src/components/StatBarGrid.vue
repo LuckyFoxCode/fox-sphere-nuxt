@@ -39,9 +39,13 @@ const rows = computed(() =>
 <template>
   <div class="stat-grid">
     <div v-for="row in rows" :key="row.key" class="stat-row">
-      <ExtIcon :name="row.icon" class="stat-icon" :style="{ color: row.color }" />
-      <span class="stat-label">{{ row.label }}</span>
-      <span class="stat-val fox-mono">{{ row.value }}</span>
+      <div class="stat-head">
+        <span class="stat-meta">
+          <ExtIcon :name="row.icon" class="stat-icon" :style="{ color: row.color }" />
+          <span class="stat-label">{{ row.label }}</span>
+        </span>
+        <span class="stat-val fox-mono">{{ row.value }}</span>
+      </div>
       <span class="stat-cells" aria-hidden="true">
         <span
           v-for="cell in BAR_CELLS"
@@ -58,25 +62,40 @@ const rows = computed(() =>
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px 10px;
+  gap: 9px 16px;
   width: 100%;
 }
 
 .stat-row {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 4px;
   min-width: 0;
 }
 
+.stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stat-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
 .stat-icon {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
 }
 
 .stat-label {
-  font-size: 9px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--glass-subtle);
@@ -84,27 +103,27 @@ const rows = computed(() =>
 }
 
 .stat-val {
-  font-size: 11px;
+  font-size: var(--fs-sm);
   font-weight: 700;
+  line-height: 1.1;
   color: var(--glass-ink);
-  min-width: 24px;
   text-align: right;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
 .stat-cells {
   display: flex;
   align-items: center;
-  gap: 1.5px;
-  flex: 1;
-  min-width: 22px;
-  height: 4px;
+  gap: 2.5px;
+  width: 100%;
+  height: 5px;
 }
 
 .stat-cell {
   flex: 1;
   height: 100%;
-  border-radius: 1px;
+  border-radius: 1.5px;
   background: rgba(255, 255, 255, 0.1);
 }
 </style>

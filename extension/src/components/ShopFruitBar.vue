@@ -26,7 +26,7 @@ const emit = defineEmits<{
       <HeroPortrait
         :src="activeHero ? heroThumbSrc(activeHero.skin) : null"
         :alt="activeHero?.name ?? ''"
-        :size="44"
+        :size="48"
         class="fruit-avatar"
       >
         <ExtIcon name="fruit" class="fruit-fallback-icon" />
@@ -36,17 +36,22 @@ const emit = defineEmits<{
         <div class="fruit-title-row">
           <ExtIcon name="fruit" class="fruit-tiny-icon" />
           <strong>{{ t.shop.fruitTitle }}</strong>
-          <span v-if="activeHero" class="fruit-hero-name">{{ activeHero.name }}</span>
+          <template v-if="activeHero">
+            <span class="fruit-sep" aria-hidden="true">·</span>
+            <span class="fruit-hero-name">{{ activeHero.name }}</span>
+          </template>
         </div>
         <div class="fruit-sub">
           <template v-if="activeHero">
             <span v-if="activeHero.fruitPrice !== null" class="fox-mono">
               {{ fill(t.shop.fruitSub, { from: activeHero.level, to: activeHero.level + 1 }) }}
             </span>
-            <span v-else>{{ t.shop.fruitMax }}</span>
+            <span v-else class="fox-mono">
+              {{ fill(t.heroes.levelLabel, { lvl: activeHero.level }) }}
+            </span>
           </template>
           <template v-else>
-            {{ t.shop.fruitNeedShare }}
+            {{ isLinked && coins !== null ? t.heroes.emptyTitle : t.shop.fruitNeedShare }}
           </template>
         </div>
       </div>
@@ -61,11 +66,11 @@ const emit = defineEmits<{
       >
         {{ t.shareBanner.cta }}
       </button>
-      <span v-else-if="!activeHero || activeHero.fruitPrice === null" class="fox-badge fox-badge--teal">
+      <span v-else-if="activeHero && activeHero.fruitPrice === null" class="fox-badge fox-badge--teal">
         {{ t.shop.fruitMax }}
       </span>
       <button
-        v-else
+        v-else-if="activeHero && activeHero.fruitPrice !== null"
         type="button"
         class="fox-btn fox-btn--brass fox-btn--sm"
         :disabled="busy || coins < activeHero.fruitPrice"
@@ -85,16 +90,17 @@ const emit = defineEmits<{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 9px 11px;
-  border-radius: 12px;
-  border-color: rgba(235, 204, 148, 0.28);
+  gap: 14px;
+  padding: 12px 15px;
+  border-radius: 13px;
+  border-color: rgba(235, 204, 148, 0.32);
+  background: linear-gradient(180deg, rgba(28, 30, 42, 0.94) 0%, rgba(15, 17, 25, 0.96) 100%);
 }
 
 .fruit-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -104,8 +110,8 @@ const emit = defineEmits<{
 }
 
 .fruit-fallback-icon {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   color: var(--glass-brass-soft);
 }
 
@@ -113,23 +119,27 @@ const emit = defineEmits<{
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .fruit-title-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: 7px;
+  font-size: var(--fs-base);
   color: var(--glass-ink);
   flex-wrap: wrap;
 }
 
 .fruit-tiny-icon {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
   color: var(--glass-brass);
   flex-shrink: 0;
+}
+
+.fruit-sep {
+  color: var(--glass-subtle);
 }
 
 .fruit-hero-name {
@@ -138,11 +148,17 @@ const emit = defineEmits<{
 }
 
 .fruit-sub {
-  font-size: 11px;
+  font-size: var(--fs-sm);
   color: var(--glass-muted);
+  line-height: 1.3;
 }
 
 .fruit-right {
   flex-shrink: 0;
+}
+
+.fruit-right .fox-badge {
+  padding: 5px 11px;
+  font-size: var(--fs-xs);
 }
 </style>

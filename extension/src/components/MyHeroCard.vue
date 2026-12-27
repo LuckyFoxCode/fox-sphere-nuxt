@@ -75,7 +75,7 @@ const nextAscendBonus = computed((): string | null => {
       <HeroPortrait
         :src="heroThumbSrc(hero.skin)"
         :alt="hero.name"
-        :size="66"
+        :size="72"
         :highlighted="hero.isActive"
       />
 
@@ -85,7 +85,6 @@ const nextAscendBonus = computed((): string | null => {
             {{ hero.name }}
             <span v-if="hero.ascension > 0" class="asc-stars">{{ starsText(hero.ascension) }}</span>
           </h3>
-          <span v-if="hero.isActive" class="fox-badge fox-badge--teal">{{ t.heroes.equipped }}</span>
         </div>
 
         <div class="hero-badges">
@@ -233,9 +232,9 @@ const nextAscendBonus = computed((): string | null => {
 .my-hero-card {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 11px;
-  border-radius: 12px;
+  gap: 12px;
+  padding: 14px 15px;
+  border-radius: 13px;
 }
 
 .my-hero-card.is-active {
@@ -244,13 +243,13 @@ const nextAscendBonus = computed((): string | null => {
 }
 
 .my-hero-card.is-inactive-role {
-  opacity: 0.78;
+  opacity: 0.8;
 }
 
 .card-top {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 13px;
 }
 
 .hero-info {
@@ -258,21 +257,21 @@ const nextAscendBonus = computed((): string | null => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
 }
 
 .name-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
 }
 
 .hero-name {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-hero);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.2;
   color: var(--glass-ink);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -281,18 +280,18 @@ const nextAscendBonus = computed((): string | null => {
 
 .asc-stars {
   color: var(--glass-brass);
-  margin-left: 3px;
-  font-size: 13px;
+  margin-left: 4px;
+  font-size: 14px;
 }
 
 .xp-block {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .xp-caption {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--glass-muted);
 }
 
@@ -300,16 +299,16 @@ const nextAscendBonus = computed((): string | null => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 8px 12px;
   flex-wrap: wrap;
-  padding-top: 6px;
+  padding-top: 9px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .sub-label {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--glass-subtle);
 }
@@ -317,19 +316,19 @@ const nextAscendBonus = computed((): string | null => {
 .skin-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 
 .skin-chip {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  border-radius: 7px;
+  gap: 4px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.05);
   color: var(--glass-muted);
-  padding: 3px 8px;
-  font-size: 11px;
+  padding: 5px 10px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 140ms, border-color 140ms, color 140ms;
@@ -348,44 +347,46 @@ const nextAscendBonus = computed((): string | null => {
 }
 
 .skin-chip.is-locked {
-  opacity: 0.5;
+  opacity: 0.62;
   cursor: not-allowed;
 }
 
 .ascend-content {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .ascend-hint {
-  font-size: 11px;
-  color: var(--glass-subtle);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--glass-muted);
 }
 
 .ascend-confirm-row {
-  gap: 5px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .role-expired-note {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  border: 1px solid rgba(235, 204, 148, 0.28);
-  background: rgba(230, 181, 102, 0.08);
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(235, 204, 148, 0.3);
+  background: rgba(230, 181, 102, 0.09);
   color: var(--glass-brass-text);
-  font-size: 11px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
 }
 
 .card-actions {
   margin-top: auto;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   padding-top: 2px;
 }
 
@@ -395,24 +396,25 @@ const nextAscendBonus = computed((): string | null => {
 
 .equipped-indicator {
   flex: 1;
+  min-height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 5px 8px;
-  border-radius: 7px;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
   border: 1px solid var(--glass-teal-border);
   background: var(--glass-teal-soft);
   color: #99f6e4;
-  font-size: 11px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .chip-icon {
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
 }
 </style>

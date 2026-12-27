@@ -163,7 +163,7 @@ flowchart LR
 - **`server/middleware/ext-cors.ts`** (и правка [`server/middleware/rate-limit.ts`](../server/middleware/rate-limit.ts)) — CORS + `OPTIONS` preflight и лимиты строго для `/api/ext/*`.
 - **`server/api/ext/*`** — `catalog.get.ts` (публичный каталог с учётом `releasedHeroes`), `me.get.ts`, `buy-hero.post.ts`, `buy-fruit.post.ts`, `use-hero.post.ts`, `use-skin.post.ts`, `ascend-hero.post.ts` (ответы собираем строго по списку полей).
 - **`extension/`** (добавить в `pnpm-workspace.yaml`):
-  - `package.json` (Vue 3, Vite, TypeScript, Tailwind)
+  - `package.json` (Vue 3, Vite, TypeScript)
   - `video_overlay.html`
   - `src/` — вкладки `Shop`, `Heroes`, `Profile`, клиент API с `Twitch.ext.onAuthorized` + dev-мок, локальные шрифты
   - `scripts/generate-thumbs.mjs` — миниатюры `.webp` (`front.webp` для `assassin`, `robber`, `thug`; `idle.webp` для остальных 21 героя и эволюций)
@@ -212,13 +212,13 @@ flowchart LR
 - [x] Не трогать (уже компактные и чистые): `api.ts`, `twitch.ts`, `StatBarGrid.vue`, `DevToolbar.vue`, `ExtIcon.vue`, `scripts/pack-zip.mjs`, `scripts/generate-thumbs.mjs`.
 
 #### 3.2 — Полировка UI *(прогон `impeccable` в стиле Fox Glass из `docs/DESIGN.md`)*
-- [ ] Прогнать `impeccable` по UI-компонентам расширения (`ExtHeader.vue`, `ShopTab.vue`, `ShopFruitBar.vue`, `ShopHeroCard.vue`, `HeroesTab.vue`, `ProfileTab.vue`, `StatBarGrid.vue`, `style.css`).
-- [ ] Поправить уже замеченные мелочи:
+- [x] Прогнать `impeccable` по UI-компонентам расширения (`ExtHeader.vue`, `ShopTab.vue`, `ShopFruitBar.vue`, `ShopHeroCard.vue`, `HeroesTab.vue`, `ProfileTab.vue`, `StatBarGrid.vue`, `style.css`).
+- [x] Поправить уже замеченные мелочи:
   - убрать дубль `MAX LEVEL REACHED` в плашке «Фрукт роста» для героя Lv 50;
   - сделать просторнее ячейки статов (`HP`/`ATK`/`DEF`/`SPD`) в карточках магазина при трёхзначных числах;
   - выровнять нижний блок `Role Bonus Heroes`, чтобы бейджи (`SUB ONLY` + роль) не переносились на две строки;
   - решить по дублю переключателя языка (`RU`/`EN`/`UK`) и кнопки `Refresh` (сейчас есть и в шапке, и в подвале `ProfileTab.vue`).
-- [ ] Проверить в dev-моке (`pnpm --filter extension dev` → `http://localhost:8080/video_overlay.html?mock=1&open=1`) на обычном окне (`normal` 900×506), в режиме театра (`theatre` 1280×720) и во весь экран, в режимах `guest` / `viewer` / `newbie`.
+- [x] Проверить в dev-моке (`pnpm --filter extension dev` → `http://localhost:8080/video_overlay.html?mock=1&open=1`) на обычном окне (`normal` 900×506), в режиме театра (`theatre` 1280×720) и во весь экран, в режимах `guest` / `viewer` / `newbie`.
 
 #### 3.3 — Финальная сборка, Hosted Test и Twitch Review
 - [ ] Прогнать `pnpm --filter extension typecheck`, `pnpm --filter extension build` и `pnpm --filter extension zip` (проверить, что review-чек-лист прошёл и `.zip` < 3 МБ).

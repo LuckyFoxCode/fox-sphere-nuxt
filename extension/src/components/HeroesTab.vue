@@ -89,22 +89,23 @@ const confirmAscend = (heroId: string) => {
 
 .heroes-empty strong {
   color: var(--glass-ink);
-  font-size: 14px;
+  font-size: var(--fs-title);
 }
 
 .heroes-empty p {
-  max-width: 300px;
+  max-width: 380px;
 }
 
 .empty-icon {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   color: var(--glass-brass-soft);
 }
 
 .heroes-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+  align-items: stretch;
 }
 </style>

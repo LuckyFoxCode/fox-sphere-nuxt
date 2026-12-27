@@ -4,6 +4,7 @@ import type { ExtCatalogHero, ExtCatalogResponse, ExtViewerProfile } from '../..
 import { heroThumbSrc } from '../api';
 import type { ExtLocale, ExtMessages, HeroRoleKey } from '../i18n';
 import ExtIcon from './ExtIcon.vue';
+import HeroPortrait from './HeroPortrait.vue';
 import ShopFruitBar from './ShopFruitBar.vue';
 import ShopHeroCard, { type ShopCardState } from './ShopHeroCard.vue';
 
@@ -19,7 +20,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   buyHero: [hero: ExtCatalogHero];
   buyFruit: [heroId: string];
-  equipHero: [heroId: string];
   shareId: [];
 }>();
 
@@ -75,10 +75,6 @@ const onHeroAction = (hero: ExtCatalogHero) => {
   const state = getCardState(hero);
   if (state === 'guest') {
     emit('shareId');
-    return;
-  }
-  if (state === 'owned') {
-    emit('equipHero', hero.id);
     return;
   }
   if (state === 'affordable' || state === 'free') {
@@ -140,7 +136,7 @@ const accessLabel = (access: ExtCatalogHero['access']): string => {
         />
       </label>
 
-      <div class="role-pills" role="tablist" aria-label="Role filter">
+      <div class="role-pills" role="group" aria-label="Role filter">
         <button
           v-for="role in ROLE_FILTERS"
           :key="role"
@@ -191,17 +187,10 @@ const accessLabel = (access: ExtCatalogHero['access']): string => {
       </header>
       <div class="role-bonus-grid">
         <div v-for="hero in roleHeroes" :key="hero.id" class="role-mini fox-glass-row">
-          <img
-            :src="heroThumbSrc(hero.id)"
-            :alt="hero.name"
-            class="role-mini-img"
-            loading="lazy"
-            width="42"
-            height="42"
-          />
+          <HeroPortrait :src="heroThumbSrc(hero.id)" :alt="hero.name" :size="44" lazy />
           <div class="role-mini-meta">
             <span class="role-mini-name">{{ hero.name }}</span>
-            <div class="hero-badges">
+            <div class="hero-badges role-mini-badges">
               <span class="fox-badge fox-badge--brass">{{ accessLabel(hero.access) }}</span>
               <span class="fox-badge">{{ t.roles[hero.role] }}</span>
             </div>
@@ -216,29 +205,29 @@ const accessLabel = (access: ExtCatalogHero['access']): string => {
 .shop-tab {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .shop-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .search-box {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 150px;
-  min-width: 140px;
+  flex: 1 1 180px;
+  min-width: 160px;
 }
 
 .search-icon {
   position: absolute;
-  left: 9px;
-  width: 13px;
-  height: 13px;
+  left: 11px;
+  width: 15px;
+  height: 15px;
   color: var(--glass-subtle);
   pointer-events: none;
 }
@@ -249,8 +238,8 @@ const accessLabel = (access: ExtCatalogHero['access']): string => {
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(8, 10, 16, 0.65);
   color: var(--glass-ink);
-  padding: 6px 10px 6px 28px;
-  font-size: 12px;
+  padding: 8px 12px 8px 34px;
+  font-size: var(--fs-base);
 }
 
 .search-input::placeholder {
@@ -265,16 +254,16 @@ const accessLabel = (access: ExtCatalogHero['access']): string => {
 .role-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 
 .role-pill {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.045);
   color: var(--glass-muted);
   border-radius: 999px;
-  padding: 4px 9px;
-  font-size: 11px;
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 140ms, border-color 140ms, color 140ms;
@@ -282,32 +271,32 @@ const accessLabel = (access: ExtCatalogHero['access']): string => {
 
 .role-pill:hover {
   color: var(--glass-ink);
-  border-color: rgba(235, 204, 148, 0.3);
+  border-color: rgba(235, 204, 148, 0.34);
 }
 
 .role-pill.is-active {
-  border-color: rgba(235, 204, 148, 0.55);
+  border-color: rgba(235, 204, 148, 0.58);
   background: var(--glass-brass-dim);
   color: var(--glass-brass-text);
 }
 
 .hero-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
 }
 
 .shop-empty {
-  padding: 18px;
-  gap: 10px;
+  padding: 22px;
+  gap: 12px;
 }
 
 .role-bonus {
   margin-top: 4px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding-top: 8px;
+  gap: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--glass-divider);
 }
 
@@ -315,54 +304,57 @@ const accessLabel = (access: ExtCatalogHero['access']): string => {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
-  font-size: 11px;
+  gap: 4px 12px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
 }
 
 .role-bonus-head strong {
   color: var(--glass-brass-text);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 10px;
+  letter-spacing: 0.07em;
+  font-size: var(--fs-xs);
 }
 
 .role-bonus-head span {
-  color: var(--glass-subtle);
+  color: var(--glass-muted);
 }
 
 .role-bonus-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
 }
 
 .role-mini {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-radius: 10px;
-}
-
-.role-mini-img {
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid rgba(235, 204, 148, 0.25);
-  background: rgba(8, 10, 16, 0.72);
-  object-fit: contain;
-  flex-shrink: 0;
+  gap: 11px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  min-width: 0;
 }
 
 .role-mini-meta {
   min-width: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
+}
+
+.role-mini-badges {
+  flex-wrap: nowrap;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.role-mini-badges .fox-badge {
+  flex-shrink: 0;
 }
 
 .role-mini-name {
-  font-size: 12px;
+  font-size: var(--fs-base);
   font-weight: 600;
   color: var(--glass-ink);
   overflow: hidden;
