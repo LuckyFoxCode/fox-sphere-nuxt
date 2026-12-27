@@ -54,6 +54,7 @@ import {
   stepStreamCounter,
 } from '../stream/streamCounter';
 import { activateXpBoost, cancelXpBoost, getActiveXpBoost } from '../economy/xpBoost';
+import { runExtHeroAction } from '../economy/heroActions';
 
 // То, что есть только у включённого бота (BOT_ENABLED=true): чат Twitch, розыгрыш и API Twitch
 export type LiveBot = {
@@ -315,6 +316,8 @@ export const createAdminActions = (live: () => LiveBot | null): AdminActions => 
     },
 
     getMusic: () => getMusicAdminSnapshot(),
+
+    extHeroAction: (request) => runExtHeroAction(request),
 
     musicAction: async (body) => {
       const action = typeof body.action === 'string' ? body.action : '';

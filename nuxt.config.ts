@@ -54,6 +54,8 @@ export default defineNuxtConfig({
   },
   // Файлы сборки сжимаются заранее (brotli и gzip): сервер на VM отдаёт готовое и не тратит процессор на каждый запрос
   nitro: { compressPublicAssets: { gzip: true, brotli: true } },
+  // Только для dev-сервера (например, smoke-тест Twitch Extension через временный туннель cloudflared)
+  vite: { server: { allowedHosts: ['.trycloudflare.com'] } },
   // Компоненты без префикса папки: <StickerFrame>, <OverlayHeader>
   components: [{ path: '~/components', pathPrefix: false }],
   runtimeConfig: {

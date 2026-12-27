@@ -31,6 +31,11 @@ import {
 } from '../../../shared/admin';
 import { isTestEventKind, parseTestName, type TestEventKind } from '../../../shared/testEvents';
 import type { MusicAdminSnapshot } from '../../../shared/music';
+import {
+  parseExtBotActionRequest,
+  type ExtBotActionRequest,
+  type ExtBotActionResult,
+} from '../../../shared/extension';
 
 // Отказ с понятной причиной: текст доходит до пульта
 export class AdminError extends Error {
@@ -55,6 +60,7 @@ export type AdminActions = {
   sendTest: (kind: TestEventKind, username: string) => void;
   getMusic: () => Promise<MusicAdminSnapshot>;
   musicAction: (body: Record<string, unknown>) => Promise<unknown>;
+  extHeroAction: (request: ExtBotActionRequest) => Promise<ExtBotActionResult>;
 };
 
 const MAX_BODY_BYTES = 4096;
@@ -119,6 +125,10 @@ export const createInternalHandler = (secret: string | undefined, actions: () =>
       const body = await readJson(req);
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new AdminError(400, 'неверный запрос плеера');
       return actions().musicAction(body as Record<string, unknown>);
+    } else if (path === '/ext/hero') {
+      const request = parseExtBotActionRequest(await readJson(req));
+      if (!request) throw new AdminError(400, 'неверный запрос действия расширения');
+      return actions().extHeroAction(request);
     } else {
       throw new AdminError(404, 'нет такого адреса');
     }
