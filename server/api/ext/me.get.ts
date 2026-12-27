@@ -3,14 +3,18 @@
 import {
   ACHIEVEMENT_CATEGORIES,
   ACHIEVEMENT_COIN_RECORDS,
+  achievementArtPath,
+  achievementLevel,
+  achievementRarity,
   bossCounters,
   duelCounters,
   findCategory,
   pickProfileBadges,
   resolveAchievements,
   towerCounters,
+  visibleLevels,
 } from '../../../shared/achievements';
-import type { ExtMeResponse, ExtViewerHero } from '../../../shared/extension';
+import type { ExtAchievementItem, ExtMeResponse, ExtViewerHero } from '../../../shared/extension';
 import {
   canAccessHero,
   canHeroAscend,
@@ -152,6 +156,9 @@ export default defineEventHandler(async (event): Promise<ExtMeResponse> => {
     ...duelCounters(viewer),
     ...bossCounters(viewer),
   };
+  const toArtKey = (path: string | null): string | null =>
+    path ? path.replace(/^\/assets\/achievements\//, '').replace(/\.webp$/i, '') : null;
+
   const earned = resolveAchievements(counters);
   const top = pickProfileBadges(earned, 4).map((item) => ({
     category: item.category,
@@ -160,6 +167,27 @@ export default defineEventHandler(async (event): Promise<ExtMeResponse> => {
     rarity: item.rarity,
     value: item.value,
   }));
+  const items: ExtAchievementItem[] = ACHIEVEMENT_CATEGORIES.map((category) => {
+    const value = counters[category.counter];
+    const level = achievementLevel(category.thresholds, value);
+    const levels = category.thresholds.length;
+    const reachable = visibleLevels(category);
+    const shown = Math.max(level, 1);
+    const nextReq = level < reachable ? (category.requirements?.[level] ?? null) : null;
+    return {
+      id: category.id,
+      title: category.title,
+      unit: category.unit,
+      level,
+      maxLevel: reachable,
+      rarity: achievementRarity(shown, levels),
+      value,
+      next: level < reachable ? (category.thresholds[level] ?? null) : null,
+      squad: Boolean(category.requirements),
+      nextReq: nextReq ? { heroes: nextReq.heroes, floor: nextReq.floor } : null,
+      artKey: toArtKey(achievementArtPath(category, shown)),
+    };
+  });
 
   const { startXp, maxXp } = getLevelRange(viewer.lvl);
   const rankConfig = getRankConfigByLevel(viewer.lvl, isBroadcaster, isBot);
@@ -205,6 +233,7 @@ export default defineEventHandler(async (event): Promise<ExtMeResponse> => {
         earnedCount: earned.length,
         totalCount: ACHIEVEMENT_CATEGORIES.length,
         top,
+        items,
       },
     },
   };

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import AchievementsTab from './components/AchievementsTab.vue';
 import ExtHeader from './components/ExtHeader.vue';
 import ExtIcon from './components/ExtIcon.vue';
 import HeroesTab from './components/HeroesTab.vue';
@@ -28,6 +29,8 @@ const {
   isLinked,
   viewer,
   heroCount,
+  achievementEarned,
+  achievementTotal,
   viewportClass,
   setLocale,
   loadCatalog,
@@ -88,6 +91,8 @@ watch(activeTab, () => {
           v-model:active-tab="activeTab"
           :coins="viewer ? viewer.coins : null"
           :hero-count="heroCount"
+          :achievement-earned="achievementEarned"
+          :achievement-total="achievementTotal"
           :loading="loadingCatalog || loadingMe"
           :locale="locale"
           :t="t"
@@ -97,7 +102,7 @@ watch(activeTab, () => {
         />
 
         <!-- Плашка гостя (пока не поделён Twitch ID) -->
-        <div v-if="!isLinked && activeTab !== 'profile'" class="share-banner">
+        <div v-if="!isLinked && activeTab !== 'profile' && activeTab !== 'achievements'" class="share-banner">
           <div class="share-copy">
             <strong>{{ auth.source === 'waiting' && !useMock ? t.shareBanner.waiting : t.shareBanner.title }}</strong>
             <span>{{ t.shareBanner.body }}</span>
@@ -108,7 +113,7 @@ watch(activeTab, () => {
         </div>
 
         <!-- Тело с внутренней прокруткой -->
-        <main ref="bodyRef" class="ext-body fox-scroll">
+        <main ref="bodyRef" class="ext-body fox-scroll" :class="{ 'is-fit-view': activeTab === 'achievements' && Boolean(viewer) }">
           <!-- Ошибка загрузки каталога -->
           <div v-if="catalogError && !catalog" class="error-state fox-glass-row">
             <p>{{ catalogError }}</p>
@@ -150,7 +155,7 @@ watch(activeTab, () => {
               @ascend-hero="onAscendHero"
             />
             <ProfileTab
-              v-else
+              v-else-if="activeTab === 'profile'"
               key="profile"
               :viewer="viewer"
               :registered="Boolean(me?.registered)"
@@ -162,6 +167,18 @@ watch(activeTab, () => {
               @refresh="loadMe"
               @share-id="onShareId"
               @set-locale="setLocale"
+            />
+            <AchievementsTab
+              v-else
+              key="achievements"
+              :viewer="viewer"
+              :registered="Boolean(me?.registered)"
+              :is-linked="isLinked"
+              :loading="loadingMe"
+              :locale="locale"
+              :t="t"
+              @refresh="loadMe"
+              @share-id="onShareId"
             />
           </Transition>
         </main>
@@ -342,6 +359,10 @@ watch(activeTab, () => {
   padding: 16px 18px 20px;
   position: relative;
   z-index: 4;
+}
+
+.ext-body.is-fit-view {
+  padding: 12px 18px 14px;
 }
 
 .error-state {

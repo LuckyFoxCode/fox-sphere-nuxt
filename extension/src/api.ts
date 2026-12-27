@@ -95,3 +95,5 @@ export const heroThumbSrc = (skinOrHeroId: string): string => `./heroes/${skinOr
 
 export const rankIconSrc = (iconTier: number): string =>
   `./ranks/rank-${String(Math.max(1, Math.min(9, Math.trunc(iconTier)))).padStart(2, '0')}.webp`;
+
+export const achievementThumbSrc = (artKey: string): string => `./achievements/${artKey}.webp`;

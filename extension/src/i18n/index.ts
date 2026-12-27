@@ -60,6 +60,7 @@ export interface ExtMessages {
     shop: string;
     heroes: string;
     profile: string;
+    achievements: string;
   };
   shareBanner: {
     title: string;
@@ -149,12 +150,29 @@ export interface ExtMessages {
     bossWinsFights: string;
     spins: string;
     streak: string;
-    achievementsTitle: string;
-    achievementsEmpty: string;
     language: string;
     openSite: string;
     privacy: string;
     roleFreshHint: string;
+  };
+  achievements: {
+    groups: {
+      roulette: string;
+      tower: string;
+      duels: string;
+      raidBoss: string;
+    };
+    notEarned: string;
+    level: string;
+    allDone: string;
+    squadDone: string;
+    squadTier: string;
+    next: string;
+    progress: string;
+    summaryEarned: string;
+    inspectHint: string;
+    emptyTitle: string;
+    emptyBody: string;
   };
   toast: {
     boughtHero: string;

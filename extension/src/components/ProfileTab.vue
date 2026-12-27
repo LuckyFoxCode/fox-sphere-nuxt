@@ -82,14 +82,6 @@ const statTiles = computed<{ icon: IconName; label: string; value: string; color
   ];
 });
 
-const rarityColor = (rarity: number): string => {
-  if (rarity >= 5) return '#f472b6';
-  if (rarity === 4) return '#f0cb88';
-  if (rarity === 3) return '#c084fc';
-  if (rarity === 2) return '#7dd3fc';
-  return '#a3b3c6';
-};
-
 const safeSiteUrl = computed(() => {
   const base = props.siteUrl?.trim().replace(/\/+$/, '') ?? '';
   return base.startsWith('https://') || base.startsWith('http://') ? base : '';
@@ -197,32 +189,6 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
               <span class="tile-label">{{ tile.label }}</span>
               <strong class="tile-value fox-mono">{{ tile.value }}</strong>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Ачивки -->
-      <section class="block">
-        <div class="block-head">
-          <h3 class="block-title">{{ t.profile.achievementsTitle }}</h3>
-          <span class="fox-badge fox-badge--brass fox-mono">
-            {{ viewer.achievements.earnedCount }} / {{ viewer.achievements.totalCount }}
-          </span>
-        </div>
-
-        <p v-if="!viewer.achievements.top.length" class="muted-note">
-          {{ t.profile.achievementsEmpty }}
-        </p>
-        <div v-else class="ach-grid">
-          <div
-            v-for="ach in viewer.achievements.top"
-            :key="ach.category"
-            class="ach-badge fox-glass-row"
-            :style="{ borderColor: `${rarityColor(ach.rarity)}55` }"
-          >
-            <span class="ach-dot" :style="{ backgroundColor: rarityColor(ach.rarity) }" />
-            <span class="ach-title">{{ ach.title }}</span>
-            <span class="ach-lvl fox-mono" :style="{ color: rarityColor(ach.rarity) }">Lv {{ ach.level }}</span>
           </div>
         </div>
       </section>
@@ -445,13 +411,6 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
   gap: 10px;
 }
 
-.block-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 .block-title {
   margin: 0;
   font-size: var(--fs-xs);
@@ -500,39 +459,6 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
   white-space: nowrap;
 }
 
-.ach-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.ach-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  font-size: var(--fs-sm);
-}
-
-.ach-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-.ach-title {
-  font-weight: 600;
-  color: var(--glass-ink);
-}
-
-.ach-lvl {
-  font-weight: 700;
-  font-size: var(--fs-xs);
-}
-
-.muted-note,
 .role-hint {
   margin: 0;
   font-size: var(--fs-sm);

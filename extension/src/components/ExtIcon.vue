@@ -20,6 +20,7 @@ export type IconName =
   | 'shop'
   | 'heroes'
   | 'profile'
+  | 'award'
   | 'fruit'
   | 'shield-user'
   | 'boss'
@@ -321,6 +322,20 @@ defineProps<{ name: IconName }>();
     <circle cx="9.5" cy="11" r="1" fill="currentColor" stroke="none" />
     <circle cx="14.5" cy="11" r="1" fill="currentColor" stroke="none" />
     <path d="M9.5 15.5h5M8 6.5L5.5 4M16 6.5L18.5 4" />
+  </svg>
+
+  <svg
+    v-else-if="name === 'award'"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.9"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="8.5" r="5.5" />
+    <path d="M8.6 13.1L7.5 21l4.5-2.5L16.5 21l-1.1-7.9" />
   </svg>
 
   <svg

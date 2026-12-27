@@ -29,7 +29,7 @@ import {
   type TwitchViewContext,
 } from '../twitch';
 
-export type TabId = 'shop' | 'heroes' | 'profile';
+export type TabId = 'shop' | 'heroes' | 'profile' | 'achievements';
 export type ToastState = { kind: 'ok' | 'err'; text: string };
 export type DevMockMode = 'guest' | 'viewer' | 'newbie' | 'live';
 export type DevViewport = 'auto' | 'normal' | 'theatre';
@@ -101,6 +101,8 @@ export function useExtension() {
   const useLiveDev = computed(() => isDev && useMock.value && mockMode.value === 'live');
   const viewer = computed(() => (me.value?.registered ? me.value.viewer : null));
   const heroCount = computed(() => viewer.value?.heroes.length ?? 0);
+  const achievementEarned = computed(() => viewer.value?.achievements.earnedCount ?? 0);
+  const achievementTotal = computed(() => viewer.value?.achievements.totalCount ?? 0);
 
   const ensureLiveDevToken = async (): Promise<string | null> => {
     if (!import.meta.env.DEV) return null;
@@ -401,6 +403,8 @@ export function useExtension() {
     isLinked,
     viewer,
     heroCount,
+    achievementEarned,
+    achievementTotal,
     viewportClass,
     setLocale,
     loadCatalog,

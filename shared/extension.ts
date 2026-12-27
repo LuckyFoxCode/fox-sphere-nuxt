@@ -112,6 +112,21 @@ export type ExtAchievementSummary = {
   value: number;
 };
 
+export type ExtAchievementItem = {
+  id: string;
+  title: string;
+  unit: string;
+  level: number;
+  maxLevel: number;
+  rarity: number;
+  value: number;
+  next: number | null;
+  squad: boolean;
+  nextReq: { heroes: number; floor: number } | null;
+  /** Относительный ключ готовой картинки без префикса и `.webp` (например `pivo/tier-2`), либо null для SVG. */
+  artKey: string | null;
+};
+
 export type ExtRankInfo = {
   title: string;
   gradient: string;
@@ -152,6 +167,7 @@ export type ExtViewerProfile = {
     earnedCount: number;
     totalCount: number;
     top: ExtAchievementSummary[];
+    items: ExtAchievementItem[];
   };
 };
 

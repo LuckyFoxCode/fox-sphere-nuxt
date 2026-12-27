@@ -7,6 +7,8 @@ defineProps<{
   activeTab: TabId;
   coins: number | null;
   heroCount: number;
+  achievementEarned: number;
+  achievementTotal: number;
   loading: boolean;
   locale: ExtLocale;
   t: ExtMessages;
@@ -71,7 +73,7 @@ const emit = defineEmits<{
     </div>
   </header>
 
-  <!-- Навигация по 3 вкладкам -->
+  <!-- Навигация по 4 вкладкам -->
   <nav class="ext-tabs" role="tablist">
     <button
       type="button"
@@ -106,6 +108,18 @@ const emit = defineEmits<{
     >
       <ExtIcon name="profile" class="tab-icon" />
       {{ t.tabs.profile }}
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      :class="{ 'is-active': activeTab === 'achievements' }"
+      :aria-selected="activeTab === 'achievements'"
+      @click="emit('update:activeTab', 'achievements')"
+    >
+      <ExtIcon name="award" class="tab-icon" />
+      {{ t.tabs.achievements }}
+      <span v-if="achievementTotal > 0" class="tab-count fox-mono">{{ achievementEarned }}/{{ achievementTotal }}</span>
     </button>
   </nav>
 </template>
