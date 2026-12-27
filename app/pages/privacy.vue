@@ -18,6 +18,9 @@ useHead({ title: () => t.value.privacy.title });
     <h2 class="mt-2 text-lg font-semibold text-highlighted">{{ t.privacy.loginTitle }}</h2>
     <p>{{ t.privacy.login }}</p>
 
+    <h2 class="mt-2 text-lg font-semibold text-highlighted">{{ t.privacy.extensionTitle }}</h2>
+    <p>{{ t.privacy.extension }}</p>
+
     <h2 class="mt-2 text-lg font-semibold text-highlighted">{{ t.privacy.seenTitle }}</h2>
     <p>{{ t.privacy.seen }}</p>
 

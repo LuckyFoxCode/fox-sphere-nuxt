@@ -19,6 +19,33 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '0.40.0',
+    date: '2026-12-27',
+    title: {
+      ru: 'Расширение Twitch (Fox Sphere): магазин, герои, профиль и все 24 ачивки',
+      en: 'Twitch Extension (Fox Sphere): shop, heroes, profile, and all 24 achievements',
+      uk: 'Розширення Twitch (Fox Sphere): магазин, герої, профіль та всі 24 ачівки',
+    },
+    items: [
+      {
+        kind: 'added',
+        text: {
+          ru: 'Добавлен Video Overlay Fox Sphere прямо поверх плеера Twitch (на русском, английском и украинском): магазин героев с фильтрами, управление своими героями (выбор, фрукт, облики, возвышение ★/★★) и профиль со статистикой.',
+          en: 'Added the Fox Sphere Video Overlay right inside the Twitch player (Russian, English, and Ukrainian): hero shop with role filters, hero management (equip, fruit, skins, ★/★★ ascension), and a stats profile.',
+          uk: 'Додано Video Overlay Fox Sphere прямо поверх плеєра Twitch (українською, англійською та російською): магазин героїв із фільтрами, керування своїми героями (вибір, фрукт, образи, вознесіння ★/★★) та профіль зі статистикою.',
+        },
+      },
+      {
+        kind: 'added',
+        text: {
+          ru: 'Во вкладке «Ачивки» собраны все 24 достижения в единой витрине 8×3 с живыми значками, прогрессом на каждой плитке и полосой деталей при наведении или клике.',
+          en: 'Added an Achievements tab displaying all 24 badges in a single 8×3 showcase with animated emblems, hairline progress bars, and a fixed detail bar on hover or click.',
+          uk: 'У вкладці «Ачівки» зібрано всі 24 досягнення в єдиній вітрині 8×3 із живими значками, прогресом на кожній плитці та смугою деталей при наведенні або кліку.',
+        },
+      },
+    ],
+  },
+  {
     version: '0.39.0',
     date: '2026-12-26',
     title: {
