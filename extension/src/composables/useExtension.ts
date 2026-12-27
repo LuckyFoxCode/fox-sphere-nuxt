@@ -9,6 +9,7 @@ import {
   postBuyHero,
   postUseHero,
   postUseSkin,
+  setDevProxyMode,
 } from '../api';
 import {
   detectInitialLocale,
@@ -30,7 +31,7 @@ import {
 
 export type TabId = 'shop' | 'heroes' | 'profile';
 export type ToastState = { kind: 'ok' | 'err'; text: string };
-export type DevMockMode = 'guest' | 'viewer' | 'newbie';
+export type DevMockMode = 'guest' | 'viewer' | 'newbie' | 'live';
 export type DevViewport = 'auto' | 'normal' | 'theatre';
 
 type MockModule = typeof import('../mock');
@@ -97,8 +98,24 @@ export function useExtension() {
   };
 
   const isLinked = computed(() => (useMock.value ? mockMode.value !== 'guest' : auth.value.status.isLinked));
+  const useLiveDev = computed(() => isDev && useMock.value && mockMode.value === 'live');
   const viewer = computed(() => (me.value?.registered ? me.value.viewer : null));
   const heroCount = computed(() => viewer.value?.heroes.length ?? 0);
+
+  const ensureLiveDevToken = async (): Promise<string | null> => {
+    if (!import.meta.env.DEV) return null;
+    try {
+      const res = await fetch('/__dev_live_token');
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; token?: string } | null;
+      if (res.ok && data?.ok && data.token) {
+        auth.value = { ...auth.value, token: data.token, source: 'twitch' };
+        return data.token;
+      }
+    } catch {
+      // dev server without token plugin
+    }
+    return null;
+  };
 
   const viewportClass = computed(() => {
     if (isDev && devViewport.value === 'normal') return 'is-dev-normal';
@@ -116,9 +133,12 @@ export function useExtension() {
   const loadCatalog = async () => {
     loadingCatalog.value = true;
     catalogError.value = null;
-    const res = useMock.value
-      ? await (await ensureMockModule())!.mockFetchCatalog()
-      : await fetchCatalog(auth.value.token);
+    setDevProxyMode(useLiveDev.value);
+    const token = useLiveDev.value ? await ensureLiveDevToken() : auth.value.token;
+    const res =
+      useMock.value && !useLiveDev.value
+        ? await (await ensureMockModule())!.mockFetchCatalog()
+        : await fetchCatalog(token);
     loadingCatalog.value = false;
     if (res.ok) {
       catalog.value = res.data;
@@ -133,9 +153,12 @@ export function useExtension() {
       return;
     }
     loadingMe.value = true;
-    const res = useMock.value
-      ? await (await ensureMockModule())!.mockFetchMe(mockMode.value)
-      : await fetchMe(auth.value.token);
+    setDevProxyMode(useLiveDev.value);
+    const token = useLiveDev.value ? await ensureLiveDevToken() : auth.value.token;
+    const res =
+      useMock.value && !useLiveDev.value
+        ? await (await ensureMockModule())!.mockFetchMe(mockMode.value === 'guest' || mockMode.value === 'newbie' ? mockMode.value : 'viewer')
+        : await fetchMe(token);
     loadingMe.value = false;
     if (res.ok) {
       me.value = res.data;
@@ -173,9 +196,11 @@ export function useExtension() {
       return;
     }
     busyKey.value = `buy:${hero.id}`;
-    const res = useMock.value
-      ? await (await ensureMockModule())!.mockBuyHero(hero.id)
-      : await postBuyHero(auth.value.token, hero.id);
+    setDevProxyMode(useLiveDev.value);
+    const res =
+      useMock.value && !useLiveDev.value
+        ? await (await ensureMockModule())!.mockBuyHero(hero.id)
+        : await postBuyHero(useLiveDev.value ? await ensureLiveDevToken() : auth.value.token, hero.id);
     busyKey.value = null;
     if (res.ok) {
       showToast('ok', fill(t.value.toast.boughtHero, { name: hero.name }));
@@ -191,9 +216,11 @@ export function useExtension() {
       return;
     }
     busyKey.value = `fruit:${heroId}`;
-    const res = useMock.value
-      ? await (await ensureMockModule())!.mockBuyFruit(heroId)
-      : await postBuyFruit(auth.value.token, heroId);
+    setDevProxyMode(useLiveDev.value);
+    const res =
+      useMock.value && !useLiveDev.value
+        ? await (await ensureMockModule())!.mockBuyFruit(heroId)
+        : await postBuyFruit(useLiveDev.value ? await ensureLiveDevToken() : auth.value.token, heroId);
     busyKey.value = null;
     if (res.ok) {
       showToast('ok', fill(t.value.toast.boughtFruit, { name: heroNameById(heroId), lvl: res.data.level }));
@@ -209,9 +236,11 @@ export function useExtension() {
       return;
     }
     busyKey.value = `use:${heroId}`;
-    const res = useMock.value
-      ? await (await ensureMockModule())!.mockUseHero(heroId)
-      : await postUseHero(auth.value.token, heroId);
+    setDevProxyMode(useLiveDev.value);
+    const res =
+      useMock.value && !useLiveDev.value
+        ? await (await ensureMockModule())!.mockUseHero(heroId)
+        : await postUseHero(useLiveDev.value ? await ensureLiveDevToken() : auth.value.token, heroId);
     busyKey.value = null;
     if (res.ok) {
       showToast('ok', fill(t.value.toast.equippedHero, { name: heroNameById(heroId) }));
@@ -227,9 +256,11 @@ export function useExtension() {
       return;
     }
     busyKey.value = `skin:${heroId}`;
-    const res = useMock.value
-      ? await (await ensureMockModule())!.mockUseSkin(skinTier, heroId)
-      : await postUseSkin(auth.value.token, skinTier, heroId);
+    setDevProxyMode(useLiveDev.value);
+    const res =
+      useMock.value && !useLiveDev.value
+        ? await (await ensureMockModule())!.mockUseSkin(skinTier, heroId)
+        : await postUseSkin(useLiveDev.value ? await ensureLiveDevToken() : auth.value.token, skinTier, heroId);
     busyKey.value = null;
     if (res.ok) {
       showToast('ok', t.value.toast.changedSkin);
@@ -245,9 +276,11 @@ export function useExtension() {
       return;
     }
     busyKey.value = `ascend:${heroId}`;
-    const res = useMock.value
-      ? await (await ensureMockModule())!.mockAscendHero(heroId)
-      : await postAscendHero(auth.value.token, heroId);
+    setDevProxyMode(useLiveDev.value);
+    const res =
+      useMock.value && !useLiveDev.value
+        ? await (await ensureMockModule())!.mockAscendHero(heroId)
+        : await postAscendHero(useLiveDev.value ? await ensureLiveDevToken() : auth.value.token, heroId);
     busyKey.value = null;
     if (res.ok) {
       showToast(
@@ -282,7 +315,8 @@ export function useExtension() {
 
   const setDevMockMode = async (mode: DevMockMode) => {
     mockMode.value = mode;
-    await loadMe();
+    setDevProxyMode(mode === 'live');
+    await refreshAll();
   };
 
   onMounted(async () => {
@@ -298,12 +332,15 @@ export function useExtension() {
           return true;
         }
       })();
-      // В dev-режиме включаем мок при явном ?mock=1 или вне iframe Twitch (скрипт twitch-ext.min.js
-      // всё равно создаёт window.Twitch.ext даже в обычной вкладке браузера).
-      if (params.get('mock') === '1' || (!inIframe && (!hasTwitchHelper() || !apiBase || apiBase.includes('localhost')))) {
+      // В dev-режиме включаем мок/live-панель при явном ?mock=1 / ?mode=live или вне iframe Twitch.
+      if (
+        params.get('mock') === '1' ||
+        params.get('mode') === 'live' ||
+        (!inIframe && (!hasTwitchHelper() || !apiBase || apiBase.includes('localhost')))
+      ) {
         useMock.value = true;
         const modeParam = params.get('mode');
-        if (modeParam === 'guest' || modeParam === 'newbie' || modeParam === 'viewer') {
+        if (modeParam === 'guest' || modeParam === 'newbie' || modeParam === 'viewer' || modeParam === 'live') {
           mockMode.value = modeParam;
         }
         await ensureMockModule();

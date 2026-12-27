@@ -13,6 +13,12 @@ export type ApiResult<T> =
   | { ok: true; status: number; data: T }
   | { ok: false; status: number | 'ERR'; error: ExtErrorResponse };
 
+let devProxyMode = false;
+
+export function setDevProxyMode(enabled: boolean): void {
+  devProxyMode = import.meta.env.DEV && enabled;
+}
+
 export function getApiBase(): string {
   const raw = (import.meta.env.VITE_EXT_API_BASE ?? '').trim();
   return raw.replace(/\/+$/, '');
@@ -24,8 +30,8 @@ async function callExtApi<T>(
   token: string | null,
   body?: unknown,
 ): Promise<ApiResult<T>> {
-  const base = getApiBase();
-  if (!base) {
+  const base = devProxyMode ? '' : getApiBase();
+  if (!base && !devProxyMode) {
     return {
       ok: false,
       status: 'ERR',
@@ -86,3 +92,6 @@ export const postAscendHero = (token: string | null, heroId?: string) =>
   callExtApi<ExtAscendHeroResponse>('POST', '/api/ext/ascend-hero', token, heroId ? { heroId } : {});
 
 export const heroThumbSrc = (skinOrHeroId: string): string => `./heroes/${skinOrHeroId}.webp`;
+
+export const rankIconSrc = (iconTier: number): string =>
+  `./ranks/rank-${String(Math.max(1, Math.min(9, Math.trunc(iconTier)))).padStart(2, '0')}.webp`;

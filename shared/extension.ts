@@ -112,6 +112,13 @@ export type ExtAchievementSummary = {
   value: number;
 };
 
+export type ExtRankInfo = {
+  title: string;
+  gradient: string;
+  tier: number;
+  iconTier: number;
+};
+
 export type ExtViewerProfile = {
   username: string;
   avatar: string;
@@ -120,6 +127,7 @@ export type ExtViewerProfile = {
   xp: number;
   xpStart: number;
   xpNext: number;
+  rank: ExtRankInfo;
   isBroadcaster: boolean;
   isSubscriber: boolean;
   isMod: boolean;

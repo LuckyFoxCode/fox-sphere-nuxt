@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { ExtViewerProfile } from '../../../shared/extension';
+import { rankIconSrc } from '../api';
 import { fill, formatNumber, LOCALE_SHORT, LOCALES, type ExtLocale, type ExtMessages } from '../i18n';
 import ExtIcon, { type IconName } from './ExtIcon.vue';
 
@@ -147,7 +148,23 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
             </div>
           </div>
 
-          <div v-if="roleBadges.length" class="role-row">
+          <div class="rank-row">
+            <img
+              :src="rankIconSrc(viewer.rank.iconTier)"
+              :alt="viewer.rank.title"
+              class="rank-medal"
+              width="32"
+              height="32"
+            />
+            <span class="rank-pill">
+              <span
+                class="rank-title"
+                :style="{ backgroundImage: viewer.rank.gradient }"
+              >
+                {{ viewer.rank.title }}
+              </span>
+            </span>
+
             <span
               v-for="badge in roleBadges"
               :key="badge.label"
@@ -371,10 +388,39 @@ const privacyUrl = computed(() => (safeSiteUrl.value ? `${safeSiteUrl.value}/pri
   color: var(--glass-brass);
 }
 
-.role-row {
+.rank-row {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
+}
+
+.rank-medal {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+}
+
+.rank-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(9, 11, 16, 0.72);
+}
+
+.rank-title {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
 
 .lvl-row {

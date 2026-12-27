@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "vite --port 8080 --strictPort",
     "thumbs": "node scripts/generate-thumbs.mjs",
+    "ranks": "node scripts/generate-rank-icons.mjs",
     "build": "vite build",
     "zip": "node scripts/pack-zip.mjs",
-    "package": "node scripts/generate-thumbs.mjs && vite build && node scripts/pack-zip.mjs",
+    "package": "node scripts/generate-thumbs.mjs && node scripts/generate-rank-icons.mjs && vite build && node scripts/pack-zip.mjs",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

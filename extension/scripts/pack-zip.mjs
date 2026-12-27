@@ -83,8 +83,8 @@ function runReviewChecks(files) {
       if (/\bnew\s+Function\s*\(/.test(text)) {
         errors.push(`${file.name}: contains new Function()`);
       }
-      if (text.includes('DEV MOCK')) {
-        errors.push(`${file.name}: contains dev mock UI string`);
+      if (text.includes('DEV MOCK') || text.includes('__dev_live_token')) {
+        errors.push(`${file.name}: contains dev-only string`);
       }
     }
   }

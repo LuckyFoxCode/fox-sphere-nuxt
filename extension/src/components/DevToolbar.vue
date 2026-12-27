@@ -1,5 +1,5 @@
 <script setup lang="ts">
-export type DevMockMode = 'guest' | 'viewer' | 'newbie';
+export type DevMockMode = 'guest' | 'viewer' | 'newbie' | 'live';
 export type DevViewport = 'auto' | 'normal' | 'theatre';
 
 defineProps<{
@@ -15,13 +15,13 @@ const emit = defineEmits<{
 
 <template>
   <aside class="dev-bar fox-glass-pill" aria-label="Dev controls">
-    <span class="dev-tag">DEV MOCK</span>
+    <span class="dev-tag">DEV</span>
     <button
-      v-for="m in (['guest', 'viewer', 'newbie'] as const)"
+      v-for="m in (['guest', 'viewer', 'newbie', 'live'] as const)"
       :key="m"
       type="button"
       class="dev-btn"
-      :class="{ 'is-active': mockMode === m }"
+      :class="{ 'is-active': mockMode === m, 'is-live': m === 'live' }"
       @click="emit('setMode', m)"
     >
       {{ m }}
@@ -77,6 +77,12 @@ const emit = defineEmits<{
   border-color: rgba(235, 204, 148, 0.45);
   background: var(--glass-brass-dim);
   color: var(--glass-brass-text);
+}
+
+.dev-btn.is-live.is-active {
+  border-color: var(--glass-teal-border);
+  background: var(--glass-teal-soft);
+  color: #99f6e4;
 }
 
 .dev-sep {

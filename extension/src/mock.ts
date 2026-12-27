@@ -298,7 +298,7 @@ const MOCK_CATALOG: ExtCatalogResponse = {
       { ru: '+бонус рыбалки', en: '+fishing perk', uk: '+бонус риболовлі' },
     ),
   },
-  siteUrl: 'https://luckyfoxcode.dev',
+  siteUrl: 'https://fox-sphere.duckdns.org',
 };
 
 const computeXpToNext = (level: number, maxLevel: number): number =>
@@ -439,6 +439,12 @@ function makeViewerState(): ExtMeResponse {
       xp: 3120,
       xpStart: 2600,
       xpNext: 3800,
+      rank: {
+        title: 'FIGHTER',
+        gradient: 'linear-gradient(to right, #475569, #D1D5DB, #E2E8F0)',
+        tier: 3,
+        iconTier: 3,
+      },
       isBroadcaster: false,
       isSubscriber: true,
       isMod: false,

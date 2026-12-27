@@ -27,6 +27,7 @@ import {
   type HeroDefinition,
 } from '../../../shared/heroes';
 import { getPassiveTier } from '../../../shared/passives';
+import { getRankConfigByLevel, getRankIconTier } from '../../../shared/titles';
 import { fruitPrice, heroXpToNext } from '../../../shared/tower';
 import { getLevelRange } from '../../../shared/xp';
 
@@ -161,6 +162,7 @@ export default defineEventHandler(async (event): Promise<ExtMeResponse> => {
   }));
 
   const { startXp, maxXp } = getLevelRange(viewer.lvl);
+  const rankConfig = getRankConfigByLevel(viewer.lvl, isBroadcaster, isBot);
   const avatar = await avatarFor(viewer.twitchId);
 
   return {
@@ -173,6 +175,12 @@ export default defineEventHandler(async (event): Promise<ExtMeResponse> => {
       xp: viewer.xp,
       xpStart: startXp,
       xpNext: maxXp,
+      rank: {
+        title: rankConfig.rankTitle,
+        gradient: rankConfig.gradient,
+        tier: rankConfig.tier,
+        iconTier: getRankIconTier(rankConfig.tier),
+      },
       isBroadcaster,
       isSubscriber: viewer.isSubscriber,
       isMod: viewer.isMod,
