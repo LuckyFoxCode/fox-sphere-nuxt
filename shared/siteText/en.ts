@@ -402,6 +402,8 @@ export const en: SiteText = {
     ],
     loginTitle: 'Login with Twitch',
     login: 'The site only asks Twitch who you are: name, display name and avatar. It gets no rights to your account and the Twitch token is not stored anywhere. Your browser keeps an encrypted login cookie that only the site uses.',
+    extensionTitle: 'Twitch Extension (Fox Sphere)',
+    extension: 'In preview mode the extension works without login and shows the hero catalog. When you click “Share ID”, Twitch sends a signed temporary JWT containing your Twitch ID (user_id) so the server can load your profile and process hero actions (buy, level up, skin, ascension). The token is never stored on the server, and browser localStorage only saves your selected interface language. There is no third-party analytics, ads or tracking.',
     seenTitle: 'Who sees what',
     seen: 'The viewer list, levels and heroes are visible to all visitors. You can hide your profile from the lists on the “My profile” page. Twitch ID and tokens are never shown to anyone.',
     deleteTitle: 'Deleting data',
