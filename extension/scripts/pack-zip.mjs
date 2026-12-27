@@ -1,11 +1,17 @@
 // Кроссплатформенный сборщик `.zip` для Twitch Extension (гарантирует `/` в путях даже на Windows,
 // в отличие от PowerShell `Compress-Archive`, который пишет `\` и даёт 404 на Linux-серверах Twitch).
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+// Также прогоняет автоматические проверки чек-листа перед отправкой на Twitch Review.
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 
 const DIST_DIR = new URL('../dist/', import.meta.url);
-const OUT_FILE = new URL('../fox-sphere-smoke.zip', import.meta.url);
+const OUT_FILE = new URL('../fox-sphere-extension.zip', import.meta.url);
+
+const ALLOWED_EXTERNAL_SCRIPT = 'https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js';
+const MAX_ZIP_BYTES = 3 * 1024 * 1024;
+const FORBIDDEN_HOST_RE =
+  /https?:\/\/(?:fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)/i;
 
 // Таблица CRC-32 (IEEE 802.3)
 const CRC_TABLE = new Uint32Array(256);
@@ -36,7 +42,58 @@ function collectFiles(dir, base = dir) {
       entries.push({ full, name: rel });
     }
   }
-  return entries;
+  return entries.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function runReviewChecks(files) {
+  const errors = [];
+  const warnings = [];
+  let thumbCount = 0;
+
+  for (const file of files) {
+    if (file.name.startsWith('heroes/') && file.name.endsWith('.webp')) {
+      thumbCount += 1;
+      continue;
+    }
+    if (!/\.(html|js|css)$/i.test(file.name)) continue;
+
+    const text = readFileSync(file.full, 'utf8');
+
+    if (FORBIDDEN_HOST_RE.test(text)) {
+      errors.push(`${file.name}: contains forbidden external CDN URL`);
+    }
+
+    if (file.name.endsWith('.html')) {
+      const scripts = [...text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+      for (const [, attrs = '', body = ''] of scripts) {
+        if (body.trim().length > 0) {
+          errors.push(`${file.name}: contains inline <script> block`);
+        }
+        const srcMatch = attrs.match(/\bsrc=["']([^"']+)["']/i);
+        if (srcMatch && /^https?:\/\//i.test(srcMatch[1]) && srcMatch[1] !== ALLOWED_EXTERNAL_SCRIPT) {
+          errors.push(`${file.name}: external script not allowed (${srcMatch[1]})`);
+        }
+      }
+    }
+
+    if (file.name.endsWith('.js')) {
+      if (/\beval\s*\(/.test(text)) {
+        errors.push(`${file.name}: contains eval()`);
+      }
+      if (/\bnew\s+Function\s*\(/.test(text)) {
+        errors.push(`${file.name}: contains new Function()`);
+      }
+      if (text.includes('DEV MOCK')) {
+        errors.push(`${file.name}: contains dev mock UI string`);
+      }
+    }
+  }
+
+  if (thumbCount === 0) {
+    warnings.push('No hero thumbnails found under heroes/*.webp (run `pnpm --filter extension thumbs`).');
+  }
+
+  return { errors, warnings, thumbCount };
 }
 
 function buildZip(files) {
@@ -106,11 +163,31 @@ function buildZip(files) {
 
 const distPath = new URL(DIST_DIR).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const outPath = new URL(OUT_FILE).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+
+if (!existsSync(distPath)) {
+  console.error(`dist directory not found: ${distPath}. Run \`pnpm --filter extension build\` first.`);
+  process.exit(1);
+}
+
 const files = collectFiles(distPath);
+const { errors, warnings, thumbCount } = runReviewChecks(files);
+
+if (warnings.length) {
+  for (const w of warnings) console.warn(`WARN: ${w}`);
+}
+
+if (errors.length) {
+  for (const e of errors) console.error(`ERROR: ${e}`);
+  process.exit(1);
+}
+
 const zip = buildZip(files);
 writeFileSync(outPath, zip);
 
-console.log(`Packed ${files.length} files into ${outPath} (${(zip.length / 1024).toFixed(1)} KB):`);
-for (const file of files) {
-  console.log(`  - ${file.name}`);
+console.log(
+  `Packed ${files.length} files (${thumbCount} hero thumbs) into ${outPath} (${(zip.length / 1024).toFixed(1)} KB / ${(zip.length / (1024 * 1024)).toFixed(2)} MB)`,
+);
+if (zip.length > MAX_ZIP_BYTES) {
+  console.warn(`WARN: archive exceeds recommended 3 MB limit.`);
 }
+console.log('Review checks passed: no inline scripts, no external CDNs, no eval/Function, no dev mock.');

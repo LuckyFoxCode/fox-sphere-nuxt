@@ -1,3 +1,86 @@
+/* Локальный Rubik Variable (latin, cyrillic, cyrillic-ext) — без сторонних CDN (требование Twitch Review) */
+@font-face {
+  font-family: 'Rubik Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url('./assets/fonts/rubik-cyrillic-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: 'Rubik Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url('./assets/fonts/rubik-cyrillic-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Rubik Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url('./assets/fonts/rubik-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Токены Fox Glass из docs/DESIGN.md (раздел 0.1) и app/assets/css/main.css */
+:root {
+  --glass-bg: linear-gradient(180deg, rgba(22, 25, 36, 0.94) 0%, rgba(12, 14, 21, 0.96) 100%);
+  --glass-bg-strong: linear-gradient(180deg, rgba(26, 29, 41, 0.96) 0%, rgba(12, 14, 20, 0.97) 100%);
+  --glass-row-bg: linear-gradient(180deg, rgba(21, 24, 34, 0.93) 0%, rgba(13, 15, 22, 0.94) 100%);
+  --glass-pill-bg: linear-gradient(180deg, rgba(24, 27, 38, 0.94) 0%, rgba(13, 15, 22, 0.95) 100%);
+
+  --glass-border: rgba(235, 204, 148, 0.34);
+  --glass-row-border: rgba(255, 255, 255, 0.12);
+  --glass-pill-border: rgba(235, 204, 148, 0.32);
+  --glass-divider: rgba(235, 204, 148, 0.18);
+  --glass-highlight: rgba(255, 246, 228, 0.16);
+
+  --glass-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.72),
+    0 18px 42px rgba(0, 0, 0, 0.62);
+  --glass-row-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.62),
+    0 8px 20px rgba(0, 0, 0, 0.42);
+
+  --glass-brass: #e6b566;
+  --glass-brass-soft: #f0cb88;
+  --glass-brass-text: #f7e3bd;
+  --glass-brass-dim: rgba(235, 204, 148, 0.14);
+  --glass-obsidian: #141720;
+
+  --glass-xp-from: #b9873d;
+  --glass-xp-via: #eac16f;
+  --glass-xp-to: #fae4b4;
+
+  --glass-ink: #f6f4ef;
+  --glass-muted: #b0b6c6;
+  --glass-subtle: #7f879a;
+
+  --glass-teal: #5eead4;
+  --glass-teal-soft: rgba(45, 212, 191, 0.14);
+  --glass-teal-border: rgba(94, 234, 212, 0.44);
+
+  --glass-rose: #fda4af;
+  --glass-orange: #fdba74;
+  --glass-sky: #7dd3fc;
+  --glass-emerald: #6ee7b7;
+  --glass-purple: #d8b4fe;
+  --glass-danger: #fca5a5;
+  --glass-danger-bg: rgba(239, 68, 68, 0.14);
+  --glass-danger-border: rgba(248, 113, 113, 0.42);
+  --glass-ok: #86efac;
+  --glass-ok-bg: rgba(34, 197, 94, 0.14);
+  --glass-ok-border: rgba(74, 222, 128, 0.42);
+
+  --glass-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --font-rubik: 'Rubik Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
 *,
 *::before,
 *::after {
@@ -13,6 +96,358 @@ body,
   height: 100%;
   background: transparent;
   overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: #f4f4f8;
+  font-family: var(--font-rubik);
+  color: var(--glass-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--glass-brass-soft);
+  outline-offset: 2px;
+}
+
+/* Поверхности Fox Glass (без backdrop-filter — см. docs/DESIGN.md 0.1) */
+.fox-glass {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-shadow);
+}
+
+.fox-glass-strong {
+  position: relative;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-shadow);
+}
+
+.fox-glass-row {
+  position: relative;
+  background: var(--glass-row-bg);
+  border: 1px solid var(--glass-row-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    var(--glass-row-shadow);
+}
+
+.fox-glass-pill {
+  position: relative;
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 228, 0.14),
+    var(--glass-row-shadow);
+}
+
+.fox-corners {
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) top left / 10px 1.5px no-repeat,
+    linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) top left / 1.5px 10px no-repeat,
+    linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) top right / 10px 1.5px no-repeat,
+    linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) top right / 1.5px 10px no-repeat,
+    linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) bottom left / 10px 1.5px no-repeat,
+    linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) bottom left / 1.5px 10px no-repeat,
+    linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) bottom right / 10px 1.5px no-repeat,
+    linear-gradient(var(--glass-brass-soft), var(--glass-brass-soft)) bottom right / 1.5px 10px no-repeat;
+  opacity: 0.42;
+}
+
+.fox-mono {
+  font-family: var(--font-rubik);
+  font-variant-numeric: tabular-nums;
+}
+
+.fox-xp-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.fox-xp-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--glass-xp-from),
+    var(--glass-xp-via),
+    var(--glass-xp-to)
+  );
+  transition: width 360ms var(--glass-ease-out);
+}
+
+/* Тонкий тёмный скроллбар внутри окна */
+.fox-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(235, 204, 148, 0.28) transparent;
+}
+
+.fox-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.fox-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fox-scroll::-webkit-scrollbar-thumb {
+  background: rgba(235, 204, 148, 0.24);
+  border-radius: 999px;
+}
+
+.fox-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(235, 204, 148, 0.4);
+}
+
+/* Переходы окна и вкладок */
+.fox-panel-enter-active {
+  transition:
+    opacity 220ms var(--glass-ease-out),
+    transform 260ms var(--glass-ease-out);
+}
+
+.fox-panel-leave-active {
+  transition:
+    opacity 150ms var(--glass-ease-in),
+    transform 150ms var(--glass-ease-in);
+}
+
+.fox-panel-enter-from {
+  opacity: 0;
+  transform: translate3d(16px, 0, 0) scale(0.98);
+}
+
+.fox-panel-leave-to {
+  opacity: 0;
+  transform: translate3d(12px, 0, 0) scale(0.985);
+}
+
+.fox-toast-enter-active {
+  transition:
+    opacity 200ms var(--glass-ease-out),
+    transform 220ms var(--glass-ease-out);
+}
+
+.fox-toast-leave-active {
+  transition:
+    opacity 150ms var(--glass-ease-in),
+    transform 150ms var(--glass-ease-in);
+}
+
+.fox-toast-enter-from,
+.fox-toast-leave-to {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+.fox-tab-enter-active {
+  transition:
+    opacity 180ms var(--glass-ease-out),
+    transform 180ms var(--glass-ease-out);
+}
+
+.fox-tab-leave-active {
+  transition: opacity 110ms var(--glass-ease-in);
+}
+
+.fox-tab-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 5px, 0);
+}
+
+.fox-tab-leave-to {
+  opacity: 0;
+}
+
+/* Кнопки Fox Glass */
+.fox-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--glass-ink);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 150ms var(--glass-ease-out),
+    border-color 150ms var(--glass-ease-out),
+    color 150ms var(--glass-ease-out),
+    transform 120ms var(--glass-ease-out),
+    opacity 150ms var(--glass-ease-out);
+}
+
+.fox-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(235, 204, 148, 0.34);
+}
+
+.fox-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.fox-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.fox-btn--brass {
+  border-color: rgba(235, 204, 148, 0.55);
+  background: linear-gradient(180deg, rgba(230, 181, 102, 0.24) 0%, rgba(185, 135, 61, 0.18) 100%);
+  color: var(--glass-brass-text);
+}
+
+.fox-btn--brass:hover:not(:disabled) {
+  border-color: rgba(240, 203, 136, 0.78);
+  background: linear-gradient(180deg, rgba(230, 181, 102, 0.34) 0%, rgba(185, 135, 61, 0.25) 100%);
+}
+
+.fox-btn--teal {
+  border-color: var(--glass-teal-border);
+  background: var(--glass-teal-soft);
+  color: #ccfbf1;
+}
+
+.fox-btn--teal:hover:not(:disabled) {
+  border-color: rgba(94, 234, 212, 0.7);
+  background: rgba(45, 212, 191, 0.22);
+}
+
+.fox-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--glass-muted);
+}
+
+.fox-btn--ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--glass-ink);
+}
+
+.fox-btn--danger {
+  border-color: var(--glass-danger-border);
+  background: var(--glass-danger-bg);
+  color: var(--glass-danger);
+}
+
+.fox-btn--danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.22);
+}
+
+.fox-btn--sm {
+  padding: 5px 9px;
+  font-size: 11px;
+  border-radius: 7px;
+}
+
+/* Бейджи */
+.fox-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e4e7ef;
+  white-space: nowrap;
+}
+
+.fox-badge--brass {
+  border-color: rgba(235, 204, 148, 0.42);
+  background: rgba(230, 181, 102, 0.14);
+  color: var(--glass-brass-text);
+}
+
+.fox-badge--teal {
+  border-color: var(--glass-teal-border);
+  background: var(--glass-teal-soft);
+  color: #99f6e4;
+}
+
+/* Анимация скелетона */
+@keyframes fox-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.fox-skeleton {
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: fox-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes fox-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fox-spin {
+  animation: fox-spin 800ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fox-panel-enter-active,
+  .fox-panel-leave-active,
+  .fox-toast-enter-active,
+  .fox-toast-leave-active,
+  .fox-tab-enter-active,
+  .fox-tab-leave-active,
+  .fox-xp-bar,
+  .fox-btn {
+    transition: opacity 1ms !important;
+  }
+
+  .fox-panel-enter-from,
+  .fox-panel-leave-to,
+  .fox-toast-enter-from,
+  .fox-toast-leave-to,
+  .fox-tab-enter-from,
+  .fox-tab-leave-to {
+    transform: none !important;
+  }
+
+  .fox-skeleton,
+  .fox-spin {
+    animation: none !important;
+  }
 }

@@ -197,10 +197,10 @@ flowchart LR
 - [x] Убедиться на живом Twitch: гость видит каталог → `Share ID` работает → `/api/ext/catalog` и `/api/ext/me` возвращают `200 OK` (смена героя через бот проверяется при включённом боте / на проде).
 
 ### Срез 3 — Миниатюры, UI v1 и отправка на Twitch Review *(вёрстка: ✅ безопасно)*
-- [ ] Написать `extension/scripts/generate-thumbs.mjs` (`front.webp` для `assassin`, `robber`, `thug`; первый кадр `idle.webp` для остальных 21 и эволюций; проверить итоговый размер < 0,5–1 МБ).
-- [ ] Сверстать 3 вкладки (`Shop`, `Heroes`, `Profile`) в стиле `Fox Glass` с локальным dev-моком авторизации.
+- [x] Написать `extension/scripts/generate-thumbs.mjs` (`front.webp` для `assassin`, `robber`, `thug`; первый кадр `idle.webp` для остальных 21 и эволюций; проверить итоговый размер < 0,5–1 МБ).
+- [x] Сверстать 3 вкладки (`Shop`, `Heroes`, `Profile`) в стиле `Fox Glass` с локальным dev-моком авторизации.
 - [ ] Проверить на обычном окне плеера, в режиме театра и в фуллскрине.
-- [ ] Написать `extension/scripts/pack-zip.mjs`, пройти чек-лист (раздел 6).
+- [x] Написать `extension/scripts/pack-zip.mjs`, пройти чек-лист (раздел 6).
 - [ ] Загрузить `.zip` в **Hosted Test** и дать проверить модераторам / паре зрителей.
 - [ ] ⚠️ Добавить `TWITCH_EXT_CLIENT_ID` и `TWITCH_EXT_SECRET` в продакшен `.env.production` и задеплоить сервер и бота на VM (не во время стрима!).
 - [ ] ⚠️ Отправить `.zip` на **Twitch Review** (2–7 дней).

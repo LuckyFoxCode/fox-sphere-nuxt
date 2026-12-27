@@ -1,4 +1,5 @@
-// Безопасный разбор payload Twitch JWT только для отображения статуса (подпись проверяется на сервере).
+// Подписка на Twitch Extension Helper (onAuthorized, onContext, requestIdShare).
+// Payload JWT разбирается только для UI-статуса — подпись всегда проверяет сервер.
 export interface TwitchJwtStatus {
   userId: string | null;
   opaqueUserId: string | null;
@@ -16,7 +17,14 @@ export interface TwitchAuthState {
   status: TwitchJwtStatus;
 }
 
-const EMPTY_STATUS: TwitchJwtStatus = {
+export interface TwitchViewContext {
+  isFullScreen: boolean;
+  isTheatreMode: boolean;
+  arePlayerControlsVisible: boolean;
+  language: string | null;
+}
+
+export const EMPTY_STATUS: TwitchJwtStatus = {
   userId: null,
   opaqueUserId: null,
   role: null,
@@ -57,10 +65,17 @@ export function inspectJwtStatus(token: string | null): TwitchJwtStatus {
   }
 }
 
-export function subscribeTwitchAuth(onUpdate: (state: TwitchAuthState) => void): void {
+export function hasTwitchHelper(): boolean {
+  return Boolean(window.Twitch?.ext);
+}
+
+export function subscribeTwitchAuth(
+  onAuth: (state: TwitchAuthState) => void,
+  onContext?: (ctx: TwitchViewContext) => void,
+): void {
   const ext = window.Twitch?.ext;
   if (!ext) {
-    onUpdate({
+    onAuth({
       source: 'standalone',
       token: null,
       channelId: null,
@@ -70,7 +85,7 @@ export function subscribeTwitchAuth(onUpdate: (state: TwitchAuthState) => void):
     return;
   }
 
-  onUpdate({
+  onAuth({
     source: 'waiting',
     token: null,
     channelId: null,
@@ -79,7 +94,7 @@ export function subscribeTwitchAuth(onUpdate: (state: TwitchAuthState) => void):
   });
 
   ext.onAuthorized((auth) => {
-    onUpdate({
+    onAuth({
       source: 'twitch',
       token: auth.token,
       channelId: auth.channelId,
@@ -87,6 +102,17 @@ export function subscribeTwitchAuth(onUpdate: (state: TwitchAuthState) => void):
       status: inspectJwtStatus(auth.token),
     });
   });
+
+  if (onContext && typeof ext.onContext === 'function') {
+    ext.onContext((ctx) => {
+      onContext({
+        isFullScreen: Boolean(ctx.isFullScreen),
+        isTheatreMode: Boolean(ctx.isTheatreMode),
+        arePlayerControlsVisible: ctx.arePlayerControlsVisible !== false,
+        language: ctx.language ?? null,
+      });
+    });
+  }
 }
 
 export function requestTwitchIdShare(): boolean {
